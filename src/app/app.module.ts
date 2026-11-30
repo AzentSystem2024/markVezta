@@ -16,6 +16,7 @@ import {
   DxTextBoxModule,
   DxValidatorModule,
   DxValidationGroupModule,
+  DxFileUploaderModule,
 } from 'devextreme-angular';
 import { AppComponent } from './app.component';
 import { SideNavOuterToolbarModule, SingleCardModule } from './layouts';
@@ -471,6 +472,9 @@ import { ZoneComponent } from './pages/MASTER/zone/zone.component';
 import { ZoneAddComponent } from './pages/MASTER/zone-add/zone-add.component';
 import { ZoneEditComponent } from './pages/MASTER/zone-edit/zone-edit.component';
 import { DealerwiseMonthwiseArticlewiseComponent } from './pages/DESPATCH/Reports/dealerwise-monthwise-articlewise/dealerwise-monthwise-articlewise.component';
+import { ExitReportComponent } from './pages/REPORT/exit-report/exit-report.component';
+import { AttendanceMonitorReportComponent } from './pages/REPORT/attendance-monitor-report/attendance-monitor-report.component';
+import { UploadPackingImageComponent } from './pages/MASTER/upload-packing-image/upload-packing-image.component';
 
 
 @NgModule({
@@ -481,6 +485,9 @@ import { DealerwiseMonthwiseArticlewiseComponent } from './pages/DESPATCH/Report
     ZoneAddComponent,
     ZoneEditComponent,
     DealerwiseMonthwiseArticlewiseComponent,
+    ExitReportComponent,
+    AttendanceMonitorReportComponent,
+    UploadPackingImageComponent,
   ],
   imports: [
     ApListPageModule,
@@ -961,7 +968,8 @@ import { DealerwiseMonthwiseArticlewiseComponent } from './pages/DESPATCH/Report
     DxPopupModule,
     DxTextBoxModule,
     DxValidatorModule,
-    DxValidationGroupModule
+    DxValidationGroupModule,
+    DxFileUploaderModule,
   ],
 
   providers: [

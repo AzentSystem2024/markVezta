@@ -7944,4 +7944,15 @@ The result can be exported to HTML or Markdown.`;
   removeZone(id: any) {
     return this.http.post(`${this.apiUrl}zone/delete/` + id, {})
   }
+
+  //=====view or upload image for packing list=====
+  PackingListforUploadImage(items: any) {
+    const data = items;
+    return this.http.post(`${this.apiUrl}View_Upload/list`, data)
+  }
+
+  SaveUploadImage(items: any) {
+    const data = items;
+    return this.http.post(`${this.apiUrl}View_Upload/update`, data)
+  }
 }
