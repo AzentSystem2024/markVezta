@@ -28,7 +28,7 @@ import { DataService } from 'src/app/services';
 import {
   LedgerStatementComponent,
   LedgerStatementModule,
-} from '../../../../../pages/REPORT/ledger-statement/ledger-statement.component';
+} from '../../../../reports/pages/ledger-statement/ledger-statement.component';
 
 @Component({
   selector: 'app-storewise-stock-view',
