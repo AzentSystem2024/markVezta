@@ -1,6 +1,5 @@
-@use "../../../../variables.scss" as *;
+@use "../../../../../../variables.scss" as *;
 @use "sass:math";
-
 :host {
   --side-panel-toolbar-height: 76px;
 
@@ -36,19 +35,6 @@
     .grid-header {
       @include header();
     }
-
-    &.grid-no-data {
-      ::ng-deep {
-        .dx-header-row > .dx-command-select,
-        .dx-datagrid-headers .dx-command-select {
-          display: none !important;
-          visibility: hidden !important;
-          width: 0 !important;
-          padding: 0 !important;
-          border: none !important;
-        }
-      }
-    }
   }
 
   user-panel {
@@ -83,7 +69,6 @@
 .dx-popup-content {
   padding: 12px !important;
 }
-
 ::ng-deep .action-buttons .dx-button-has-icon .dx-icon {
   width: 20px;
   height: 20px;
@@ -92,31 +77,24 @@
   margin-inline-start: 0;
   color: rgb(37, 139, 242) !important;
 }
-
 .dx-select-checkbox[aria-label="Select row"] {
   pointer-events: auto;
 }
-
 ::ng-deep {
   .dx-datagrid .dx-master-detail-row > .dx-master-detail-cell {
-    padding: 10px 14px 15px 24px !important;
+    padding: 10px 10px 15px 20px !important;
     position: relative;
-    background-color: var(--base-accent-light, #f8fafc) !important;
   }
 
   .master-detail-flow-container {
-    position: relative !important;
-    width: calc(100% - 20px) !important;
-    max-width: calc(100% - 20px) !important;
+    position: relative;
     border-radius: 8px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-    background: #ffffff;
-    padding: 10px 14px;
+    background: #fff;
+    padding: 5px;
     margin-left: 10px;
-    margin-right: 10px;
     margin-top: 5px;
     margin-bottom: 5px;
-    box-sizing: border-box;
   }
 
   .detail-grid-container {
@@ -136,9 +114,9 @@
 
   .flow-arrow {
     position: absolute;
-    left: -18px;
+    left: -20px;
     top: -15px;
-    width: 18px;
+    width: 20px;
     height: 30px;
     border-left: 2px solid #03b12b;
     border-bottom: 2px solid #03b12b;
@@ -154,26 +132,4 @@
     border-bottom: 5px solid transparent;
     border-left: 6px solid #03b12b;
   }
-}
-
-.not-found-badge {
-  background-color: #fee2e2;
-  color: #dc2626;
-  border: 1px solid #fca5a5;
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 7px;
-  border-radius: 4px;
-  display: inline-block;
-  margin: 2px;
-  letter-spacing: 0.3px;
-}
-
-.error-summary-header {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-left: 4px solid #ef4444 !important;
-  border-radius: 6px;
-  padding: 10px 14px;
-  margin-bottom: 12px;
 }

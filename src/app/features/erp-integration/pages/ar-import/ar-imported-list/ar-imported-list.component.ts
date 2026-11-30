@@ -29,7 +29,7 @@ import { Router } from '@angular/router';
 import {
   ERPJVModule,
   ERPJVComponent,
-} from '../POPUP-PAGES/erp-jv/erp-jv.component';
+} from '../../erp-jv/erp-jv.component';
 import { CustomDatePopupModule } from 'src/app/custom-date-popup/custom-date-popup.component';
 @Component({
   selector: 'app-ar-imported-list',

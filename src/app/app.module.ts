@@ -345,13 +345,13 @@ import { CptMasterEditFormModule } from './features/master-data/pages/cpt-master
 import { CPTMasterModule } from './features/master-data/pages/cpt-master/cpt-master-list/cpt-master.component';
 import { DepartmentGroupModule } from './features/master-data/pages/department-group/department-group-list/department-group.component';
 import { TrialBalanceFinDimensionModule } from './features/reports/pages/trial-balance-fin-dimension/trial-balance-fin-dimension.component';
-import { ERPJVModule } from './pages/ERP-INTEGRATION/POPUP-PAGES/erp-jv/erp-jv.component';
+import { ERPJVModule } from './features/erp-integration/pages/erp-jv/erp-jv.component';
 import { DenialListModule } from './features/master-data/pages/denial/denial-list/denial-list.component';
 import { DenialNewFormModule } from './features/master-data/pages/denial/denial-add-form/denial-new-form.component';
 import { ProfitAndLossDimensionModule } from './features/reports/pages/profit-and-loss-dimension/profit-and-loss-dimension.component';
 import { BalanceSheetDimensionModule } from './features/reports/pages/balance-sheet-dimension/balance-sheet-dimension.component';
-import { ARReportPageModule } from './pages/ERP-INTEGRATION/ar-report-page/ar-report-page.component';
-import { ARManualMatchingModule } from './pages/ERP-INTEGRATION/ar-manual-matching/ar-manual-matching.component';
+import { ARReportPageModule } from './features/reports/pages/ar-report-page/ar-report-page.component';
+import { ARManualMatchingModule } from './features/erp-integration/pages/ar-manual-matching/ar-manual-matching.component';
 import { LedgerStatementDimensionModule } from './features/reports/pages/ledger-statement-dimension/ledger-statement-dimension.component';
 import { TrialBalanceDimensionAdvanceModule } from './features/reports/pages/trial-balance-dimension-advance/trial-balance-dimension-advance.component';
 import { BarcodePrintModule } from './pages/barcode-print/barcode-print.component';
@@ -395,8 +395,8 @@ import { AgeWisePendingReportModule } from './features/despatch/pages/reports/ag
 import { AgeWiseReportModule } from './features/despatch/pages/reports/age-wise-report/age-wise-report.component';
 import { ArticleStockReportModule } from './features/despatch/pages/reports/article-stock-report/article-stock-report.component';
 import { PendingActivityModule } from './pages/pending-activity/pending-activity.component';
-import { ApListPageModule } from './pages/ERP-INTEGRATION/ap-list-page/ap-list-page.component';
-import { InventoryListPageModule } from './pages/ERP-INTEGRATION/inventory-list-page/inventory-list-page.component';
+import { ApListPageModule } from './features/erp-integration/pages/ap-list-page/ap-list-page.component';
+import { InventoryListPageModule } from './features/erp-integration/pages/inventory-list-page/inventory-list-page.component';
 import { EditedAttendanceModule } from './features/reports/pages/edited-attendance/edited-attendance.component';
 import { LateComerListModule } from './features/reports/pages/late-comer-list/late-comer-list.component';
 import { AbsentListModule } from './features/reports/pages/absent-list/absent-list.component';
