@@ -259,6 +259,9 @@ import { StaffShiftChangeReportComponent } from './pages/REPORT/staff-shift-chan
 import { ShiftMasterComponent } from './pages/REPORT/shift-master/shift-master.component';
 import { ExcessBreakDetailsComponent } from './pages/REPORT/excess-break-details/excess-break-details.component';
 import { ZoneComponent } from './pages/MASTER/zone/zone.component';
+import { ExitReportComponent } from './pages/REPORT/exit-report/exit-report.component';
+import { AttendanceMonitorReportComponent } from './pages/REPORT/attendance-monitor-report/attendance-monitor-report.component';
+import { UploadPackingImageComponent } from './pages/MASTER/upload-packing-image/upload-packing-image.component';
 
 const routes: Routes = [
   {
@@ -1586,6 +1589,21 @@ const routes: Routes = [
       {
         path: 'zone',
         component: ZoneComponent,
+        canActivate: [AuthGuardService],
+      },
+      {
+        path: 'exit-report',
+        component: ExitReportComponent,
+        canActivate: [AuthGuardService],
+      },
+      {
+        path: 'attendance-monitor',
+        component: AttendanceMonitorReportComponent,
+        canActivate: [AuthGuardService],
+      },
+      {
+        path: 'view/upload-image',
+        component: UploadPackingImageComponent,
         canActivate: [AuthGuardService],
       },
       {

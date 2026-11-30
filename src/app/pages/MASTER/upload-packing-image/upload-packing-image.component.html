@@ -1,0 +1,257 @@
+<div class="view-wrapper list-page">
+  <dx-data-grid
+    class="grid theme-dependent"
+    [dataSource]="ImageUploadDataSource"
+    (onRowRemoving)="onRowRemoving($event)"
+    [width]="'100%'"
+    [height]="'82vh'"
+    [showBorders]="true"
+    [allowColumnReordering]="true"
+    [showColumnHeaders]="true"
+    [columnAutoWidth]="true"
+    [allowColumnResizing]="true"
+    [rowAlternationEnabled]="true"
+    [showColumnLines]="true"
+    [scrolling]="{ mode: 'virtual' }"
+    (onEditingStart)="onEditingRow($event)"
+    (onExporting)="onExporting($event)"
+    (onSelectionChanged)="onSelectionChanged($event)"
+  >
+    <dxo-selection
+      mode="multiple"
+      showCheckBoxesMode="always"
+      selectAllMode="allPages"
+    ></dxo-selection>
+    <dxo-paging [pageSize]="10"></dxo-paging>
+    <dxo-pager
+      [visible]="true"
+      [allowedPageSizes]="allowedPageSizes"
+      [displayMode]="displayMode"
+      [showPageSizeSelector]="showPageSizeSelector"
+      [showInfo]="true"
+      [showNavigationButtons]="true"
+    ></dxo-pager>
+    <dxo-load-panel [showPane]="false"></dxo-load-panel>
+    <dxo-scrolling mode="virtual"></dxo-scrolling>
+    <dxo-filter-row
+      [visible]="isFilterRowVisible"
+      [applyFilter]="auto"
+    ></dxo-filter-row>
+    <dxo-header-filter [visible]="isFilterOpened">
+      <dxo-search [enabled]="true"></dxo-search>
+    </dxo-header-filter>
+
+    <dxo-filter-builder [allowHierarchicalFields]="true"> </dxo-filter-builder>
+
+    <dxo-filter-row
+      [visible]="isFilterRowVisible"
+      [applyFilter]="auto"
+    ></dxo-filter-row>
+    <dxo-filter-panel [visible]="isFilterOpened"></dxo-filter-panel>
+
+    <dxo-export [enabled]="true" [formats]="['xlsx']"> </dxo-export>
+
+    <dxo-editing mode="popup" [allowUpdating]="false" [allowDeleting]="false">
+      <dxo-form [colCount]="1"> </dxo-form>
+    </dxo-editing>
+
+    <dxo-toolbar>
+      <dxi-item location="before">
+        <div
+          class="grid-header"
+          style="
+            font-weight: 600;
+            font-size: 20px;
+            margin-left: 12px;
+            padding: -3px;
+            margin-right: 3px;
+          "
+        >
+          View/Upload Image
+        </div>
+      </dxi-item>
+      <dxi-item name="searchPanel" locateInMenu="auto"></dxi-item>
+      <dxi-item
+        location="after"
+        locateInMenu="auto"
+        widget="dxButton"
+        [options]="searchButtonOptions"
+      ></dxi-item>
+
+      <dxi-item
+        location="after"
+        locateInMenu="auto"
+        widget="dxButton"
+        [options]="refreshButtonOptions"
+      ></dxi-item>
+      <dxi-item location="after">
+        <div class="toolbar-divider"></div>
+      </dxi-item>
+      <dxi-item
+        name="exportButton"
+        location="after"
+        cssClass="export-btn"
+      ></dxi-item>
+
+      <dxi-item
+        location="after"
+        locateInMenu="auto"
+        widget="dxButton"
+        [options]="uploadImageButtonOptions"
+      ></dxi-item>
+      <!-- Divider -->
+
+      <!-- <dxi-item
+        [visible]="canAdd"
+        location="after"
+        locateInMenu="auto"
+        widget="dxButton"
+        [options]="addButtonOptions"
+      ></dxi-item> -->
+    </dxo-toolbar>
+
+    <dxi-column
+      dataField="SL_NO"
+      caption="SLNo."
+      alignment="center"
+    ></dxi-column>
+    <dxi-column
+      dataField="IMAGE_NAME"
+      caption="Image"
+      cellTemplate="imageCellTemplate"
+      alignment="center"
+      width="120"
+    ></dxi-column>
+
+    <div *dxTemplate="let cell of 'imageCellTemplate'">
+      <img
+        [src]="getImageUrl(cell.data.IMAGE_NAME)"
+        class="grid-image"
+        alt="Packing Image"
+      />
+    </div>
+    <dxi-column dataField="COMPANY_NAME" caption="Unit"></dxi-column>
+    <dxi-column dataField="ART_NO" caption="Art No"></dxi-column>
+    <dxi-column dataField="COLOR" caption="Color"></dxi-column>
+    <dxi-column dataField="CATEGORY_NAME" caption="Category"></dxi-column>
+    <dxi-column dataField="DESCRIPTION" caption="Packing Name"></dxi-column>
+    <dxi-column dataField="ARTICLE_TYPE" caption="Type"></dxi-column>
+    <dxi-column dataField="BRAND_NAME" caption="Brand"></dxi-column>
+    <dxi-column dataField="PACK_PRICE" caption="Price"></dxi-column>
+    <!-- <dxi-column dataField="STATUS" caption="Status"></dxi-column> -->
+    <dxi-column
+      dataField="STATUS"
+      caption="Status"
+      cellTemplate="statusCellTemplate"
+      width="150px"
+      alignment="center"
+    ></dxi-column>
+
+    <div *dxTemplate="let cellData of 'statusCellTemplate'">
+      <i
+        class="fas fa-flag"
+        [ngClass]="getStatusFlagClass(cellData.value)"
+        [attr.title]="cellData.value"
+        style="margin-left: 10px; cursor: default"
+      ></i>
+    </div>
+  </dx-data-grid>
+
+  <!-- Upload image popup -->
+
+  <dx-popup
+    [(visible)]="isUploadPopupVisible"
+    title="Upload Image"
+    [width]="800"
+    [height]="popupHeight"
+    [showCloseButton]="true"
+    [dragEnabled]="true"
+    [hideOnOutsideClick]="false"
+    (onHiding)="resetUploadForm()"
+  >
+    <div *dxTemplate="let data of 'content'">
+      <div class="upload-section">
+        <dx-file-uploader
+          #imageUploader
+          [multiple]="false"
+          accept="image/*"
+          uploadMode="useForm"
+          selectButtonText="Choose Image"
+          (onValueChanged)="onImageSelected($event)"
+        ></dx-file-uploader>
+      </div>
+
+      <div *ngIf="imagePreviewUrl" class="selected-image-preview">
+        <img
+          [src]="imagePreviewUrl"
+          alt="Selected Image"
+          class="thumbnail-image"
+          title="Click to preview"
+          (click)="showImagePreview()"
+        />
+
+        <span>Click image to preview</span>
+      </div>
+
+      <div class="upload-popup-content">
+        <div
+          *ngFor="let item of selectedRows; let i = index"
+          class="selected-item"
+        >
+          <div class="selected-item-header">Selected Item {{ i + 1 }}</div>
+
+          <div class="selected-item-details">
+            <div>
+              <strong>Image:</strong>
+              <img
+                *ngIf="item.IMAGE_NAME"
+                [src]="getImageUrl(item.IMAGE_NAME)"
+                alt="Packing Image"
+                class="popup-image"
+              />
+            </div>
+
+            <div><strong>Art No:</strong> {{ item.ART_NO }}</div>
+            <div><strong>Color:</strong> {{ item.COLOR }}</div>
+            <div><strong>Category:</strong> {{ item.CATEGORY_NAME }}</div>
+          </div>
+        </div>
+
+        <!-- Buttons INSIDE content template -->
+        <div class="popup-buttons">
+          <dx-button
+            text="Cancel"
+            stylingMode="outlined"
+            (onClick)="isUploadPopupVisible = false"
+          ></dx-button>
+
+          <dx-button
+            text="Upload"
+            type="default"
+            [disabled]="!selectedImageFile"
+            (onClick)="uploadImage()"
+          ></dx-button>
+        </div>
+      </div>
+    </div>
+  </dx-popup>
+</div>
+
+<dx-popup
+  [(visible)]="isImagePreviewVisible"
+  title="Image Preview"
+  [width]="750"
+  [height]="750"
+  [showCloseButton]="true"
+  [dragEnabled]="true"
+  [hideOnOutsideClick]="true"
+>
+  <div *dxTemplate="let data of 'content'" class="preview-container">
+    <img
+      *ngIf="imagePreviewUrl"
+      [src]="imagePreviewUrl"
+      class="large-preview-image"
+      alt="Image Preview"
+    />
+  </div>
+</dx-popup>
