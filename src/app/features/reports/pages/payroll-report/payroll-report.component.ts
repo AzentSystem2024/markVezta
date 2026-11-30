@@ -41,6 +41,7 @@ import {
 } from 'devextreme-angular/ui/nested';
 import { DataService } from 'src/app/services/index';
 import { ViewInvoiceModule } from '../../../../pages/INVOICE/view-invoice/view-invoice.component';
+import { PayrollViewModule } from 'src/app/features/hr/pages/payroll/payroll-view/payroll-view.component';
 import { Router } from '@angular/router';
 import notify from 'devextreme/ui/notify';
 import DataSource from 'devextreme/data/data_source';
@@ -643,6 +644,7 @@ onGridOptionChanged(e: any) {
     DxAutocompleteModule,
     DxTagBoxModule,
     ViewInvoiceModule,
+    PayrollViewModule,
   ],
   providers: [],
   declarations: [PayrollReportComponent],

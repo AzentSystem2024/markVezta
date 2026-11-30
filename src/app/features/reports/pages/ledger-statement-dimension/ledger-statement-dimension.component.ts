@@ -53,7 +53,7 @@ import { ViewCustomerReceiptModule } from '../../../../pages/CUSTOMER-RECEIPTS/v
 import { EditSupplierPaymentModule } from '../../../../pages/SUPPLIER-PAYMENT/edit-supplier-payment/edit-supplier-payment.component';
 import { AccountsModule } from 'src/app/features/accounts/accounts.module';
 import { PrePaymentEditModule } from '../../../../pages/PRE_PAYMENT (1)/PRE_PAYMENT/pre-payment-edit/pre-payment-edit.component';
-import { AddSalaryPaymentModule } from 'src/app/components/HR/Masters/SALARY-PAYMENT/add-salary-payment/add-salary-payment.component';
+import { AddSalaryPaymentModule } from 'src/app/features/hr/pages/salary-payment/add-salary-payment/add-salary-payment.component';
 import { ViewSalaryAdvanceModule } from 'src/app/components/HR/Masters/view-salary-advance/view-salary-advance.component';
 import { EditPurchaseInvoiceModule } from '../../../../pages/PURCHASE INVOICE/edit-purchase-invoice/edit-purchase-invoice.component';
 import { PurchaseReturnDebitFormModule } from '../../../../pages/purchase-return-debit-form/purchase-return-debit-form.component';
@@ -63,7 +63,7 @@ import DataSource from 'devextreme/data/data_source';
 import { SaleReturnFormModule } from 'src/app/sale-return-form/sale-return-form.component';
 import { ProductionJvViewModule } from 'src/app/production-jv-view/production-jv-view.component';
 import { MiscSalesInvoiceFormModule } from '../../../../pages/Operations/POPUP PAGES/misc-sales-invoice-form/misc-sales-invoice-form.component';
-import { PayrollViewModule } from 'src/app/components/HR/Masters/payroll-view/payroll-view.component';
+import { PayrollViewModule } from 'src/app/features/hr/pages/payroll/payroll-view/payroll-view.component';
 import { TransferInInventoryFormModule } from 'src/app/features/inventory/pages/transfer-in/transfer-in-inventory-form/transfer-in-inventory-form.component';
 
 @Component({

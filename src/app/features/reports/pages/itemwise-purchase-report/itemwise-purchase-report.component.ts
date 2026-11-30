@@ -43,7 +43,7 @@ import { EditCustomerReceiptModule } from '../../../../pages/CUSTOMER-RECEIPTS/e
 import DataSource from 'devextreme/data/data_source';
 import { SaleReturnFormModule } from 'src/app/sale-return-form/sale-return-form.component';
 import { ProductionJvViewModule } from 'src/app/production-jv-view/production-jv-view.component';
-import { PayrollViewModule } from 'src/app/components/HR/Masters/payroll-view/payroll-view.component';
+import { PayrollViewModule } from 'src/app/features/hr/pages/payroll/payroll-view/payroll-view.component';
 import { MiscSalesInvoiceFormModule } from '../../../../pages/Operations/POPUP PAGES/misc-sales-invoice-form/misc-sales-invoice-form.component';
 import { PayrollViewReportModule } from 'src/app/components/HR/Masters/payroll-view-report/payroll-view-report.component';
 import { AddInvoiceRetailModule } from '../../../../pages/INVOICE/add-invoice-retail/add-invoice-retail.component';

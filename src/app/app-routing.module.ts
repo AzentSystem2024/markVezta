@@ -36,13 +36,6 @@ import { ItemStorePricesEditComponent } from './pages/item-store-prices-edit/ite
 import { ItemStorePriceVerifyApproveComponent } from './pages/item-store-price-verify-approve/item-store-price-verify-approve.component';
 import { ItemStorePriceViewComponent } from './pages/item-store-price-view/item-store-price-view.component';
 import { DepartmentComponent } from './features/master-data/pages/department/department-list/department.component';
-import { EOSComponent } from './pages/HR/Masters/eos/eos.component';
-import { LeaveSalaryComponent } from './pages/HR/Masters/leave-type/leave-salary.component';
-import { EmployeeLeaveComponent } from './pages/HR/Masters/employee-leave/employee-leave.component';
-import { EmployeeComponent } from './pages/HR/Masters/employee/employee.component';
-import { TimesheetListComponent } from './pages/HR/Masters/timesheet-list/timesheet-list.component';
-import { StaffEOSComponent } from './pages/HR/Masters/staff-eos/staff-eos.component';
-import { PayrollListComponent } from './pages/HR/Masters/payroll-list/payroll-list.component';
 import { ArticleListComponent } from './features/master-data/pages/article/article-list/article-list.component';
 import { ArticleColorComponent } from './features/master-data/pages/article-color/article-color-list/article-color.component';
 import { ArticleTypeComponent } from './features/master-data/pages/article-type/article-type-list/article-type.component';
@@ -67,9 +60,6 @@ import { JournalBookComponent } from './pages/ACCOUNTS/journal-book/journal-book
 import { CustomerListComponent } from './features/master-data/pages/customer/customer-list/customer-list.component';
 import { SupplierPaymentListComponent } from './pages/ACCOUNTS/supplier-payment-list/supplier-payment-list.component';
 
-import { ListSalaryPaymentComponent } from './pages/HR/Masters/list-salary-payment/list-salary-payment.component';
-import { EmployeeSalarySettingsComponent } from './pages/HR/Masters/employee-salary-settings/employee-salary-settings.component';
-import { PaytimeEntryComponent } from './pages/HR/Masters/paytime-entry/paytime-entry.component';
 import { BoxProductionViewComponent } from './components/HR/Masters/box-production-view/box-production-view.component';
 import { CashBookComponent } from './features/reports/pages/cash-book/cash-book.component';
 import { ProfitAndLossComponent } from './features/reports/pages/profit-and-loss/profit-and-loss.component';
@@ -113,9 +103,7 @@ import { GstReportB2CLComponent } from './features/reports/pages/gst-report-b2-c
 import { GstReportCDNRComponent } from './features/reports/pages/gst-report-cdnr/gst-report-cdnr.component';
 import { ArticleproductionJvListComponent } from './articleproduction-jv-list/articleproduction-jv-list.component';
 import { StockViewComponent } from './features/inventory/pages/item-stock-view/stock-view/stock-view.component';
-import { AdvanceComponent } from './pages/HR/Masters/advance/advance.component';
 import { SubDepartmentComponent } from './features/master-data/pages/sub-department/sub-department-list/sub-department.component';
-import { SalaryHeadListComponent } from './pages/HR/Masters/salary-head-list/salary-head-list.component';
 import { TransferOutInventoryComponent } from './features/inventory/pages/transfer-out/transfer-out-inventory/transfer-out-inventory.component';
 
 import { VatClassFinanceComponent } from './features/master-data/pages/vat-class-finance/vat-class-finance-list/vat-class-finance.component';
@@ -132,9 +120,22 @@ import { ProductionJvListComponent } from './pages/Operations/production-jv-list
 import { SaleReturnComponent } from './pages/Operations/sale-return/sale-return.component';
 import { MiscellaneousInvoiceComponent } from './pages/Operations/miscellaneous-invoice/miscellaneous-invoice.component';
 import { MiscellaneousPurchaseComponent } from './pages/Operations/miscellaneous-purchase/miscellaneous-purchase.component';
-import { SalaryWPSComponent } from './pages/salary-wps/salary-wps.component';
-import { PaySettingsComponent } from './pages/HR/Masters/pay-settings/pay-settings.component';
 import { DepartmentMeComponent } from './features/master-data/pages/department-me/department-me-list/department-me.component';
+import { EmployeeComponent } from './features/hr/pages/employee/employee-list/employee.component';
+import { EmployeeLeaveComponent } from './features/hr/pages/employee-leave/employee-leave/employee-leave.component';
+import { EmployeeSalarySettingsComponent } from './features/hr/pages/employee-salary-settings/employee-salary-settings/employee-salary-settings.component';
+import { EOSComponent } from './features/hr/pages/eos/eos/eos.component';
+import { LeaveSalaryComponent } from './features/hr/pages/leave-type/leave-type/leave-salary.component';
+import { PaySettingsComponent } from './features/hr/pages/pay-settings/pay-settings/pay-settings.component';
+import { PaytimeEntryComponent } from './features/hr/pages/pay-time-entry/paytime-entry/paytime-entry.component';
+import { PayrollListComponent } from './features/hr/pages/payroll/payroll-list/payroll-list.component';
+import { AdvanceComponent } from './features/hr/pages/salary-advance/advance/advance.component';
+import { SalaryHeadListComponent } from './features/hr/pages/salary-head/salary-head-list/salary-head-list.component';
+import { ListSalaryPaymentComponent } from './features/hr/pages/salary-payment/list-salary-payment/list-salary-payment.component';
+import { StaffEOSComponent } from './features/hr/pages/staff-eos/staff-eos/staff-eos.component';
+import { TimesheetListComponent } from './features/hr/pages/timesheet/timesheet-list/timesheet-list.component';
+import { SalaryWPSComponent } from './features/reports/pages/salary-wps/salary-wps.component';
+import { TimesheetReportComponent } from './features/reports/pages/timesheet-report/timesheet-report.component';
 import { ProfitAndLossBranchComponent } from './features/reports/pages/profit-and-loss-branch/profit-and-loss-branch.component';
 import { CustomerFinListComponent } from './features/master-data/pages/customer-finance/customer-finance-list/customer-fin-list.component';
 import { MiscSalesInvoiceListComponent } from './pages/Operations/misc-sales-invoice-list/misc-sales-invoice-list.component';
@@ -197,7 +198,6 @@ import { DistrictComponent } from './features/master-data/pages/district/distric
 import { DashboardMarkComponent } from './pages/dashboard-mark/dashboard-mark.component';
 import { PurchaseReportComponent } from './features/reports/pages/purchase-report/purchase-report.component';
 import { ItemwisePurchaseReportComponent } from './features/reports/pages/itemwise-purchase-report/itemwise-purchase-report.component';
-import { TimesheetReportComponent } from './pages/HR/timesheet-report/timesheet-report.component';
 import { PayrollReportComponent } from './features/reports/pages/payroll-report/payroll-report.component';
 import { PayrollOtReportComponent } from './features/reports/pages/payroll-ot-report/payroll-ot-report.component';
 import { LeavelistComponent } from './features/reports/pages/leavelist/leavelist.component';
@@ -396,11 +396,6 @@ const routes: Routes = [
         canActivate: [AuthGuardService],
       },
       {
-        path: 'payroll',
-        component: PayrollListComponent,
-        canActivate: [AuthGuardService],
-      },
-      {
         path: 'supplier-payment',
         component: SupplierPaymentListComponent,
         canActivate: [AuthGuardService],
@@ -421,18 +416,8 @@ const routes: Routes = [
         canActivate: [AuthGuardService],
       },
       {
-        path: 'employee-salary-settings',
-        component: EmployeeSalarySettingsComponent,
-        canActivate: [AuthGuardService],
-      },
-      {
         path: 'trial-balance-report',
         component: TrialBalanceReportComponent,
-        canActivate: [AuthGuardService],
-      },
-      {
-        path: 'salary-advance',
-        component: AdvanceComponent,
         canActivate: [AuthGuardService],
       },
       {
@@ -452,21 +437,6 @@ const routes: Routes = [
       },
 
       {
-        path: 'salary-payment',
-        component: ListSalaryPaymentComponent,
-        canActivate: [AuthGuardService],
-      },
-      {
-        path: 'employee',
-        component: EmployeeComponent,
-        canActivate: [AuthGuardService],
-      },
-      {
-        path: 'timesheet',
-        component: TimesheetListComponent,
-        canActivate: [AuthGuardService],
-      },
-      {
         path: 'packing',
         component: PackingComponent,
         canActivate: [AuthGuardService],
@@ -479,11 +449,6 @@ const routes: Routes = [
       {
         path: 'ledger-statement',
         component: LedgerStatementComponent,
-        canActivate: [AuthGuardService],
-      },
-      {
-        path: 'salary-head',
-        component: SalaryHeadListComponent,
         canActivate: [AuthGuardService],
       },
       {
@@ -512,11 +477,6 @@ const routes: Routes = [
         canActivate: [AuthGuardService],
       },
       {
-        path: 'Paytime-entry',
-        component: PaytimeEntryComponent,
-        canActivate: [AuthGuardService],
-      },
-      {
         path: 'pre-payment',
         component: PrePaymentListComponent,
         canActivate: [AuthGuardService],
@@ -524,11 +484,6 @@ const routes: Routes = [
       {
         path: 'Box-production-view',
         component: BoxProductionViewComponent,
-        canActivate: [AuthGuardService],
-      },
-      {
-        path: 'employee-salary-settings',
-        component: EmployeeSalarySettingsComponent,
         canActivate: [AuthGuardService],
       },
       {
@@ -968,41 +923,11 @@ const routes: Routes = [
         canActivate: [AuthGuardService],
       },
       {
-        path: 'end-of-service',
-        component: EOSComponent,
-        canActivate: [AuthGuardService],
-      },
-      {
-        path: 'staff-end-of-service',
-        component: StaffEOSComponent,
-        canActivate: [AuthGuardService],
-      },
-      {
         path: 'eos-payment',
         component: EosPaymentListComponent,
         canActivate: [AuthGuardService],
       },
-      {
-        path: 'employee-leave',
-        component: EmployeeLeaveComponent,
-        canActivate: [AuthGuardService],
-      },
-      {
-        path: 'leave-salary',
-        component: LeaveSalaryComponent,
-        canActivate: [AuthGuardService],
-      },
-      {
-        path: 'pay-settings',
-        component: PaySettingsComponent,
-        canActivate: [AuthGuardService],
-      },
 
-      {
-        path: 'salary-wps',
-        component: SalaryWPSComponent,
-        canActivate: [AuthGuardService],
-      },
       {
         path: 'profit-loss-branch',
         component: ProfitAndLossBranchComponent,
@@ -1285,11 +1210,6 @@ const routes: Routes = [
         canActivate: [AuthGuardService],
       },
       {
-        path: 'timesheet-report',
-        component: TimesheetReportComponent,
-        canActivate: [AuthGuardService],
-      },
-      {
         path: 'payroll-report',
         component: PayrollReportComponent,
         canActivate: [AuthGuardService],
@@ -1483,6 +1403,81 @@ const routes: Routes = [
       {
         path: 'excess-break-details',
         component: ExcessBreakDetailsComponent,
+        canActivate: [AuthGuardService],
+      },
+      {
+        path: 'employee',
+        component: EmployeeComponent,
+        canActivate: [AuthGuardService],
+      },
+      {
+        path: 'employee-leave',
+        component: EmployeeLeaveComponent,
+        canActivate: [AuthGuardService],
+      },
+      {
+        path: 'employee-salary-settings',
+        component: EmployeeSalarySettingsComponent,
+        canActivate: [AuthGuardService],
+      },
+      {
+        path: 'end-of-service',
+        component: EOSComponent,
+        canActivate: [AuthGuardService],
+      },
+      {
+        path: 'leave-salary',
+        component: LeaveSalaryComponent,
+        canActivate: [AuthGuardService],
+      },
+      {
+        path: 'pay-settings',
+        component: PaySettingsComponent,
+        canActivate: [AuthGuardService],
+      },
+      {
+        path: 'Paytime-entry',
+        component: PaytimeEntryComponent,
+        canActivate: [AuthGuardService],
+      },
+      {
+        path: 'payroll',
+        component: PayrollListComponent,
+        canActivate: [AuthGuardService],
+      },
+      {
+        path: 'salary-advance',
+        component: AdvanceComponent,
+        canActivate: [AuthGuardService],
+      },
+      {
+        path: 'salary-head',
+        component: SalaryHeadListComponent,
+        canActivate: [AuthGuardService],
+      },
+      {
+        path: 'salary-payment',
+        component: ListSalaryPaymentComponent,
+        canActivate: [AuthGuardService],
+      },
+      {
+        path: 'staff-end-of-service',
+        component: StaffEOSComponent,
+        canActivate: [AuthGuardService],
+      },
+      {
+        path: 'timesheet',
+        component: TimesheetListComponent,
+        canActivate: [AuthGuardService],
+      },
+      {
+        path: 'salary-wps',
+        component: SalaryWPSComponent,
+        canActivate: [AuthGuardService],
+      },
+      {
+        path: 'timesheet-report',
+        component: TimesheetReportComponent,
         canActivate: [AuthGuardService],
       },
       {

@@ -56,7 +56,7 @@ import { ViewCustomerReceiptModule } from '../../../../pages/CUSTOMER-RECEIPTS/v
 import { AccountsModule } from 'src/app/features/accounts/accounts.module';
 import { EditSupplierPaymentModule } from '../../../../pages/SUPPLIER-PAYMENT/edit-supplier-payment/edit-supplier-payment.component';
 import { PrePaymentEditModule } from '../../../../pages/PRE_PAYMENT (1)/PRE_PAYMENT/pre-payment-edit/pre-payment-edit.component';
-import { AddSalaryPaymentModule } from 'src/app/components/HR/Masters/SALARY-PAYMENT/add-salary-payment/add-salary-payment.component';
+import { AddSalaryPaymentModule } from 'src/app/features/hr/pages/salary-payment/add-salary-payment/add-salary-payment.component';
 
 @Component({
   selector: 'app-cash-book',

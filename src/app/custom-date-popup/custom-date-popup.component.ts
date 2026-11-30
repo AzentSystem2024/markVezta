@@ -6,8 +6,8 @@ import {
   NgModule,
   Output,
 } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
 import {
   DxSelectBoxModule,
   DxTextAreaModule,
@@ -151,7 +151,7 @@ export class CustomDatePopupComponent {
 
 @NgModule({
   imports: [
-    BrowserModule,
+    CommonModule,
     DxSelectBoxModule,
     DxTextAreaModule,
     DxDateBoxModule,

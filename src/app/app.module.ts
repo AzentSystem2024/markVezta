@@ -147,13 +147,6 @@ import { InterStoreTransferListModule } from './pages/Operations/inter-store-tra
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AuthInterceptor } from './services/auth.interceptor';
 import { DesignationModule } from './pages/HR/Masters/designation/designation.component';
-import { EOSModule } from './pages/HR/Masters/eos/eos.component';
-import { PaySettingsModule } from './pages/HR/Masters/pay-settings/pay-settings.component';
-import { LeaveSalaryModule } from './pages/HR/Masters/leave-type/leave-salary.component';
-import { EmployeeLeaveModule } from './pages/HR/Masters/employee-leave/employee-leave.component';
-import { EmployeeModule } from './pages/HR/Masters/employee/employee.component';
-import { EmployeeAddFormModule } from './components/HR/Masters/employee-add-form/employee-add-form.component';
-import { EmployeeEditFormFormModule } from './components/HR/Masters/employee-edit-form/employee-edit-form.component';
 import { SalaryHeadsModule } from './components/HR/Masters/salary-heads/salary-heads.component';
 import { AdvanceTypesModule } from './components/HR/Masters/advance-types/advance-types.component';
 import { PayRevisionModule } from './components/HR/Masters/pay-revision/pay-revision.component';
@@ -162,22 +155,14 @@ import { PayRevisionAddModule } from './components/HR/Masters/pay-revision-add/p
 import { PayRevisionVerifyModule } from './components/HR/Masters/pay-revision-verify/pay-revision-verify.component';
 import { PayRevisionApproveModule } from './components/HR/Masters/pay-revision-approve/pay-revision-approve.component';
 import { PayRevisionViewModule } from './components/HR/Masters/pay-revision-view/pay-revision-view.component';
-import { TimesheetListModule } from './pages/HR/Masters/timesheet-list/timesheet-list.component';
-import { TimesheetAddModule } from './components/HR/Masters/timesheet-add/timesheet-add.component';
-import { TimesheetEditModule } from './components/HR/Masters/timesheet-edit/timesheet-edit.component';
-import { StaffEOSModule } from './pages/HR/Masters/staff-eos/staff-eos.component';
-import { TimesheetVerifyModule } from './components/HR/Masters/timesheet-verify/timesheet-verify.component';
-import { TimesheetApproveModule } from './components/HR/Masters/timesheet-approve/timesheet-approve.component';
-import { TimesheetViewModule } from './components/HR/Masters/timesheet-view/timesheet-view.component';
 import { VerifyMiscellaneousPaymentModule } from './components/HR/Masters/verify-miscellaneous-payment/verify-miscellaneous-payment.component';
 import { ApproveMiscellaneousPaymentModule } from './components/HR/Masters/approve-miscellaneous-payment/approve-miscellaneous-payment.component';
 import { ViewMiscellaneousPaymentModule } from './components/HR/Masters/view-miscellaneous-payment/view-miscellaneous-payment.component';
-import { PayrollListModule } from './pages/HR/Masters/payroll-list/payroll-list.component';
-import { PayrollAddModule } from './components/HR/Masters/payroll-add/payroll-add.component';
-import { PayrollVerifyModule } from './components/HR/Masters/payroll-verify/payroll-verify.component';
-import { PayrollApproveModule } from './components/HR/Masters/payroll-approve/payroll-approve.component';
-import { PayrollViewModule } from './components/HR/Masters/payroll-view/payroll-view.component';
+import { PayrollViewModule } from './features/hr/pages/payroll/payroll-view/payroll-view.component';
 import { AccountsModule } from './features/accounts/accounts.module';
+import { HrModule } from './features/hr/hr.module';
+import { SalaryWPSModule } from './features/reports/pages/salary-wps/salary-wps.component';
+import { TimesheetReportModule } from './features/reports/pages/timesheet-report/timesheet-report.component';
 import { ArticleListModule } from './features/master-data/pages/article/article-list/article-list.component';
 import { ArticleAddModule } from './features/master-data/pages/article/article-add-form/article-add.component';
 import { ArticleBrandModule } from './features/master-data/pages/article-brand/article-brand-list/article-brand.component';
@@ -217,9 +202,6 @@ import { EditCustomerReceiptModule } from './pages/CUSTOMER-RECEIPTS/edit-custom
 import { ViewCustomerReceiptModule } from './pages/CUSTOMER-RECEIPTS/view-customer-receipt/view-customer-receipt.component';
 import { TrialBalanceReportModule } from './features/reports/pages/trial-balance-report/trial-balance-report.component';
 import { JournalBookModule } from './pages/ACCOUNTS/journal-book/journal-book.component';
-import { PayrollEditModule } from './components/HR/Masters/payroll-edit/payroll-edit.component';
-import { SalaryHeadAddModule } from './components/HR/Masters/Salary Head/salary-head-add/salary-head-add.component';
-import { SalaryHeadEditModule } from './components/HR/Masters/Salary Head/salary-head-edit/salary-head-edit.component';
 import { CustomerEditFormModule } from './features/master-data/pages/customer/customer-edit-form/customer-edit-form.component';
 import { CustomerListModule } from './features/master-data/pages/customer/customer-list/customer-list.component';
 import { CustomerFormModule } from './features/master-data/pages/customer/customer-add-form/customer-form.component';
@@ -229,14 +211,8 @@ import { PurchaseInvoiceListModule } from './pages/Operations/purchase-invoice-l
 import { AddPurchaseInvoiceModule } from './pages/PURCHASE INVOICE/add-purchase-invoice/add-purchase-invoice.component';
 import { EditPurchaseInvoiceModule } from './pages/PURCHASE INVOICE/edit-purchase-invoice/edit-purchase-invoice.component';
 import { EditSupplierPaymentModule } from './pages/SUPPLIER-PAYMENT/edit-supplier-payment/edit-supplier-payment.component';
-import { AddSalaryPaymentModule } from './components/HR/Masters/SALARY-PAYMENT/add-salary-payment/add-salary-payment.component';
-import { ListSalaryPaymentModule } from './pages/HR/Masters/list-salary-payment/list-salary-payment.component';
 import { LeaveSalaryPaymentModule } from './pages/ACCOUNTS/leave-salary-payment/leave-salary-payment.component';
 import { BoxProductionViewModule } from './components/HR/Masters/box-production-view/box-production-view.component';
-import { PaytimeEntryModule } from './pages/HR/Masters/paytime-entry/paytime-entry.component';
-import { EmployeeSalarySettingsAddModule } from './components/HR/Masters/employee-salary-settings-add/employee-salary-settings-add.component';
-import { EmployeeSalarySettingsEditModule } from './components/HR/Masters/employee-salary-settings-edit/employee-salary-settings-edit.component';
-import { EmployeeSalarySettingsModule } from './pages/HR/Masters/employee-salary-settings/employee-salary-settings.component';
 import { PrePaymentEditModule } from './pages/PRE_PAYMENT (1)/PRE_PAYMENT/pre-payment-edit/pre-payment-edit.component';
 import { CashBookModule } from './features/reports/pages/cash-book/cash-book.component';
 import { BalanceSheetModule } from './features/reports/pages/balance-sheet/balance-sheet.component';
@@ -325,7 +301,6 @@ import { MiscellaneousInvoiceEditModule } from './pages/miscellaneous-invoice-ed
 import { MiscellaneousPurchaseModule } from './pages/Operations/miscellaneous-purchase/miscellaneous-purchase.component';
 import { MiscellaneousPurchaseAddModule } from './pages/miscellaneous-purchase-add/miscellaneous-purchase-add.component';
 import { MiscellaneousPurchaseEditModule } from './pages/miscellaneous-purchase-edit/miscellaneous-purchase-edit.component';
-import { SalaryHeadListModule } from './pages/HR/Masters/salary-head-list/salary-head-list.component';
 import { TransferOutInventoryModule } from './features/inventory/pages/transfer-out/transfer-out-inventory/transfer-out-inventory.component';
 import { ItemStorePricesLogModule } from './pages/item-store-prices-log/item-store-prices-log.component';
 import { PurchaseReturnDebitModule } from './pages/Operations/purchase-return-debit/purchase-return-debit.component';
@@ -333,7 +308,6 @@ import { ProductionJvListModule } from './pages/Operations/production-jv-list/pr
 import { SaleReturnModule } from './pages/Operations/sale-return/sale-return.component';
 import { MiscellaneousInvoiceModule } from './pages/Operations/miscellaneous-invoice/miscellaneous-invoice.component';
 import { SalesOrderModule } from './pages/Operations/sales-order/sales-order.component';
-import { SalaryWPSModule } from './pages/salary-wps/salary-wps.component';
 import { SalesOrderFinancePopupFormModule } from './pages/Operations/sales-order-finance-popup-form/sales-order-finance-popup-form.component';
 import { ProfitAndLossBranchModule } from './features/reports/pages/profit-and-loss-branch/profit-and-loss-branch.component';
 import { StoresListModule } from './features/master-data/pages/stores/stores-list/stores-list.component';
@@ -387,7 +361,6 @@ import { DistrictFormModule } from './features/master-data/pages/district/distri
 import { DashboardMarkModule } from './pages/dashboard-mark/dashboard-mark.component';
 import { PurchaseReportModule } from './features/reports/pages/purchase-report/purchase-report.component';
 import { ItemwisePurchaseReportModule } from './features/reports/pages/itemwise-purchase-report/itemwise-purchase-report.component';
-import { TimesheetReportModule } from './pages/HR/timesheet-report/timesheet-report.component';
 import { PayrollReportModule } from './features/reports/pages/payroll-report/payroll-report.component';
 import { PayrollOtReportModule } from './features/reports/pages/payroll-ot-report/payroll-ot-report.component';
 import { LeavelistModule } from './features/reports/pages/leavelist/leavelist.component';
@@ -593,14 +566,7 @@ import { TransferInInventoryFormModule } from './features/inventory/pages/transf
     InterStoreTransferListModule,
     TransferInViewFormModule,
     DesignationModule,
-    EOSModule,
-    PaySettingsModule,
-    LeaveSalaryModule,
-    EmployeeLeaveModule,
     AdvanceTypesModule,
-    EmployeeModule,
-    EmployeeAddFormModule,
-    EmployeeEditFormFormModule,
     ArticleColorModule,
     ArticleBrandModule,
     ArticleTypeModule,
@@ -612,25 +578,17 @@ import { TransferInInventoryFormModule } from './features/inventory/pages/transf
     PayRevisionVerifyModule,
     PayRevisionApproveModule,
     PayRevisionViewModule,
-    TimesheetListModule,
-    TimesheetAddModule,
-    TimesheetEditModule,
-    StaffEOSModule,
-    TimesheetVerifyModule,
-    TimesheetApproveModule,
-    TimesheetViewModule,
     VerifyMiscellaneousPaymentModule,
     ApproveMiscellaneousPaymentModule,
     ViewMiscellaneousPaymentModule,
     MiscPaymentGstListModule,
     MiscPaymentGstAddModule,
     MiscPaymentGstEditModule,
-    PayrollListModule,
-    PayrollAddModule,
-    PayrollVerifyModule,
-    PayrollApproveModule,
     PayrollViewModule,
     AccountsModule,
+    HrModule,
+    SalaryWPSModule,
+    TimesheetReportModule,
     ArticleListModule,
     ArticleAddModule,
 
@@ -672,25 +630,15 @@ import { TransferInInventoryFormModule } from './features/inventory/pages/transf
     EditCustomerReceiptModule,
     ViewCustomerReceiptModule,
     JournalBookModule,
-    PayrollEditModule,
-    EmployeeSalarySettingsModule,
-    EmployeeSalarySettingsEditModule,
-    SalaryHeadListModule,
-    SalaryHeadAddModule,
-    SalaryHeadEditModule,
 
-    EmployeeSalarySettingsAddModule,
     SupplierPaymentListModule,
     PurchaseInvoiceListModule,
     AddPurchaseInvoiceModule,
     EditPurchaseInvoiceModule,
     AddSupplierPaymentModule,
     EditSupplierPaymentModule,
-    ListSalaryPaymentModule,
-    AddSalaryPaymentModule,
     ArticleProductionViewModule,
     BoxProductionViewModule,
-    PaytimeEntryModule,
     PrePaymentAddModule,
     PrePaymentListModule,
     PrePaymentEditModule,
@@ -794,7 +742,6 @@ import { TransferInInventoryFormModule } from './features/inventory/pages/transf
     MiscellaneousPurchaseAddModule,
     MiscellaneousPurchaseEditModule,
     SalesOrderFinancePopupFormModule,
-    SalaryWPSModule,
     ProfitAndLossBranchModule,
     SupplierFinListModule,
     SupplierFinFormModule,
@@ -847,7 +794,6 @@ import { TransferInInventoryFormModule } from './features/inventory/pages/transf
     DashboardMarkModule,
     PurchaseReportModule,
     ItemwisePurchaseReportModule,
-    TimesheetReportModule,
     PayrollReportModule,
     PayrollOtReportModule,
     LeavelistModule,

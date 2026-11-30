@@ -59,7 +59,7 @@ import { ViewCustomerReceiptModule } from '../../../../pages/CUSTOMER-RECEIPTS/v
 import { EditSupplierPaymentModule } from '../../../../pages/SUPPLIER-PAYMENT/edit-supplier-payment/edit-supplier-payment.component';
 import { AccountsModule } from 'src/app/features/accounts/accounts.module';
 import { PrePaymentEditModule } from '../../../../pages/PRE_PAYMENT (1)/PRE_PAYMENT/pre-payment-edit/pre-payment-edit.component';
-import { AddSalaryPaymentModule } from 'src/app/components/HR/Masters/SALARY-PAYMENT/add-salary-payment/add-salary-payment.component';
+import { AddSalaryPaymentModule } from 'src/app/features/hr/pages/salary-payment/add-salary-payment/add-salary-payment.component';
 import { ViewSalaryAdvanceModule } from 'src/app/components/HR/Masters/view-salary-advance/view-salary-advance.component';
 import { EditPurchaseInvoiceModule } from '../../../../pages/PURCHASE INVOICE/edit-purchase-invoice/edit-purchase-invoice.component';
 import { PurchaseReturnDebitFormModule } from '../../../../pages/purchase-return-debit-form/purchase-return-debit-form.component';
