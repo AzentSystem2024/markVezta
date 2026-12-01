@@ -1,0 +1,159 @@
+@use "../../../variables.scss" as *;
+@use "sass:math";
+
+:host {
+  width: 100%;
+  display: block;
+}
+
+.delivery-note-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 4px;
+  box-sizing: border-box;
+}
+
+/* Document Header */
+.delivery-header-card {
+  padding: 2px 0 8px 0;
+}
+
+.header-grid {
+  display: grid;
+  grid-template-columns: 140px 150px 150px 1fr auto;
+  gap: 12px;
+  align-items: center;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field-item {
+  width: 100%;
+
+  ::ng-deep .dx-texteditor {
+    margin-bottom: 0 !important;
+  }
+
+  &.action-item {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+}
+
+/* Add Row Button */
+::ng-deep .add-row-btn {
+  &.dx-button {
+    background: #0073d8 !important;
+    border: none !important;
+    color: #ffffff !important;
+    border-radius: 8px !important;
+    height: 38px !important;
+    padding: 0 16px !important;
+    box-shadow: 0 2px 6px rgba(0, 115, 216, 0.25);
+    font-weight: 600;
+    transition: all 0.2s ease;
+
+    .dx-button-content {
+      padding: 0 !important;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    &:hover {
+      background: #005cad !important;
+      box-shadow: 0 4px 10px rgba(0, 115, 216, 0.35);
+      transform: translateY(-1px);
+    }
+  }
+}
+
+/* Custom Retail Grid Styling */
+::ng-deep .custom-retail-grid {
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border-color, rgba(128, 128, 128, 0.2)) !important;
+
+  .dx-datagrid-headers {
+    background-color: var(--sub-header-bg, rgba(0, 115, 216, 0.08)) !important;
+    border-bottom: 1px solid var(--border-color, rgba(128, 128, 128, 0.2)) !important;
+
+    .dx-header-row > td {
+      font-weight: 600 !important;
+      font-size: 13px !important;
+      color: var(--text-color, inherit) !important;
+      border-right: 1px solid var(--border-color, rgba(128, 128, 128, 0.15)) !important;
+      vertical-align: middle !important;
+      padding: 8px 10px !important;
+    }
+  }
+
+  .dx-datagrid-rowsview .dx-row > td {
+    border-right: 1px solid var(--border-color, rgba(128, 128, 128, 0.12)) !important;
+    border-bottom: 1px solid var(--border-color, rgba(128, 128, 128, 0.12)) !important;
+    vertical-align: middle !important;
+    font-size: 13px;
+    height: 38px !important;
+  }
+
+  .dx-datagrid-summary-item {
+    font-weight: 700 !important;
+    font-size: 13px !important;
+    color: var(--text-color, inherit) !important;
+  }
+
+  .dx-row > td:empty::after {
+    content: "\00a0";
+    display: block;
+  }
+}
+
+/* Form Footer */
+.form-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 10px;
+  padding: 4px 0;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.footer-left {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.footer-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+}
+
+.approve-checkbox {
+  margin: 0;
+}
+
+.footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  .dx-button {
+    height: 36px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+}
+

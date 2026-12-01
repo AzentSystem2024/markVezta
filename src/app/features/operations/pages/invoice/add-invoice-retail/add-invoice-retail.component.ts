@@ -1,0 +1,2094 @@
+import {
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  EventEmitter,
+  Input,
+  NgModule,
+  Output,
+  ViewChild,
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { BrowserModule } from '@angular/platform-browser';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { HttpClient } from '@angular/common/http';
+import { environment } from 'src/environments/environment';
+import {
+  DxSelectBoxModule,
+  DxTextAreaModule,
+  DxDateBoxModule,
+  DxFormModule,
+  DxTextBoxModule,
+  DxCheckBoxModule,
+  DxRadioGroupModule,
+  DxFileUploaderModule,
+  DxDataGridModule,
+  DxButtonModule,
+  DxValidatorModule,
+  DxProgressBarModule,
+  DxPopupModule,
+  DxTagBoxModule,
+  DxLoadIndicatorModule,
+  DxDropDownBoxModule,
+  DxToolbarModule,
+  DxTabPanelModule,
+  DxTabsModule,
+  DxNumberBoxModule,
+  DxDataGridComponent,
+} from 'devextreme-angular';
+import {
+  DxoItemModule,
+  DxoFormItemModule,
+  DxoLookupModule,
+  DxiItemModule,
+  DxiGroupModule,
+  DxoSummaryModule,
+} from 'devextreme-angular/ui/nested';
+import notify from 'devextreme/ui/notify';
+import { FormTextboxModule } from 'src/app/components';
+import { SaleReturnFormComponent } from 'src/app/features/operations/pages/sales-return/sale-return-form/sale-return-form.component';
+import { DataService } from 'src/app/services';
+import { confirm } from 'devextreme/ui/dialog';
+import dxSelectBox from 'devextreme/ui/select_box';
+import CustomStore from 'devextreme/data/custom_store';
+import DataSource from 'devextreme/data/data_source';
+import { tap, of, throwError, catchError, shareReplay, Observable } from 'rxjs';
+
+@Component({
+  selector: 'app-add-invoice-retail',
+  templateUrl: './add-invoice-retail.component.html',
+  styleUrls: ['./add-invoice-retail.component.scss'],
+})
+export class AddInvoiceRetailComponent {
+  // PDF Preview & Email Variables
+  isPreviewPopupVisible: boolean = false;
+  selectedTemplate: string = '';
+  templateList: any[] = [];
+  isLoadingPdf: boolean = false;
+  pdfBlobUrl: string | null = null;
+  pdfPreviewUrl: SafeResourceUrl | null = null;
+  currentPdfBlob: Blob | null = null;
+  isEmailPopupVisible: boolean = false;
+  emailReceivers: string[] = [];
+  emailSubject: string = '';
+  emailBody: string = '';
+  isSendingEmail: boolean = false;
+  availableUsers: any[] = [];
+  @ViewChild('popupGridRef', { static: false }) popupGridRef: any;
+  @ViewChild('itemsGridRef', { static: false })
+  itemsGridRef!: DxDataGridComponent;
+  @Input() isEditing: boolean = false;
+  @Input() EditingResponseData: any;
+  @Input() isReadOnlyMode: boolean = false;
+  @Output() popupClosed = new EventEmitter<void>();
+  @Input() canApprove: boolean = false;
+  @Input() isVerifyMode: boolean = false;
+  @Input() isApproveMode: boolean = false;
+  readonly allowedPageSizes: any = [5, 10, 'all'];
+  displayMode: any = 'full';
+  showPageSizeSelector = true;
+  showHeaderFilter: boolean = true;
+  showFilterRow = true;
+  isFilterOpened = false;
+  filterRowVisible: boolean = false;
+  isFilterRowVisible: boolean = false;
+  auto: string = 'auto';
+  customerList: any;
+  mainGridData: any;
+  salesReturnFormData: any;
+  invoiceFormData: any = {
+    COMPANY_ID: 0,
+    STORE_ID: 0,
+    TRANS_DATE: new Date(),
+    CUSTOMER_ID: 0,
+    PARTY_NAME: '',
+    SALE_ID: 0,
+    SALE_NO: '',
+    IS_CREDIT: true,
+    GROSS_AMOUNT: 0,
+    TAX_AMOUNT: 0,
+    NET_AMOUNT: 0,
+    USER_ID: 0,
+    NARRATION: '',
+    CURRENCY_SYMBOL: '',
+    IS_APPROVED: false,
+    RET_NO: '',
+    VEHICLE_NO: '',
+    ROUND_OFF: false,
+    DISCOUNT_AMOUNT: 0,
+    Details: [
+      {
+        ITEM_ID: 0,
+        QUANTITY: 0,
+        PRICE: 0,
+        AMOUNT: 0,
+        TAX_PERC: 0,
+        TAX_AMOUNT: 0,
+        TOTAL_AMOUNT: 0,
+        DISC_PERC: 0,
+        DISC_AMT: 0,
+        CUSTOMER_ID: 0,
+      },
+    ],
+  };
+  selectedCompanyId: any;
+  userID: any;
+  finID: any;
+  vatTitle: any;
+  retNo: any;
+  sessionData: any;
+  selected_vat_id: any;
+  itemsList: any;
+  itemsDescriptionList: any;
+  itemsMap: Map<any, any> = new Map();
+  itemsDataSource: DataSource | null = null;
+  isItemsLoading = false;
+  itemsObservable$: Observable<any> | null = null;
+  itemDataCache: Map<string, any[]> = new Map();
+  items: any[] = [];
+  isSaving: boolean = false;
+  storeID: any;
+  invalidQtyRowIndex: number | null = null;
+  totalDiscAmount: number = 0;
+  isHQApp: any;
+  filteredStoreList: { ID: any; DESCRIPTION: any }[];
+  storeList: { ID: any; DESCRIPTION: any }[];
+  inclVAT: any;
+  pendingDeliveryPopupVisible = false;
+  pendingDeliveryList: any[] = [];
+  // invoiceMode: 'MANUAL' | 'DELIVERY' = 'MANUAL';
+  selectedDeliveryRows: any[] = [];
+  constructor(
+    private dataService: DataService,
+    private http: HttpClient,
+    private sanitizer: DomSanitizer,
+  ) {}
+  ngOnChanges() {
+    console.log(this.EditingResponseData, 'EditingResponseData');
+    if (this.isEditing && this.EditingResponseData) {
+      this.isEditDataAvailable();
+    }
+  }
+  ngOnInit() {
+    console.log(this.EditingResponseData, 'EditingResponseData');
+    const userDataString = localStorage.getItem('userData');
+    console.log('userData', userDataString);
+    if (!userDataString) return;
+
+    const userData = JSON.parse(userDataString);
+    this.isHQApp = userData.GeneralSettings.IS_HQ_APP;
+    const configStore = userData.Configuration?.[0];
+    this.storeID = userData.Configuration[0].STORE_ID;
+    this.inclVAT = userData.GeneralSettings.INCL_VAT;
+    // this.inclVAT = false;
+    console.log(this.inclVAT, 'USERDATA');
+    const selectedCompany = userData.SELECTED_COMPANY;
+    this.vatTitle = userData.GeneralSettings.VAT_TITLE;
+    // SINGLE SOURCE OF TRUTH
+    this.selectedCompanyId = selectedCompany.COMPANY_ID;
+    this.userID = userData.USER_ID;
+    this.finID = userData.FINANCIAL_YEARS[0].FIN_ID;
+    this.invoiceFormData.COMPANY_ID = selectedCompany.COMPANY_ID;
+    // this.HSNCODE = userData.GeneralSettings.HSN_CODE;
+    // this.GST = userData.GeneralSettings.GST_PERC;
+
+    if (userData.USER_ID) {
+      this.invoiceFormData.USER_ID = userData.USER_ID;
+    }
+
+    const firstFinYear = userData.FINANCIAL_YEARS?.[0];
+    if (firstFinYear?.FIN_ID) {
+      this.invoiceFormData.FIN_ID = firstFinYear.FIN_ID;
+    }
+    this.getStoreData();
+    // this.getStoreData();
+
+    if (!this.isEditing && this.isHQApp && configStore) {
+      this.invoiceFormData.STORE_ID = configStore.STORE_ID;
+    }
+    // if (this.isHQApp && configStore) {
+    //   this.filteredStoreList = [
+    //     {
+    //       ID: configStore.STORE_ID,
+    //       DESCRIPTION: configStore.STORE_NAME,
+    //     },
+    //   ];
+
+    //   if (!this.isEditing) {
+    //     this.invoiceFormData.STORE_ID = configStore.STORE_ID;
+    //   }
+    // } else {
+    //   this.filteredStoreList = this.storeList;
+    // }
+    this.initItemsDataSource();
+    this.getItems()?.subscribe();
+    // this.getItemsDescription();
+    if (!this.isEditing) {
+      this.getDocNo();
+    }
+    this.getCustomerOrUnitLst();
+    this.sessionData_tax();
+    // setTimeout(() => {
+    //   this.isEditDataAvailable();
+    // }, 300);
+    this.mainGridData = [
+      {
+        ITEM_ID: null,
+        TRANSFER_NO: '',
+      },
+    ];
+    // const imagePath = 'assets/markLogo.jpg';
+    // this.convertToBase64(imagePath).then((base64) => {
+    //   this.logoBase64 = base64;
+    // });
+  }
+
+  getDocNo() {
+    console.log('getDocNo called');
+    const payload = {
+      TRANS_TYPE: 25,
+      COMPANY_ID: this.selectedCompanyId,
+    };
+    this.dataService.getDocNo(payload).subscribe((response: any) => {
+      this.retNo = response.DOC_NO;
+      this.invoiceFormData.DOC_NO = response.DOC_NO;
+    });
+  }
+
+  getStoreData() {
+    console.log('getStoreData called');
+    const payload = {
+      NAME: 'STORE',
+      COMPANY_ID: this.selectedCompanyId,
+    };
+
+    this.dataService.getDropdownData(payload).subscribe((res: any) => {
+      this.storeList = res;
+
+      if (!this.isEditing && this.isHQApp) {
+        // ADD MODE + HQ APP
+        this.filteredStoreList = res.filter(
+          (x: any) => Number(x.ID) === Number(this.storeID),
+        );
+
+        this.invoiceFormData.STORE_ID = Number(this.storeID);
+        this.getItems();
+      } else {
+        // EDIT / VERIFY / APPROVE / VIEW
+        this.filteredStoreList = res;
+
+        if (this.EditingResponseData) {
+          this.invoiceFormData.STORE_ID = Number(
+            this.EditingResponseData.STORE_ID,
+          );
+          this.getItems();
+        }
+      }
+
+      console.log('isEditing', this.isEditing);
+      console.log('isHQApp', this.isHQApp);
+      console.log('filteredStoreList', this.filteredStoreList);
+    });
+  }
+
+  initItemsDataSource() {
+    const customStore = new CustomStore({
+      key: 'ITEM_ID',
+      byKey: (key: any) => {
+        const item = this.itemsMap.get(key);
+        return Promise.resolve(item || { ITEM_ID: key });
+      },
+      load: (loadOptions: any) => {
+        const getPaginatedData = () => {
+          let result = this.items || [];
+          if (loadOptions.searchValue) {
+            const query = String(loadOptions.searchValue).toLowerCase();
+            result = result.filter(
+              (item: any) =>
+                (item.ITEM_CODE &&
+                  String(item.ITEM_CODE).toLowerCase().includes(query)) ||
+                (item.DESCRIPTION &&
+                  String(item.DESCRIPTION).toLowerCase().includes(query)),
+            );
+          }
+          const skip = loadOptions.skip || 0;
+          const take = loadOptions.take || 50;
+          return {
+            data: result.slice(skip, skip + take),
+            totalCount: result.length,
+          };
+        };
+
+        if (this.items && this.items.length > 0 && !this.isItemsLoading) {
+          return Promise.resolve(getPaginatedData());
+        }
+
+        if (this.isItemsLoading && this.itemsObservable$) {
+          return new Promise((resolve) => {
+            this.itemsObservable$!.subscribe({
+              next: () => resolve(getPaginatedData()),
+              error: () => resolve({ data: [], totalCount: 0 }),
+            });
+          });
+        }
+
+        const currentStoreId = this.invoiceFormData.STORE_ID || this.storeID;
+        if (currentStoreId) {
+          const obs$ = this.getItems();
+          if (obs$) {
+            return new Promise((resolve) => {
+              obs$.subscribe({
+                next: () => resolve(getPaginatedData()),
+                error: () => resolve({ data: [], totalCount: 0 }),
+              });
+            });
+          }
+        }
+
+        return Promise.resolve({ data: [], totalCount: 0 });
+      },
+    });
+
+    this.itemsDataSource = new DataSource({
+      store: customStore,
+      paginate: true,
+      pageSize: 50,
+    });
+  }
+
+  getItems(): Observable<any> | null {
+    const STORE_ID = this.invoiceFormData.STORE_ID || this.storeID;
+    if (!STORE_ID) {
+      return null;
+    }
+    this.storeID = STORE_ID;
+
+    const cacheKey = `${STORE_ID}`;
+
+    if (this.itemDataCache.has(cacheKey)) {
+      this.populateItemData(this.itemDataCache.get(cacheKey)!);
+      return of(this.items);
+    }
+
+    const payload = {
+      STORE_ID,
+    };
+
+    this.isItemsLoading = true;
+    this.itemsObservable$ = this.dataService.getItemsForStore(payload).pipe(
+      tap((response: any) => {
+        this.isItemsLoading = false;
+        if (response.Flag === -1) {
+          notify(response.Message, 'error', 3000);
+          return;
+        }
+        const rawItems = response.Data || [];
+        this.populateItemData(rawItems, cacheKey);
+      }),
+      catchError((err) => {
+        this.isItemsLoading = false;
+        return throwError(() => err);
+      }),
+      shareReplay(1),
+    );
+
+    return this.itemsObservable$;
+  }
+
+  private populateItemData(data: any[], cacheKey?: string) {
+    this.items = data || [];
+    this.itemsList = this.items;
+    this.itemsDescriptionList = this.items;
+    for (let i = 0; i < this.items.length; i++) {
+      const item = this.items[i];
+      if (item && item.ITEM_ID != null) {
+        this.itemsMap.set(item.ITEM_ID, item);
+      }
+    }
+    if (cacheKey) {
+      this.itemDataCache.set(cacheKey, this.items);
+    }
+  }
+
+  onStoreChanged(e: any) {
+    this.invoiceFormData.STORE_ID = e.value;
+    this.storeID = e.value;
+    this.items = [];
+    this.itemsMap.clear();
+    this.getItems()?.subscribe();
+  }
+
+  calculateItemCode = (rowData: any) => {
+    if (!rowData) return '';
+    const itemId =
+      rowData.ITEM_ID != null ? rowData.ITEM_ID : rowData.ITEM_CODE;
+    const item = this.itemsMap.get(itemId);
+    if (item && item.ITEM_CODE) {
+      return item.ITEM_CODE;
+    }
+    if (
+      rowData.ITEM_CODE &&
+      typeof rowData.ITEM_CODE === 'string' &&
+      isNaN(Number(rowData.ITEM_CODE))
+    ) {
+      return rowData.ITEM_CODE;
+    }
+    return rowData.ITEM_CODE || '';
+  };
+
+  calculateDescription = (rowData: any) => {
+    if (!rowData) return '';
+    const itemId =
+      rowData.ITEM_ID != null ? rowData.ITEM_ID : rowData.DESCRIPTION;
+    const item = this.itemsMap.get(itemId);
+    if (item && item.DESCRIPTION) {
+      return item.DESCRIPTION;
+    }
+    if (
+      rowData.DESCRIPTION &&
+      typeof rowData.DESCRIPTION === 'string' &&
+      isNaN(Number(rowData.DESCRIPTION))
+    ) {
+      return rowData.DESCRIPTION;
+    }
+    return rowData.DESCRIPTION || rowData.ITEM_NAME || '';
+  };
+
+  // getItems() {
+  //   const payload = {
+  //     name: 'ITEMS',
+  //   };
+  //   this.dataService.getDropdownData(payload).subscribe((response: any) => {
+  //     // this.itemsList = response;
+  //     this.itemsList = {
+  //       store: {
+  //         type: 'array',
+  //         data: response,
+  //         key: 'ID',
+  //       },
+  //       paginate: true,
+  //       pageSize: 50,
+  //     };
+  //   });
+  // }
+  getItemsDescription() {
+    const payload = {
+      name: 'ITEMSDESC',
+    };
+    this.dataService.getDropdownData(payload).subscribe((response: any) => {
+      this.itemsDescriptionList = {
+        store: {
+          type: 'array',
+          data: response,
+          key: 'ID',
+        },
+        paginate: true,
+        pageSize: 50,
+      };
+    });
+  }
+
+  getItemsData(itemId: any, rowData: any) {
+    const payload = {
+      ITEM_ID: itemId,
+      CUSTOMER_ID: this.invoiceFormData.CUSTOMER_ID,
+      STORE_ID: this.invoiceFormData.STORE_ID,
+    };
+
+    this.dataService.getItemsDetails(payload).subscribe((response: any) => {
+      if (response.Flag === -1) {
+        notify({
+          message: response.Message,
+          type: 'warning',
+          displayTime: 3000,
+          position: {
+            my: 'center top',
+            at: 'center top',
+            of: window,
+          },
+        });
+
+        return;
+      }
+      const data = response?.Data?.[0];
+      if (!data) return;
+
+      const grid = this.itemsGridRef.instance;
+
+      const visibleRows = grid.getVisibleRows();
+      const rowIndex = visibleRows.findIndex((r: any) => r.data === rowData);
+
+      if (rowIndex === -1) return;
+
+      //  UPDATE VALUES
+      grid.cellValue(rowIndex, 'ITEM_ID', data.ITEM_ID);
+      grid.cellValue(rowIndex, 'ITEM_CODE', data.ITEM_ID);
+      grid.cellValue(rowIndex, 'DESCRIPTION', data.ITEM_ID);
+
+      grid.cellValue(rowIndex, 'HSN_CODE', data.HSN_CODE);
+      grid.cellValue(rowIndex, 'UOM', data.UOM);
+      grid.cellValue(rowIndex, 'PRICE', data.PRICE);
+      grid.cellValue(rowIndex, 'QTY_STOCK', data.QTY_STOCK);
+      grid.cellValue(rowIndex, 'TAX_PERC', data.TAX_PERC);
+
+      //  FORCE UI UPDATE
+      setTimeout(() => {
+        grid.repaintRows([rowIndex]);
+
+        // NOW MOVE TO QUANTITY (AFTER DATA IS READY)
+        setTimeout(() => {
+          grid.editCell(rowIndex, 'QUANTITY');
+
+          //  focus input
+          setTimeout(() => {
+            const cell = grid.getCellElement(rowIndex, 'QUANTITY');
+            const input = cell?.querySelector('input');
+
+            if (input) {
+              input.focus();
+              input.select();
+            }
+          }, 50);
+        }, 50);
+      }, 50);
+    });
+  }
+
+  onRowRemoved(e: any) {
+    const removedData = e.data;
+
+    this.invoiceFormData.Details = (this.invoiceFormData.Details || []).filter(
+      (item: any) => item !== removedData,
+    );
+  }
+
+  calculateAmount = (rowData: any) => {
+    const qty = rowData?.QUANTITY || 0;
+    const cost = rowData?.PRICE || 0;
+
+    return qty * cost;
+  };
+
+  calculateDiscAmt = (rowData: any) => {
+    const qty = Number(rowData?.QUANTITY) || 0;
+    const price = Number(rowData?.PRICE) || 0;
+
+    const amount = qty * price; //  recompute instead of using rowData.AMOUNT
+    const discPerc = Number(rowData?.DISC_PERC) || 0;
+
+    return (amount * discPerc) / 100;
+  };
+
+  calculateTax = (rowData: any) => {
+    const amount = (rowData?.QUANTITY || 0) * (rowData?.PRICE || 0);
+
+    const discPerc = Number(rowData?.DISC_PERC) || 0;
+    const discount = (amount * discPerc) / 100;
+
+    const totalAfterDiscount = amount - discount;
+
+    const vat = Number(rowData?.TAX_PERC) || 0;
+
+    // VAT already included in price
+    if (this.inclVAT) {
+      const amountWithoutVAT = totalAfterDiscount / (1 + vat / 100);
+
+      return totalAfterDiscount - amountWithoutVAT;
+    }
+
+    // Existing logic
+    return (totalAfterDiscount * vat) / 100;
+  };
+
+  // calculateTax = (rowData: any) => {
+  //   // View mode → bind backend response
+  //   // if (this.isReadOnlyMode) {
+  //   //   return rowData?.TAX_AMOUNT ?? 0;
+  //   // }
+
+  //   // Add/Edit → calculate in frontend
+  //   const amount = (rowData?.QUANTITY || 0) * (rowData?.PRICE || 0);
+
+  //   const discPerc = Number(rowData?.DISC_PERC) || 0;
+
+  //   const discount = (amount * discPerc) / 100;
+
+  //   const taxableAmount = amount - discount;
+
+  //   const vat = Number(rowData?.TAX_PERC) || 0;
+
+  //   return (taxableAmount * vat) / 100;
+  // };
+
+  calculateTotal = (rowData: any) => {
+    const amount = this.calculateAmount(rowData);
+
+    const discPerc = Number(rowData?.DISC_PERC) || 0;
+    const discount = (amount * discPerc) / 100;
+
+    const totalAfterDiscount = amount - discount;
+
+    // If price already includes VAT → don't add VAT again
+    if (this.inclVAT) {
+      return totalAfterDiscount;
+    }
+
+    // Existing logic for Excl. VAT
+    const tax = (totalAfterDiscount * (Number(rowData?.TAX_PERC) || 0)) / 100;
+
+    return totalAfterDiscount + tax;
+  };
+
+  get totalQty(): number {
+    return (this.invoiceFormData.Details || []).reduce(
+      (sum: number, row: any) => sum + (Number(row.QUANTITY) || 0),
+      0,
+    );
+  }
+
+  get totalExclVAT(): number {
+    const total = (this.invoiceFormData.Details || []).reduce(
+      (sum: number, row: any) => {
+        const amount = (Number(row?.PRICE) || 0) * (Number(row?.QUANTITY) || 0);
+
+        const disc = (amount * (Number(row?.DISC_PERC) || 0)) / 100;
+
+        const totalAfterDiscount = amount - disc;
+
+        const vat = Number(row?.TAX_PERC) || 0;
+
+        const taxableAmount =
+          vat > 0 ? totalAfterDiscount / (1 + vat / 100) : totalAfterDiscount;
+
+        return sum + taxableAmount;
+      },
+      0,
+    );
+
+    return Number(total.toFixed(2));
+  }
+
+  get totalVAT(): number {
+    const total = (this.invoiceFormData.Details || []).reduce(
+      (sum: number, row: any) => sum + this.calculateTax(row),
+      0,
+    );
+
+    return Number(total.toFixed(2));
+  }
+
+  get totalInclVAT(): number {
+    const total = (this.invoiceFormData.Details || []).reduce(
+      (sum: number, row: any) => sum + this.calculateTotal(row),
+      0,
+    );
+
+    return Number(total.toFixed(2));
+  }
+
+  validateQuantity = (e: any) => {
+    if (e.data?.SOURCE === 'DELIVERY') {
+      return true;
+    }
+
+    const enteredQty = Number(e.value) || 0;
+    const stockQty = Number(e.data?.QTY_STOCK) || 0;
+
+    return enteredQty <= stockQty;
+  };
+  // validateQuantity = (e: any) => {
+  //   if (this.invoiceMode === 'DELIVERY') {
+  //     return true;
+  //   }
+  //   const enteredQty = Number(e.value) || 0;
+  //   const stockQty = Number(e.data?.QTY_STOCK) || 0;
+
+  //   return enteredQty <= stockQty;
+  // };
+  getCustomerOrUnitLst() {
+    console.log('getCustomer called');
+    const payload = {
+      COMPANY_ID: this.selectedCompanyId,
+    };
+    this.dataService
+      .getOutsideCustomerWithState(payload)
+      .subscribe((response: any) => {
+        const list = Array.isArray(response) ? response : [];
+        if (this.EditingResponseData) {
+          const data = this.EditingResponseData;
+          const custId =
+            data.CUSTOMER_ID != null && data.CUSTOMER_ID !== 0
+              ? data.CUSTOMER_ID
+              : data.CUST_ID != null && data.CUST_ID !== 0
+                ? data.CUST_ID
+                : data.PARTY_NAME && !isNaN(Number(data.PARTY_NAME))
+                  ? Number(data.PARTY_NAME)
+                  : 0;
+
+          const custName =
+            data.CUSTOMER_NAME ||
+            data.CUST_NAME ||
+            data.PARTY_NAME ||
+            data.PARTY_DESC ||
+            '';
+
+          if (custId) {
+            const exists = list.some((c: any) => c.ID == custId);
+            if (!exists) {
+              list.push({
+                ID: custId,
+                DESCRIPTION: custName || String(custId),
+              });
+            }
+          }
+        }
+        this.customerList = list;
+      });
+  }
+
+  sessionData_tax() {
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.selected_vat_id = this.sessionData.VAT_ID;
+  }
+
+  isEditDataAvailable() {
+    if (!this.isEditing || !this.EditingResponseData) return;
+
+    const data = this.EditingResponseData;
+    const Details = data.Details || [];
+
+    console.log(Details, 'DETAILS');
+
+    const customerId =
+      data.CUSTOMER_ID != null && data.CUSTOMER_ID !== 0
+        ? data.CUSTOMER_ID
+        : data.CUST_ID != null && data.CUST_ID !== 0
+          ? data.CUST_ID
+          : data.PARTY_NAME && !isNaN(Number(data.PARTY_NAME))
+            ? Number(data.PARTY_NAME)
+            : 0;
+
+    const customerName =
+      data.CUSTOMER_NAME ||
+      data.CUST_NAME ||
+      data.PARTY_NAME ||
+      data.PARTY_DESC ||
+      '';
+
+    // Header
+    this.invoiceFormData = {
+      ...this.invoiceFormData,
+      ...data,
+      TRANS_DATE: this.convertToDate(data.TRANS_DATE),
+      CUSTOMER_ID: customerId,
+      REF_NO: data.REF_NO,
+      DOC_NO: data.SALE_NO || data.DOC_NO,
+      SALESMAN: data.SALESMAN || data.SALESMAN_NAME || '',
+    };
+
+    // Customer
+    if (customerId) {
+      if (!this.customerList) {
+        this.customerList = [];
+      }
+
+      const exists = this.customerList.some((c: any) => c.ID == customerId);
+
+      if (!exists) {
+        this.customerList.push({
+          ID: customerId,
+          DESCRIPTION: customerName || String(customerId),
+        });
+      }
+    }
+
+    // Lookup data
+    this.itemsMap.clear();
+
+    Details.forEach((item: any) => {
+      if (item.ITEM_ID != null) {
+        this.itemsMap.set(item.ITEM_ID, {
+          ITEM_ID: item.ITEM_ID,
+          ITEM_CODE:
+            item.ITEM_CODE ||
+            (typeof item.ITEM_ID === 'string'
+              ? item.ITEM_ID
+              : String(item.ITEM_ID)),
+          DESCRIPTION:
+            item.DESCRIPTION || item.ITEM_NAME || String(item.ITEM_ID),
+          UOM: item.UOM,
+          PRICE: item.PRICE,
+          TAX_PERC: item.TAX_PERC || item.VAT_PERC || 0,
+          QTY_STOCK: item.QTY_STOCK || 0,
+        });
+      }
+    });
+
+    // Grid
+    this.invoiceFormData.Details = Details.map((item: any) => ({
+      ...item,
+
+      // Delivery info
+      DN_DETAIL_ID: item.DN_DETAIL_ID,
+      DN_NO: item.DN_NO,
+
+      // IMPORTANT
+      SOURCE: item.DN_DETAIL_ID || item.DN_NO ? 'DELIVERY' : 'MANUAL',
+
+      ITEM_ID: item.ITEM_ID,
+
+      ITEM_CODE: item.ITEM_ID,
+      DESCRIPTION: item.ITEM_ID,
+
+      HSN_CODE: item.HSN_CODE,
+      UOM: item.UOM,
+
+      PRICE: item.PRICE,
+      QUANTITY: item.QUANTITY,
+
+      AMOUNT: item.AMOUNT,
+      TAX_PERC: item.TAX_PERC,
+      DISC_PERC: item.DISC_PERC,
+      DISC_AMT: item.DISC_AMT,
+      TAX_AMOUNT: item.TAX_AMOUNT,
+      TOTAL_AMOUNT: item.TOTAL_AMOUNT,
+
+      CUSTOMER_ID: customerId,
+
+      // Stock Qty only for manual rows
+      QTY_STOCK:
+        item.DN_DETAIL_ID || item.DN_NO
+          ? 0
+          : item.QTY_STOCK || item.QUANTITY || 0,
+    }));
+
+    setTimeout(() => {
+      this.itemsGridRef?.instance?.option(
+        'dataSource',
+        this.invoiceFormData.Details,
+      );
+
+      this.itemsGridRef?.instance?.refresh();
+    }, 50);
+  }
+
+  // isEditDataAvailable() {
+  //   if (!this.isEditing || !this.EditingResponseData) return;
+
+  //   const data = this.EditingResponseData;
+  //   const Details = data.Details || [];
+
+  //   // Determine invoice mode
+  //   this.invoiceMode = Details.some((x: any) => x.DN_DETAIL_ID || x.DN_NO)
+  //     ? 'DELIVERY'
+  //     : 'MANUAL';
+
+  //   console.log(Details, 'DETAILS');
+
+  //   const customerId =
+  //     data.CUSTOMER_ID != null && data.CUSTOMER_ID !== 0
+  //       ? data.CUSTOMER_ID
+  //       : data.CUST_ID != null && data.CUST_ID !== 0
+  //         ? data.CUST_ID
+  //         : data.PARTY_NAME && !isNaN(Number(data.PARTY_NAME))
+  //           ? Number(data.PARTY_NAME)
+  //           : 0;
+
+  //   const customerName =
+  //     data.CUSTOMER_NAME ||
+  //     data.CUST_NAME ||
+  //     data.PARTY_NAME ||
+  //     data.PARTY_DESC ||
+  //     '';
+
+  //   // Patch Header
+  //   this.invoiceFormData = {
+  //     ...this.invoiceFormData,
+  //     ...data,
+  //     TRANS_DATE: this.convertToDate(data.TRANS_DATE),
+  //     CUSTOMER_ID: customerId,
+  //     REF_NO: data.REF_NO,
+  //     DOC_NO: data.SALE_NO || data.DOC_NO,
+  //     SALESMAN: data.SALESMAN || data.SALESMAN_NAME || '',
+  //   };
+
+  //   // Ensure customer exists in dropdown
+  //   if (customerId) {
+  //     if (!this.customerList) {
+  //       this.customerList = [];
+  //     }
+
+  //     const exists = this.customerList.some((c: any) => c.ID == customerId);
+
+  //     if (!exists) {
+  //       this.customerList = [
+  //         ...this.customerList,
+  //         {
+  //           ID: customerId,
+  //           DESCRIPTION: customerName || String(customerId),
+  //         },
+  //       ];
+  //     }
+  //   }
+
+  //   // Populate items map for lookup
+  //   this.itemsMap.clear();
+
+  //   Details.forEach((item: any) => {
+  //     if (item && item.ITEM_ID != null) {
+  //       this.itemsMap.set(item.ITEM_ID, {
+  //         ITEM_ID: item.ITEM_ID,
+  //         ITEM_CODE:
+  //           item.ITEM_CODE ||
+  //           (typeof item.ITEM_ID === 'string'
+  //             ? item.ITEM_ID
+  //             : String(item.ITEM_ID)),
+  //         DESCRIPTION:
+  //           item.DESCRIPTION || item.ITEM_NAME || String(item.ITEM_ID),
+  //         UOM: item.UOM,
+  //         PRICE: item.PRICE,
+  //         QTY_STOCK:
+  //           this.invoiceMode === 'MANUAL'
+  //             ? item.QTY_STOCK || item.QUANTITY || 0
+  //             : 0,
+  //         TAX_PERC: item.TAX_PERC || item.VAT_PERC || 0,
+  //       });
+  //     }
+  //   });
+
+  //   // Patch Grid
+  //   this.invoiceFormData.Details = Details.map((item: any) => ({
+  //     ...item,
+
+  //     DN_DETAIL_ID: item.DN_DETAIL_ID,
+  //     DN_NO: item.DN_NO,
+
+  //     ITEM_ID: item.ITEM_ID,
+
+  //     // Lookup columns
+  //     ITEM_CODE: item.ITEM_ID,
+  //     DESCRIPTION: item.ITEM_ID,
+
+  //     HSN_CODE: item.HSN_CODE,
+  //     UOM: item.UOM,
+
+  //     PRICE: item.PRICE,
+  //     QUANTITY: item.QUANTITY,
+
+  //     AMOUNT: item.AMOUNT,
+  //     TAX_PERC: item.TAX_PERC,
+  //     DISC_PERC: item.DISC_PERC,
+  //     DISC_AMT: item.DISC_AMT,
+  //     TAX_AMOUNT: item.TAX_AMOUNT,
+  //     TOTAL_AMOUNT: item.TOTAL_AMOUNT,
+
+  //     CUSTOMER_ID: customerId,
+
+  //     // Hide stock quantity for Delivery invoices
+  //     QTY_STOCK:
+  //       this.invoiceMode === 'MANUAL'
+  //         ? item.QTY_STOCK || item.QUANTITY || 0
+  //         : 0,
+  //   }));
+
+  //   // Refresh Grid
+  //   setTimeout(() => {
+  //     this.itemsGridRef?.instance?.option(
+  //       'dataSource',
+  //       this.invoiceFormData.Details,
+  //     );
+
+  //     this.itemsGridRef?.instance?.refresh();
+  //   }, 50);
+  // }
+
+  // isEditDataAvailable() {
+  //   if (!this.isEditing || !this.EditingResponseData) return;
+
+  //   const data = this.EditingResponseData; // full object
+  //   const Details = data.Details || [];
+
+  //   console.log(Details, 'DETAILSSSSSSSSSSSSSSSSS');
+
+  //   const customerId =
+  //     data.CUSTOMER_ID != null && data.CUSTOMER_ID !== 0
+  //       ? data.CUSTOMER_ID
+  //       : data.CUST_ID != null && data.CUST_ID !== 0
+  //         ? data.CUST_ID
+  //         : data.PARTY_NAME && !isNaN(Number(data.PARTY_NAME))
+  //           ? Number(data.PARTY_NAME)
+  //           : 0;
+
+  //   const customerName =
+  //     data.CUSTOMER_NAME ||
+  //     data.CUST_NAME ||
+  //     data.PARTY_NAME ||
+  //     data.PARTY_DESC ||
+  //     '';
+
+  //   // PATCH HEADER
+  //   this.invoiceFormData = {
+  //     ...this.invoiceFormData,
+  //     ...data,
+  //     TRANS_DATE: this.convertToDate(data.TRANS_DATE),
+  //     CUSTOMER_ID: customerId,
+  //     REF_NO: data.REF_NO,
+  //     DOC_NO: data.SALE_NO || data.DOC_NO,
+  //   };
+
+  //   // Ensure customerList includes customerId so dx-select-box binds immediately
+  //   if (customerId) {
+  //     if (!this.customerList) {
+  //       this.customerList = [];
+  //     }
+  //     const exists = this.customerList.some((c: any) => c.ID == customerId);
+  //     if (!exists) {
+  //       this.customerList = [
+  //         ...this.customerList,
+  //         { ID: customerId, DESCRIPTION: customerName || String(customerId) },
+  //       ];
+  //     }
+  //   }
+
+  //   // Pre-fill itemsMap from details so item code and description load INSTANTLY without waiting for API
+  //   Details.forEach((item: any) => {
+  //     if (item && item.ITEM_ID != null) {
+  //       const itemCode =
+  //         item.ITEM_CODE ||
+  //         (typeof item.ITEM_ID === 'string' ? item.ITEM_ID : '');
+  //       const itemDesc = item.DESCRIPTION || item.ITEM_NAME || '';
+  //       this.itemsMap.set(item.ITEM_ID, {
+  //         ITEM_ID: item.ITEM_ID,
+  //         ITEM_CODE: itemCode || String(item.ITEM_ID),
+  //         DESCRIPTION: itemDesc || String(item.ITEM_ID),
+  //         UOM: item.UOM,
+  //         PRICE: item.PRICE,
+  //         QTY_STOCK: item.QTY_STOCK || item.QUANTITY || 0,
+  //         TAX_PERC: item.TAX_PERC || item.VAT_PERC || 0,
+  //       });
+  //     }
+  //   });
+
+  //   // PATCH GRID
+  //   this.invoiceFormData.Details = Details.map((item: any) => ({
+  //     ...item,
+  //     ITEM_ID: item.ITEM_ID,
+  //     ITEM_CODE: item.ITEM_ID, // lookup valueExpr uses ITEM_ID
+  //     DESCRIPTION: item.ITEM_ID, // lookup valueExpr uses ITEM_ID
+  //     HSN_CODE: item.HSN_CODE,
+  //     UOM: item.UOM,
+  //     PRICE: item.PRICE,
+  //     QUANTITY: item.QUANTITY,
+  //     AMOUNT: item.AMOUNT,
+  //     TAX_PERC: item.TAX_PERC,
+  //     DISC_PERC: item.DISC_PERC,
+  //     DISC_AMT: item.DISC_AMT,
+  //     TAX_AMOUNT: item.TAX_AMOUNT,
+  //     TOTAL_AMOUNT: item.TOTAL_AMOUNT,
+  //     CUSTOMER_ID: customerId,
+  //     QTY_STOCK: item.QTY_STOCK || item.QUANTITY || 0,
+  //   }));
+
+  //   // refresh grid
+  //   setTimeout(() => {
+  //     this.itemsGridRef?.instance?.option(
+  //       'dataSource',
+  //       this.invoiceFormData.Details,
+  //     );
+  //     this.itemsGridRef?.instance?.refresh();
+  //   }, 50);
+  // }
+  convertToDate(dateStr: string): Date {
+    if (!dateStr) return new Date();
+
+    const [day, month, year] = dateStr.split('-');
+    return new Date(+year, +month - 1, +day);
+  }
+
+  getDeliveryNo = (row: any) => {
+    return row.SOURCE === 'DELIVERY' ? row.DN_NO : '';
+  };
+  onEditorPreparing(e: any) {
+    if (
+      e.parentType === 'dataRow' &&
+      (e.dataField === 'ITEM_CODE' || e.dataField === 'DESCRIPTION') &&
+      e.row?.data?.SOURCE === 'DELIVERY'
+    ) {
+      e.editorOptions.readOnly = true;
+    }
+    if (
+      e.dataField === 'ITEM_CODE' ||
+      e.dataField === 'DESCRIPTION' ||
+      e.dataField === 'QUANTITY' ||
+      e.dataField === 'PRICE' ||
+      e.dataField === 'DISC_PERC'
+    ) {
+      e.editorOptions = e.editorOptions || {};
+
+      e.editorOptions.elementAttr = {
+        style: `
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        align-items: center;
+      `,
+      };
+
+      e.editorOptions.inputAttr = {
+        style: `
+        height: 100%;
+        padding: 0 4px;
+        box-sizing: border-box;
+      `,
+      };
+
+      if (e.editorName === 'dxNumberBox') {
+        e.editorOptions.showSpinButtons = false;
+      }
+
+      e.editorOptions.onKeyDown = (event: any) => {
+        if (event.event.key === 'Enter') {
+          const grid = this.itemsGridRef?.instance;
+          const visibleRows = grid.getVisibleRows();
+
+          const rowIndex = visibleRows.findIndex(
+            (r) => r?.data === e.row?.data,
+          );
+
+          setTimeout(() => {
+            // existing logic untouched
+          }, 50);
+        }
+      };
+    }
+
+    if (
+      e.dataField === 'ITEM_CODE' ||
+      e.dataField === 'DESCRIPTION' ||
+      e.dataField === 'QUANTITY' ||
+      e.dataField === 'DISC_PERC'
+    ) {
+      e.editorOptions = e.editorOptions || {};
+
+      const grid = this.itemsGridRef?.instance;
+
+      // ============================
+      // DROPDOWN
+      // ============================
+      if (e.dataField === 'ITEM_CODE' || e.dataField === 'DESCRIPTION') {
+        e.editorName = 'dxSelectBox';
+
+        e.editorOptions = {
+          ...e.editorOptions,
+          dataSource: this.itemsDataSource,
+          valueExpr: 'ITEM_ID',
+          displayExpr:
+            e.dataField === 'ITEM_CODE' ? 'ITEM_CODE' : 'DESCRIPTION',
+          searchEnabled: true,
+          searchMode: 'contains',
+          minSearchLength: 0,
+          showDataBeforeSearch: true,
+          paginate: true,
+          pageSize: 50,
+
+          onOpened: () => {
+            const activeStoreId = this.invoiceFormData.STORE_ID || this.storeID;
+            if (!activeStoreId) {
+              notify('Please select a Store first', 'warning', 3000);
+              setTimeout(() => {
+                grid?.closeEditCell();
+              }, 0);
+            } else if (this.itemsDataSource) {
+              this.itemsDataSource.load();
+            }
+          },
+
+          onFocusIn: () => {
+            const activeStoreId = this.invoiceFormData.STORE_ID || this.storeID;
+            if (!activeStoreId) {
+              notify('Please select a Store first', 'warning', 3000);
+              grid?.closeEditCell();
+            }
+          },
+
+          onValueChanged: (args: any) => {
+            const selectedId = args.value;
+            if (!selectedId) return;
+
+            this.getItemsData(selectedId, e.row.data);
+          },
+        };
+      }
+
+      // ============================
+      // MAIN KEY HANDLING
+      // ============================
+      e.editorOptions.onKeyDown = (event: any) => {
+        if (event.event.key !== 'Enter') return;
+
+        const visibleRows = grid.getVisibleRows();
+        const rowIndex = visibleRows.findIndex(
+          (r: any) => r.data === e.row.data,
+        );
+
+        const editor = event.component;
+
+        // DROPDOWN
+        if (e.editorName === 'dxSelectBox') {
+          event.event.preventDefault();
+
+          if (!editor.option('opened')) {
+            editor.open();
+          } else {
+            const selectedItem = editor.option('selectedItem');
+
+            if (selectedItem) {
+              editor.option('value', selectedItem.ITEM_ID);
+            }
+
+            setTimeout(() => {
+              editor.close();
+
+              if (e.dataField === 'ITEM_CODE') {
+                grid.editCell(rowIndex, 'DESCRIPTION');
+              } else if (e.dataField === 'DESCRIPTION') {
+                grid.editCell(rowIndex, 'QUANTITY');
+              }
+            }, 100);
+          }
+
+          return;
+        }
+
+        // ============================
+        // QUANTITY (UNCHANGED - YOUR WORKING CODE)
+        // ============================
+        if (e.dataField === 'QUANTITY') {
+          const input = event.event.target as HTMLInputElement;
+          const value = Number(input.value);
+
+          e.setValue(value);
+
+          event.event.preventDefault();
+
+          const grid = this.itemsGridRef.instance;
+          const rowIndex = e.row.rowIndex;
+
+          setTimeout(() => {
+            grid.editCell(rowIndex, 'DISC_PERC');
+          }, 0);
+
+          return;
+        }
+
+        // ============================
+        // ✅ DISC_PERC (ONLY NEW ADDITION)
+        // ============================
+        if (e.dataField === 'DISC_PERC') {
+          event.event.preventDefault();
+
+          const grid = this.itemsGridRef.instance;
+          const rowIndex = e.row.rowIndex;
+
+          const input = event.event.target as HTMLInputElement;
+          const value = Number(input.value);
+
+          e.setValue(value);
+
+          grid.saveEditData();
+
+          setTimeout(() => {
+            const visibleRows = grid.getVisibleRows();
+            const isLastRow = rowIndex === visibleRows.length - 1;
+
+            if (isLastRow) {
+              // ✅ call your function
+              this.onAddRow();
+
+              // 🔥 FORCE FOCUS (IMPORTANT)
+              setTimeout(() => {
+                const newRowIndex = this.invoiceFormData.Details.length - 1;
+
+                grid.editCell(newRowIndex, 'ITEM_CODE');
+
+                // optional: focus input
+                setTimeout(() => {
+                  const cell = grid.getCellElement(newRowIndex, 'ITEM_CODE');
+                  const input = cell?.querySelector('input');
+                  input?.focus();
+                  input?.select();
+                }, 50);
+              }, 100); // ⬅️ must be slightly higher
+            } else {
+              grid.editCell(rowIndex + 1, 'ITEM_CODE');
+            }
+          }, 50);
+
+          return;
+        }
+      };
+    }
+  }
+
+  onCellValueChanged(e: any) {
+    if (e.dataField === 'DISC_PERC') {
+      const grid = this.itemsGridRef.instance;
+
+      const visibleRows = grid.getVisibleRows();
+      const rowIndex = e.row.rowIndex;
+      const isLastRow = rowIndex === visibleRows.length - 1;
+
+      if (isLastRow) {
+        setTimeout(() => {
+          grid.addRow(); // ✅ ONLY HERE
+
+          setTimeout(() => {
+            const newRowIndex = grid.getVisibleRows().length - 1;
+            grid.editCell(newRowIndex, 'ITEM_CODE');
+          }, 50);
+        }, 0);
+      }
+    }
+  }
+
+  isRowEmpty = (row: any) => {
+    return (
+      !row.ITEM_CODE &&
+      !row.DESCRIPTION &&
+      (!row.QUANTITY || row.QUANTITY === 0)
+    );
+  };
+
+  onAddRow() {
+    if (this.isReadOnlyMode) return;
+
+    const grid = this.itemsGridRef?.instance;
+    if (!grid) return;
+
+    const rows = this.invoiceFormData.Details || [];
+
+    const hasEmptyRow = rows.some((row: any) => this.isRowEmpty(row));
+
+    if (hasEmptyRow) {
+      notify(
+        'Please complete the current row before adding a new one',
+        'warning',
+        2000,
+      );
+
+      const emptyIndex = rows.findIndex((row: any) => this.isRowEmpty(row));
+
+      setTimeout(() => {
+        grid.editCell(emptyIndex, 'ITEM_CODE');
+      }, 100);
+
+      return;
+    }
+
+    const newRow = {
+      ITEM_ID: null,
+      ITEM_CODE: null,
+      DESCRIPTION: null,
+      HSN_CODE: null,
+      UOM: null,
+      PRICE: 0,
+      QUANTITY: 0,
+      AMOUNT: 0,
+      TAX_PERC: 0,
+      TAX_AMOUNT: 0,
+      TOTAL_AMOUNT: 0,
+      DISC_PERC: 0,
+      DISC_AMT: 0,
+      CUSTOMER_ID: this.invoiceFormData.CUSTOMER_ID,
+      SOURCE: 'MANUAL',
+
+      DN_NO: '',
+      DN_DETAIL_ID: null,
+    };
+
+    this.invoiceFormData.Details = [...rows, newRow];
+
+    // 🔥 IMPORTANT FIX
+    setTimeout(() => {
+      grid.option('dataSource', this.invoiceFormData.Details);
+
+      // 🔥 Wait for rendering properly
+      setTimeout(() => {
+        const rowIndex = this.invoiceFormData.Details.length - 1;
+
+        grid.option('focusedRowIndex', rowIndex); // ✅ ensure row focus
+        grid.editCell(rowIndex, 'ITEM_CODE');
+
+        // 🔥 OPEN DROPDOWN (optional but better UX)
+        setTimeout(() => {
+          const cellElement = grid.getCellElement(rowIndex, 'ITEM_CODE');
+          const selectBoxElement = cellElement?.querySelector('.dx-selectbox');
+
+          if (selectBoxElement) {
+            const selectBox = dxSelectBox.getInstance(
+              selectBoxElement,
+            ) as dxSelectBox;
+            selectBox?.focus();
+            selectBox?.open();
+          }
+        }, 100);
+      }, 150); // ⬅️ THIS is the real fix
+    }, 0);
+  }
+
+  calculateStockQty = (row: any) => {
+    return row.SOURCE === 'DELIVERY' ? '' : row.QTY_STOCK;
+  };
+  moveNextCell(field: string, rowIndex: number, grid: any) {
+    if (field === 'ITEM_CODE') {
+      grid.editCell(rowIndex, 'DESCRIPTION');
+    } else if (field === 'DESCRIPTION') {
+      grid.editCell(rowIndex, 'QUANTITY');
+    } else if (field === 'QUANTITY') {
+      grid.editCell(rowIndex, 'DISC_PERC');
+    } else if (field === 'DISC_PERC') {
+      const visibleRows = grid.getVisibleRows();
+      const isLastRow = rowIndex === visibleRows.length - 1;
+
+      if (isLastRow) {
+        // 🔥 ADD NEW ROW
+        grid.addRow();
+
+        setTimeout(() => {
+          const newRowIndex = grid.getVisibleRows().length - 1;
+          grid.editCell(newRowIndex, 'ITEM_CODE');
+        }, 50);
+      } else {
+        grid.editCell(rowIndex + 1, 'ITEM_CODE');
+      }
+    } else if (field === 'TAX_PERC') {
+      const visibleRows = grid.getVisibleRows();
+      const isLastRow = rowIndex === visibleRows.length - 1;
+
+      if (isLastRow) {
+        //  ADD NEW ROW USING GRID API
+        grid.addRow();
+
+        setTimeout(() => {
+          const newRowIndex = grid.getVisibleRows().length - 1;
+          grid.editCell(newRowIndex, 'ITEM_CODE');
+        }, 50);
+      } else {
+        grid.editCell(rowIndex + 1, 'ITEM_CODE');
+      }
+    }
+  }
+
+  onRowPrepared(e: any) {
+    if (e.rowType === 'data' && e.data?.isInvalid) {
+      e.rowElement.classList.add('invalid-row');
+    }
+  }
+
+  onCustomerChanged(e: any): void {
+    this.invoiceFormData.CUSTOMER_ID = e.value;
+
+    if (!e.value) {
+      this.invoiceFormData.SALESMAN = '';
+      return;
+    }
+
+    this.getInvoiceSalesman(e.value);
+  }
+
+  getInvoiceSalesman(customerId: number): void {
+    const payload = {
+      CUSTOMER_ID: customerId,
+    };
+
+    this.dataService.getInvoiceSalesman(payload).subscribe({
+      next: (res: any) => {
+        if (Array.isArray(res) && res.length > 0) {
+          this.invoiceFormData.SALESMAN = res[0].EMP_NAME;
+          // If you also need the employee ID later:
+          // this.invoiceFormData.SALESMAN_ID = res[0].ID;
+        } else {
+          this.invoiceFormData.SALESMAN = '';
+        }
+      },
+      error: (err) => {
+        console.error(err);
+        this.invoiceFormData.SALESMAN = '';
+      },
+    });
+  }
+  onPendingDeliverySelectionChanged(e: any) {
+    this.selectedDeliveryRows = e.selectedRowsData.filter(
+      (x: any) => !x.IS_TRANSFERRED,
+    );
+  }
+  openDeliveryNotePopup(): void {
+    if (!this.invoiceFormData.CUSTOMER_ID) {
+      notify('Please select a customer first.', 'warning', 3000);
+      return;
+    }
+
+    this.getPendingDeliveries();
+  }
+
+  getPendingDeliveries(): void {
+    const payload = {
+      CUST_ID: this.invoiceFormData.CUSTOMER_ID,
+      COMPANY_ID: this.selectedCompanyId,
+    };
+
+    this.dataService.getPendingDeliveries(payload).subscribe({
+      next: (res: any) => {
+        if (res.flag === 1) {
+          // this.pendingDeliveryList = res.Data || [];
+          const transferredIds = new Set(
+            this.invoiceFormData.Details.filter(
+              (x: any) => x.SOURCE === 'DELIVERY',
+            ).map((x: any) => x.DN_DETAIL_ID),
+          );
+
+          this.pendingDeliveryList = (res.Data || []).map((item: any) => ({
+            ...item,
+            IS_TRANSFERRED: transferredIds.has(item.DN_DETAIL_ID),
+          }));
+
+          this.pendingDeliveryPopupVisible = true;
+
+          setTimeout(() => {
+            this.preSelectTransferredDeliveries();
+          }, 100);
+        } else {
+          notify(res.Message, 'warning', 3000);
+        }
+      },
+      error: (err) => {
+        console.error(err);
+        notify('Unable to load pending deliveries.', 'error', 3000);
+      },
+    });
+  }
+
+  onPendingDeliveryEditorPreparing(e: any) {
+    if (
+      e.parentType === 'dataRow' &&
+      e.command === 'select' &&
+      e.row?.data?.IS_TRANSFERRED
+    ) {
+      e.editorOptions.disabled = true;
+    }
+  }
+
+  preSelectTransferredDeliveries() {
+    if (!this.popupGridRef?.instance) return;
+
+    const selectedKeys = this.invoiceFormData.Details.filter(
+      (x: any) => x.SOURCE === 'DELIVERY',
+    ).map((x: any) => x.DN_DETAIL_ID);
+
+    this.popupGridRef.instance.selectRows(selectedKeys, false);
+  }
+
+  transferPendingDeliveries() {
+    if (this.selectedDeliveryRows.length === 0) {
+      notify('Please select at least one delivery.', 'warning', 3000);
+      return;
+    }
+
+    // this.invoiceMode = 'DELIVERY';
+
+    const deliveryRows = this.selectedDeliveryRows.map((x) => ({
+      ITEM_ID: x.ITEM_ID,
+      ITEM_CODE: x.ITEM_CODE,
+      DESCRIPTION: x.DESCRIPTION,
+
+      QUANTITY: x.TOTAL_PAIR_QTY,
+      PRICE: x.PACK_PRICE,
+      TAX_PERC: x.GST_PERC,
+
+      QTY_STOCK: 0,
+
+      DISC_PERC: 0,
+      DISC_AMT: 0,
+      AMOUNT: 0,
+      TAX_AMOUNT: 0,
+      TOTAL_AMOUNT: 0,
+
+      DN_DETAIL_ID: x.DN_DETAIL_ID,
+      DN_NO: x.DN_NO,
+
+      SOURCE: 'DELIVERY',
+    }));
+
+    // Remove all empty manual rows (initial row or newly added empty row)
+    this.invoiceFormData.Details = this.invoiceFormData.Details.filter(
+      (row: any) => !(row.SOURCE === 'MANUAL' && this.isRowEmpty(row)),
+    );
+
+    // If the initial row doesn't have SOURCE, remove that too
+    this.invoiceFormData.Details = this.invoiceFormData.Details.filter(
+      (row: any) =>
+        !(this.isRowEmpty(row) && (!row.SOURCE || row.SOURCE === 'MANUAL')),
+    );
+
+    // Append selected delivery rows
+    this.invoiceFormData.Details.push(...deliveryRows);
+
+    this.itemsGridRef.instance.option(
+      'dataSource',
+      this.invoiceFormData.Details,
+    );
+    this.itemsGridRef.instance.refresh();
+
+    this.selectedDeliveryRows = [];
+
+    this.popupGridRef?.instance?.clearSelection();
+
+    this.pendingDeliveryPopupVisible = false;
+  }
+
+  saveInvoice() {
+    if (this.isSaving) return;
+
+    if (!this.invoiceFormData.CUSTOMER_ID) {
+      notify({
+        message: 'Please Select Customer',
+        type: 'warning',
+        displayTime: 3000,
+        position: { my: 'center top', at: 'center top', of: window },
+      });
+      return;
+    }
+
+    //  HANDLE APPROVE CASE
+    if (this.invoiceFormData.IS_APPROVED === true || this.isApproveMode) {
+      confirm(
+        'Are you sure you want to approve and commit this invoice?',
+        'Confirmation',
+      ).then((result: boolean) => {
+        if (result) {
+          this.proceedSave();
+        }
+      });
+
+      return;
+    }
+    if (this.isVerifyMode) {
+      confirm(
+        'Are you sure you want to verify this invoice?',
+        'Confirm Verification',
+      ).then((result: boolean) => {
+        if (result) {
+          this.proceedSave();
+        }
+      });
+
+      return;
+    }
+    //  NORMAL SAVE
+    this.proceedSave();
+  }
+
+  proceedSave() {
+    const grid = this.itemsGridRef?.instance;
+
+    if (grid) {
+      grid.closeEditCell();
+      grid.saveEditData();
+    }
+    (this.invoiceFormData.Details || []).forEach((item: any) => {
+      item.isInvalid = false; // reset
+
+      if (item.ITEM_CODE && (!item.QUANTITY || item.QUANTITY <= 0)) {
+        item.isInvalid = true; // ✅ mark row
+      }
+    });
+    //  VALIDATION
+    const invalidIndex = (this.invoiceFormData.Details || []).findIndex(
+      (item: any) => item.ITEM_CODE && (!item.QUANTITY || item.QUANTITY <= 0),
+    );
+    this.itemsGridRef.instance.repaint();
+    if (invalidIndex !== -1) {
+      notify({
+        message: 'Quantity must be greater than 0',
+        type: 'warning',
+        displayTime: 3000,
+        position: { my: 'center top', at: 'center top', of: window },
+      });
+
+      if (grid) {
+        setTimeout(() => {
+          grid.editCell(invalidIndex, 'QUANTITY');
+
+          setTimeout(() => {
+            const cell = grid.getCellElement(invalidIndex, 'QUANTITY');
+            const input = cell?.querySelector('input');
+            input?.focus();
+            input?.select();
+          }, 50);
+        }, 50);
+      }
+
+      return; // STOP SAVE
+    }
+
+    this.isSaving = true;
+
+    // const grid = this.itemsGridRef.instance;
+    console.log('invoiceFormData.Details', this.invoiceFormData.Details);
+    console.log('grid.getVisibleRows()', grid.getVisibleRows());
+    console.log("grid.option('dataSource')", grid.option('dataSource'));
+    const allRows = grid.getVisibleRows().map((r: any) => r.data);
+
+    const validDetails = allRows.filter(
+      (item: any) =>
+        (item.ITEM_ID > 0 || item.DN_DETAIL_ID > 0) && item.QUANTITY > 0,
+    );
+
+    console.log('validDetails', validDetails);
+    console.log('Details before payload', this.invoiceFormData.Details);
+
+    if (validDetails.length === 0) {
+      this.isSaving = false;
+      notify({
+        message: 'Please add at least one valid item',
+        type: 'warning',
+        displayTime: 3000,
+        position: { my: 'center top', at: 'center top', of: window },
+      });
+      return;
+    }
+
+    let gross = 0;
+    let tax = 0;
+    let net = 0;
+    let discamt = 0;
+    const customerId = this.invoiceFormData.CUSTOMER_ID;
+    validDetails.forEach((item: any) => {
+      const amount = this.calculateAmount(item);
+      const taxAmt = this.calculateTax(item);
+      const total = this.calculateTotal(item);
+      const discAmount = this.calculateDiscAmt(item);
+
+      item.AMOUNT = amount;
+      item.TAX_AMOUNT = taxAmt;
+      item.TOTAL_AMOUNT = total;
+      item.DISC_AMT = discAmount;
+      item.CUSTOMER_ID = customerId;
+      gross += amount;
+      tax += taxAmt;
+      net += total;
+      discamt += discAmount;
+    });
+
+    // Assign back
+    this.invoiceFormData.STORE_ID = this.invoiceFormData.STORE_ID;
+    this.invoiceFormData.GROSS_AMOUNT = gross;
+    this.invoiceFormData.TAX_AMOUNT = tax;
+    this.invoiceFormData.NET_AMOUNT = net;
+    this.invoiceFormData.DISCOUNT_AMOUNT = discamt;
+    this.invoiceFormData.Details = validDetails;
+    console.log(
+      'Details after assigning validDetails',
+      this.invoiceFormData.Details,
+    );
+    this.invoiceFormData.PARTY_NAME = String(this.invoiceFormData.CUSTOMER_ID);
+
+    this.invoiceFormData.TRANS_DATE = this.formatDateOnly(
+      this.invoiceFormData.TRANS_DATE,
+    );
+    //  Ensure TRANS_ID in edit
+    if (this.isEditing) {
+      this.invoiceFormData.TRANS_ID = this.EditingResponseData?.TRANS_ID;
+    }
+
+    // Final payload
+    const payload = {
+      ...this.invoiceFormData,
+    };
+    console.log('Final Payload', payload);
+    console.log('SAVE/UPDATE/APPROVE PAYLOAD', payload);
+
+    //API DECISION LOGIC
+    let apiCall;
+    if (this.isApproveMode) {
+      apiCall = this.dataService.approveRetailInvoice(payload);
+    } else if (this.isVerifyMode) {
+      apiCall = this.dataService.verifyRetailInvoice(payload);
+    } else if (this.isEditing) {
+      apiCall = this.dataService.updateRetailInvoice(payload);
+    } else {
+      apiCall = this.dataService.saveRetailInvoice(payload);
+    }
+    //  API CALL
+    apiCall.subscribe({
+      next: () => {
+        this.isSaving = false;
+        this.popupClosed.emit();
+
+        notify({
+          message: this.isApproveMode
+            ? 'Invoice Approved Successfully'
+            : this.isVerifyMode
+              ? 'Invoice Verified Successfully'
+              : this.isEditing
+                ? 'Invoice Updated Successfully'
+                : 'Invoice Saved Successfully',
+          type: 'success',
+          displayTime: 3000,
+          position: { my: 'center top', at: 'center top', of: window },
+        });
+
+        this.resetForm();
+      },
+      error: (err: any) => {
+        this.isSaving = false;
+        console.error(err);
+
+        notify({
+          message: 'Error while saving',
+          type: 'error',
+          displayTime: 3000,
+          position: { my: 'center top', at: 'center top', of: window },
+        });
+      },
+    });
+  }
+  formatDateOnly(date: Date): string {
+    if (!date) return '';
+
+    const d = new Date(date);
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const year = d.getFullYear();
+
+    return `${year}-${month}-${day}`; // format you are using
+  }
+  resetForm() {
+    this.invoiceFormData = {
+      COMPANY_ID: this.selectedCompanyId,
+      STORE_ID: 0,
+      TRANS_DATE: new Date(),
+      CUSTOMER_ID: 0,
+      PARTY_NAME: '',
+      SALE_ID: 0,
+      SALE_NO: '',
+      IS_CREDIT: true,
+      GROSS_AMOUNT: 0,
+      TAX_AMOUNT: 0,
+      NET_AMOUNT: 0,
+      USER_ID: this.userID,
+      NARRATION: '',
+      CURRENCY_SYMBOL: '',
+      IS_APPROVED: false,
+      RET_NO: '',
+      VEHICLE_NO: '',
+      ROUND_OFF: false,
+      Details: [
+        {
+          ITEM_ID: 0,
+          QUANTITY: 0,
+          PRICE: 0,
+          AMOUNT: 0,
+          TAX_PERC: 0,
+          TAX_AMOUNT: 0,
+          TOTAL_AMOUNT: 0,
+        },
+      ],
+    };
+
+    this.getDocNo();
+  }
+
+  openPDF() {
+    if (!this.EditingResponseData?.TRANS_ID) {
+      alert('Please save the invoice first.');
+      return;
+    }
+    this.isPreviewPopupVisible = true;
+    this.fetchTemplates();
+  }
+
+  fetchTemplates() {
+    fetch(environment.apiUrl + 'Reports')
+      .then((res) => res.json())
+      .then((data) => {
+        // Category 12 is for Sales Invoice (or 3 as we set before)
+        this.templateList = data.filter(
+          (t: any) => t.categoryId === 12 || t.categoryId === 3,
+        );
+        if (this.templateList.length > 0) {
+          this.selectedTemplate = this.templateList[0].name;
+        }
+        this.fetchPdf();
+      })
+      .catch((err) => console.error('Error fetching templates:', err));
+  }
+
+  onTemplateSelected(e: any) {
+    this.selectedTemplate = e.value;
+    this.fetchPdf();
+  }
+
+  fetchPdf(): void {
+    const id = this.EditingResponseData?.TRANS_ID;
+    if (!id) return;
+
+    this.isLoadingPdf = true;
+    this.pdfPreviewUrl = null;
+
+    const url = `${environment.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?invoiceId=${id}`;
+
+    this.http.get(url, { responseType: 'blob' }).subscribe({
+      next: (blob) => {
+        const objectUrl = URL.createObjectURL(blob);
+        this.currentPdfBlob = blob;
+        this.pdfBlobUrl = objectUrl;
+        this.pdfPreviewUrl =
+          this.sanitizer.bypassSecurityTrustResourceUrl(objectUrl);
+        this.isLoadingPdf = false;
+      },
+      error: (err) => {
+        console.error('Error fetching PDF:', err);
+        this.isLoadingPdf = false;
+      },
+    });
+  }
+
+  printPdf(): void {
+    if (!this.pdfBlobUrl) return;
+    const iframe = document.createElement('iframe');
+    iframe.style.display = 'none';
+    iframe.src = this.pdfBlobUrl;
+    document.body.appendChild(iframe);
+    iframe.contentWindow?.print();
+  }
+
+  selectedEmails: any = [];
+
+  sendPdf(): void {
+    this.isEmailPopupVisible = true;
+    this.emailReceivers = [];
+    this.selectedEmails = [];
+    this.emailSubject = '';
+    this.emailBody = '';
+
+    this.dataService.selectEmailSettings(19).subscribe((res: any) => {
+      if (res && res.Data) {
+        this.emailSubject = res.Data.EMAIL_SUBJECT || '';
+        this.emailBody = res.Data.EMAIL_CONTENT || '';
+        if (res.Data.RECEIVER_ID) {
+          const emails = res.Data.RECEIVER_ID.split(/[,\s]+/).filter(
+            (e: string) => e.trim().length > 0,
+          );
+          this.emailReceivers = emails;
+        }
+      }
+    });
+  }
+
+  confirmSendEmail(): void {
+    if (this.selectedEmails.length === 0) {
+      alert('Please select at least one recipient.');
+      return;
+    }
+    if (!this.currentPdfBlob) {
+      alert('No PDF generated to attach.');
+      return;
+    }
+
+    this.isSendingEmail = true;
+
+    const toEmail = this.selectedEmails[0];
+    const bccEmails = this.selectedEmails.slice(1).join(',');
+
+    const formData = new FormData();
+    formData.append('To', toEmail);
+    formData.append('Bcc', bccEmails);
+    formData.append('Subject', this.emailSubject);
+    formData.append('Body', this.emailBody);
+
+    const id = this.EditingResponseData?.TRANS_ID;
+    formData.append('DocumentId', id.toString());
+    formData.append('EmailType', '19'); // Placeholder for Sales Invoice
+
+    const fileName = `${this.selectedTemplate || 'SalesInvoice'}.pdf`;
+    formData.append('Attachment', this.currentPdfBlob, fileName);
+
+    this.http
+      .post(`${environment.apiUrl}EmailSettings/send-with-attachment`, formData)
+      .subscribe({
+        next: (res: any) => {
+          notify('Email sent successfully!', 'success', 3000);
+          this.isEmailPopupVisible = false;
+          this.isSendingEmail = false;
+          this.selectedEmails = [];
+        },
+        error: (err) => {
+          console.error(err);
+          notify('Failed to send email', 'error', 3000);
+          this.isSendingEmail = false;
+        },
+      });
+  }
+
+  closePdfPreview(): void {
+    this.isPreviewPopupVisible = false;
+    if (this.pdfBlobUrl) {
+      URL.revokeObjectURL(this.pdfBlobUrl);
+      this.pdfBlobUrl = null;
+      this.currentPdfBlob = null;
+    }
+    this.pdfPreviewUrl = null;
+  }
+
+  cancel() {
+    this.pendingDeliveryPopupVisible = false;
+    this.selectedDeliveryRows = [];
+    this.pendingDeliveryList = [];
+
+    this.isEditing = false;
+    this.isReadOnlyMode = false;
+    this.isVerifyMode = false;
+    this.isApproveMode = false;
+
+    this.popupClosed.emit();
+  }
+}
+@NgModule({
+  imports: [
+    BrowserModule,
+    DxSelectBoxModule,
+    DxTextAreaModule,
+    DxDateBoxModule,
+    DxFormModule,
+    DxTextBoxModule,
+    FormTextboxModule,
+    DxCheckBoxModule,
+    DxRadioGroupModule,
+    DxFileUploaderModule,
+    DxDataGridModule,
+    DxButtonModule,
+    DxoItemModule,
+    DxoFormItemModule,
+    DxoLookupModule,
+    DxValidatorModule,
+    DxProgressBarModule,
+    DxPopupModule,
+    DxDropDownBoxModule,
+    DxButtonModule,
+    DxToolbarModule,
+    DxiItemModule,
+    DxoItemModule,
+    DxTabPanelModule,
+    DxTabsModule,
+    DxiGroupModule,
+    FormsModule,
+    DxNumberBoxModule,
+    DxoSummaryModule,
+  ],
+  providers: [],
+  declarations: [AddInvoiceRetailComponent],
+  exports: [AddInvoiceRetailComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+})
+export class AddInvoiceRetailModule {}

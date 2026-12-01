@@ -1,0 +1,583 @@
+<div class="view-wrapper list-page">
+  <dx-data-grid
+    class="grid theme-dependent"
+    [rowAlternationEnabled]="true"
+    rowAlternationInterval="2"
+    [showBorders]="true"
+    height="82vh"
+    [dataSource]="grnDataSource"
+    [showColumnLines]="true"
+    [scrolling]="{ mode: 'virtual' }"
+    (onRowRemoved)="deleteGrnData($event)"
+    (onEditingStart)="onEditingRow($event)"
+  >
+    <dxo-load-panel [showPane]="false"></dxo-load-panel>
+    <dxo-scrolling mode="virtual"></dxo-scrolling>
+    <dxo-sorting mode="multiple"></dxo-sorting>
+    <dxo-header-filter [visible]="true"></dxo-header-filter>
+    <dxo-filter-row [visible]="isFilterRowVisible"></dxo-filter-row>
+    <dxo-filter-panel [visible]="isFilterOpened"></dxo-filter-panel>
+
+    <dxo-paging [pageSize]="10"></dxo-paging>
+    <dxo-pager
+      [visible]="true"
+      [allowedPageSizes]="allowedPageSizes"
+      [displayMode]="displayMode"
+      [showPageSizeSelector]="showPageSizeSelector"
+      [showInfo]="true"
+      [showNavigationButtons]="true"
+    ></dxo-pager>
+    <dxo-column-chooser [enabled]="true" [height]="400"></dxo-column-chooser>
+    <dxo-header-filter [visible]="true">
+      <dxo-search [enabled]="true"></dxo-search>
+    </dxo-header-filter>
+    <dxo-export [enabled]="true" [formats]="['xlsx']"> </dxo-export>
+    <!-- <dxo-pager
+            [visible]="true"
+            [allowedPageSizes]="allowedPageSizes"
+            [displayMode]="displayMode"
+            [showPageSizeSelector]="showPageSizeSelector"
+            [showInfo]="showInfo"
+            [showNavigationButtons]="showNavButtons"
+          ></dxo-pager> -->
+    <!-- <dxo-editing mode="popup" [allowUpdating]="true" [allowDeleting]="true"> -->
+    <!-- </dxo-editing> -->
+    <dxo-toolbar>
+      <dxi-item location="before">
+        <div
+          class="grid-header"
+          style="
+            font-weight: 600;
+            font-size: 20px;
+            margin-left: 12px;
+            padding: -3px;
+            margin-right: 3px;
+          "
+        >
+          Goods Receipt Note
+        </div>
+      </dxi-item>
+      <dxi-item location="after" template="dateFilterTemplate"></dxi-item>
+      <dxi-item
+        location="after"
+        locateInMenu="auto"
+        widget="dxButton"
+        [options]="searchButtonOptions"
+      ></dxi-item>
+
+      <dxi-item
+        location="after"
+        locateInMenu="auto"
+        widget="dxButton"
+        [options]="refreshButtonOptions"
+      ></dxi-item>
+      <!-- Divider -->
+      <dxi-item location="after">
+        <div class="toolbar-divider"></div>
+      </dxi-item>
+      <dxi-item
+        name="exportButton"
+        location="after"
+        cssClass="export-btn"
+      ></dxi-item>
+
+      <dxi-item
+        location="after"
+        locateInMenu="auto"
+        widget="dxButton"
+        [options]="addButtonOptions"
+        [visible]="canAdd"
+      ></dxi-item>
+
+      <!-- <dxi-item location="after" locateInMenu="auto">
+            <div class="separator"></div>
+          </dxi-item> -->
+    </dxo-toolbar>
+    <div *dxTemplate="let data of 'dateFilterTemplate'">
+      <dx-select-box
+        [dataSource]="dateRanges"
+        [displayExpr]="displayExpr"
+        valueExpr="value"
+        [(value)]="selectedDateRange"
+        (onValueChanged)="onDateRangeChanged($event)"
+        (onOpened)="attachItemClickHandler($event)"
+        width="220"
+      >
+        <!-- This controls the dropdown list rendering -->
+        <div *dxTemplate="let item of 'item'">
+          {{ item.value === "custom" ? "Custom" : item.label }}
+        </div>
+      </dx-select-box>
+    </div>
+    <dxi-column
+      dataField="DOC_NO"
+      width="130"
+      caption="GRN No"
+      alignment="left"
+    ></dxi-column>
+    <dxi-column
+      dataField="GRN_DATE"
+      displayFormat="dd-MM-yyyy"
+      caption="GRN Date"
+      dataType="date"
+      [allowEditing]="false"
+      format="dd-MM-yyyy"
+    ></dxi-column>
+    <dxi-column
+      dataField="PO_NO"
+      width="130"
+      caption="PO No"
+      alignment="left"
+    ></dxi-column>
+    <dxi-column caption="Supplier Name" dataField="SUPPPLIER_NAME"></dxi-column>
+    <dxi-column caption="Store" dataField="STORE_NAME"></dxi-column>
+    <dxi-column
+      caption="Net Amount"
+      dataField="NET_AMOUNT"
+      dataType="number"
+      width="130"
+      [format]="{ type: 'fixedPoint', precision: 2 }"
+    ></dxi-column>
+    <!-- <dxi-column
+      caption="NET AMOUNT"
+      dataField="SUPP_NET_AMOUNT"
+      dataType="number"
+      width="130"
+      [format]="{ type: 'fixedPoint', precision: 2 }"
+    ></dxi-column> -->
+    <dxi-column
+      caption="Status"
+      dataField="STATUS"
+      cellTemplate="statusCellRender"
+      alignment="center"
+    ></dxi-column>
+
+    <div *dxTemplate="let data of 'statusCellRender'">
+      <div style="text-align: center; width: 100%">
+        <span
+          [ngClass]="{
+            'flag-paid': data.data.STATUS === 'Closed',
+            'flag-approved': data.data.STATUS === 'Approved',
+            'flag-verified': data.data.STATUS === 'Verified',
+            'flag-pending':
+              data.data.STATUS !== 'Verified' &&
+              data.data.STATUS !== 'Approved' &&
+              data.data.STATUS !== 'Closed',
+          }"
+        >
+          {{ data.data.STATUS }}
+        </span>
+      </div>
+    </div>
+
+    <!-- <dxi-column type="buttons" [buttons]="allButtonsEditDelete"> </dxi-column> -->
+    <dxi-column caption="Actions" [width]="140" cellTemplate="actionTemplate">
+    </dxi-column>
+    <div *dxTemplate="let cellData of 'actionTemplate'">
+      <div class="action-icons">
+        <!-- Edit -->
+        <i
+          *ngIf="canEdit"
+          class="dx-icon dx-icon-edit"
+          [title]="cellData.data.STATUS === 'Open' ? 'Edit' : 'Details'"
+          (click)="onEditingRow({ data: cellData.data, cancel: false })"
+        ></i>
+        <!-- Delete -->
+        <i
+          *ngIf="canDelete"
+          class="dx-icon dx-icon-trash"
+          [style.opacity]="
+            ['Approved', 'Verified', 'Closed', 'Partial'].includes(
+              cellData.data.STATUS
+            )
+              ? '0.4'
+              : '1'
+          "
+          [style.pointer-events]="
+            ['Approved', 'Verified', 'Closed', 'Partial'].includes(
+              cellData.data.STATUS
+            )
+              ? 'none'
+              : 'auto'
+          "
+          [style.cursor]="
+            ['Approved', 'Verified', 'Closed', 'Partial'].includes(
+              cellData.data.STATUS
+            )
+              ? 'not-allowed'
+              : 'pointer'
+          "
+          title="Delete"
+          (click)="deleteGrnData({ data: cellData.data })"
+        ></i>
+
+        <!-- Verify / Approve / View -->
+        <!-- Verify / Approve / View -->
+        <span
+          *ngIf="
+            cellData.data.STATUS === 'Open' ||
+            cellData.data.STATUS === 'Verified' ||
+            cellData.data.STATUS === 'Approved' ||
+            cellData.data.STATUS === 'Closed' ||
+            cellData.data.STATUS === 'Partial'
+          "
+          class="verify-badge"
+          [ngClass]="{
+            'flag-paid': cellData.data.STATUS === 'Closing',
+            'status-pending': cellData.data.STATUS === 'Open',
+            'status-verified': cellData.data.STATUS === 'Verified',
+            'status-approved':
+              cellData.data.STATUS === 'Approved' ||
+              cellData.data.STATUS === 'Partial',
+
+            disabled:
+              (cellData.data.STATUS === 'Open' && !canVerify) ||
+              (cellData.data.STATUS === 'Verified' && !canApprove) ||
+              (cellData.data.STATUS === 'Approved' && canEdit) ||
+              (((cellData.data.STATUS === 'Closed' && canEdit) ||
+                cellData.data.STATUS === 'Partial') &&
+                !canView),
+          }"
+          [title]="
+            cellData.data.STATUS === 'Approved' ||
+            cellData.data.STATUS === 'Closed' ||
+            cellData.data.STATUS === 'Partial'
+              ? 'View'
+              : cellData.data.STATUS === 'Verified'
+                ? 'Approve'
+                : 'Verify'
+          "
+          (click)="onVerifyClick({ row: { data: cellData.data } })"
+        >
+        </span>
+      </div>
+    </div>
+  </dx-data-grid>
+</div>
+
+<form-popup
+  [(visible)]="isGRNPopupVisible"
+  [width]="width"
+  [height]="height"
+  titleText="New Goods Receipt Note"
+  (save)="onClickSaveNewData()"
+  (closePopup)="ClearFormData()"
+  [isEditMode]="false"
+  [(isApproved)]="isApproved"
+  [showApprove]="canApprove"
+  [isSaveDisabled]="isSaving"
+>
+  <app-grn-new-form></app-grn-new-form>
+</form-popup>
+
+<!-- EDIT POPUP -->
+<form-popup
+  *ngIf="isVerifyPopupOpened"
+  [(visible)]="isVerifyPopupOpened"
+  titleText="Edit Goods Receipt Note"
+  [height]="'auto'"
+  [width]="width"
+  [(isApproved)]="isApproved"
+  [showApprove]="canApprove"
+  [showPrint]="
+    selectedRowData?.STATUS === 'Approved' ||
+    selectedRowData?.STATUS === 'Closed'
+  "
+  (printClick)="PrintGrn()"
+  (save)="editGrnData()"
+>
+  <app-grn-verify-form
+    #editVerifyForm
+    [formdata]="selectedRowData"
+  ></app-grn-verify-form>
+</form-popup>
+
+<!-- VERIFY POPUP -->
+<form-popup
+  *ngIf="isVerifyOpened"
+  [(visible)]="isVerifyOpened"
+  titleText="Verify Goods Receipt Note"
+  [height]="'auto'"
+  [showApprove]="false"
+  [width]="width"
+  (save)="verifyGrnData()"
+>
+  <app-grn-verify-form
+    #verifyForm
+    [formdata]="selectedRowData"
+    [isViewMode]="false"
+  ></app-grn-verify-form>
+</form-popup>
+<form-popup
+  *ngIf="isApprovePopupOpened"
+  [(visible)]="isApprovePopupOpened"
+  titleText="Approve Goods Receipt Note"
+  [height]="'auto'"
+  [width]="width"
+  [showApprove]="false"
+  (save)="approveGrnData()"
+>
+  <app-grn-verify-form
+    #approveForm
+    [formdata]="selectedRowData"
+  ></app-grn-verify-form>
+</form-popup>
+
+<form-popup
+  *ngIf="isViewPopupOpened"
+  [(visible)]="isViewPopupOpened"
+  titleText="View Goods Receipt Note"
+  [height]="'auto'"
+  [width]="width"
+  [showSave]="false"
+  [showApprove]="false"
+  [showPrint]="true"
+  (printClick)="PrintGrn()"
+>
+  <app-grn-verify-form
+    [formdata]="selectedRowData"
+    [isReadOnly]="true"
+    (closePopup)="isViewPopupOpened = false"
+    [isViewMode]="true"
+  ></app-grn-verify-form>
+</form-popup>
+<!-- <dx-popup
+  [(visible)]="isViewPopupOpened"
+  title="View Goods Receipt Note"
+  [height]="'100vh'"
+  [width]="width"
+>
+  <app-grn-view-form
+    [formdata]="selectedRowData"
+    [grnId]="selectedGrnId"
+  ></app-grn-view-form>
+</dx-popup> -->
+
+<dx-popup
+  [(visible)]="showTemplatePopup"
+  title="Choose Template"
+  [height]="'30vh'"
+  [width]="'30vw'"
+  [showCloseButton]="true"
+>
+  <div class="popup-content">
+    <dx-select-box
+      [(value)]="selectedTemplate"
+      [dataSource]="templateList"
+      displayExpr="name"
+      valueExpr="name"
+      placeholder="Select a template"
+      [searchEnabled]="true"
+    ></dx-select-box>
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <div
+        class="form-popup-buttons-container"
+        [class.flex-buttons]="width <= 360"
+      >
+        <dx-button
+          style="margin-top: 30px"
+          text="Preview"
+          type="default"
+          stylingMode="contained"
+          [width]="'100px'"
+          (onClick)="previewSelectedTemplate()"
+        ></dx-button>
+      </div>
+    </dxi-toolbar-item>
+  </div>
+</dx-popup>
+
+<dx-popup
+  [(visible)]="isPreviewPopupVisible"
+  title="Preview Goods Receipt Note"
+  [height]="'80vh'"
+  [width]="'80vw'"
+  [showCloseButton]="true"
+  (onHiding)="closePdfPreview()"
+>
+  <div
+    class="popup-content"
+    style="height: 100%; display: flex; flex-direction: column"
+  >
+    <!-- Loader -->
+    <div
+      *ngIf="isLoadingPdf"
+      style="text-align: center; padding: 20px; flex: 1"
+    >
+      <i class="dx-icon-refresh" style="font-size: 24px"></i> Loading preview...
+    </div>
+
+    <!-- PDF Viewer Iframe -->
+    <div *ngIf="pdfPreviewUrl && !isLoadingPdf" style="flex: 1; min-height: 0">
+      <iframe
+        [src]="pdfPreviewUrl"
+        style="width: 100%; height: 100%; border: 1px solid #ddd"
+      ></iframe>
+    </div>
+
+    <!-- Custom Action Buttons -->
+    <div
+      *ngIf="pdfPreviewUrl && !isLoadingPdf"
+      style="
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 15px;
+      "
+    >
+      <dx-button
+        text="Print"
+        icon="print"
+        type="default"
+        stylingMode="contained"
+        (onClick)="printPdf()"
+      ></dx-button>
+      <dx-button
+        text="Download"
+        icon="download"
+        type="default"
+        stylingMode="outlined"
+        (onClick)="downloadPdf()"
+      ></dx-button>
+      <dx-button
+        text="Send"
+        icon="email"
+        type="success"
+        stylingMode="contained"
+        (onClick)="sendPdf()"
+      ></dx-button>
+      <dx-button
+        text="Close"
+        type="danger"
+        stylingMode="text"
+        (onClick)="closePdfPreview()"
+      ></dx-button>
+    </div>
+  </div>
+</dx-popup>
+
+<!-- Send Email Popup -->
+<dx-popup
+  [(visible)]="isEmailPopupVisible"
+  title="Send Email"
+  [width]="'50vw'"
+  [height]="'auto'"
+  [showCloseButton]="true"
+>
+  <div class="popup-content" style="padding: 10px">
+    <div style="margin-bottom: 15px">
+      <label>Receivers (Select Multiple):</label>
+      <dx-tag-box
+        [items]="emailReceivers"
+        [(value)]="selectedEmails"
+        placeholder="Select Receivers..."
+        [searchEnabled]="true"
+        [showSelectionControls]="true"
+        [multiline]="false"
+      >
+      </dx-tag-box>
+    </div>
+    <div style="margin-bottom: 15px">
+      <label>Subject:</label>
+      <dx-text-box [(value)]="emailSubject" [readOnly]="true"></dx-text-box>
+    </div>
+    <div style="margin-bottom: 15px">
+      <label>Body:</label>
+      <dx-text-area
+        [(value)]="emailBody"
+        [height]="120"
+        [readOnly]="true"
+      ></dx-text-area>
+    </div>
+    <div style="margin-bottom: 15px">
+      <label>Attachment:</label>
+      <div>
+        <i class="dx-icon-doc" style="font-size: 18px; margin-right: 5px"></i>
+        <span>{{ selectedTemplate || "GoodsReceiptNote" }}.pdf</span>
+      </div>
+    </div>
+    <div
+      style="
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 15px;
+      "
+    >
+      <dx-button
+        text="Send"
+        icon="email"
+        type="success"
+        stylingMode="contained"
+        [disabled]="isSendingEmail"
+        (onClick)="sendEmailConfirm()"
+      >
+        <div *dxTemplate="let data of 'content'">
+          <i
+            *ngIf="isSendingEmail"
+            class="dx-icon-refresh dx-icon-spin"
+            style="margin-right: 5px"
+          ></i>
+          <i
+            *ngIf="!isSendingEmail"
+            class="dx-icon-email"
+            style="margin-right: 5px"
+          ></i>
+          <span *ngIf="isSendingEmail">Sending...</span>
+          <span *ngIf="!isSendingEmail">Send</span>
+        </div>
+      </dx-button>
+      <dx-button
+        text="Cancel"
+        type="danger"
+        stylingMode="outlined"
+        (onClick)="isEmailPopupVisible = false"
+      ></dx-button>
+    </div>
+  </div>
+</dx-popup>
+
+<app-custom-date-popup
+  [(visible)]="showCustomDatePopup"
+  [startDate]="customStartDate"
+  [endDate]="customEndDate"
+  (applyDates)="onCustomDateApplied($event)"
+>
+</app-custom-date-popup>
+
+<!-- <dx-popup
+  [(visible)]="showCustomDatePopup"
+  [showTitle]="true"
+  title="Select Dates"
+  [width]="350"
+  [height]="170"
+  [dragEnabled]="false"
+>
+  <div>
+    <div class="date-range-container">
+      <dx-date-box
+        [(value)]="customStartDate"
+        type="date"
+        width="300"
+        placeholder="From Date"
+      >
+      </dx-date-box>
+
+      <dx-date-box
+        [(value)]="customEndDate"
+        type="date"
+        placeholder="To Date"
+        width="300"
+      >
+      </dx-date-box>
+    </div>
+
+    <div class="button-container">
+      <dx-button
+        text="Apply"
+        type="default"
+        (onClick)="applyCustomDateFilter()"
+      ></dx-button>
+    </div>
+  </div>
+</dx-popup> -->
