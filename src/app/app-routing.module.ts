@@ -12,8 +12,8 @@ import {
   SideNavOuterToolbarComponent,
   UnauthenticatedContentComponent,
 } from './layouts';
-import { AnalyticsDashboardComponent } from './pages/analytics-dashboard/analytics-dashboard.component';
-import { ReportDesignerComponent } from './features/reports/pages/report-designer/report-designer.component';
+import { AnalyticsDashboardComponent } from './features/settings/pages/dashboard/analytics-dashboard/analytics-dashboard.component';
+import { ReportDesignerComponent } from './features/settings/pages/report-designer/report-designer.component';
 import { AppResetPasswordComponent } from './pages/reset-password-form/reset-password-form.component';
 import { DepartmentListComponent } from './features/master-data/pages/item-department/item-department-list/department-list.component';
 import { CountryListComponent } from './pages/country-list/country-list.component';
@@ -91,13 +91,13 @@ import { PhysicalInventoryComponent } from './features/inventory/pages/physical-
 import { DeliveryReturnComponent } from './pages/delivery-return/delivery-return.component';
 import { DeliveryAddressComponent } from './components/HR/Masters/delivery-address/delivery-address.component';
 import { ChangePasswordComponent } from './components/library/PROFILEPAGE/change-password/change-password.component';
-import { SecurityPolicyComponent } from './features/master-data/pages/security-policy/security-policy-list/security-policy.component';
+import { SecurityPolicyComponent } from './features/settings/pages/security-policy/security-policy-list/security-policy.component';
 import { BankReconciliationAddComponent } from './features/accounts/pages/bank-reconciliation-add/bank-reconciliation-add.component';
 import { InvoicePdfViewComponent } from './pages/INVOICE/invoice-pdf-view/invoice-pdf-view.component';
 import { MiscPaymentGstListComponent } from './features/accounts/pages/miscellaneous-payment/misc-payment-gst-list/misc-payment-gst-list.component';
 import { PrepaymentGstListComponent } from './features/accounts/pages/pre-payment/prepayment-gst-list/prepayment-gst-list.component';
 
-import { SettingsListComponent } from './features/inventory/pages/prefix-settings/settings-list/settings-list.component';
+import { SettingsListComponent } from './features/settings/pages/prefix-settings/settings-list/settings-list.component';
 import { GstReportComponent } from './features/reports/pages/gst-report/gst-report.component';
 import { GstReportB2CLComponent } from './features/reports/pages/gst-report-b2-cl/gst-report-b2-cl.component';
 import { GstReportCDNRComponent } from './features/reports/pages/gst-report-cdnr/gst-report-cdnr.component';
@@ -195,7 +195,7 @@ import { LedgerStatementDimensionComponent } from './features/reports/pages/ledg
 import { BarcodePrintComponent } from './pages/barcode-print/barcode-print.component';
 import { TrialBalanceBranchWiseComponent } from './features/reports/pages/trial-balance-branch-wise/trial-balance-branch-wise.component';
 import { DistrictComponent } from './features/master-data/pages/district/district-list/district.component';
-import { DashboardMarkComponent } from './pages/dashboard-mark/dashboard-mark.component';
+import { DashboardMarkComponent } from './features/settings/pages/dashboard/dashboard-mark/dashboard-mark.component';
 import { PurchaseReportComponent } from './features/reports/pages/purchase-report/purchase-report.component';
 import { ItemwisePurchaseReportComponent } from './features/reports/pages/itemwise-purchase-report/itemwise-purchase-report.component';
 import { PayrollReportComponent } from './features/reports/pages/payroll-report/payroll-report.component';
@@ -204,12 +204,12 @@ import { LeavelistComponent } from './features/reports/pages/leavelist/leavelist
 import { FinalSettlementReportComponent } from './features/reports/pages/final-settlement-report/final-settlement-report.component';
 import { EosPaymentListComponent } from './pages/HR/Masters/eos-payment-list/eos-payment-list.component';
 import { LeaveSalaryPaymentComponent } from './features/accounts/pages/leave-salary-payment/leave-salary-payment.component';
-import { AnalyticsDashboardVeztaMedicalComponent } from './pages/analytics-dashboard-vezta-medical/analytics-dashboard-vezta-medical.component';
+import { AnalyticsDashboardVeztaMedicalComponent } from './features/settings/pages/dashboard/analytics-dashboard-vezta-medical/analytics-dashboard-vezta-medical.component';
 import { RefundComponent } from './features/accounts/pages/deposit/refund/refund.component';
 import { SupplierwiseSalesComponent } from './features/reports/pages/supplierwise-sales/supplierwise-sales.component';
 import { SupplierwiseStockComponent } from './features/reports/pages/supplierwise-stock/supplierwise-stock.component';
 import { ProfitLossDepartmentwiseComponent } from './features/reports/pages/profit-loss-departmentwise/profit-loss-departmentwise.component';
-import { EmailSettingComponent } from './email-setting/email-setting.component';
+import { EmailSettingComponent } from './features/settings/pages/email-settings/email-setting/email-setting.component';
 import { NewOrderComponent } from './features/despatch/pages/order/new-order/new-order.component';
 import { OrderViewComponent } from './features/despatch/pages/order/order-view/order-view.component';
 import { SalesReportComponent } from './sales-report/sales-report.component';
