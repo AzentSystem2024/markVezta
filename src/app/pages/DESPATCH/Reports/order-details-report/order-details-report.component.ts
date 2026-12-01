@@ -640,7 +640,7 @@ export class OrderDetailsReportComponent implements OnInit {
           ? String(this.selectedBrand)
           : '',
       ORDER_STATUS: formatValue(this.selectedStatuses),
-      ORDER_NO: Number(this.orderNumber) || 0,
+     ORDER_NO: String(this.orderNumber ?? ''),
       ORDER_FILTER: this.orderFilter ? String(this.orderFilter) : '',
       ALLOCATED_TODAY: Number(this.selectedAllocationType) || 0,
     };
