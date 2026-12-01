@@ -46,7 +46,7 @@ import { filter } from 'rxjs';
 import { DataService } from 'src/app/services/index';
 import { ViewInvoiceModule } from '../../../../pages/INVOICE/view-invoice/view-invoice.component';
 import { ViewCreditNoteModule } from '../../../accounts/pages/credit-note/view-credit-note/view-credit-note.component';
-import { ViewCustomerReceiptModule } from '../../../../pages/CUSTOMER-RECEIPTS/view-customer-receipt/view-customer-receipt.component';
+import { ViewCustomerReceiptModule } from '../../../accounts/pages/customer-receipts/view-customer-receipt/view-customer-receipt.component';
 
 @Component({
   selector: 'app-aged-receivable-details',

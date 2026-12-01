@@ -21,16 +21,16 @@ import { Router, NavigationEnd } from '@angular/router';
 import { ViewDebitModule } from '../../../accounts/pages/debit-note/view-debit/view-debit.component';
 import { ViewCreditNoteModule } from '../../../accounts/pages/credit-note/view-credit-note/view-credit-note.component';
 import { ViewInvoiceModule } from '../../../../pages/INVOICE/view-invoice/view-invoice.component';
-import { ViewCustomerReceiptModule } from '../../../../pages/CUSTOMER-RECEIPTS/view-customer-receipt/view-customer-receipt.component';
+import { ViewCustomerReceiptModule } from '../../../accounts/pages/customer-receipts/view-customer-receipt/view-customer-receipt.component';
 import { EditPurchaseInvoiceModule } from '../../../../pages/PURCHASE INVOICE/edit-purchase-invoice/edit-purchase-invoice.component';
 import { AccountsModule } from 'src/app/features/accounts/accounts.module';
-import { PrePaymentEditModule } from '../../../../pages/PRE_PAYMENT (1)/PRE_PAYMENT/pre-payment-edit/pre-payment-edit.component';
-import { EditSupplierPaymentModule } from '../../../../pages/SUPPLIER-PAYMENT/edit-supplier-payment/edit-supplier-payment.component';
+import { PrePaymentEditModule } from '../../../accounts/pages/pre-payment/pre-payment-edit/pre-payment-edit.component';
+import { EditSupplierPaymentModule } from '../../../accounts/pages/supplier-payment/edit-supplier-payment/edit-supplier-payment.component';
 import { PurchaseReturnDebitFormModule } from '../../../../pages/purchase-return-debit-form/purchase-return-debit-form.component';
-import { PrepaymentPostingEditModule } from '../../../../pages/pre-payment-posting/prepayment-posting-edit/prepayment-posting-edit.component';
+import { PrepaymentPostingEditModule } from '../../../accounts/pages/pre-payment-posting/prepayment-posting-edit/prepayment-posting-edit.component';
 import { TransferOutInventoryAddModule } from '../../../inventory/pages/transfer-out/transfer-out-inventory-add/transfer-out-inventory-add.component';
 import { TransferInInventoryModule } from '../../../inventory/pages/transfer-in/transfer-in-inventory/transfer-in-inventory.component';
-import { EditCustomerReceiptModule } from '../../../../pages/CUSTOMER-RECEIPTS/edit-customer-receipt/edit-customer-receipt.component';
+import { EditCustomerReceiptModule } from '../../../accounts/pages/customer-receipts/edit-customer-receipt/edit-customer-receipt.component';
 import { TransferInInventoryFormModule } from 'src/app/features/inventory/pages/transfer-in/transfer-in-inventory-form/transfer-in-inventory-form.component';
 
 @Component({

@@ -52,10 +52,10 @@ import { DataService } from 'src/app/services/index';
 import { ViewDebitModule } from '../../../accounts/pages/debit-note/view-debit/view-debit.component';
 import { ViewCreditNoteModule } from '../../../accounts/pages/credit-note/view-credit-note/view-credit-note.component';
 import { ViewInvoiceModule } from '../../../../pages/INVOICE/view-invoice/view-invoice.component';
-import { ViewCustomerReceiptModule } from '../../../../pages/CUSTOMER-RECEIPTS/view-customer-receipt/view-customer-receipt.component';
+import { ViewCustomerReceiptModule } from '../../../accounts/pages/customer-receipts/view-customer-receipt/view-customer-receipt.component';
 import { AccountsModule } from 'src/app/features/accounts/accounts.module';
-import { EditSupplierPaymentModule } from '../../../../pages/SUPPLIER-PAYMENT/edit-supplier-payment/edit-supplier-payment.component';
-import { PrePaymentEditModule } from '../../../../pages/PRE_PAYMENT (1)/PRE_PAYMENT/pre-payment-edit/pre-payment-edit.component';
+import { EditSupplierPaymentModule } from '../../../accounts/pages/supplier-payment/edit-supplier-payment/edit-supplier-payment.component';
+import { PrePaymentEditModule } from '../../../accounts/pages/pre-payment/pre-payment-edit/pre-payment-edit.component';
 import { AddSalaryPaymentModule } from 'src/app/features/hr/pages/salary-payment/add-salary-payment/add-salary-payment.component';
 
 @Component({

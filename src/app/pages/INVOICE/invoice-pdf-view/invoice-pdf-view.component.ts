@@ -1,6 +1,6 @@
-import { AddJournalVoucharModule } from 'src/app/pages/JOURNAL-VOUCHER/add-journal-vouchar/add-journal-vouchar.component';
-import { EditJournalVoucherModule } from 'src/app/pages/JOURNAL-VOUCHER/edit-journal-voucher/edit-journal-voucher.component';
-import { ViewJournalVoucherModule } from 'src/app/pages/JOURNAL-VOUCHER/view-journal-voucher/view-journal-voucher.component';
+import { AddJournalVoucharModule } from 'src/app/features/accounts/pages/journal-voucher/add-journal-vouchar/add-journal-vouchar.component';
+import { EditJournalVoucherModule } from 'src/app/features/accounts/pages/journal-voucher/edit-journal-voucher/edit-journal-voucher.component';
+import { ViewJournalVoucherModule } from 'src/app/features/accounts/pages/journal-voucher/view-journal-voucher/view-journal-voucher.component';
 import {
   ChangeDetectorRef,
   Component,

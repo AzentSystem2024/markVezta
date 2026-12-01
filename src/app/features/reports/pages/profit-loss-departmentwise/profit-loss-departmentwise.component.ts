@@ -351,8 +351,8 @@ onGridOptionChanged(e: any) {
     }
 
     const selectedNames = this.Store
-      .filter(x => this.selectedStoreid.includes(x.ID))
-      .map(x => x.DESCRIPTION);
+      .filter((x:any) => this.selectedStoreid.includes(x.ID))
+      .map((x:any) => x.DESCRIPTION);
 
     this.storeHint = selectedNames.join(', ');
   }
@@ -437,7 +437,7 @@ onGridOptionChanged(e: any) {
   }
 
   typeSorting = (a: string, b: string) => {
-    const order = {
+    const order:any = {
       REVENUES: 1,
       EXPENSES: 2,
     };

@@ -6,16 +6,16 @@ import { AccountsListComponent } from './pages/chart-of-accounts/account-list/ac
 import { ChartOfAccountsFinanceComponent } from './pages/chart-of-accounts-finance/chart-of-accounts-finance-lookup/chart-of-accounts-finance.component';
 import { ImportChartOfAccountsComponent } from './pages/import-chart-of-accounts/import-chart-of-accounts.component';
 import { OpeningBalanceComponent } from './pages/opening-balance/opening-balance.component';
-import { FixedAssetRegisterComponent } from './pages/fixed-asset/fixed-asset-register/fixed-asset-register.component';
-import { DepreciationReportComponent } from './pages/depreciation/depreciation-report/depreciation-report.component';
+import { FixedAssetRegisterComponent } from '../reports/pages/fixed-asset-register/fixed-asset-register.component';
+import { DepreciationReportComponent } from '../reports/pages/depreciation-report/depreciation-report.component';
 import { ListMiscellaneousPaymentsComponent } from './pages/miscellaneous-payment/list-miscellaneous-payments/list-miscellaneous-payments.component';
 import { DepreciationListComponent } from './pages/depreciation/depreciation-list/depreciation-list.component';
 import { FixedAsstesListComponent } from './pages/fixed-asset/fixed-asstes-list/fixed-asstes-list.component';
 import { ListMiscReceiptComponent } from './pages/misc-reciept/list-misc-receipt/list-misc-receipt.component';
-import { PDCReportComponent } from './pages/pdc/pdc-report/pdc-report.component';
+import { PDCReportComponent } from '../reports/pages/pdc-report/pdc-report.component';
 import { PdcListComponent } from './pages/pdc/pdc-list/pdc-list.component';
-import { JournalVoucherListComponent } from './pages/journal-voucher-list/journal-voucher-list.component';
-import { PrepaymentPostingReportComponent } from './pages/prepayment-posting-report/prepayment-posting-report.component';
+import { JournalVoucherListComponent } from './pages/journal-voucher/journal-voucher-list/journal-voucher-list.component';
+import { PrepaymentPostingReportComponent } from '../reports/pages/prepayment-posting-report/prepayment-posting-report.component';
 import { DebitComponent } from './pages/debit-note/debit/debit.component';
 import { CreditNoteListComponent } from './pages/credit-note/credit-note-list/credit-note-list.component';
 
@@ -97,6 +97,11 @@ const routes: Routes = [
       {
         path: 'credit-note',
         component: CreditNoteListComponent,
+        canActivate: [AuthGuardService],
+      },
+      {
+        path: 'prepayment-posting-report',
+        component: PrepaymentPostingReportComponent,
         canActivate: [AuthGuardService],
       },
     ],
