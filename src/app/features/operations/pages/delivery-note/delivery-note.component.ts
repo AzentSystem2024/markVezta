@@ -37,10 +37,10 @@ import {
   DxoSummaryModule,
 } from 'devextreme-angular/ui/nested';
 import { FormTextboxModule } from 'src/app/components';
-import { AddCreditNoteModule } from 'src/app/pages/CREDIT-NOTE/add-credit-note/add-credit-note.component';
-import { EditCreditNoteModule } from 'src/app/pages/CREDIT-NOTE/edit-credit-note/edit-credit-note.component';
-import { ViewCreditNoteModule } from 'src/app/pages/CREDIT-NOTE/view-credit-note/view-credit-note.component';
-import { TransferInInventoryFormComponent } from 'src/app/pages/transfer-in-inventory-form/transfer-in-inventory-form.component';
+import { AddCreditNoteModule } from 'src/app/features/accounts/pages/credit-note/add-credit-note/add-credit-note.component';
+import { EditCreditNoteModule } from 'src/app/features/accounts/pages/credit-note/edit-credit-note/edit-credit-note.component';
+import { ViewCreditNoteModule } from 'src/app/features/accounts/pages/credit-note/view-credit-note/view-credit-note.component';
+import { TransferInInventoryFormComponent } from 'src/app/features/inventory/pages/transfer-in/transfer-in-inventory-form/transfer-in-inventory-form.component';
 import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
 import { DeliveryNoteFormModule } from 'src/app/features/operations/pages/delivery-note/delivery-note-form/delivery-note-form.component';

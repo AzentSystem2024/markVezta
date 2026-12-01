@@ -41,11 +41,11 @@ import {
   DxoSummaryModule,
 } from 'devextreme-angular/ui/nested';
 import { FormTextboxModule } from 'src/app/components';
-import { ArticleAddModule } from 'src/app/pages/ARTICLE/article-add/article-add.component';
-import { ArticleEditModule } from 'src/app/pages/ARTICLE/article-edit/article-edit.component';
-import { AddJournalVoucharModule } from 'src/app/pages/JOURNAL-VOUCHER/add-journal-vouchar/add-journal-vouchar.component';
-import { EditJournalVoucherModule } from 'src/app/pages/JOURNAL-VOUCHER/edit-journal-voucher/edit-journal-voucher.component';
-import { ViewJournalVoucherModule } from 'src/app/pages/JOURNAL-VOUCHER/view-journal-voucher/view-journal-voucher.component';
+import { ArticleAddModule } from 'src/app/features/master-data/pages/article/article-add-form/article-add.component';
+import { ArticleEditModule } from 'src/app/features/master-data/pages/article/article-edit-form/article-edit.component';
+import { AddJournalVoucharModule } from 'src/app/features/accounts/pages/journal-voucher/add-journal-vouchar/add-journal-vouchar.component';
+import { EditJournalVoucherModule } from 'src/app/features/accounts/pages/journal-voucher/edit-journal-voucher/edit-journal-voucher.component';
+import { ViewJournalVoucherModule } from 'src/app/features/accounts/pages/journal-voucher/view-journal-voucher/view-journal-voucher.component';
 import { AddInvoiceComponent } from 'src/app/features/operations/pages/invoice/add-invoice/add-invoice.component';
 import { confirm } from 'devextreme/ui/dialog';
 import { DataService } from 'src/app/services';

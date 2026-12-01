@@ -24,7 +24,7 @@ import {
 } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 import { FormPopupModule } from 'src/app/components';
-import { ItemsFormModule } from 'src/app/components/library/items-form/items-form.component';
+import { ItemsFormModule } from 'src/app/features/master-data/pages/items/items-add-form/items-form.component';
 import {
   PurchaseOrderApproveFormComponent,
   PurchaseOrderApproveFormModule,
@@ -124,7 +124,6 @@ export class PurchaseOrderComponent {
 
   poDetails: any;
 
-
   showReportDesigner: boolean = false;
 
   showHeaderFilter: boolean = true;
@@ -194,7 +193,7 @@ export class PurchaseOrderComponent {
   selectedDateRange: string = 'today';
   customStartDate: any = null;
   customEndDate: any = null;
-  showCustomDatePopup = false
+  showCustomDatePopup = false;
   filteredPOList: any;
   isSaving = false;
   selectedStoreId: any;
@@ -212,7 +211,7 @@ export class PurchaseOrderComponent {
     private service: DataService,
     private ngZone: NgZone,
     private router: Router,
-  ) { }
+  ) {}
   sessionDetails() {
     const sessionData = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -467,7 +466,7 @@ export class PurchaseOrderComponent {
   }
 
   onApproveClick = (e: any) => {
-    console.log("Approve Badge Clicked");
+    console.log('Approve Badge Clicked');
     const id = e.row.data.ID;
     const status = e.row.data.STATUS;
     this.isApprovePopupOpened = true;
@@ -513,7 +512,7 @@ export class PurchaseOrderComponent {
   }
 
   onVerifyClick(e: any) {
-    console.log("Badge Clicked");
+    console.log('Badge Clicked');
     const rowData = e.row.data;
     console.log(rowData, 'ROWDATA');
     const id = rowData.ID;
@@ -620,8 +619,12 @@ export class PurchaseOrderComponent {
             };
           })
           .sort((a: any, b: any) => {
-            const numA = a.DOC_NO ? parseInt(String(a.DOC_NO).split('/').pop() || '0', 10) : 0;
-            const numB = b.DOC_NO ? parseInt(String(b.DOC_NO).split('/').pop() || '0', 10) : 0;
+            const numA = a.DOC_NO
+              ? parseInt(String(a.DOC_NO).split('/').pop() || '0', 10)
+              : 0;
+            const numB = b.DOC_NO
+              ? parseInt(String(b.DOC_NO).split('/').pop() || '0', 10)
+              : 0;
             if (numA && numB && !isNaN(numA) && !isNaN(numB) && numA !== numB) {
               return numB - numA;
             }
@@ -630,7 +633,7 @@ export class PurchaseOrderComponent {
 
         this.filteredPOList = this.dataSource;
       },
-      error: () => { },
+      error: () => {},
       complete: () => {
         grid?.endCustomLoading();
       },
@@ -1371,7 +1374,7 @@ export class PurchaseOrderComponent {
     intParam.value = invisibleIntParamValue;
   }
 
-  viewPdf(log: any) { }
+  viewPdf(log: any) {}
 }
 
 @NgModule({
@@ -1404,4 +1407,4 @@ export class PurchaseOrderComponent {
   declarations: [PurchaseOrderComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class PurchaseOrderModule { }
+export class PurchaseOrderModule {}

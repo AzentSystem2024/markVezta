@@ -40,20 +40,20 @@ import {
   DxiGroupModule,
   DxoSummaryModule,
 } from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from '../components';
-import { AddCreditNoteModule } from '../pages/CREDIT-NOTE/add-credit-note/add-credit-note.component';
-import { EditCreditNoteModule } from '../pages/CREDIT-NOTE/edit-credit-note/edit-credit-note.component';
-import { ViewCreditNoteModule } from '../pages/CREDIT-NOTE/view-credit-note/view-credit-note.component';
-import { AddDebitModule } from '../pages/DEBIT/add-debit/add-debit.component';
-import { EditDebitModule } from '../pages/DEBIT/edit-debit/edit-debit.component';
-import { ViewDebitModule } from '../pages/DEBIT/view-debit/view-debit.component';
-import { AddInvoiceModule } from '../pages/INVOICE/add-invoice/add-invoice.component';
-import { EditInvoiceModule } from '../pages/INVOICE/edit-invoice/edit-invoice.component';
+import { FormTextboxModule } from 'src/app/components';
+import { AddCreditNoteModule } from 'src/app/features/accounts/pages/credit-note/add-credit-note/add-credit-note.component';
+import { EditCreditNoteModule } from 'src/app/features/accounts/pages/credit-note/edit-credit-note/edit-credit-note.component';
+import { ViewCreditNoteModule } from 'src/app/features/accounts/pages/credit-note/view-credit-note/view-credit-note.component';
+import { AddDebitModule } from 'src/app/features/accounts/pages/debit-note/add-debit/add-debit.component';
+import { EditDebitModule } from 'src/app/features/accounts/pages/debit-note/edit-debit/edit-debit.component';
+import { ViewDebitModule } from 'src/app/features/accounts/pages/debit-note/view-debit/view-debit.component';
+import { AddInvoiceModule } from 'src/app/features/operations/pages/invoice/add-invoice/add-invoice.component';
+import { EditInvoiceModule } from 'src/app/features/operations/pages/invoice/edit-invoice/edit-invoice.component';
 import {
   InvoiceTrOutAddModule
 } from 'src/app/features/operations/pages/invoice-tr-out/invoice-tr-out-add/invoice-tr-out-add.component';
-import { ViewInvoiceModule } from '../pages/INVOICE/view-invoice/view-invoice.component';
-import { DataService } from '../services';
+import { ViewInvoiceModule } from 'src/app/features/operations/pages/invoice/view-invoice/view-invoice.component';
+import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
 
 @Component({
