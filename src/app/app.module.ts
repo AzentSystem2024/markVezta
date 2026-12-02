@@ -202,9 +202,9 @@ import { CustomerListModule } from './features/master-data/pages/customer/custom
 import { CustomerFormModule } from './features/master-data/pages/customer/customer-add-form/customer-form.component';
 import { SupplierPaymentListModule } from './features/accounts/pages/supplier-payment/supplier-payment-list/supplier-payment-list.component';
 import { AddSupplierPaymentModule } from './features/accounts/pages/supplier-payment/add-supplier-payment/add-supplier-payment.component';
-import { PurchaseInvoiceListModule } from './features/operations/pages/purchase-invoice-list/purchase-invoice-list.component';
-import { AddPurchaseInvoiceModule } from 'src/app/features/operations/pages/purchase-invoice-list/add-purchase-invoice/add-purchase-invoice.component';
-import { EditPurchaseInvoiceModule } from 'src/app/features/operations/pages/purchase-invoice-list/edit-purchase-invoice/edit-purchase-invoice.component';
+import { PurchaseInvoiceListModule } from './features/operations/pages/purchase-invoice/purchase-invoice-list/purchase-invoice-list.component';
+import { AddPurchaseInvoiceModule } from 'src/app/features/operations/pages/purchase-invoice/add-purchase-invoice/add-purchase-invoice.component';
+import { EditPurchaseInvoiceModule } from 'src/app/features/operations/pages/purchase-invoice/edit-purchase-invoice/edit-purchase-invoice.component';
 import { EditSupplierPaymentModule } from './features/accounts/pages/supplier-payment/edit-supplier-payment/edit-supplier-payment.component';
 import { LeaveSalaryPaymentModule } from './features/accounts/pages/leave-salary-payment/leave-salary-payment.component';
 import { BoxProductionViewModule } from './features/operations/pages/production-jv/box-production-view/box-production-view.component';
@@ -226,7 +226,7 @@ import { ViewSalaryAdvanceModule } from './components/HR/Masters/view-salary-adv
 import { InputVatModule } from './features/reports/pages/input-vat/input-vat.component';
 import { OutputVatModule } from './features/reports/pages/output-vat/output-vat.component';
 import { VatReturnModule } from './features/reports/pages/vat-return/vat-return.component';
-import { PurchaseOrderModule } from './features/operations/pages/purchase-order/purchase-order.component';
+import { PurchaseOrderModule } from './features/operations/pages/purchase-order/purchase-order-list/purchase-order.component';
 import { PrepaymentPostingListModule } from './features/accounts/pages/pre-payment-posting/prepayment-posting-list/prepayment-posting-list.component';
 import { PrepaymentPostingAddModule } from './features/accounts/pages/pre-payment-posting/prepayment-posting-add/prepayment-posting-add.component';
 import { PrepaymentPostingEditModule } from './features/accounts/pages/pre-payment-posting/prepayment-posting-edit/prepayment-posting-edit.component';
@@ -247,8 +247,8 @@ import { EPFRegisterReportModule } from './features/reports/pages/epf-register-r
 import { ESIModule } from './features/reports/pages/esi/esi.component';
 import { ItemQuantityStockModule } from './components/HR/Masters/item-quantity-stock/item-quantity-stock.component';
 import { ItemStockValueModule } from './components/HR/Masters/item-stock-value/item-stock-value.component';
-import { DeliveryNoteModule } from './features/operations/pages/delivery-note/delivery-note.component';
-import { QuotationModule } from './features/operations/pages/quotation/quotation.component';
+import { DeliveryNoteModule } from './features/operations/pages/delivery-note/delivery-note-list/delivery-note.component';
+import { QuotationModule } from './features/operations/pages/quotation/quotation-list/quotation.component';
 import { QuotationFormModule } from 'src/app/features/operations/pages/quotation/quotation-form/quotation-form.component';
 import { StockMovementReportModule } from './features/inventory/pages/stock-movement-report/stock-movement-report/stock-movement-report.component';
 import { SalesOrderFormModule } from './features/operations/pages/sales-order/sales-order-form/sales-order-form.component';
@@ -256,7 +256,7 @@ import { InvoiceDeliveryModule } from './pages/invoice-delivery/invoice-delivery
 import { InvoiceDeliveryFormModule } from './pages/invoice-delivery-form/invoice-delivery-form.component';
 import { PhysicalInventoryModule } from './features/inventory/pages/physical-inventory/physical-inventory/physical-inventory.component';
 import { PhysicalInventoryFormModule } from './features/inventory/pages/physical-inventory/physical-inventory-form/physical-inventory-form.component';
-import { DeliveryReturnModule } from './features/operations/pages/delivery-return/delivery-return.component';
+import { DeliveryReturnModule } from './features/operations/pages/delivery-return/delivery-return-list/delivery-return.component';
 import { DeliveryReturnAddModule } from 'src/app/features/operations/pages/delivery-return/delivery-return-add/delivery-return-add.component';
 import { DeliveryReturnEditModule } from 'src/app/features/operations/pages/delivery-return/delivery-return-edit/delivery-return-edit.component';
 import { DeliveryAddressModule } from './components/HR/Masters/delivery-address/delivery-address.component';
@@ -271,7 +271,7 @@ import { MiscPaymentGstEditModule } from './features/accounts/pages/miscellaneou
 import { PrePaymentGstListModule } from './features/accounts/pages/pre-payment/prepayment-gst-list/prepayment-gst-list.component';
 import { PrePaymentGstAddModule } from './features/accounts/pages/pre-payment/prepayment-gst-add/prepayment-gst-add.component';
 import { PrePaymentGstEditModule } from './features/accounts/pages/pre-payment/prepayment-gst-edit/prepayment-gst-edit.component';
-import { InvoiceTrOutModule } from './features/operations/pages/invoice-tr-out/invoice-tr-out.component';
+import { InvoiceTrOutModule } from './features/operations/pages/invoice-tr-out/invoice-tr-out-list/invoice-tr-out.component';
 import { InvoiceTrOutAddModule } from 'src/app/features/operations/pages/invoice-tr-out/invoice-tr-out-add/invoice-tr-out-add.component';
 import { EditInvoiceTrOutModule } from 'src/app/features/operations/pages/invoice-tr-out/edit-invoice-tr-out/edit-invoice-tr-out.component';
 import { ViewInvoiceTrOutModule } from 'src/app/features/operations/pages/invoice-tr-out/view-invoice-tr-out/view-invoice-tr-out.component';
@@ -302,7 +302,7 @@ import { PurchaseReturnDebitModule } from './features/operations/pages/purchase-
 import { ProductionJvListModule } from './features/operations/pages/production-jv/production-jv-list/production-jv-list.component';
 import { SaleReturnModule } from './features/operations/pages/sales-return/sale-return/sale-return.component';
 import { MiscellaneousInvoiceModule } from './pages/Operations/miscellaneous-invoice/miscellaneous-invoice.component';
-import { SalesOrderModule } from './features/operations/pages/sales-order/sales-order.component';
+import { SalesOrderModule } from './features/operations/pages/sales-order/sales-order-list/sales-order.component';
 import { SalesOrderFinancePopupFormModule } from './features/operations/pages/sales-order-finance/sales-order-finance-popup-form/sales-order-finance-popup-form.component';
 import { ProfitAndLossBranchModule } from './features/reports/pages/profit-and-loss-branch/profit-and-loss-branch.component';
 import { StoresListModule } from './features/master-data/pages/stores/stores-list/stores-list.component';
@@ -313,7 +313,7 @@ import { PayrollViewReportModule } from './components/HR/Masters/payroll-view-re
 import { InvoiceRetailModule } from './features/operations/pages/invoice/invoice-retail/invoice-retail.component';
 import { AddInvoiceRetailModule } from './features/operations/pages/invoice/add-invoice-retail/add-invoice-retail.component';
 import { EditItemStorePropertyModule } from './pop-up/operations/edit-item-store-property/edit-item-store-property.component';
-import { MiscPurchaseInvoiceModule } from 'src/app/features/operations/pages/misc-purchase-invoice/misc-purchase-invoice.component';
+import { MiscPurchaseInvoiceModule } from 'src/app/features/operations/pages/misc-purchase-invoice/misc-purchase-invoice-list/misc-purchase-invoice.component';
 import { MiscPurchInvoiceFormModule } from 'src/app/features/operations/pages/misc-purchase-invoice/misc-purch-invoice-form/misc-purch-invoice-form.component';
 import { EditPromotionModule } from './pages/edit-promotion/edit-promotion.component';
 import { MiscellaneousSalesInvoiceModule } from './pages/Operations/miscellaneous-sales-invoice/miscellaneous-sales-invoice.component';

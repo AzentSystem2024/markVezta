@@ -1,12 +1,12 @@
 // @use "../../../../../variables.scss" as *;
-@use "../../../../../variables.scss" as *;
+@use "../../../../../../variables.scss" as *;
 @use "sass:math";
 
 :host {
   --side-panel-toolbar-height: 76px;
 
   width: 100%;
-  display: contents;
+  display: block;
   overflow: auto;
 }
 
@@ -54,4 +54,19 @@
   display: flex;
   justify-content: flex-end;
   width: 100%;
+}
+::ng-deep .grndropdown {
+  margin-top: -8px; /* adjust -4px / -8px as needed */
+}
+::ng-deep .dx-toolbar .dx-toolbar-items-container {
+  align-items: flex-start !important;
+}
+
+::ng-deep .popup-title-text {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+  font-size: 20px;
+  font-weight: 600;
+  word-break: break-word;
 }

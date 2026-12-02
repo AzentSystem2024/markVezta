@@ -3,6 +3,7 @@ import {
   CUSTOM_ELEMENTS_SCHEMA,
   NgModule,
   NgZone,
+  OnInit,
   ViewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -37,18 +38,18 @@ import {
   DxoSummaryModule,
 } from 'devextreme-angular/ui/nested';
 import { FormTextboxModule } from 'src/app/components';
-import { DataService } from 'src/app/services';
-import { Router } from '@angular/router';
-import notify from 'devextreme/ui/notify';
 import { CustomDatePopupModule } from 'src/app/custom-date-popup/custom-date-popup.component';
-import { SalesOrderFinancePopupFormModule } from './sales-order-finance-popup-form/sales-order-finance-popup-form.component';
+import notify from 'devextreme/ui/notify';
+import { Router } from '@angular/router';
+import { DataService } from 'src/app/services';
+import { DeliveryNoteFormFinanceModule } from '../delivery-note-form/delivery-note-form-finance.component';
 import { confirm } from 'devextreme/ui/dialog';
 @Component({
-  selector: 'app-sales-order-finance',
-  templateUrl: './sales-order-finance.component.html',
-  styleUrls: ['./sales-order-finance.component.scss'],
+  selector: 'app-delivery-note-finance',
+  templateUrl: './delivery-note-finance.component.html',
+  styleUrls: ['./delivery-note-finance.component.scss'],
 })
-export class SalesOrderFinanceComponent {
+export class DeliveryNoteFinanceComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
@@ -72,7 +73,7 @@ export class SalesOrderFinanceComponent {
     icon: 'search',
     hint: 'Show / Hide Filters',
     stylingMode: 'contained',
-    elementAttr: { class: 'toolbar-icon-btn' }, // 🔑 global style
+    elementAttr: { class: 'toolbar-icon-btn' }, // global style
     onClick: () => this.toggleFilters(),
   };
   addButtonOptions = {
@@ -80,7 +81,7 @@ export class SalesOrderFinanceComponent {
     stylingMode: 'contained',
     hint: 'Add new entry',
     onClick: () => {
-      this.zone.run(() => this.addSalesOrder());
+      this.zone.run(() => this.addDeliveryNote());
     },
     elementAttr: { class: 'add-button' },
 
@@ -104,6 +105,10 @@ export class SalesOrderFinanceComponent {
     onClick: () => this.refreshGrid(),
     text: '',
   };
+  isAddTransferOut: boolean;
+  selecteTrOut: any;
+  isEditTransferOut: boolean;
+  selectedTrOut: any;
 
   dateRanges = [
     { label: 'Today', value: 'today' },
@@ -117,18 +122,33 @@ export class SalesOrderFinanceComponent {
   customStartDate: any = null;
   customEndDate: any = null;
   showCustomDatePopup = false;
-  filteredSalesOrderList: any;
-  isReadOnlySalesOrder: boolean = false;
-  isEditSalesOrder: boolean = false;
-  selectedSalesOrder: any;
-  salesOrderList: any;
-  isAddSalesOrder: boolean;
-  companyID: any;
-  canVerify: any;
-  isViewSalesOrder: boolean;
-  isApproveSalesOrder: boolean;
-  isVerifySalesOrder: boolean;
+  filteredInvoiceList: any;
+  filteredDeliveryList: any;
+  isReadOnlyTrOut: boolean;
+  isAddTransferIn: boolean;
+  isEditTransferIn: boolean;
+  isReadOnlyTrIn: boolean;
+  deliveryNoteList: any;
+  isAddDelivery: boolean;
+  isEditDelivery: boolean;
+  selectedDelivery: any;
+  isReadOnlyDelivery: boolean;
+  selected_Company_id: any;
 
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'APPROVED',
+    },
+    {
+      text: 'Open',
+      value: 'OPEN',
+    },
+  ];
+  canVerify: any;
+  isViewDelivery: boolean;
+  isApproveDelivery: boolean;
+  isVerifyDelivery: boolean;
   constructor(
     private dataService: DataService,
     private router: Router,
@@ -137,24 +157,16 @@ export class SalesOrderFinanceComponent {
 
   ngOnInit() {
     const currentUrl = this.router.url;
-    console.log('Current URL:', currentUrl);
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
-    this.companyID = menuResponse.SELECTED_COMPANY.COMPANY_ID;
-    console.log('Parsed ObjectData:', menuResponse);
-    this.sessionData_tax();
+    // this.sessionData_tax()
     const menuGroups = menuResponse.MenuGroups || [];
-    console.log('MenuGroups:', menuGroups);
-
     const packingRights = menuGroups
       .flatMap((group: any) => group.Menus)
       .find((menu: any) => menu.Path === currentUrl);
-    console.log(packingRights, 'PACKINGRIGHTSSSSSSSSSSSSSSSSSSSSSSS');
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
-      console.log('packingRights.CanAdd:', packingRights.CanAdd);
-      console.log('this.canAdd after assign:', this.canAdd);
       this.canEdit = packingRights.CanEdit;
       this.canDelete = packingRights.CanDelete;
       this.canPrint = packingRights.CanPrint;
@@ -162,54 +174,44 @@ export class SalesOrderFinanceComponent {
       this.canApprove = packingRights.CanApprove;
       this.canVerify = packingRights.CanVerify;
     }
-    this.getsalesOrderList();
+    this.sessionData_tax();
+    this.getDeliveryNotes();
   }
-
   sessionData_tax() {
     // [caption]="(selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2) ? ' VAT Amount' : ' GST Amount'"
     this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
-    console.log(this.sessionData, '=================session data==========');
     this.selected_vat_id = this.sessionData.VAT_ID;
+    this.selected_Company_id = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
 
-  getsalesOrderList() {
+  getDeliveryNotes() {
     const grid = this.dataGrid?.instance;
     grid?.beginCustomLoading('Loading...');
 
     const { fromDate, toDate } = this.getDateRange();
 
     const payload = {
-      COMPANY_ID: this.companyID,
+      COMPANY_ID: this.selected_Company_id,
       DATE_FROM: fromDate,
       DATE_TO: toDate,
     };
 
-    this.dataService.getSalesOrderMainList(payload).subscribe({
+    this.dataService.getdeliveryNoteist(payload).subscribe({
       next: (response: any) => {
-        this.salesOrderList = (response.Data || [])
-          .sort((a: any, b: any) => b.ID - a.ID)
-          .map((item: any) => {
-            let dateValue: Date;
-
-            if (!isNaN(Date.parse(item.SO_DATE))) {
-              dateValue = new Date(item.SO_DATE);
-            } else {
-              dateValue = this.parseDateString(item.SO_DATE);
-            }
-
-            return {
-              ...item,
-              SO_DATE: dateValue,
-            };
+        this.deliveryNoteList = (response.Data || [])
+          .map((item: any) => ({
+            ...item,
+            DN_DATE: new Date(item.DN_DATE),
+          }))
+          .sort((a: any, b: any) => {
+            const numA = parseInt(a.DN_NO.split('/').pop(), 10);
+            const numB = parseInt(b.DN_NO.split('/').pop(), 10);
+            return numB - numA;
           });
 
-        // ✅ SAME AS PRODUCTION JV
-        this.filteredSalesOrderList = this.salesOrderList;
+        this.filteredDeliveryList = this.deliveryNoteList;
       },
-      error: () => {},
-      complete: () => {
-        grid?.endCustomLoading();
-      },
+      complete: () => grid?.endCustomLoading(),
     });
   }
 
@@ -264,27 +266,16 @@ export class SalesOrderFinanceComponent {
     }
 
     return {
-      fromDate: fromDate ? this.formatDateForList(fromDate) : null,
-      toDate: toDate ? this.formatDateForList(toDate) : null,
+      fromDate: fromDate ? this.formatDateforList(fromDate) : null,
+      toDate: toDate ? this.formatDateforList(toDate) : null,
     };
   }
-  private formatDateForList(date: Date): string {
+  private formatDateforList(date: Date): string {
     const yyyy = date.getFullYear();
     const mm = String(date.getMonth() + 1).padStart(2, '0');
     const dd = String(date.getDate()).padStart(2, '0');
     return `${yyyy}-${mm}-${dd}`;
   }
-
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 5,
-    },
-    {
-      text: 'Open',
-      value: 1,
-    },
-  ];
 
   onDateRangeChanged(e: any) {
     this.selectedDateRange = e.value;
@@ -302,62 +293,55 @@ export class SalesOrderFinanceComponent {
     this.customStartDate = null;
     this.customEndDate = null;
 
-    this.getsalesOrderList();
+    // ✅ CALL API WITH DATE_FROM & DATE_TO
+    this.getDeliveryNotes();
   }
 
   applyDateFilter() {
-    if (!this.selectedDateRange || !this.salesOrderList) {
-      this.filteredSalesOrderList = this.salesOrderList;
+    if (!this.selectedDateRange || !this.deliveryNoteList) {
+      this.filteredDeliveryList = this.deliveryNoteList;
       return;
     }
-
     if (this.selectedDateRange === 'all') {
-      this.filteredSalesOrderList = this.salesOrderList;
+      this.filteredDeliveryList = this.deliveryNoteList; // show full list
       return;
     }
-
     const today = new Date();
     let startDate: Date;
-    let endDate: Date;
+    const endDate = new Date(); // today
 
     switch (this.selectedDateRange) {
       case 'today':
-        startDate = new Date(today);
+        startDate = new Date();
         startDate.setHours(0, 0, 0, 0);
-        endDate = new Date(today);
-        endDate.setHours(23, 59, 59, 999);
         break;
       case 'last7':
-        startDate = new Date(today);
+        startDate = new Date();
         startDate.setDate(today.getDate() - 6);
         startDate.setHours(0, 0, 0, 0);
-        endDate = new Date(today);
-        endDate.setHours(23, 59, 59, 999);
         break;
       case 'last15':
-        startDate = new Date(today);
+        startDate = new Date();
         startDate.setDate(today.getDate() - 14);
         startDate.setHours(0, 0, 0, 0);
-        endDate = new Date(today);
-        endDate.setHours(23, 59, 59, 999);
         break;
       case 'last30':
-        startDate = new Date(today);
+        startDate = new Date();
         startDate.setDate(today.getDate() - 29);
         startDate.setHours(0, 0, 0, 0);
-        endDate = new Date(today);
-        endDate.setHours(23, 59, 59, 999);
         break;
       default:
-        this.filteredSalesOrderList = this.salesOrderList;
+        this.filteredDeliveryList = this.deliveryNoteList;
         return;
     }
 
-    // Filter from the original list, not the previously filtered one
-    this.filteredSalesOrderList = this.salesOrderList.filter((item: any) => {
-      if (!item.SO_DATE) return false;
+    this.filteredDeliveryList = this.deliveryNoteList.filter((item: any) => {
+      if (!item.DN_DATE) {
+        console.warn('Missing DN_DATE in item:', item);
+        return false;
+      }
 
-      const invoiceDate = new Date(item.SO_DATE); // ensure it's a Date object
+      const invoiceDate = item.DN_DATE;
       return invoiceDate >= startDate && invoiceDate <= endDate;
     });
   }
@@ -366,7 +350,7 @@ export class SalesOrderFinanceComponent {
     if (!this.customStartDate || !this.customEndDate) return;
 
     if (this.customStartDate > this.customEndDate) {
-      alert('From date cannot be greater than To date');
+      notify('From date cannot be greater than To date', 'error', 2000);
       return;
     }
 
@@ -382,19 +366,8 @@ export class SalesOrderFinanceComponent {
     this.selectedDateRange = 'custom';
     this.showCustomDatePopup = false;
 
-    this.getsalesOrderList();
-  }
-
-  private parseDateString(dateStr: string): Date {
-    if (!dateStr || typeof dateStr !== 'string') {
-      console.warn('Invalid date string:', dateStr);
-      return new Date('Invalid'); // or new Date(0) if you want a fallback
-    }
-
-    const [day, month, year] = dateStr
-      .split('-')
-      .map((part) => parseInt(part, 10));
-    return new Date(year, month - 1, day);
+    // ✅ CALL API WITH DATE_FROM & DATE_TO
+    this.getDeliveryNotes();
   }
 
   displayExpr = (item: any) => {
@@ -464,6 +437,7 @@ export class SalesOrderFinanceComponent {
     if (this.dataGrid?.instance) {
       this.dataGrid.instance.refresh(); // Or reload data from API if needed
     }
+    this.getDeliveryNotes();
   }
 
   onToolbarPreparing(e: any) {
@@ -498,31 +472,39 @@ export class SalesOrderFinanceComponent {
     }
   }
 
-  onEditSalesOrder(event: any) {
-    event.cancel = true;
-    const orderId = event.data.ID;
-    const status = event.data.TRANS_STATUS;
-    this.dataService.selectSalesOrder(orderId).subscribe((response: any) => {
-      this.selectedSalesOrder = response.Data;
-      if (status === 1) {
-        // Open document -> Edit mode
-        this.isReadOnlySalesOrder = false;
-        this.isEditSalesOrder = true;
-      } else {
-        // Verified & Approved -> View mode
-        this.isReadOnlySalesOrder = true;
-        this.isViewSalesOrder = true;
-      }
-    });
+  addDeliveryNote() {
+    this.isAddDelivery = true;
   }
 
-  onVerifySalesOrder(e: any) {
-    console.log(e, 'EVENT');
-    const rowData = e.row.data;
-    const orderId = rowData.ID;
-    const status = rowData.TRANS_STATUS;
+  onEditDelivery(event: any) {
+    event.cancel = true;
 
-    // Open document -> Verify privilege required
+    const deliveryId = event.data.TRANS_ID;
+    const status = event.data.STATUS;
+
+    this.dataService
+      .selectDeliveryNoteFinance(deliveryId)
+      .subscribe((response: any) => {
+        this.selectedDelivery = response.Data; // FIX
+        if (status === 'OPEN') {
+          // Open document -> Edit mode
+          this.isReadOnlyDelivery = false;
+          this.isEditDelivery = true;
+        } else {
+          // Verified & Approved -> View mode
+          this.isReadOnlyDelivery = true;
+          this.isViewDelivery = true;
+        }
+      });
+  }
+
+  onVerifyDeliveryNote(event: any) {
+    console.log(event, 'event=========================');
+    const rowData = event.row.data;
+    console.log(rowData.STATUS, 'ROWDATAAAAAAAAAAA');
+    const invoiceId = rowData.TRANS_ID;
+    const transStatus = rowData.STATUS;
+
     if (rowData.TRANS_STATUS === 1 && !this.canVerify) {
       return;
     }
@@ -537,30 +519,32 @@ export class SalesOrderFinanceComponent {
       return;
     }
 
-    this.isReadOnlySalesOrder = status === 5;
+    this.isReadOnlyDelivery = transStatus === 'APPROVED';
 
-    this.dataService.selectSalesOrder(orderId).subscribe((response: any) => {
-      this.selectedSalesOrder = response.Data;
+    this.dataService
+      .selectDeliveryNoteFinance(invoiceId)
+      .subscribe((response: any) => {
+        this.selectedDelivery = response.Data;
 
-      // APPROVED -> OPEN VIEW PAGE
-      if (status === 5) {
-        this.isViewSalesOrder = true;
-      }
+        // APPROVED -> OPEN VIEW PAGE
+        if (transStatus === 'APPROVED') {
+          this.isViewDelivery = true;
+        }
 
-      // VERIFIED -> OPEN APPROVE PAGE
-      else if (status === 2) {
-        this.isApproveSalesOrder = true;
-      }
+        // VERIFIED -> OPEN APPROVE PAGE
+        else if (transStatus === 'VERIFIED') {
+          this.isApproveDelivery = true;
+        }
 
-      // OPEN VERIFY PAGE
-      else {
-        this.isVerifySalesOrder = true;
-      }
-    });
+        // OPEN VERIFY PAGE
+        else {
+          this.isVerifyDelivery = true;
+        }
+      });
   }
 
-  onDeleteSalesOrder(event: any) {
-    if (event.data.TRANS_STATUS === 5) {
+  onDeleteDelivery(event: any) {
+    if (event.data.STATUS === 'APPROVED') {
       notify('This cannot be deleted.', 'error', 2000);
       return;
     }
@@ -575,12 +559,18 @@ export class SalesOrderFinanceComponent {
         return;
       }
 
-      this.dataService.deleteSalesOrder(event.data.ID).subscribe({
+      this.dataService.deleteDeliveryNote(event.data.ID).subscribe({
         next: () => {
-          notify('Deleted Successfully', 'success', 2000);
-          // this.getsalesOrderList();
+          notify(
+            {
+              message: 'Deleted Successfully',
+              position: { at: 'top center', my: 'top center' },
+            },
+            'success',
+          );
+
           this.zone.run(() => {
-            this.getsalesOrderList();
+            this.getDeliveryNotes();
           });
         },
         error: () => {
@@ -590,18 +580,17 @@ export class SalesOrderFinanceComponent {
     });
   }
 
-  // onDeleteSalesOrder(event: any) {
-  //   const orderId = event.data.ID;
-  //   const status = event.data.TRANS_STATUS;
-  //   if (event.data.TRANS_STATUS === 5) {
+  // onDeleteDelivery(event: any) {
+  //   const deliveryId = event.data.ID;
+  //   const status = event.data.STATUS;
+  //   if (event.data.STATUS === 'APPROVED') {
   //     event.cancel = true;
   //     notify('This cannot be deleted.', 'error', 2000);
   //     return;
   //   }
   //   event.cancel = true;
-  //   console.log(orderId, 'CREDITNOTEIDDDDDDDDDDDDDDDDDD');
   //   // Call your delete API
-  //   this.dataService.deleteSalesOrder(orderId).subscribe(
+  //   this.dataService.deleteDeliveryNote(deliveryId).subscribe(
   //     (response: any) => {
   //       if (response) {
   //         notify(
@@ -611,7 +600,7 @@ export class SalesOrderFinanceComponent {
   //           },
   //           'success',
   //         );
-  //         this.getsalesOrderList();
+  //         this.getDeliveryNotes();
   //         // this.dataGrid.instance.refresh();
   //       } else {
   //         notify(
@@ -632,7 +621,7 @@ export class SalesOrderFinanceComponent {
 
   onCellPrepared(e: any) {
     if (e.rowType === 'data' && e.column.command === 'edit') {
-      if (e.data.TRANS_STATUS === 5) {
+      if (e.data.STATUS === 'APPROVED') {
         const deleteButton = e.cellElement.querySelector('.dx-link-delete');
         if (deleteButton) {
           deleteButton.style.display = 'none';
@@ -641,27 +630,22 @@ export class SalesOrderFinanceComponent {
     }
   }
 
-  addSalesOrder() {
-    this.isAddSalesOrder = true;
-  }
-
   handleClose() {
-    this.isAddSalesOrder = false;
-    this.isEditSalesOrder = false;
-    this.isVerifySalesOrder = false;
-    this.isApproveSalesOrder = false;
-    this.isViewSalesOrder = false;
-    this.getsalesOrderList();
+    this.isAddDelivery = false;
+    this.isEditDelivery = false;
+    this.isVerifyDelivery = false;
+    this.isApproveDelivery = false;
+    this.isViewDelivery = false;
+    this.getDeliveryNotes();
   }
 
   onCustomDateApplied(e: any) {
     this.customStartDate = e.start;
     this.customEndDate = e.end;
 
-    this.applyCustomDateFilter(); // your existing function
+    this.applyCustomDateFilter();
   }
 }
-
 @NgModule({
   imports: [
     BrowserModule,
@@ -693,12 +677,12 @@ export class SalesOrderFinanceComponent {
     FormsModule,
     DxNumberBoxModule,
     DxoSummaryModule,
-    SalesOrderFinancePopupFormModule,
+    DeliveryNoteFormFinanceModule,
     CustomDatePopupModule,
   ],
   providers: [],
-  declarations: [SalesOrderFinanceComponent],
-  exports: [SalesOrderFinanceComponent],
+  declarations: [DeliveryNoteFinanceComponent],
+  exports: [DeliveryNoteFinanceComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class SalesOrderFinanceModule {}
+export class DeliveryNoteFinanceModule {}

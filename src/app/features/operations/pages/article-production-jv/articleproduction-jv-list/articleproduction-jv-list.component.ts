@@ -50,7 +50,7 @@ import {
   InvoiceTrOutAddComponent,
   InvoiceTrOutAddModule,
 } from 'src/app/features/operations/pages/invoice-tr-out/invoice-tr-out-add/invoice-tr-out-add.component';
-import { InvoiceTrOutComponent } from '../../invoice-tr-out/invoice-tr-out.component';
+import { InvoiceTrOutComponent } from '../../invoice-tr-out/invoice-tr-out-list/invoice-tr-out.component';
 import { ViewInvoiceModule } from '../../../../../pages/INVOICE/view-invoice/view-invoice.component';
 import { DataService } from '../../../../../services';
 import { Router } from '@angular/router';

@@ -48,8 +48,8 @@ import { DataService } from 'src/app/services';
 import {
   AddPurchaseInvoiceComponent,
   AddPurchaseInvoiceModule,
-} from 'src/app/features/operations/pages/purchase-invoice-list/add-purchase-invoice/add-purchase-invoice.component';
-import { EditPurchaseInvoiceModule } from 'src/app/features/operations/pages/purchase-invoice-list/edit-purchase-invoice/edit-purchase-invoice.component';
+} from 'src/app/features/operations/pages/purchase-invoice/add-purchase-invoice/add-purchase-invoice.component';
+import { EditPurchaseInvoiceModule } from 'src/app/features/operations/pages/purchase-invoice/edit-purchase-invoice/edit-purchase-invoice.component';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
 import { CustomDatePopupModule } from 'src/app/custom-date-popup/custom-date-popup.component';

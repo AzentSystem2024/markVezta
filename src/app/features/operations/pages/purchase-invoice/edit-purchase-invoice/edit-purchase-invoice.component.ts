@@ -48,7 +48,7 @@ import { ArticleEditModule } from 'src/app/features/master-data/pages/article/ar
 import { AddJournalVoucharModule } from 'src/app/features/accounts/pages/journal-voucher/add-journal-vouchar/add-journal-vouchar.component';
 import { EditJournalVoucherModule } from 'src/app/features/accounts/pages/journal-voucher/edit-journal-voucher/edit-journal-voucher.component';
 import { ViewJournalVoucherModule } from 'src/app/features/accounts/pages/journal-voucher/view-journal-voucher/view-journal-voucher.component';
-import { AddPurchaseInvoiceComponent } from 'src/app/features/operations/pages/purchase-invoice-list/add-purchase-invoice/add-purchase-invoice.component';
+import { AddPurchaseInvoiceComponent } from 'src/app/features/operations/pages/purchase-invoice/add-purchase-invoice/add-purchase-invoice.component';
 import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';

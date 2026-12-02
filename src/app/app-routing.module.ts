@@ -96,7 +96,7 @@ import { ItemCategoryListComponent } from './features/master-data/pages/item-cat
 import { StockMovementReportComponent } from './features/inventory/pages/stock-movement-report/stock-movement-report/stock-movement-report.component';
 import { InvoiceDeliveryComponent } from './pages/invoice-delivery/invoice-delivery.component';
 import { PhysicalInventoryComponent } from './features/inventory/pages/physical-inventory/physical-inventory/physical-inventory.component';
-import { DeliveryReturnComponent } from './features/operations/pages/delivery-return/delivery-return.component';
+import { DeliveryReturnComponent } from './features/operations/pages/delivery-return/delivery-return-list/delivery-return.component';
 import { DeliveryAddressComponent } from './components/HR/Masters/delivery-address/delivery-address.component';
 import { ChangePasswordComponent } from './components/library/PROFILEPAGE/change-password/change-password.component';
 import { SecurityPolicyComponent } from './features/settings/pages/security-policy/security-policy-list/security-policy.component';
@@ -122,13 +122,13 @@ import { DepreciationReportComponent } from './features/reports/pages/depreciati
 import { FixedAssetRegisterComponent } from './features/reports/pages/fixed-asset-register/fixed-asset-register.component';
 import { ChartOfAccountsFinanceComponent } from './features/accounts/pages/chart-of-accounts-finance/chart-of-accounts-finance-lookup/chart-of-accounts-finance.component';
 import { GrnComponent } from './features/operations/pages/grn/grn/grn.component';
-import { PurchaseOrderComponent } from './features/operations/pages/purchase-order/purchase-order.component';
-import { DeliveryNoteComponent } from './features/operations/pages/delivery-note/delivery-note.component';
-import { DeliveryNoteFinanceComponent } from './features/operations/pages/delivery-note-finance/delivery-note-finance.component';
-import { QuotationComponent } from './features/operations/pages/quotation/quotation.component';
-import { SalesOrderComponent } from './features/operations/pages/sales-order/sales-order.component';
+import { PurchaseOrderComponent } from './features/operations/pages/purchase-order/purchase-order-list/purchase-order.component';
+import { DeliveryNoteComponent } from './features/operations/pages/delivery-note/delivery-note-list/delivery-note.component';
+import { DeliveryNoteFinanceComponent } from './features/operations/pages/delivery-note-finance/delivery-note-finance-list/delivery-note-finance.component';
+import { QuotationComponent } from './features/operations/pages/quotation/quotation-list/quotation.component';
+import { SalesOrderComponent } from './features/operations/pages/sales-order/sales-order-list/sales-order.component';
 import { ItemStorePricesComponent } from './features/operations/pages/change-price/item-store-prices/item-store-prices.component';
-import { SalesOrderFinanceComponent } from './features/operations/pages/sales-order-finance/sales-order-finance.component';
+import { SalesOrderFinanceComponent } from './features/operations/pages/sales-order-finance/sales-order-finance-list/sales-order-finance.component';
 import { PurchaseReturnDebitComponent } from './features/operations/pages/purchase-return/purchase-return-debit/purchase-return-debit.component';
 import { ProductionJvListComponent } from './features/operations/pages/production-jv/production-jv-list/production-jv-list.component';
 import { SaleReturnComponent } from './features/operations/pages/sales-return/sale-return/sale-return.component';
@@ -139,7 +139,7 @@ import { PrepaymentPostingReportComponent } from './features/reports/pages/prepa
 import { DepartmentMeComponent } from './features/master-data/pages/department-me/department-me-list/department-me.component';
 import { ProfitAndLossBranchComponent } from './features/reports/pages/profit-and-loss-branch/profit-and-loss-branch.component';
 import { CustomerFinListComponent } from './features/master-data/pages/customer-finance/customer-finance-list/customer-fin-list.component';
-import { MiscSalesInvoiceListComponent } from 'src/app/features/operations/pages/misc-sales-invoice-list/misc-sales-invoice-list.component';
+import { MiscSalesInvoiceListComponent } from 'src/app/features/operations/pages/misc-sales-invoice/misc-sales-invoice-list/misc-sales-invoice-list.component';
 import { PaymentTermsListComponent } from './pages/payment-terms-list/payment-terms-list.component';
 import { DeliveryTermsListComponent } from './pages/delivery-terms-list/delivery-terms-list.component';
 import { SupplierFinListComponent } from './features/master-data/pages/supplier-finance/supplier-finance-list/supplier-fin-list.component';
@@ -171,7 +171,7 @@ import { ZReportComponent } from './features/reports/pages/zreport/zreport.compo
 import { ItemStorePriceApproveComponent } from './features/operations/pages/change-price/item-store-price-approve/item-store-price-approve.component';
 import { ImportArDataComponent } from './features/erp-integration/pages/ar-import/import-ar-data/import-ar-data.component';
 import { InvoiceRetailComponent } from './features/operations/pages/invoice/invoice-retail/invoice-retail.component';
-import { MiscPurchaseInvoiceComponent } from 'src/app/features/operations/pages/misc-purchase-invoice/misc-purchase-invoice.component';
+import { MiscPurchaseInvoiceComponent } from 'src/app/features/operations/pages/misc-purchase-invoice/misc-purchase-invoice-list/misc-purchase-invoice.component';
 import { MiscellaneousSalesInvoiceComponent } from './pages/Operations/miscellaneous-sales-invoice/miscellaneous-sales-invoice.component';
 import { SalesInvoiceRetailComponent } from './pages/Operations/sales-invoice-retail/sales-invoice-retail.component';
 import { ARImportedListComponent } from './features/erp-integration/pages/ar-import/ar-imported-list/ar-imported-list.component';
@@ -188,8 +188,8 @@ import { BalanceSheetDimensionComponent } from './features/reports/pages/balance
 import { ARReportPageComponent } from './features/reports/pages/ar-report-page/ar-report-page.component';
 import { InvoiceListComponent } from './features/operations/pages/invoice/invoice-list/invoice-list.component';
 import { CustomerReceiptsComponent } from './features/operations/pages/customer-receipts/customer-receipts/customer-receipts.component';
-import { InvoiceTrOutComponent } from './features/operations/pages/invoice-tr-out/invoice-tr-out.component';
-import { PurchaseInvoiceListComponent } from './features/operations/pages/purchase-invoice-list/purchase-invoice-list.component';
+import { InvoiceTrOutComponent } from './features/operations/pages/invoice-tr-out/invoice-tr-out-list/invoice-tr-out.component';
+import { PurchaseInvoiceListComponent } from './features/operations/pages/purchase-invoice/purchase-invoice-list/purchase-invoice-list.component';
 import { ARManualMatchingComponent } from './features/erp-integration/pages/ar-manual-matching/ar-manual-matching.component';
 import { TrialBalanceDimensionAdvanceComponent } from './features/reports/pages/trial-balance-dimension-advance/trial-balance-dimension-advance.component';
 import { LedgerStatementDimensionComponent } from './features/reports/pages/ledger-statement-dimension/ledger-statement-dimension.component';
