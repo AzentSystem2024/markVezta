@@ -11,7 +11,6 @@ import { FormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { HttpClient } from '@angular/common/http';
-import { environment } from 'src/environments/environment';
 import {
   DxSelectBoxModule,
   DxTextAreaModule,
@@ -1906,7 +1905,7 @@ export class AddInvoiceRetailComponent {
   }
 
   fetchTemplates() {
-    fetch(environment.apiUrl + 'Reports')
+    fetch(this.dataService.apiUrl + 'Reports')
       .then(res => res.json())
       .then(data => {
         // Category 12 is for Sales Invoice (or 3 as we set before)
@@ -1931,7 +1930,7 @@ export class AddInvoiceRetailComponent {
     this.isLoadingPdf = true;
     this.pdfPreviewUrl = null;
 
-    const url = `${environment.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?invoiceId=${id}`;
+    const url = `${this.dataService.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?invoiceId=${id}`;
 
     this.http.get(url, { responseType: 'blob' }).subscribe({
       next: (blob) => {
@@ -2006,7 +2005,7 @@ export class AddInvoiceRetailComponent {
     const fileName = `${this.selectedTemplate || 'SalesInvoice'}.pdf`;
     formData.append('Attachment', this.currentPdfBlob, fileName);
 
-    this.http.post(`${environment.apiUrl}EmailSettings/send-with-attachment`, formData).subscribe({
+    this.http.post(`${this.dataService.apiUrl}EmailSettings/send-with-attachment`, formData).subscribe({
       next: (res: any) => {
         notify('Email sent successfully!', 'success', 3000);
         this.isEmailPopupVisible = false;

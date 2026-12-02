@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { CanActivate, Router, ActivatedRouteSnapshot } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
-import { environment } from 'src/environments/environment';
+import { AppConfigService } from './app-config.service';
 
 export interface IUser {
   email: string;
@@ -26,8 +26,14 @@ export const defaultUser: IUser = {
 
 @Injectable()
 export class AuthService {
-  private apiUrl = environment.apiUrl;
-  public endpoint: string;
+  private get apiUrl(): string {
+    return this.appConfigService.apiUrl;
+  }
+
+  public get endpoint(): string {
+    return `${this.apiUrl}/users/login`;
+  }
+
   private _user: IUser | null = defaultUser;
   private menuData: { [key: string]: any } | undefined;
   private settingsData: { [key: string]: any } | undefined;
@@ -49,9 +55,8 @@ export class AuthService {
   constructor(
     private http: HttpClient,
     private router: Router,
+    private appConfigService: AppConfigService,
   ) {
-    this.endpoint = `${this.apiUrl}/users/login`;
-
     this.menuData = JSON.parse(localStorage.getItem('menuData') || '[]');
     this.settingsData = JSON.parse(
       localStorage.getItem('settingsData') || '[]',

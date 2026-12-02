@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { APP_INITIALIZER, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import {
   DxSelectBoxModule,
@@ -29,12 +29,17 @@ import {
   ToastContainerModule,
 } from './components';
 import {
+  AppConfigService,
   AuthService,
   ScreenService,
   AppInfoService,
   DataService,
   ToastService,
 } from './services';
+
+export function initializeAppConfig(appConfigService: AppConfigService) {
+  return () => appConfigService.loadConfig();
+}
 import { UnauthenticatedContentModule } from './layouts/unauthenticated-content/unauthenticated-content';
 import { AppRoutingModule } from './app-routing.module';
 import { AnalyticsDashboardModule } from './pages/analytics-dashboard/analytics-dashboard.component';
@@ -973,6 +978,13 @@ import { UploadPackingImageComponent } from './pages/MASTER/upload-packing-image
   ],
 
   providers: [
+    AppConfigService,
+    {
+      provide: APP_INITIALIZER,
+      useFactory: initializeAppConfig,
+      deps: [AppConfigService],
+      multi: true,
+    },
     AuthService,
     ScreenService,
     AppInfoService,
