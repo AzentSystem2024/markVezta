@@ -54,22 +54,22 @@ import DataSource from 'devextreme/data/data_source';
 // Modules
 import { ViewDebitModule } from '../../../accounts/pages/debit-note/view-debit/view-debit.component';
 import { ViewCreditNoteModule } from '../../../accounts/pages/credit-note/view-credit-note/view-credit-note.component';
-import { ViewInvoiceModule } from '../../../../pages/INVOICE/view-invoice/view-invoice.component';
+import { ViewInvoiceModule } from '../../../operations/pages/invoice/view-invoice/view-invoice.component';
 import { ViewCustomerReceiptModule } from '../../../accounts/pages/customer-receipts/view-customer-receipt/view-customer-receipt.component';
 import { EditSupplierPaymentModule } from '../../../accounts/pages/supplier-payment/edit-supplier-payment/edit-supplier-payment.component';
 import { AccountsModule } from 'src/app/features/accounts/accounts.module';
 import { PrePaymentEditModule } from '../../../accounts/pages/pre-payment/pre-payment-edit/pre-payment-edit.component';
 import { AddSalaryPaymentModule } from 'src/app/features/hr/pages/salary-payment/add-salary-payment/add-salary-payment.component';
-import { ViewSalaryAdvanceModule } from 'src/app/components/HR/Masters/view-salary-advance/view-salary-advance.component';
-import { EditPurchaseInvoiceModule } from '../../../../pages/PURCHASE INVOICE/edit-purchase-invoice/edit-purchase-invoice.component';
-import { PurchaseReturnDebitFormModule } from '../../../../pages/purchase-return-debit-form/purchase-return-debit-form.component';
+import { ViewSalaryAdvanceModule } from 'src/app/features/master-data/pages/salary-advance/view-salary-advance/view-salary-advance.component';
+import { EditPurchaseInvoiceModule } from '../../../operations/pages/purchase-invoice/edit-purchase-invoice/edit-purchase-invoice.component';
+import { PurchaseReturnDebitFormModule } from '../../../operations/pages/purchase-return/purchase-return-debit-form/purchase-return-debit-form.component';
 import { TransferOutInventoryAddModule } from '../../../inventory/pages/transfer-out/transfer-out-inventory-add/transfer-out-inventory-add.component';
 import { EditCustomerReceiptModule } from '../../../accounts/pages/customer-receipts/edit-customer-receipt/edit-customer-receipt.component';
-import { SaleReturnFormModule } from 'src/app/sale-return-form/sale-return-form.component';
-import { ProductionJvViewModule } from 'src/app/production-jv-view/production-jv-view.component';
-import { AddInvoiceRetailModule } from '../../../../pages/INVOICE/add-invoice-retail/add-invoice-retail.component';
-import { PayrollViewReportModule } from 'src/app/components/HR/Masters/payroll-view-report/payroll-view-report.component';
-import { MiscSalesInvoiceFormModule } from '../../../../pages/Operations/POPUP PAGES/misc-sales-invoice-form/misc-sales-invoice-form.component';
+import { SaleReturnFormModule } from 'src/app/features/operations/pages/sales-return/sale-return-form/sale-return-form.component';
+import { ProductionJvViewModule } from 'src/app/features/operations/pages/production-jv/production-jv-view/production-jv-view.component';
+import { AddInvoiceRetailModule } from '../../../operations/pages/invoice/add-invoice-retail/add-invoice-retail.component';
+import { PayrollViewReportModule } from 'src/app/features/reports/pages/payroll-view-report/payroll-view-report.component';
+import { MiscSalesInvoiceFormModule } from '../../../operations/pages/misc-sales-invoice/misc-sales-invoice-form/misc-sales-invoice-form.component';
 import { TransferInInventoryFormModule } from 'src/app/features/inventory/pages/transfer-in/transfer-in-inventory-form/transfer-in-inventory-form.component';
 
 @Component({

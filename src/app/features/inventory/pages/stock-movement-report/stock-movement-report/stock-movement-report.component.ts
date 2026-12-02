@@ -42,19 +42,19 @@ import {
   DxoLookupModule,
   DxoSummaryModule,
 } from 'devextreme-angular/ui/nested';
-import { BoxproductionJvAddModule } from 'src/app/boxproduction-jv-add/boxproduction-jv-add.component';
-import { DeliveryNoteFormModule } from 'src/app/pages/delivery-note-form/delivery-note-form.component';
-import { ViewInvoiceModule } from 'src/app/pages/INVOICE/view-invoice/view-invoice.component';
-import { PurchaseReturnDebitFormModule } from 'src/app/pages/purchase-return-debit-form/purchase-return-debit-form.component';
-import { GrnViewFormModule } from 'src/app/pop-up/operations/grn-view-form/grn-view-form.component';
-import { ProductionJvAddModule } from 'src/app/production-jv-add/production-jv-add.component';
-import { ProductionJvViewModule } from 'src/app/production-jv-view/production-jv-view.component';
-import { SaleReturnFormModule } from 'src/app/sale-return-form/sale-return-form.component';
+import { BoxproductionJvAddModule } from 'src/app/features/operations/pages/production-jv/boxproduction-jv-add/boxproduction-jv-add.component';
+import { DeliveryNoteFormModule } from 'src/app/features/operations/pages/delivery-note/delivery-note-form/delivery-note-form.component';
+import { ViewInvoiceModule } from 'src/app/features/operations/pages/invoice/view-invoice/view-invoice.component';
+import { PurchaseReturnDebitFormModule } from 'src/app/features/operations/pages/purchase-return/purchase-return-debit-form/purchase-return-debit-form.component';
+import { GrnViewFormModule } from 'src/app/features/operations/pages/grn/grn-view-form/grn-view-form.component';
+import { ProductionJvAddModule } from 'src/app/features/operations/pages/production-jv/production-jv-add/production-jv-add.component';
+import { ProductionJvViewModule } from 'src/app/features/operations/pages/production-jv/production-jv-view/production-jv-view.component';
+import { SaleReturnFormModule } from 'src/app/features/operations/pages/sales-return/sale-return-form/sale-return-form.component';
 import { DataService } from 'src/app/services';
 import { ExportService } from 'src/app/services/export.service';
 import { Subscription } from 'rxjs';
 import notify from 'devextreme/ui/notify';
-import { DeliveryNoteFormFinanceModule } from 'src/app/pages/Operations/POPUP PAGES/delivery-note-form/delivery-note-form-finance.component';
+import { DeliveryNoteFormFinanceModule } from 'src/app/features/operations/pages/delivery-note-finance/delivery-note-form/delivery-note-form-finance.component';
 
 @Component({
   selector: 'app-stock-movement-report',

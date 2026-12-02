@@ -49,7 +49,7 @@ import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
 import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
-import { AddInvoiceComponent } from 'src/app/pages/INVOICE/add-invoice/add-invoice.component';
+import { AddInvoiceComponent } from 'src/app/features/operations/pages/invoice/add-invoice/add-invoice.component';
 
 @Component({
   selector: 'app-physical-inventory-form',

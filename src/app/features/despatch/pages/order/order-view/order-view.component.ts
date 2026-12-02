@@ -17,7 +17,7 @@ import {
   DxLoadIndicatorModule,
   DxLoadPanelModule,
 } from 'devextreme-angular';
-import { CustomDatePopupModule } from 'src/app/custom-date-popup/custom-date-popup.component';
+import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 import { ExportService } from 'src/app/services/export.service';
 import { NewOrderModule } from '../new-order/new-order.component';
 import { DxPopupModule } from 'devextreme-angular';

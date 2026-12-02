@@ -44,21 +44,21 @@ import { ViewCreditNoteModule } from 'src/app/features/accounts/pages/credit-not
 import { AddDebitModule } from 'src/app/features/accounts/pages/debit-note/add-debit/add-debit.component';
 import { EditDebitModule } from 'src/app/features/accounts/pages/debit-note/edit-debit/edit-debit.component';
 import { ViewDebitModule } from 'src/app/features/accounts/pages/debit-note/view-debit/view-debit.component';
-import { AddInvoiceModule } from '../../../../../pages/INVOICE/add-invoice/add-invoice.component';
-import { EditInvoiceModule } from '../../../../../pages/INVOICE/edit-invoice/edit-invoice.component';
+import { AddInvoiceModule } from '../../invoice/add-invoice/add-invoice.component';
+import { EditInvoiceModule } from '../../invoice/edit-invoice/edit-invoice.component';
 import {
   InvoiceTrOutAddComponent,
   InvoiceTrOutAddModule,
 } from 'src/app/features/operations/pages/invoice-tr-out/invoice-tr-out-add/invoice-tr-out-add.component';
 import { InvoiceTrOutComponent } from '../../invoice-tr-out/invoice-tr-out-list/invoice-tr-out.component';
-import { ViewInvoiceModule } from '../../../../../pages/INVOICE/view-invoice/view-invoice.component';
+import { ViewInvoiceModule } from '../../invoice/view-invoice/view-invoice.component';
 import { DataService } from '../../../../../services';
 import { Router } from '@angular/router';
 import {
   ProductionJvAddComponent,
   ProductionJvAddModule,
-} from '../../../../../production-jv-add/production-jv-add.component';
-import { ProductionJvViewModule } from '../../../../../production-jv-view/production-jv-view.component';
+} from '../../production-jv/production-jv-add/production-jv-add.component';
+import { ProductionJvViewModule } from '../../production-jv/production-jv-view/production-jv-view.component';
 import { BoxproductionJvAddModule } from '../../production-jv/boxproduction-jv-add/boxproduction-jv-add.component';
 import { ArticleproductionJvViewModule } from '../articleproduction-jv-view/articleproduction-jv-view.component';
 import { BoxproductionJvViewModule } from '../../production-jv/boxproduction-jv-view/boxproduction-jv-view.component';

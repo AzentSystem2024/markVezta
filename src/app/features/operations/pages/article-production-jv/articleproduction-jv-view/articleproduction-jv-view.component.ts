@@ -45,10 +45,10 @@ import { ViewCreditNoteModule } from 'src/app/features/accounts/pages/credit-not
 import { AddDebitModule } from 'src/app/features/accounts/pages/debit-note/add-debit/add-debit.component';
 import { EditDebitModule } from 'src/app/features/accounts/pages/debit-note/edit-debit/edit-debit.component';
 import { ViewDebitModule } from 'src/app/features/accounts/pages/debit-note/view-debit/view-debit.component';
-import { AddInvoiceModule } from '../../../../../pages/INVOICE/add-invoice/add-invoice.component';
-import { EditInvoiceModule } from '../../../../../pages/INVOICE/edit-invoice/edit-invoice.component';
+import { AddInvoiceModule } from '../../invoice/add-invoice/add-invoice.component';
+import { EditInvoiceModule } from '../../invoice/edit-invoice/edit-invoice.component';
 import { InvoiceTrOutAddModule } from 'src/app/features/operations/pages/invoice-tr-out/invoice-tr-out-add/invoice-tr-out-add.component';
-import { ViewInvoiceModule } from '../../../../../pages/INVOICE/view-invoice/view-invoice.component';
+import { ViewInvoiceModule } from '../../invoice/view-invoice/view-invoice.component';
 import { DataService } from '../../../../../services';
 
 @Component({

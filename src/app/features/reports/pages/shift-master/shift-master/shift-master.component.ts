@@ -40,7 +40,7 @@ import {
   DxiGroupModule,
 } from 'devextreme-angular/ui/nested';
 import { DataService } from 'src/app/services/index';
-import { ViewInvoiceModule } from '../../../../../pages/INVOICE/view-invoice/view-invoice.component';
+import { ViewInvoiceModule } from '../../../../operations/pages/invoice/view-invoice/view-invoice.component';
 import { Router } from '@angular/router';
 import notify from 'devextreme/ui/notify';
 import DataSource from 'devextreme/data/data_source';

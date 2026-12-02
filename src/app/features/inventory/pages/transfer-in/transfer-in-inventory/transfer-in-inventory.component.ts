@@ -47,7 +47,7 @@ import { TransferOutInventoryComponent } from '../../transfer-out/transfer-out-i
 import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
 import notify from 'devextreme/ui/notify';
-import { CustomDatePopupModule } from 'src/app/custom-date-popup/custom-date-popup.component';
+import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 import { ExportService } from 'src/app/services/export.service';
 import { confirm } from 'devextreme/ui/dialog';
 import { TransferInInventoryFormModule } from '../transfer-in-inventory-form/transfer-in-inventory-form.component';

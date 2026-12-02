@@ -4,7 +4,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { DxSelectBoxModule, DxTextAreaModule, DxDateBoxModule, DxFormModule, DxTextBoxModule, DxCheckBoxModule, DxRadioGroupModule, DxFileUploaderModule, DxDataGridModule, DxButtonModule, DxValidatorModule, DxValidationGroupModule, DxProgressBarModule, DxPopupModule, DxDropDownBoxModule, DxToolbarModule, DxTabPanelModule, DxTabsModule, DxNumberBoxModule } from 'devextreme-angular';
 import { DxoItemModule, DxoFormItemModule, DxoLookupModule, DxiItemModule, DxiGroupModule, DxoSummaryModule, DxiButtonModule } from 'devextreme-angular/ui/nested';
 import { FormTextboxModule } from 'src/app/components';
-import { AddInvoiceRetailComponent } from 'src/app/pages/INVOICE/add-invoice-retail/add-invoice-retail.component';
+import { AddInvoiceRetailComponent } from 'src/app/features/operations/pages/invoice/add-invoice-retail/add-invoice-retail.component';
 import { DataService } from 'src/app/services';
 
 import notify from 'devextreme/ui/notify';

@@ -48,7 +48,7 @@ import { ViewCustomerReceiptModule } from '../view-customer-receipt/view-custome
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
 import DataSource from 'devextreme/data/data_source';
-import { CustomDatePopupModule } from 'src/app/custom-date-popup/custom-date-popup.component';
+import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 
 @Component({
   selector: 'app-customer-receipts',

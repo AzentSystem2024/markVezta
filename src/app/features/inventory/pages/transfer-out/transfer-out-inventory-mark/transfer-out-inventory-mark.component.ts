@@ -44,7 +44,7 @@ import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
 
 import notify from 'devextreme/ui/notify';
-import { CustomDatePopupModule } from 'src/app/custom-date-popup/custom-date-popup.component';
+import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 import { TransferOutInventoryAddModule } from '../transfer-out-inventory-add/transfer-out-inventory-add.component';
 import { AddCreditNoteModule } from 'src/app/features/accounts/pages/credit-note/add-credit-note/add-credit-note.component';
 import { EditCreditNoteModule } from 'src/app/features/accounts/pages/credit-note/edit-credit-note/edit-credit-note.component';

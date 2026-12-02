@@ -38,13 +38,13 @@ import { ExportService } from 'src/app/services/export.service';
   styleUrls: ['./list-salary-payment.component.scss'] })
 export class ListSalaryPaymentComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
 
   miscReceipts: any;
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter!: true;
   showFilterRow = true;
   isFilterOpened = false;
   addMiscPopupOpened: boolean = false;
@@ -120,12 +120,12 @@ export class ListSalaryPaymentComponent implements OnInit {
   customEndDate: any = null;
   showCustomDatePopup = false;
   filteredInvoiceList: any;
-  isReadOnlyReceipt: boolean;
-  isEditReceipt: boolean;
-  isReadOnlyPayment: boolean;
+  isReadOnlyReceipt!: boolean;
+  isEditReceipt!: boolean;
+  isReadOnlyPayment!: boolean;
   filteredMiscReceipts: any;
-  addMiscReceiptPopup: boolean;
-  addMiscPopup: boolean;
+  addMiscReceiptPopup!: boolean;
+  addMiscPopup!: boolean;
   editMiscPopup: boolean = false;
   addSalaryPopup: boolean = false;
   editSalaryPopup: boolean = false;
@@ -135,7 +135,7 @@ export class ListSalaryPaymentComponent implements OnInit {
   salaryPaymentList: any;
   sessionData: any;
   selectedCompanyId: any;
-  StatusType: string;
+  StatusType!: string;
   canVerify: any;
 
   constructor(
@@ -153,8 +153,8 @@ export class ListSalaryPaymentComponent implements OnInit {
 
     const menuGroups = menuResponse.MenuGroups || [];
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === currentUrl);
+      .flatMap((group:any) => group.Menus)
+      .find((menu:any) => menu.Path === currentUrl);
 
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
@@ -171,7 +171,7 @@ export class ListSalaryPaymentComponent implements OnInit {
   }
 
   sessionData_tax() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     // this.selected_vat_id = this.sessionData.VAT_ID;
     this.selectedCompanyId = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
   }

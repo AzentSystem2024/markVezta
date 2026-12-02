@@ -46,7 +46,7 @@ import { FormTextboxModule } from 'src/app/components';
 import { DataService } from 'src/app/services';
 import { AccountsModule } from 'src/app/features/accounts/accounts.module';
 import { AddSalaryPaymentModule } from 'src/app/features/hr/pages/salary-payment/add-salary-payment/add-salary-payment.component';
-import { ViewSalaryAdvanceModule } from 'src/app/components/HR/Masters/view-salary-advance/view-salary-advance.component';
+import { ViewSalaryAdvanceModule } from 'src/app/features/master-data/pages/salary-advance/view-salary-advance/view-salary-advance.component';
 import notify from 'devextreme/ui/notify';
 
 @Component({

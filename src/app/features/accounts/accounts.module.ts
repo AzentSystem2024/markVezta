@@ -40,7 +40,7 @@ import { FormPopupModule, FormTextboxModule } from 'src/app/components';
 import { TooltipCellModule } from 'src/app/components/utils/tooltip-cell/tooltip-cell.component';
 import { ImportItemsDialogModule } from 'src/app/features/master-data/pages/import-items/import-items-add-form/import-items-dialog.component';
 import { ViewImportedItemsModule } from 'src/app/features/master-data/pages/import-items/import-items-view-form/view-imported-items.component';
-import { CustomDatePopupModule } from 'src/app/custom-date-popup/custom-date-popup.component';
+import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 import { AccountsRoutingModule } from './accounts-routing.module';
 import { AddJournalVoucharModule } from './pages/journal-voucher/add-journal-vouchar/add-journal-vouchar.component';
 import { EditJournalVoucherModule } from './pages/journal-voucher/edit-journal-voucher/edit-journal-voucher.component';

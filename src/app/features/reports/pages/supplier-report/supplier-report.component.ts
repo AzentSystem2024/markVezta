@@ -19,7 +19,7 @@ import { LedgerStatementModule } from '../ledger-statement/ledger-statement.comp
 import { DataService } from 'src/app/services/index';
 import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
-import { EditPurchaseInvoiceModule } from '../../../../pages/PURCHASE INVOICE/edit-purchase-invoice/edit-purchase-invoice.component';
+import { EditPurchaseInvoiceModule } from '../../../operations/pages/purchase-invoice/edit-purchase-invoice/edit-purchase-invoice.component';
 import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
 

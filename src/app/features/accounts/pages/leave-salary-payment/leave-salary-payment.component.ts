@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CustomDatePopupModule } from 'src/app/custom-date-popup/custom-date-popup.component';
+import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 import {
   Component,
   CUSTOM_ELEMENTS_SCHEMA,

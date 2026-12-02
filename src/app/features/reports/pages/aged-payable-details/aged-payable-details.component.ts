@@ -7,9 +7,9 @@ import { DxoFormItemModule, DxoItemModule, DxoLookupModule } from 'devextreme-an
 import { FormTextboxModule } from 'src/app/components/index';
 import { ViewDebitModule } from '../../../accounts/pages/debit-note/view-debit/view-debit.component';
 import { ViewCreditNoteModule } from '../../../accounts/pages/credit-note/view-credit-note/view-credit-note.component';
-import { ViewInvoiceModule } from '../../../../pages/INVOICE/view-invoice/view-invoice.component';
+import { ViewInvoiceModule } from '../../../operations/pages/invoice/view-invoice/view-invoice.component';
 import { ViewCustomerReceiptModule } from '../../../accounts/pages/customer-receipts/view-customer-receipt/view-customer-receipt.component';
-import { EditPurchaseInvoiceModule } from '../../../../pages/PURCHASE INVOICE/edit-purchase-invoice/edit-purchase-invoice.component';
+import { EditPurchaseInvoiceModule } from '../../../operations/pages/purchase-invoice/edit-purchase-invoice/edit-purchase-invoice.component';
 import { NavigationEnd, Router } from '@angular/router';
 import { DataService } from 'src/app/services/index';
 import { filter } from 'rxjs/operators';

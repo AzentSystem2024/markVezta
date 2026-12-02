@@ -31,7 +31,7 @@ import {
   DxValidatorModule,
   DxTagBoxModule,
 } from 'devextreme-angular';
-import { AddInvoiceComponent } from '../../../../../pages/INVOICE/add-invoice/add-invoice.component';
+import { AddInvoiceComponent } from '../../invoice/add-invoice/add-invoice.component';
 import { FormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
 import {

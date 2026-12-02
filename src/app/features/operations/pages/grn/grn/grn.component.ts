@@ -55,7 +55,7 @@ import {
   GrnViewFormModule,
 } from 'src/app/features/operations/pages/grn/grn-view-form/grn-view-form.component';
 import { Router } from '@angular/router';
-import { CustomDatePopupModule } from 'src/app/custom-date-popup/custom-date-popup.component';
+import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 import { finalize } from 'rxjs/operators';
 import { confirm } from 'devextreme/ui/dialog';
 

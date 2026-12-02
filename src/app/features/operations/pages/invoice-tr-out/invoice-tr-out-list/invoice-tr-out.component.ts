@@ -44,9 +44,9 @@ import { ViewCreditNoteModule } from 'src/app/features/accounts/pages/credit-not
 import { AddDebitModule } from 'src/app/features/accounts/pages/debit-note/add-debit/add-debit.component';
 import { EditDebitModule } from 'src/app/features/accounts/pages/debit-note/edit-debit/edit-debit.component';
 import { ViewDebitModule } from 'src/app/features/accounts/pages/debit-note/view-debit/view-debit.component';
-import { AddInvoiceModule } from 'src/app/pages/INVOICE/add-invoice/add-invoice.component';
-import { EditInvoiceModule } from 'src/app/pages/INVOICE/edit-invoice/edit-invoice.component';
-import { ViewInvoiceModule } from 'src/app/pages/INVOICE/view-invoice/view-invoice.component';
+import { AddInvoiceModule } from 'src/app/features/operations/pages/invoice/add-invoice/add-invoice.component';
+import { EditInvoiceModule } from 'src/app/features/operations/pages/invoice/edit-invoice/edit-invoice.component';
+import { ViewInvoiceModule } from 'src/app/features/operations/pages/invoice/view-invoice/view-invoice.component';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
@@ -54,7 +54,7 @@ import {
   InvoiceTrOutAddComponent,
   InvoiceTrOutAddModule,
 } from 'src/app/features/operations/pages/invoice-tr-out/invoice-tr-out-add/invoice-tr-out-add.component';
-import { CustomDatePopupModule } from 'src/app/custom-date-popup/custom-date-popup.component';
+import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 
 @Component({
   selector: 'app-invoice-tr-out',

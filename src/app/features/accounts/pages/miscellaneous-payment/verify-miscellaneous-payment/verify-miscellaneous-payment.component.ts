@@ -37,7 +37,7 @@ import {
   DxiGroupModule,
 } from 'devextreme-angular/ui/nested';
 import { FormTextboxModule } from 'src/app/components/utils/form-textbox/form-textbox.component';
-import { PayRevisionVerifyComponent } from 'src/app/components/HR/Masters/pay-revision-verify/pay-revision-verify.component';
+import { PayRevisionVerifyComponent } from 'src/app/features/master-data/pages/pay-revision/pay-revision-verify/pay-revision-verify.component';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
 

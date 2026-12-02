@@ -11,7 +11,7 @@ import {
   ReasonsFormModule,
 } from 'src/app/features/master-data/pages/reasons/reasons-add-form/reasons-form.component';
 import notify from 'devextreme/ui/notify';
-import { LandedCostFormComponent } from 'src/app/components/library/landed-cost-form/landed-cost-form.component';
+import { LandedCostFormComponent } from 'src/app/features/master-data/pages/landed-cost/landed-cost-add-form/landed-cost-form.component';
 import { Console } from 'console';
 import { ExportService } from 'src/app/services/export.service';
 import { ReasonEditModule } from 'src/app/features/master-data/pages/reasons/reasons-edit-form/reason-edit.component';

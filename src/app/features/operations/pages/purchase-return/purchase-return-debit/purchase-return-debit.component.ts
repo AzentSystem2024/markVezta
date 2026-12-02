@@ -46,7 +46,7 @@ import {
   PurchaseReturnDebitFormModule,
 } from '../purchase-return-debit-form/purchase-return-debit-form.component';
 import DataSource from 'devextreme/data/data_source';
-import { CustomDatePopupModule } from 'src/app/custom-date-popup/custom-date-popup.component';
+import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 
 @Component({
   selector: 'app-purchase-return-debit',

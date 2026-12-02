@@ -48,7 +48,7 @@ import {
   SaleReturnFormComponent,
   SaleReturnFormModule,
 } from '../sale-return-form/sale-return-form.component';
-import { CustomDatePopupModule } from '../../../../../custom-date-popup/custom-date-popup.component';
+import { CustomDatePopupModule } from '../../../../../components/utils/custom-date-popup/custom-date-popup.component';
 
 @Component({
   selector: 'app-sale-return',

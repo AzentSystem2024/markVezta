@@ -48,7 +48,7 @@ import { ViewCreditNoteModule } from 'src/app/features/accounts/pages/credit-not
 import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
 import CustomStore from 'devextreme/data/custom_store';
-import { AddInvoiceComponent } from '../../../../../pages/INVOICE/add-invoice/add-invoice.component';
+import { AddInvoiceComponent } from '../../../../operations/pages/invoice/add-invoice/add-invoice.component';
 import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
 import jsPDF from 'jspdf';

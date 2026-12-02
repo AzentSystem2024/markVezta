@@ -47,7 +47,7 @@ import {
 } from 'src/app/features/operations/pages/purchase-order/purchase-order-view-form/purchase-order-view-form.component';
 import { DataService } from 'src/app/services';
 import { confirm } from 'devextreme/ui/dialog';
-import { CustomDatePopupModule } from 'src/app/custom-date-popup/custom-date-popup.component';
+import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 import { finalize } from 'rxjs/operators';
 
 @Component({

@@ -45,7 +45,7 @@ import {
 import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
 import { FormTextboxModule } from 'src/app/components';
-import { AddInvoiceComponent } from 'src/app/pages/INVOICE/add-invoice/add-invoice.component';
+import { AddInvoiceComponent } from 'src/app/features/operations/pages/invoice/add-invoice/add-invoice.component';
 import { DataService } from 'src/app/services';
 import { confirm } from 'devextreme/ui/dialog';
 

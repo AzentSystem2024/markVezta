@@ -42,9 +42,9 @@ import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
 import { selected } from '@devexpress/analytics-core/queryBuilder-metadata';
-import { CustomDatePopupModule } from 'src/app/custom-date-popup/custom-date-popup.component';
+import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 import { MiscellaneousPurchaseAddModule } from '../miscellaneous-purchase-add/miscellaneous-purchase-add.component';
-import { MiscellaneousInvoiceEditModule } from '../../../../../pages/miscellaneous-invoice-edit/miscellaneous-invoice-edit.component';
+import { MiscellaneousInvoiceEditModule } from '../../miscellaneous-invoice/miscellaneous-invoice-edit/miscellaneous-invoice-edit.component';
 
 @Component({
   selector: 'app-miscellaneous-purchase',

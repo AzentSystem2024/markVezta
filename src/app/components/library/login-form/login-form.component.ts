@@ -30,7 +30,7 @@ import {
 } from 'devextreme-angular';
 import {
   PendingActivityComponent,
-} from 'src/app/pages/pending-activity/pending-activity.component';
+} from 'src/app/features/settings/pages/pending-activity/pending-activity.component';
 @Component({
   selector: 'app-login-form',
   templateUrl: './login-form.component.html',

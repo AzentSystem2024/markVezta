@@ -50,7 +50,7 @@ import autoTable from 'jspdf-autotable';
 import { AddCreditNoteModule } from 'src/app/features/accounts/pages/credit-note/add-credit-note/add-credit-note.component';
 import { EditCreditNoteModule } from 'src/app/features/accounts/pages/credit-note/edit-credit-note/edit-credit-note.component';
 import { ViewCreditNoteModule } from 'src/app/features/accounts/pages/credit-note/view-credit-note/view-credit-note.component';
-import { AddInvoiceComponent } from 'src/app/pages/INVOICE/add-invoice/add-invoice.component';
+import { AddInvoiceComponent } from 'src/app/features/operations/pages/invoice/add-invoice/add-invoice.component';
 
 @Component({
   selector: 'app-transfer-in-inventory-form',

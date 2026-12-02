@@ -73,7 +73,7 @@ import { TimesheetEditComponent } from './pages/timesheet/timesheet-edit/timeshe
 import { TimesheetVerifyComponent } from './pages/timesheet/timesheet-verify/timesheet-verify.component';
 import { TimesheetApproveComponent } from './pages/timesheet/timesheet-approve/timesheet-approve.component';
 import { TimesheetViewComponent } from './pages/timesheet/timesheet-view/timesheet-view.component';
-import { CustomDatePopupModule } from 'src/app/custom-date-popup/custom-date-popup.component';
+import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 
 @NgModule({
   declarations: [

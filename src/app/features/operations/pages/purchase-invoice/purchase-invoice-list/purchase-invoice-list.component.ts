@@ -52,7 +52,7 @@ import {
 import { EditPurchaseInvoiceModule } from 'src/app/features/operations/pages/purchase-invoice/edit-purchase-invoice/edit-purchase-invoice.component';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
-import { CustomDatePopupModule } from 'src/app/custom-date-popup/custom-date-popup.component';
+import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 
 @Component({
   selector: 'app-purchase-invoice-list',

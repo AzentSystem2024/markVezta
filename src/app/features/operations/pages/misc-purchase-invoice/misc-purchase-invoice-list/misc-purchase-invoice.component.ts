@@ -40,7 +40,7 @@ import {
 } from 'devextreme-angular/ui/nested';
 import notify from 'devextreme/ui/notify';
 import { FormTextboxModule } from 'src/app/components';
-import { CustomDatePopupModule } from 'src/app/custom-date-popup/custom-date-popup.component';
+import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 import { DataService } from 'src/app/services';
 import DataSource from 'devextreme/data/data_source';
 import { MiscPurchInvoiceFormModule } from 'src/app/features/operations/pages/misc-purchase-invoice/misc-purch-invoice-form/misc-purch-invoice-form.component';

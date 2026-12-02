@@ -42,9 +42,9 @@ import { DataService } from 'src/app/services/index';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { AddSalesInvoiceRetailModule } from '../../../../pages/Operations/add-sales-invoice-retail/add-sales-invoice-retail.component';
-import { AddInvoiceRetailModule } from '../../../../pages/INVOICE/add-invoice-retail/add-invoice-retail.component';
-import { EditPurchaseInvoiceModule } from '../../../../pages/PURCHASE INVOICE/edit-purchase-invoice/edit-purchase-invoice.component';
+import { AddSalesInvoiceRetailModule } from '../../../operations/pages/sales-invoice-retail/add-sales-invoice-retail/add-sales-invoice-retail.component';
+import { AddInvoiceRetailModule } from '../../../operations/pages/invoice/add-invoice-retail/add-invoice-retail.component';
+import { EditPurchaseInvoiceModule } from '../../../operations/pages/purchase-invoice/edit-purchase-invoice/edit-purchase-invoice.component';
 import notify from 'devextreme/ui/notify';
 
 @Component({

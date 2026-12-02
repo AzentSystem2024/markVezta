@@ -38,7 +38,7 @@ import {
   DxoSummaryModule,
 } from 'devextreme-angular/ui/nested';
 import { FormTextboxModule } from 'src/app/components';
-import { CustomDatePopupModule } from 'src/app/custom-date-popup/custom-date-popup.component';
+import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 import { InvoiceListComponent } from '../invoice-list/invoice-list.component';
 import { Router } from '@angular/router';
 import { DataService } from 'src/app/services';
@@ -48,7 +48,7 @@ import { confirm } from 'devextreme/ui/dialog';
 import { Workbook } from 'exceljs';
 import { exportDataGrid } from 'devextreme/excel_exporter';
 import saveAs from 'file-saver';
-import { AddInvoiceRetailModule } from 'src/app/pages/INVOICE/add-invoice-retail/add-invoice-retail.component';
+import { AddInvoiceRetailModule } from 'src/app/features/operations/pages/invoice/add-invoice-retail/add-invoice-retail.component';
 
 @Component({
   selector: 'app-invoice-retail',

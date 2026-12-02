@@ -55,7 +55,7 @@ import notify from 'devextreme/ui/notify';
 import { ViewInvoiceModule } from 'src/app/features/operations/pages/invoice/view-invoice/view-invoice.component';
 import { Router } from '@angular/router';
 import DataSource from 'devextreme/data/data_source';
-import { CustomDatePopupModule } from 'src/app/custom-date-popup/custom-date-popup.component';
+import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 import { MiscSalesInvoiceFormComponent, MiscSalesInvoiceFormModule } from 'src/app/features/operations/pages/misc-sales-invoice/misc-sales-invoice-form/misc-sales-invoice-form.component';
 
 @Component({

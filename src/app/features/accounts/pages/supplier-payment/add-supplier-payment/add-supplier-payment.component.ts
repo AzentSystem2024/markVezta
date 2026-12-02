@@ -43,7 +43,7 @@ import {
 import { FormTextboxModule } from 'src/app/components';
 import { ArticleAddModule } from '../../../../master-data/pages/article/article-add-form/article-add.component';
 import { ArticleEditModule } from '../../../../master-data/pages/article/article-edit-form/article-edit.component';
-import { AddInvoiceComponent } from '../../../../../pages/INVOICE/add-invoice/add-invoice.component';
+import { AddInvoiceComponent } from '../../../../operations/pages/invoice/add-invoice/add-invoice.component';
 import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';

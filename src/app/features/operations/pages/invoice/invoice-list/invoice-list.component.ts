@@ -48,13 +48,13 @@ import { DataService } from 'src/app/services';
 import {
   AddInvoiceComponent,
   AddInvoiceModule,
-} from '../../../../../pages/INVOICE/add-invoice/add-invoice.component';
-import { EditInvoiceModule } from '../../../../../pages/INVOICE/edit-invoice/edit-invoice.component';
+} from '../add-invoice/add-invoice.component';
+import { EditInvoiceModule } from '../edit-invoice/edit-invoice.component';
 import notify from 'devextreme/ui/notify';
-import { ViewInvoiceModule } from '../../../../../pages/INVOICE/view-invoice/view-invoice.component';
+import { ViewInvoiceModule } from '../view-invoice/view-invoice.component';
 import { Router } from '@angular/router';
 import DataSource from 'devextreme/data/data_source';
-import { CustomDatePopupModule } from 'src/app/custom-date-popup/custom-date-popup.component';
+import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 
 @Component({
   selector: 'app-invoice-list',

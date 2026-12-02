@@ -38,7 +38,7 @@ import {
   DxoSummaryModule,
 } from 'devextreme-angular/ui/nested';
 import { FormTextboxModule } from 'src/app/components/index';
-import { CustomDatePopupModule } from 'src/app/custom-date-popup/custom-date-popup.component';
+import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 import { DataService } from 'src/app/services/index';
 import { Router } from '@angular/router';
 import { DistrictFormModule } from '../district-add-form/district-form.component';

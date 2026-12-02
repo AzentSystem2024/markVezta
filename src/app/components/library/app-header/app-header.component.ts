@@ -20,7 +20,7 @@ import { UserPanelModule } from '../user-panel/user-panel.component';
 import { AuthService, DataService, IUser, ThemeService } from 'src/app/services';
 import { ThemeSwitcherModule } from 'src/app/components/library/theme-switcher/theme-switcher.component';
 import { Router } from '@angular/router';
-import { PendingActivityComponent, PendingActivityModule } from 'src/app/pages/pending-activity/pending-activity.component';
+import { PendingActivityComponent, PendingActivityModule } from 'src/app/features/settings/pages/pending-activity/pending-activity.component';
 import { DxPopupModule, DxSelectBoxModule } from 'devextreme-angular';
 
 @Component({

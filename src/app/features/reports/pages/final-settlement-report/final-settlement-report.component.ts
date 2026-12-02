@@ -38,7 +38,7 @@ import {
   DxiGroupModule,
 } from 'devextreme-angular/ui/nested';
 import { DataService } from 'src/app/services/index';
-import { ViewInvoiceModule } from '../../../../pages/INVOICE/view-invoice/view-invoice.component';
+import { ViewInvoiceModule } from '../../../operations/pages/invoice/view-invoice/view-invoice.component';
 import { Router } from '@angular/router';
 import { formatDate } from '@angular/common';
 import notify from 'devextreme/ui/notify';

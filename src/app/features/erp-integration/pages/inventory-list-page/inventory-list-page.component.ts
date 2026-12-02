@@ -30,7 +30,7 @@ import {
   ERPJVModule,
   ERPJVComponent,
 } from '../erp-jv/erp-jv.component';
-import { CustomDatePopupModule } from 'src/app/custom-date-popup/custom-date-popup.component';
+import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 @Component({
   selector: 'app-inventory-list-page',
   templateUrl: './inventory-list-page.component.html',
