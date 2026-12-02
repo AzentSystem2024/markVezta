@@ -556,7 +556,7 @@ export class DispatchDetailsReportComponent implements OnInit {
         this.selectedBrand != null && this.selectedBrand !== ''
           ? String(this.selectedBrand)
           : '',
-      ORDER_NO: orderNo,
+      ORDER_NO: String(orderNo ?? ''),
       STATUS: statusVal,
       STATE_ID: formatValue(this.selectedStates),
       UNIT_ID: formatValue(this.selectedUnits),
