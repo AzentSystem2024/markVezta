@@ -481,6 +481,7 @@ import { DealerwiseMonthwiseArticlewiseComponent } from './pages/DESPATCH/Report
 import { ExitReportComponent } from './pages/REPORT/exit-report/exit-report.component';
 import { AttendanceMonitorReportComponent } from './pages/REPORT/attendance-monitor-report/attendance-monitor-report.component';
 import { UploadPackingImageComponent } from './pages/MASTER/upload-packing-image/upload-packing-image.component';
+import { BreakBoxViewReportComponent } from './pages/DESPATCH/Reports/break-box-view-report/break-box-view-report.component';
 
 
 @NgModule({
@@ -494,6 +495,7 @@ import { UploadPackingImageComponent } from './pages/MASTER/upload-packing-image
     ExitReportComponent,
     AttendanceMonitorReportComponent,
     UploadPackingImageComponent,
+    BreakBoxViewReportComponent,
   ],
   imports: [
     ApListPageModule,

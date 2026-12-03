@@ -262,6 +262,7 @@ import { ZoneComponent } from './pages/MASTER/zone/zone.component';
 import { ExitReportComponent } from './pages/REPORT/exit-report/exit-report.component';
 import { AttendanceMonitorReportComponent } from './pages/REPORT/attendance-monitor-report/attendance-monitor-report.component';
 import { UploadPackingImageComponent } from './pages/MASTER/upload-packing-image/upload-packing-image.component';
+import { BreakBoxViewReportComponent } from './pages/DESPATCH/Reports/break-box-view-report/break-box-view-report.component';
 
 const routes: Routes = [
   {
@@ -1604,6 +1605,11 @@ const routes: Routes = [
       {
         path: 'view/upload-image',
         component: UploadPackingImageComponent,
+        canActivate: [AuthGuardService],
+      },
+      {
+        path: 'break-box-view-rpt',
+        component: BreakBoxViewReportComponent,
         canActivate: [AuthGuardService],
       },
       {
