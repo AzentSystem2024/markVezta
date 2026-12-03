@@ -1,21 +1,7 @@
-import { AccountsModule } from 'src/app/features/accounts/accounts.module';
-import { ChangeDetectorRef, Component, CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
-import { DxAutocompleteModule, DxButtonModule, DxCheckBoxModule, DxDataGridModule, DxDateBoxModule, DxDropDownBoxModule, DxFormModule, DxNumberBoxModule, DxPopupModule, DxProgressBarModule, DxRadioGroupModule, DxSelectBoxModule, DxTabPanelModule, DxTabsModule, DxTagBoxModule, DxTextAreaModule, DxTextBoxModule, DxToolbarModule, DxValidationGroupModule, DxValidatorModule } from 'devextreme-angular';
-import { DxoFormItemModule, DxoItemModule, DxoLookupModule } from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components/index';
-import { ViewDebitModule } from '../../../accounts/pages/debit-note/view-debit/view-debit.component';
-import { ViewCreditNoteModule } from '../../../accounts/pages/credit-note/view-credit-note/view-credit-note.component';
-import { ViewInvoiceModule } from '../../../operations/pages/invoice/view-invoice/view-invoice.component';
-import { ViewCustomerReceiptModule } from '../../../accounts/pages/customer-receipts/view-customer-receipt/view-customer-receipt.component';
-import { EditPurchaseInvoiceModule } from '../../../operations/pages/purchase-invoice/edit-purchase-invoice/edit-purchase-invoice.component';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { DataService } from 'src/app/services/index';
 import { filter } from 'rxjs/operators';
-import { PrePaymentEditModule } from '../../../accounts/pages/pre-payment/pre-payment-edit/pre-payment-edit.component';
-import { EditSupplierPaymentModule } from '../../../accounts/pages/supplier-payment/edit-supplier-payment/edit-supplier-payment.component';
-
 @Component({
   selector: 'app-aged-payable-details',
   templateUrl: './aged-payable-details.component.html',
@@ -100,7 +86,6 @@ export class AgedPayableDetailsComponent {
 
    ngOnInit() {
 
-
     this.loadLedgerData();
 
     this.ledgerSummaryData = this.AgedPayableDetailsDataSource;
@@ -147,7 +132,6 @@ export class AgedPayableDetailsComponent {
     }
   }
 
-
    //================Month value change ===================
   onMonthValueChanged(e: any) {
     this.selectedmonth = e.value ?? '';
@@ -179,7 +163,6 @@ export class AgedPayableDetailsComponent {
     // console.log(this.selectedSupplierName,'======supplier name========')
 
   }
-
 
    handleClose() {
     this.isEditInvoice = false;
@@ -254,7 +237,6 @@ export class AgedPayableDetailsComponent {
     return `${day}-${month}-${year}`;
   }
 
-
     async loadLedgerData() {
     // this.ledgerSummaryData=this.Ledger_statement_datasource
     const sessiondata = this.getSessionData('supplierViewClick');
@@ -311,7 +293,6 @@ export class AgedPayableDetailsComponent {
     });
   }
 
-
 //     onViewClick(e: any) {
 //     console.log(e, '=======event==========');
 //     const trans_id = e.row.data.TRANS_ID;
@@ -353,7 +334,6 @@ const TRANS_TYPE = e.row.data.TRANS_TYPE
         .subscribe((response: any) => {
           this.selectedInvoice = response.Data;
  this.loadingInvoice = false;
-
 
           this.isEditInvoice = true;
           this.cdr.detectChanges();
@@ -536,50 +516,4 @@ const TRANS_TYPE = e.row.data.TRANS_TYPE
   }
 },
   };
-}   
-
-@NgModule({
-  imports: [
-    AccountsModule,
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxValidationGroupModule,
-    DxAutocompleteModule,
-    DxTagBoxModule,
-    ViewDebitModule,
-    ViewCreditNoteModule,
-    ViewInvoiceModule,
-    ViewCustomerReceiptModule,
-    EditPurchaseInvoiceModule,
-    PrePaymentEditModule,
-    EditSupplierPaymentModule,
-    ViewDebitModule,
-  ],
-  providers: [],
-  declarations: [AgedPayableDetailsComponent],
-  exports: [AgedPayableDetailsComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class AgedPayableDetailsModule {}
+}

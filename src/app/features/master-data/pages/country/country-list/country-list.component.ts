@@ -1,19 +1,14 @@
-import { Component, OnInit, NgModule, ViewChild, NgZone } from '@angular/core';
-import { DxButtonModule } from 'devextreme-angular';
-import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
-import { DataService } from 'src/app/services';
-import { FormPopupModule } from 'src/app/components';
 import {
-  CountryFormComponent,
-  CountryFormModule,
-} from 'src/app/features/master-data/pages/country/country-add-form/country-form.component';
+  Component,
+  OnInit,
+  ViewChild,
+  NgZone,
+} from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
+import { DataService } from 'src/app/services';
+import { CountryFormComponent } from 'src/app/features/master-data/pages/country/country-add-form/country-form.component';
 import notify from 'devextreme/ui/notify';
 import DataSource from 'devextreme/data/data_source';
-import { DxPopupModule } from 'devextreme-angular';
-import { DxTextBoxModule } from 'devextreme-angular/ui/text-box';
-import { FormTextboxModule } from 'src/app/components';
-import { DxFormModule } from 'devextreme-angular';
 import { ExportService } from 'src/app/services/export.service';
 import { Router } from '@angular/router';
 
@@ -45,8 +40,6 @@ export class CountryListComponent implements OnInit {
 
   countryDataSource: DataSource;
   countryArray: any[] = [];
-
-
 
   searchButtonOptions = {
     icon: 'search',
@@ -314,19 +307,3 @@ onCodeChange = (e: any) => {
   e.component.option('value', value);
 };
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    CountryFormModule,
-    DxPopupModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxFormModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [CountryListComponent],
-})
-export class CountryListModule { }

@@ -1,16 +1,5 @@
-import { Component, NgModule } from '@angular/core';
-import {
-  DxFormModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
+import { Component } from '@angular/core';
 import { DataService } from 'src/app/services/index';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
-import { FormPhotoUploaderModule } from '../../../../../components/utils/form-photo-uploader/form-photo-uploader.component';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
-
 @Component({
   selector: 'app-subcategory-form',
   templateUrl: './subcategory-form.component.html',
@@ -93,19 +82,3 @@ export class SubcategoryFormComponent {
     });
   }
 }
-
-@NgModule({
-  imports: [
-    DxTextBoxModule,
-    DxFormModule,
-    DxValidatorModule,
-    FormTextboxModule,
-    FormPhotoUploaderModule,
-    CommonModule,
-    ReactiveFormsModule,
-    DxSelectBoxModule,
-  ],
-  declarations: [SubcategoryFormComponent],
-  exports: [SubcategoryFormComponent],
-})
-export class SubCategoryFormModule {}

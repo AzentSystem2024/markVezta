@@ -1,35 +1,15 @@
 import {
-  ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   NgZone,
   OnInit,
   ViewChild,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
 import validationEngine from 'devextreme/ui/validation_engine';
-import {
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxToolbarModule,
-  DxButtonModule,
-  DxTextAreaModule,
-  DxPopupModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxNumberBoxModule,
-  DxSelectBoxModule,
-  DxDateBoxModule,
-  DxValidatorModule,
-  DxLoadPanelModule,
-  DxRadioGroupModule,
-} from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { ExportService } from 'src/app/services/export.service';
 
 @Component({
@@ -118,7 +98,6 @@ export class EosPaymentListComponent implements OnInit {
     elementAttr: { class: 'toolbar-icon-btn' },
     onClick: () => this.toggleFilters(),
   };
-
 
   onExporting(event: any) {
     this.exportService.onExporting(event, 'EOS Payment');
@@ -709,28 +688,3 @@ export class EosPaymentListComponent implements OnInit {
     };
   }
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxToolbarModule,
-    DxButtonModule,
-    DxTextAreaModule,
-    ReactiveFormsModule,
-    DxPopupModule,
-    DxFormModule,
-    DxTextBoxModule,
-    DxNumberBoxModule,
-    DxSelectBoxModule,
-    DxDateBoxModule,
-    DxValidatorModule,
-    DxLoadPanelModule,
-    DxRadioGroupModule,
-    CommonModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [EosPaymentListComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class EosPaymentListModule { }

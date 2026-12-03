@@ -1,41 +1,16 @@
 import {
   Component,
-  OnInit,
-  NgModule,
   ViewChild,
   NgZone,
   ChangeDetectorRef,
 } from '@angular/core';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxTextBoxModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import {
-  DxDataGridComponent,
-  DxDataGridModule,
-} from 'devextreme-angular/ui/data-grid';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { DataService } from 'src/app/services/index';
-import { FormPopupModule } from 'src/app/components/index';
 // import { CustomerFormComponent, CustomerFormModule } from 'src/app/components/HR/Masters
 import { ExportService } from 'src/app/services/export.service';
 import notify from 'devextreme/ui/notify';
-import {
-  CustomerFormComponent,
-  CustomerFormModule,
-} from '../customer-add-form/customer-form.component';
-import {
-  CustomerEditFormComponent,
-  CustomerEditFormModule,
-} from '../customer-edit-form/customer-edit-form.component';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
+import { CustomerFormComponent } from '../customer-add-form/customer-form.component';
+import { CustomerEditFormComponent } from '../customer-edit-form/customer-edit-form.component';
 import { Router } from '@angular/router';
 import DataSource from 'devextreme/data/data_source';
 
@@ -710,27 +685,3 @@ export class CustomerListComponent {
     this.isAddCustomerPopupOpened = false;
   }
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    CustomerFormModule,
-    CustomerEditFormModule,
-    DxPopupModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxTextBoxModule,
-    DxSelectBoxModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextAreaModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [CustomerListComponent],
-})
-export class CustomerListModule {}

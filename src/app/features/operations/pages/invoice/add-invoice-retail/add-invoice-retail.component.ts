@@ -1,51 +1,15 @@
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   EventEmitter,
   Input,
-  NgModule,
   Output,
   ViewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxTagBoxModule,
-  DxLoadIndicatorModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxDataGridComponent,
-} from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-  DxoSummaryModule,
-} from 'devextreme-angular/ui/nested';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { FormTextboxModule } from 'src/app/components';
-import { SaleReturnFormComponent } from 'src/app/features/operations/pages/sales-return/sale-return-form/sale-return-form.component';
 import { DataService } from 'src/app/services';
 import { confirm } from 'devextreme/ui/dialog';
 import dxSelectBox from 'devextreme/ui/select_box';
@@ -2054,41 +2018,3 @@ export class AddInvoiceRetailComponent {
     this.popupClosed.emit();
   }
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxoSummaryModule,
-  ],
-  providers: [],
-  declarations: [AddInvoiceRetailComponent],
-  exports: [AddInvoiceRetailComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class AddInvoiceRetailModule {}

@@ -1,43 +1,10 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   NgZone,
   ViewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxTagBoxModule,
-  DxDataGridComponent,
-} from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-  DxoSummaryModule,
-} from 'devextreme-angular/ui/nested';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from '../../../../services/index';
 import { Router } from '@angular/router';
 import DataSource from 'devextreme/data/data_source';
@@ -237,41 +204,3 @@ export class SupplierwiseStockComponent {
     });
   }
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxoSummaryModule,
-    DxTagBoxModule,
-  ],
-  providers: [],
-  declarations: [SupplierwiseStockComponent],
-  exports: [SupplierwiseStockComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class SupplierwiseStockModule { }

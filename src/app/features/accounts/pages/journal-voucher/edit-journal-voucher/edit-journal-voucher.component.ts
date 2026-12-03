@@ -1,52 +1,16 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   EventEmitter,
   Input,
-  NgModule,
   Output,
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import {
   DomSanitizer,
   SafeResourceUrl,
 } from '@angular/platform-browser';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxBoxModule,
-  DxDataGridComponent,
-  DxTextBoxComponent,
-} from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-  DxoSummaryModule,
-} from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components';
-import { AddJournalVoucharComponent } from '../add-journal-vouchar/add-journal-vouchar.component';
+import { DxDataGridComponent, DxTextBoxComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
@@ -1029,41 +993,3 @@ export class EditJournalVoucherComponent {
     this.popupClosed.emit();
   }
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxoSummaryModule,
-    DxBoxModule,
-  ],
-  providers: [],
-  declarations: [EditJournalVoucherComponent],
-  exports: [EditJournalVoucherComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class EditJournalVoucherModule {}

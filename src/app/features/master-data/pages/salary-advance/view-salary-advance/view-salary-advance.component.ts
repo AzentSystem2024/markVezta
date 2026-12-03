@@ -1,38 +1,14 @@
 // import { Component } from '@angular/core';
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   Input,
-  NgModule,
   NgZone,
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxToolbarModule,
-  DxValidationGroupComponent,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import { FormPopupModule, FormTextboxModule } from 'src/app/components';
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
-import { CommonModule } from '@angular/common';
 import notify from 'devextreme/ui/notify';
 
 @Component({
@@ -601,29 +577,3 @@ export class ViewSalaryAdvanceComponent {
     }
   }
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxToolbarModule,
-    DxButtonModule,
-    FormPopupModule,
-    FormTextboxModule,
-    DxPopupModule,
-    DxFormModule,
-    DxTextBoxModule,
-    DxSelectBoxModule,
-    DxCheckBoxModule,
-    ReactiveFormsModule,
-    DxDateBoxModule,
-    DxNumberBoxModule,
-    DxValidatorModule,
-    CommonModule,
-    DxRadioGroupModule,
-  ],
-  providers: [],
-  exports: [ViewSalaryAdvanceComponent],
-  declarations: [ViewSalaryAdvanceComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class ViewSalaryAdvanceModule {}

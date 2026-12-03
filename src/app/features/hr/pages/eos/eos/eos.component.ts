@@ -1,18 +1,6 @@
-import { CommonModule } from '@angular/common';
 import { Component, NgZone, ViewChild } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  Validators,
-  ReactiveFormsModule } from '@angular/forms';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxFormModule,
-  DxPopupModule,
-  DxTextBoxModule } from 'devextreme-angular';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
 import { ExportService } from 'src/app/services/export.service';
@@ -24,9 +12,9 @@ import { Router } from '@angular/router';
   styleUrls: ['./eos.component.scss'] })
 export class EOSComponent {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
 
-  EOS: any[];
+  EOS!: any[];
   EosComponent: any;
   formData = { IS_INACTIVE: false };
   formsource: FormGroup;
@@ -92,15 +80,15 @@ export class EOSComponent {
     );
     const menuGroups = menuResponse.MenuGroups || [];
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === currentUrl);
+      .flatMap((group: any) => group?.Menus || [])
+      .find((menu: any) => menu?.Path === currentUrl);
 
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
       this.canEdit = packingRights.CanEdit;
       this.canDelete = packingRights.CanDelete;
       this.canPrint = packingRights.CanPrint;
-      this.canView = packingRights.canView;
+      this.canView = packingRights.CanView ?? packingRights.canView;
       this.canApprove = packingRights.CanApprove;
     }
   }
@@ -213,16 +201,16 @@ export class EOSComponent {
   }
 
   sesstion_Details() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
-    this.COMPANY_ID = String(this.sessionData.SELECTED_COMPANY.COMPANY_ID);
+    this.COMPANY_ID = String(this.sessionData?.SELECTED_COMPANY?.COMPANY_ID ?? '');
   }
 
-  //===================get data list========================
+  //======= get data list ==========
   get_EOS_List() {
     this.dataservice.get_EOS_List().subscribe((res: any) => {
       if (res) {
-        this.EOS = res.datas.map((item: any, index: any) => ({
+        this.EOS = (res.datas || []).map((item: any, index: any) => ({
           ...item,
           SlNo: index + 1, // Assign serial number
         }));
@@ -351,6 +339,7 @@ export class EOSComponent {
       this.get_EOS_List();
     }
   }
+  
   list_for_duplication(list_for_duplication: any, arg1: string) {
     throw new Error('Method not implemented.');
   }

@@ -1,28 +1,10 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   OnInit,
   ViewChild,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-
-import {
-  DxSelectBoxModule,
-  DxDateBoxModule,
-  DxTextBoxModule,
-  DxNumberBoxModule,
-  DxCheckBoxModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxPopupModule,
-  DxTagBoxModule,
-  DxLoadPanelModule,
-  DxLoadIndicatorModule,
-  DxDataGridComponent,
-} from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 import { Workbook } from 'exceljs';
 import { saveAs } from 'file-saver-es';
@@ -443,25 +425,3 @@ export class DispatchYearlyReportComponent implements OnInit {
     this.showParameters = !this.showParameters;
   }
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    FormsModule,
-    DxSelectBoxModule,
-    DxDateBoxModule,
-    DxTextBoxModule,
-    DxNumberBoxModule,
-    DxCheckBoxModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxPopupModule,
-    DxTagBoxModule,
-    DxLoadPanelModule,
-    DxLoadIndicatorModule,
-  ],
-  declarations: [DispatchYearlyReportComponent],
-  exports: [DispatchYearlyReportComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class DispatchYearlyReportModule {}

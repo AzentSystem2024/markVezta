@@ -2,39 +2,17 @@ import {
   Component,
   EventEmitter,
   Input,
-  NgModule,
   OnInit,
   Output,
   ViewChild,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxDropDownBoxModule,
-  DxFileUploaderModule,
-  DxFormComponent,
-  DxFormModule,
-  DxListModule,
-  DxPopupModule,
-  DxProgressBarModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxTextAreaModule,
-  DxTextBoxModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
+import { DxFormComponent } from 'devextreme-angular';
 import {
   DxDataGridComponent,
   DxDataGridTypes,
 } from 'devextreme-angular/ui/data-grid';
 import notify from 'devextreme/ui/notify';
-import { FormTextboxModule } from 'src/app/components';
 import { DataService } from 'src/app/services';
 import CountryList from 'country-list-with-dial-code-and-flag';
 
@@ -1657,32 +1635,3 @@ export class PurchaseOrderNewFormComponent implements OnInit {
     });
   }
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxTabsModule,
-    DxTabPanelModule,
-    DxPopupModule,
-    DxButtonModule,
-    DxDropDownBoxModule,
-    DxListModule,
-  ],
-  providers: [],
-  declarations: [PurchaseOrderNewFormComponent],
-  exports: [PurchaseOrderNewFormComponent],
-})
-export class PurchaseOrderNewFormModule {}

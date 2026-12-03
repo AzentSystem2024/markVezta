@@ -1,37 +1,18 @@
 import {
   Component,
-  OnInit,
-  NgModule,
   ViewChild,
-  CUSTOM_ELEMENTS_SCHEMA,
   Output,
   EventEmitter,
   NgZone,
 } from '@angular/core';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxPopupModule,
-} from 'devextreme-angular';
-import {
-  DxDataGridComponent,
-  DxDataGridModule,
-} from 'devextreme-angular/ui/data-grid';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { DataService } from 'src/app/services';
-import { FormPopupModule } from 'src/app/components';
-import { DxTextBoxModule } from 'devextreme-angular';
-import {
-  SupplierFormComponent,
-  SupplierFormModule,
-} from 'src/app/features/master-data/pages/supplier/supplier-add-form/supplier-form.component';
 import notify from 'devextreme/ui/notify';
 import { ExportService } from 'src/app/services/export.service';
 import { Router } from '@angular/router';
 import { ChangeDetectorRef } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
-import { SupplierFinFormComponent, SupplierFinFormModule } from '../supplier-finance-add-form/supplier-fin-form.component';
-import { SupplierFinEditModule } from '../supplier-finance-edit-form/supplier-fin-edit.component';
-
+import { SupplierFinFormComponent } from '../supplier-finance-add-form/supplier-fin-form.component';
 @Component({
   selector: 'app-supplier-fin-list',
   templateUrl: './supplier-fin-list.component.html',
@@ -490,22 +471,3 @@ export class SupplierFinListComponent {
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    SupplierFormModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    DxPopupModule,
-    SupplierFinFormModule,
-    SupplierFinEditModule,
-  ],
-  providers: [],
-  exports: [SupplierFinListComponent],
-  declarations: [SupplierFinListComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class SupplierFinListModule { }

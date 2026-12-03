@@ -1,50 +1,16 @@
-import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
-  NgModule,
   OnInit,
   ViewChild,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DevexpressReportingModule,
-  DxReportViewerModule,
-} from 'devexpress-reporting-angular';
-import {
-  DxDataGridModule,
-  DxButtonModule,
-  DxTabsModule,
-  DxPopupModule,
-  DxTextBoxModule,
-  DxDraggableModule,
-  DxSortableModule,
-  DxSelectBoxModule,
-} from 'devextreme-angular';
-import { FormPopupModule } from 'src/app/components';
-import { ItemsFormModule } from 'src/app/features/master-data/pages/items/items-add-form/items-form.component';
-import {
-  TransferInNewFormComponent,
-  TransferInNewFormModule,
-} from 'src/app/features/operations/pages/transfer-in/transfer-in-new-form/transfer-in-new-form.component';
+import { TransferInNewFormComponent } from 'src/app/features/operations/pages/transfer-in/transfer-in-new-form/transfer-in-new-form.component';
 import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
-import {
-  TransferInEditFormComponent,
-  TransferInEditFormModule,
-} from 'src/app/features/operations/pages/transfer-in/transfer-in-edit-form/transfer-in-edit-form.component';
-import {
-  TransferInVerifyFormComponent,
-  TransferInVerifyFormModule,
-} from 'src/app/features/operations/pages/transfer-in/transfer-in-verify-form/transfer-in-verify-form.component';
-import {
-  TransferInApproveFormComponent,
-  TransferInApproveFormModule,
-} from 'src/app/features/operations/pages/transfer-in/transfer-in-approve-form/transfer-in-approve-form.component';
-import {
-  TransferInViewFormComponent,
-  TransferInViewFormModule,
-} from 'src/app/features/operations/pages/transfer-in/transfer-in-view-form/transfer-in-view-form.component';
+import { TransferInEditFormComponent } from 'src/app/features/operations/pages/transfer-in/transfer-in-edit-form/transfer-in-edit-form.component';
+import { TransferInVerifyFormComponent } from 'src/app/features/operations/pages/transfer-in/transfer-in-verify-form/transfer-in-verify-form.component';
+import { TransferInApproveFormComponent } from 'src/app/features/operations/pages/transfer-in/transfer-in-approve-form/transfer-in-approve-form.component';
+import { TransferInViewFormComponent } from 'src/app/features/operations/pages/transfer-in/transfer-in-view-form/transfer-in-view-form.component';
 @Component({
   selector: 'app-transfer-in',
   templateUrl: './transfer-in.component.html',
@@ -293,31 +259,3 @@ export class TransferInComponent implements OnInit {
     this.getTransferInLogList();
   }
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    ItemsFormModule,
-    DxTabsModule,
-    CommonModule,
-    DxPopupModule,
-    DxTextBoxModule,
-    DxDraggableModule,
-    DxSortableModule,
-    DevexpressReportingModule,
-    DxReportViewerModule,
-    DxSelectBoxModule,
-    TransferInNewFormModule,
-    TransferInEditFormModule,
-    TransferInVerifyFormModule,
-    TransferInApproveFormModule,
-    TransferInViewFormModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [TransferInComponent],
-})
-export class TransferInModule {}

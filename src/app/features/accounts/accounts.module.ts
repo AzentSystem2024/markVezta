@@ -9,9 +9,11 @@ import {
   DxDataGridModule,
   DxDateBoxModule,
   DxDropDownBoxModule,
+  DxDropDownButtonModule,
   DxFileUploaderModule,
   DxFormModule,
   DxLoadPanelModule,
+  DxLookupModule,
   DxNumberBoxModule,
   DxPopupModule,
   DxProgressBarModule,
@@ -38,117 +40,212 @@ import {
 } from 'devextreme-angular/ui/nested';
 import { FormPopupModule, FormTextboxModule } from 'src/app/components';
 import { TooltipCellModule } from 'src/app/components/utils/tooltip-cell/tooltip-cell.component';
-import { ImportItemsDialogModule } from 'src/app/features/master-data/pages/import-items/import-items-add-form/import-items-dialog.component';
-import { ViewImportedItemsModule } from 'src/app/features/master-data/pages/import-items/import-items-view-form/view-imported-items.component';
 import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 import { AccountsRoutingModule } from './accounts-routing.module';
-import { AddJournalVoucharModule } from './pages/journal-voucher/add-journal-vouchar/add-journal-vouchar.component';
-import { EditJournalVoucherModule } from './pages/journal-voucher/edit-journal-voucher/edit-journal-voucher.component';
-import { ViewJournalVoucherModule } from './pages/journal-voucher/view-journal-voucher/view-journal-voucher.component';
+
+import { BankReconciliationAddComponent } from './pages/bank-reconciliation-add/bank-reconciliation-add.component';
 import { AccountsListComponent } from './pages/chart-of-accounts/account-list/accounts-list.component';
 import { AddAccountComponent } from './pages/chart-of-accounts/add-account/add-account.component';
 import { EditAccountComponent } from './pages/chart-of-accounts/edit-account/edit-account.component';
 import { ChartOfAccountsFinanceComponent } from './pages/chart-of-accounts-finance/chart-of-accounts-finance-lookup/chart-of-accounts-finance.component';
 import { ChartOfAccountsFinanceAddFormComponent } from './pages/chart-of-accounts-finance/chart-of-accounts-finance-add-form/chart-of-accounts-finance-add-form.component';
 import { ChartOfAccountsFinanceEditFormComponent } from './pages/chart-of-accounts-finance/chart-of-accounts-finance-edit-form/chart-of-accounts-finance-edit-form.component';
-import { ImportChartOfAccountsComponent } from './pages/import-chart-of-accounts/import-chart-of-accounts.component';
-import { OpeningBalanceComponent } from './pages/opening-balance/opening-balance.component';
-import { FixedAssetRegisterComponent } from '../reports/pages/fixed-asset-register/fixed-asset-register.component';
-import { FixedAsstesAddComponent } from './pages/fixed-asset/fixed-asstes-add/fixed-asstes-add.component';
-import { FixedAsstesEditComponent } from './pages/fixed-asset/fixed-asstes-edit/fixed-asstes-edit.component';
-import { AddMiscReceiptComponent } from './pages/misc-reciept/add-misc-receipt/add-misc-receipt.component';
-import { EditMiscReceiptComponent } from './pages/misc-reciept/edit-misc-receipt/edit-misc-receipt.component';
+import { AddCreditNoteComponent } from './pages/credit-note/add-credit-note/add-credit-note.component';
+import { CreditNoteListComponent } from './pages/credit-note/credit-note-list/credit-note-list.component';
+import { EditCreditNoteComponent } from './pages/credit-note/edit-credit-note/edit-credit-note.component';
+import { ViewCreditNoteComponent } from './pages/credit-note/view-credit-note/view-credit-note.component';
+import { AddCutomerReceiptComponent } from './pages/customer-receipts/add-cutomer-receipt/add-cutomer-receipt.component';
+import { CustomerReceiptsComponent } from './pages/customer-receipts/customer-receipts/customer-receipts.component';
+import { EditCustomerReceiptComponent } from './pages/customer-receipts/edit-customer-receipt/edit-customer-receipt.component';
+import { ViewCustomerReceiptComponent } from './pages/customer-receipts/view-customer-receipt/view-customer-receipt.component';
+import { AddDebitComponent } from './pages/debit-note/add-debit/add-debit.component';
+import { DebitComponent } from './pages/debit-note/debit/debit.component';
+import { EditDebitComponent } from './pages/debit-note/edit-debit/edit-debit.component';
+import { ViewDebitComponent } from './pages/debit-note/view-debit/view-debit.component';
+import { RefundComponent } from './pages/deposit/refund/refund.component';
+import { RefundAddComponent } from './pages/deposit/refund-add/refund-add.component';
+import { RefundEditComponent } from './pages/deposit/refund-edit/refund-edit.component';
 import { DepreciationAddComponent } from './pages/depreciation/depreciation-add/depreciation-add.component';
 import { DepreciationEditComponent } from './pages/depreciation/depreciation-edit/depreciation-edit.component';
-import { DepreciationReportComponent } from '../reports/pages/depreciation-report/depreciation-report.component';
+import { DepreciationListComponent } from './pages/depreciation/depreciation-list/depreciation-list.component';
+import { FixedAsstesAddComponent } from './pages/fixed-asset/fixed-asstes-add/fixed-asstes-add.component';
+import { FixedAsstesEditComponent } from './pages/fixed-asset/fixed-asstes-edit/fixed-asstes-edit.component';
+import { FixedAsstesListComponent } from './pages/fixed-asset/fixed-asstes-list/fixed-asstes-list.component';
+import { ImportChartOfAccountsComponent } from './pages/import-chart-of-accounts/import-chart-of-accounts.component';
+import { AddJournalVoucharComponent } from './pages/journal-voucher/add-journal-vouchar/add-journal-vouchar.component';
+import { CommitJournalVoucherComponent } from './pages/journal-voucher/commit-journal-voucher/commit-journal-voucher.component';
+import { EditJournalVoucherComponent } from './pages/journal-voucher/edit-journal-voucher/edit-journal-voucher.component';
+import { JournalVoucherListComponent } from './pages/journal-voucher/journal-voucher-list/journal-voucher-list.component';
+import { ViewJournalVoucherComponent } from './pages/journal-voucher/view-journal-voucher/view-journal-voucher.component';
+import { LeaveSalaryPaymentComponent } from './pages/leave-salary-payment/leave-salary-payment.component';
+import { AddMiscReceiptComponent } from './pages/misc-reciept/add-misc-receipt/add-misc-receipt.component';
+import { EditMiscReceiptComponent } from './pages/misc-reciept/edit-misc-receipt/edit-misc-receipt.component';
+import { ListMiscReceiptComponent } from './pages/misc-reciept/list-misc-receipt/list-misc-receipt.component';
 import { AddMiscellaneousPaymentComponent } from './pages/miscellaneous-payment/add-miscellaneous-payment/add-miscellaneous-payment.component';
+import { ApproveMiscellaneousPaymentComponent } from './pages/miscellaneous-payment/approve-miscellaneous-payment/approve-miscellaneous-payment.component';
 import { EditMiscellaneousPaymentComponent } from './pages/miscellaneous-payment/edit-miscellaneous-payment/edit-miscellaneous-payment.component';
 import { ListMiscellaneousPaymentsComponent } from './pages/miscellaneous-payment/list-miscellaneous-payments/list-miscellaneous-payments.component';
-import { DepreciationListComponent } from './pages/depreciation/depreciation-list/depreciation-list.component';
-import { FixedAsstesListComponent } from './pages/fixed-asset/fixed-asstes-list/fixed-asstes-list.component';
-import { ListMiscReceiptComponent } from './pages/misc-reciept/list-misc-receipt/list-misc-receipt.component';
+import { MiscPaymentGstAddComponent } from './pages/miscellaneous-payment/misc-payment-gst-add/misc-payment-gst-add.component';
+import { MiscPaymentGstEditComponent } from './pages/miscellaneous-payment/misc-payment-gst-edit/misc-payment-gst-edit.component';
+import { MiscPaymentGstListComponent } from './pages/miscellaneous-payment/misc-payment-gst-list/misc-payment-gst-list.component';
+import { VerifyMiscellaneousPaymentComponent } from './pages/miscellaneous-payment/verify-miscellaneous-payment/verify-miscellaneous-payment.component';
+import { ViewMiscellaneousPaymentComponent } from './pages/miscellaneous-payment/view-miscellaneous-payment/view-miscellaneous-payment.component';
+import { OpeningBalanceComponent } from './pages/opening-balance/opening-balance.component';
 import { PdcAddFormComponent } from './pages/pdc/pdc-add-form/pdc-add-form.component';
 import { PdcEditFormComponent } from './pages/pdc/pdc-edit-form/pdc-edit-form.component';
-import { PDCReportComponent } from '../reports/pages/pdc-report/pdc-report.component';
 import { PdcListComponent } from './pages/pdc/pdc-list/pdc-list.component';
-import { JournalVoucherListComponent } from './pages/journal-voucher/journal-voucher-list/journal-voucher-list.component';
-import { PrepaymentPostingReportComponent } from '../reports/pages/prepayment-posting-report/prepayment-posting-report.component';
-import { DebitComponent } from './pages/debit-note/debit/debit.component';
-import { AddDebitModule } from 'src/app/features/accounts/pages/debit-note/add-debit/add-debit.component';
-import { EditDebitModule } from 'src/app/features/accounts/pages/debit-note/edit-debit/edit-debit.component';
-import { ViewDebitModule } from 'src/app/features/accounts/pages/debit-note/view-debit/view-debit.component';
-import { CreditNoteListComponent } from './pages/credit-note/credit-note-list/credit-note-list.component';
-import { AddCreditNoteModule } from 'src/app/features/accounts/pages/credit-note/add-credit-note/add-credit-note.component';
-import { EditCreditNoteModule } from 'src/app/features/accounts/pages/credit-note/edit-credit-note/edit-credit-note.component';
-import { ViewCreditNoteModule } from 'src/app/features/accounts/pages/credit-note/view-credit-note/view-credit-note.component';
+import { PrePaymentAddComponent } from './pages/pre-payment/pre-payment-add/pre-payment-add.component';
+import { PrePaymentEditComponent } from './pages/pre-payment/pre-payment-edit/pre-payment-edit.component';
+import { PrePaymentListComponent } from './pages/pre-payment/pre-payment-list/pre-payment-list.component';
+import { PrepaymentGstAddComponent } from './pages/pre-payment/prepayment-gst-add/prepayment-gst-add.component';
+import { PrepaymentGstEditComponent } from './pages/pre-payment/prepayment-gst-edit/prepayment-gst-edit.component';
+import { PrepaymentGstListComponent } from './pages/pre-payment/prepayment-gst-list/prepayment-gst-list.component';
+import { PrepaymentPostingAddComponent } from './pages/pre-payment-posting/prepayment-posting-add/prepayment-posting-add.component';
+import { PrepaymentPostingEditComponent } from './pages/pre-payment-posting/prepayment-posting-edit/prepayment-posting-edit.component';
+import { PrepaymentPostingListComponent } from './pages/pre-payment-posting/prepayment-posting-list/prepayment-posting-list.component';
+import { AddSupplierPaymentComponent } from './pages/supplier-payment/add-supplier-payment/add-supplier-payment.component';
+import { EditSupplierPaymentComponent } from './pages/supplier-payment/edit-supplier-payment/edit-supplier-payment.component';
+import { SupplierPaymentListComponent } from './pages/supplier-payment/supplier-payment-list/supplier-payment-list.component';
+
 @NgModule({
   declarations: [
+    BankReconciliationAddComponent,
     AccountsListComponent,
     AddAccountComponent,
     EditAccountComponent,
     ChartOfAccountsFinanceComponent,
     ChartOfAccountsFinanceAddFormComponent,
     ChartOfAccountsFinanceEditFormComponent,
-    ImportChartOfAccountsComponent,
-    OpeningBalanceComponent,
-    FixedAssetRegisterComponent,
-    FixedAsstesAddComponent,
-    FixedAsstesEditComponent,
-    AddMiscReceiptComponent,
-    EditMiscReceiptComponent,
+    AddCreditNoteComponent,
+    CreditNoteListComponent,
+    EditCreditNoteComponent,
+    ViewCreditNoteComponent,
+    AddCutomerReceiptComponent,
+    CustomerReceiptsComponent,
+    EditCustomerReceiptComponent,
+    ViewCustomerReceiptComponent,
+    AddDebitComponent,
+    DebitComponent,
+    EditDebitComponent,
+    ViewDebitComponent,
+    RefundComponent,
+    RefundAddComponent,
+    RefundEditComponent,
     DepreciationAddComponent,
     DepreciationEditComponent,
-    DepreciationReportComponent,
+    DepreciationListComponent,
+    FixedAsstesAddComponent,
+    FixedAsstesEditComponent,
+    FixedAsstesListComponent,
+    ImportChartOfAccountsComponent,
+    AddJournalVoucharComponent,
+    CommitJournalVoucherComponent,
+    EditJournalVoucherComponent,
+    JournalVoucherListComponent,
+    ViewJournalVoucherComponent,
+    LeaveSalaryPaymentComponent,
+    AddMiscReceiptComponent,
+    EditMiscReceiptComponent,
+    ListMiscReceiptComponent,
     AddMiscellaneousPaymentComponent,
+    ApproveMiscellaneousPaymentComponent,
     EditMiscellaneousPaymentComponent,
     ListMiscellaneousPaymentsComponent,
-    DepreciationListComponent,
-    FixedAsstesListComponent,
-    ListMiscReceiptComponent,
+    MiscPaymentGstAddComponent,
+    MiscPaymentGstEditComponent,
+    MiscPaymentGstListComponent,
+    VerifyMiscellaneousPaymentComponent,
+    ViewMiscellaneousPaymentComponent,
+    OpeningBalanceComponent,
     PdcAddFormComponent,
     PdcEditFormComponent,
-    PDCReportComponent,
     PdcListComponent,
-    JournalVoucherListComponent,
-    PrepaymentPostingReportComponent,
-    DebitComponent,
-    CreditNoteListComponent,
+    PrePaymentAddComponent,
+    PrePaymentEditComponent,
+    PrePaymentListComponent,
+    PrepaymentGstAddComponent,
+    PrepaymentGstEditComponent,
+    PrepaymentGstListComponent,
+    PrepaymentPostingAddComponent,
+    PrepaymentPostingEditComponent,
+    PrepaymentPostingListComponent,
+    AddSupplierPaymentComponent,
+    EditSupplierPaymentComponent,
+    SupplierPaymentListComponent,
   ],
   exports: [
-    FixedAsstesAddComponent,
-    FixedAsstesEditComponent,
-    AddMiscReceiptComponent,
-    EditMiscReceiptComponent,
+    BankReconciliationAddComponent,
+    AccountsListComponent,
+    AddAccountComponent,
+    EditAccountComponent,
+    ChartOfAccountsFinanceComponent,
+    ChartOfAccountsFinanceAddFormComponent,
+    ChartOfAccountsFinanceEditFormComponent,
+    AddCreditNoteComponent,
+    CreditNoteListComponent,
+    EditCreditNoteComponent,
+    ViewCreditNoteComponent,
+    AddCutomerReceiptComponent,
+    CustomerReceiptsComponent,
+    EditCustomerReceiptComponent,
+    ViewCustomerReceiptComponent,
+    AddDebitComponent,
+    DebitComponent,
+    EditDebitComponent,
+    ViewDebitComponent,
+    RefundComponent,
+    RefundAddComponent,
+    RefundEditComponent,
     DepreciationAddComponent,
     DepreciationEditComponent,
+    DepreciationListComponent,
+    FixedAsstesAddComponent,
+    FixedAsstesEditComponent,
+    FixedAsstesListComponent,
+    ImportChartOfAccountsComponent,
+    AddJournalVoucharComponent,
+    CommitJournalVoucherComponent,
+    EditJournalVoucherComponent,
+    JournalVoucherListComponent,
+    ViewJournalVoucherComponent,
+    LeaveSalaryPaymentComponent,
+    AddMiscReceiptComponent,
+    EditMiscReceiptComponent,
+    ListMiscReceiptComponent,
     AddMiscellaneousPaymentComponent,
+    ApproveMiscellaneousPaymentComponent,
     EditMiscellaneousPaymentComponent,
     ListMiscellaneousPaymentsComponent,
+    MiscPaymentGstAddComponent,
+    MiscPaymentGstEditComponent,
+    MiscPaymentGstListComponent,
+    VerifyMiscellaneousPaymentComponent,
+    ViewMiscellaneousPaymentComponent,
+    OpeningBalanceComponent,
     PdcAddFormComponent,
     PdcEditFormComponent,
-    AddJournalVoucharModule,
-    EditJournalVoucherModule,
-    ViewJournalVoucherModule,
+    PdcListComponent,
+    PrePaymentAddComponent,
+    PrePaymentEditComponent,
+    PrePaymentListComponent,
+    PrepaymentGstAddComponent,
+    PrepaymentGstEditComponent,
+    PrepaymentGstListComponent,
+    PrepaymentPostingAddComponent,
+    PrepaymentPostingEditComponent,
+    PrepaymentPostingListComponent,
+    AddSupplierPaymentComponent,
+    EditSupplierPaymentComponent,
+    SupplierPaymentListComponent,
   ],
   imports: [
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
     AccountsRoutingModule,
-    AddJournalVoucharModule,
-    EditJournalVoucherModule,
-    ViewJournalVoucherModule,
-    AddDebitModule,
-    EditDebitModule,
-    ViewDebitModule,
-    AddCreditNoteModule,
-    EditCreditNoteModule,
-    ViewCreditNoteModule,
     FormTextboxModule,
     FormPopupModule,
     TooltipCellModule,
-    ImportItemsDialogModule,
-    ViewImportedItemsModule,
     CustomDatePopupModule,
     DxAutocompleteModule,
     DxBoxModule,
@@ -157,9 +254,11 @@ import { ViewCreditNoteModule } from 'src/app/features/accounts/pages/credit-not
     DxDataGridModule,
     DxDateBoxModule,
     DxDropDownBoxModule,
+    DxDropDownButtonModule,
     DxFileUploaderModule,
     DxFormModule,
     DxLoadPanelModule,
+    DxLookupModule,
     DxNumberBoxModule,
     DxPopupModule,
     DxProgressBarModule,

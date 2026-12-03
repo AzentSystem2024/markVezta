@@ -1,36 +1,14 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   NgZone,
   ViewChild,
 } from '@angular/core';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxTextBoxModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import { DxoItemModule } from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
-import { PrePaymentAddComponent, PrePaymentAddModule } from '../pre-payment-add/pre-payment-add.component';
-import { PrePaymentEditModule } from '../pre-payment-edit/pre-payment-edit.component';
+import { PrePaymentAddComponent } from '../pre-payment-add/pre-payment-add.component';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
-import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 import { confirm } from 'devextreme/ui/dialog';
 
 @Component({
@@ -348,7 +326,6 @@ export class PrePaymentListComponent {
   //    })
   // }
 
-
   verifyselectPrePayment(event: any) {
     const rowData = event.row?.data || event.data;
 
@@ -601,33 +578,3 @@ export class PrePaymentListComponent {
     return item.label;
   };
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxDataGridModule,
-    DxoItemModule,
-    DxValidatorModule,
-    DxPopupModule,
-    DxButtonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    DxNumberBoxModule,
-    PrePaymentAddModule,
-    PrePaymentEditModule,
-    CustomDatePopupModule,
-  ],
-  providers: [],
-  declarations: [PrePaymentListComponent],
-  exports: [PrePaymentListComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class PrePaymentListModule { }

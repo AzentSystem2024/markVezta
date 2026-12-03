@@ -1,30 +1,14 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   EventEmitter,
-  Input,
-  NgModule,
   Output,
   ViewChild,
 } from '@angular/core';
-import {
-  DxButtonModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-} from 'devextreme-angular';
-import { FormPopupModule } from 'src/app/components';
-import {
-  StoreItemsComponent,
-  StoreItemsModule,
-} from '../store-items/store-items.component';
-import { DxoPopupModule } from 'devextreme-angular/ui/nested';
+import { DxDataGridComponent } from 'devextreme-angular';
+import { StoreItemsComponent } from '../store-items/store-items.component';
 import { AuthService, DataService } from 'src/app/services';
 import { Router } from '@angular/router';
-import { StoreItemsAddFormModule } from '../store-items-add-form/store-items-add-form.component';
-
 @Component({
   selector: 'app-store-items-list',
   templateUrl: './store-items-list.component.html',
@@ -283,20 +267,3 @@ export class StoreItemsListComponent {
 
   addItems() {}
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    StoreItemsModule,
-    DxPopupModule,
-    DxSelectBoxModule,
-    StoreItemsAddFormModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [StoreItemsListComponent],
-  bootstrap: [StoreItemsListComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class StoreItemsListModule {}

@@ -1,10 +1,4 @@
-import { Component, NgModule } from '@angular/core';
-import { DxFormModule, DxSelectBoxModule, DxTextBoxModule, DxValidatorModule } from 'devextreme-angular';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
-import { FormPhotoUploaderModule } from '../../../../../components/utils/form-photo-uploader/form-photo-uploader.component';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
-
+import { Component } from '@angular/core';
 @Component({
   selector: 'app-item-property5-form',
   templateUrl: './item-property5-form.component.html',
@@ -22,18 +16,3 @@ export class ItemProperty5FormComponent {
   getNewItemProperty5Data = () => ({ ...this.newItemProperty5 });
 
 }
-@NgModule({
-  imports: [
-    DxTextBoxModule,
-    DxFormModule,
-    DxValidatorModule,
-    FormTextboxModule,
-    FormPhotoUploaderModule,
-    CommonModule,
-    ReactiveFormsModule,
-    DxSelectBoxModule,
-  ],
-  declarations: [ItemProperty5FormComponent],
-  exports: [ItemProperty5FormComponent],
-})
-export class ItemProperty5FormModule {}

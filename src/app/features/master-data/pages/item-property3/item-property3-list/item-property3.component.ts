@@ -1,25 +1,12 @@
-import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   NgZone,
   ViewChild,
 } from '@angular/core';
-import {
-  DxButtonModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxPopupModule,
-} from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { FormPopupModule } from 'src/app/components/index';
-import { ItemProperty3EditModule } from 'src/app/features/master-data/pages/item-property3/item-property3-edit-form/item-property3-edit.component';
-import {
-  ItemProperty3FormComponent,
-  ItemProperty3FormModule,
-} from 'src/app/features/master-data/pages/item-property3/item-property3-add-form/item-property3-form.component';
+import { ItemProperty3FormComponent } from 'src/app/features/master-data/pages/item-property3/item-property3-add-form/item-property3-form.component';
 import { AuthService, DataService } from 'src/app/services/index';
 import DataSource from 'devextreme/data/data_source';
 import { Router } from '@angular/router';
@@ -342,19 +329,3 @@ export class ItemProperty3Component {
     this.listItemProperty3();
   }
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    DxPopupModule,
-    CommonModule,
-    ItemProperty3FormModule,
-    ItemProperty3EditModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [ItemProperty3Component],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class ItemProperty3Module { }

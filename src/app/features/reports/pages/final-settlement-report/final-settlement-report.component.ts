@@ -1,44 +1,9 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   NgZone,
-  OnInit,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxValidationGroupModule,
-  DxAutocompleteModule,
-  DxTagBoxModule,
-} from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-} from 'devextreme-angular/ui/nested';
 import { DataService } from 'src/app/services/index';
-import { ViewInvoiceModule } from '../../../operations/pages/invoice/view-invoice/view-invoice.component';
 import { Router } from '@angular/router';
 import { formatDate } from '@angular/common';
 import notify from 'devextreme/ui/notify';
@@ -232,44 +197,3 @@ export class FinalSettlementReportComponent {
     this.dataService.exportDataGridReport(event, fileName);
   }
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-
-    DxNumberBoxModule,
-    DxValidationGroupModule,
-    DxAutocompleteModule,
-    DxTagBoxModule,
-    ViewInvoiceModule,
-  ],
-  providers: [],
-  declarations: [FinalSettlementReportComponent],
-  exports: [FinalSettlementReportComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class FinalSettlementReportModule {}

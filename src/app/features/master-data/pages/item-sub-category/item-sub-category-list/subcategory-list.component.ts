@@ -1,23 +1,14 @@
-import { Component, NgModule, NgZone, ViewChild } from '@angular/core';
 import {
-  DxButtonModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxPopupModule,
-} from 'devextreme-angular';
-import {
-  SubCategoryFormModule,
-  SubcategoryFormComponent,
-} from 'src/app/features/master-data/pages/item-sub-category/item-sub-category-add-form/subcategory-form.component';
+  Component,
+  NgZone,
+  ViewChild,
+} from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular';
+import { SubcategoryFormComponent } from 'src/app/features/master-data/pages/item-sub-category/item-sub-category-add-form/subcategory-form.component';
 import { DataService } from 'src/app/services/index';
 import { DepartmentListComponent } from '../../item-department/item-department-list/department-list.component';
-import { FormPopupModule } from 'src/app/components/index';
-import { CategoryFormModule } from 'src/app/features/master-data/pages/item-category/item-category-add-form/category-form.component';
 import notify from 'devextreme/ui/notify';
 import { CategoryListComponent } from '../../category/category-list/category-list.component';
-import { DxSelectBoxModule } from 'devextreme-angular';
-import { SubcategoryEditModule } from '../item-sub-category-edit-form/subcategory-edit.component';
-import { CommonModule } from '@angular/common';
 import DataSource from 'devextreme/data/data_source';
 import { Router } from '@angular/router';
 
@@ -349,20 +340,3 @@ export class SubcategoryListComponent {
     this.dataService.exportDataGrid(event, fileName);
   }
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    SubCategoryFormModule,
-    DxSelectBoxModule,
-    SubcategoryEditModule,
-    CommonModule,
-    DxPopupModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [SubcategoryListComponent],
-})
-export class SubCategoryListModule {}

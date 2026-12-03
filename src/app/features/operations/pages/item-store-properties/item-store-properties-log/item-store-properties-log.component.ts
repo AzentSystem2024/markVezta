@@ -1,46 +1,13 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   NgZone,
   OnInit,
   ViewChild,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxFileUploaderModule,
-  DxFormModule,
-  DxPopupModule,
-  DxProgressBarModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxTabsModule,
-  DxTagBoxModule,
-  DxTemplateModule,
-  DxTextAreaModule,
-  DxTextBoxModule,
-  DxToolbarModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import {
-  DxoFormItemModule,
-  DxoItemModule,
-  DxoLookupModule,
-} from 'devextreme-angular/ui/nested';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { FormTextboxModule } from 'src/app/components';
-import { ItemsFormModule } from 'src/app/features/master-data/pages/items/items-add-form/items-form.component';
 import { DataService } from 'src/app/services';
-import { WorksheetService } from 'src/app/services/worksheet.service';
-import { ItemStorePropertiesEditModule } from '../item-store-properties-edit/item-store-properties-edit.component';
-import { EditItemStorePropertyModule } from 'src/app/features/operations/pages/item-store-properties/edit-item-store-property/edit-item-store-property.component';
 import { ChangeDetectorRef } from '@angular/core';
 import { ExportService } from 'src/app/services/export.service';
 @Component({
@@ -128,7 +95,6 @@ export class ItemStorePropertiesLogComponent implements OnInit {
       visible: (e: any) => {
         return this.canVerify && e.row.data.Status === 'Open';
 
-
       },
     },
     {
@@ -197,7 +163,6 @@ export class ItemStorePropertiesLogComponent implements OnInit {
 
     const currentUrl = this.router.url;
 
-
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
@@ -258,7 +223,6 @@ export class ItemStorePropertiesLogComponent implements OnInit {
     const selectedId = event.row.data.ID; // Get the selected row ID
     this.StatusType = event.row.data.Status
     this.StatusType = 'EditScreen'
-
 
     this.dataservice.selectWorksheet(selectedId).subscribe((res: any) => {
       console.log(res, '============selected data for edit===========');
@@ -388,7 +352,6 @@ export class ItemStorePropertiesLogComponent implements OnInit {
     // this.StatusType = e.row.data.Status
     this.StatusType = 'ApprovalScreen'
 
-
     this.dataservice.selectWorksheet(selectedId).subscribe((res: any) => {
       console.log(res, '============selected data for edit===========');
       this.selectedData = res;
@@ -397,7 +360,6 @@ export class ItemStorePropertiesLogComponent implements OnInit {
 
     });
   }
-
 
   approveItemStore(selectedWorksheetData: any) {
     const payload = {
@@ -470,17 +432,14 @@ export class ItemStorePropertiesLogComponent implements OnInit {
     const selectedId = e.row.data.ID; // Get the selected row ID
     // this.StatusType = e.row.data.Status
 
-
     this.dataservice.selectWorksheet(selectedId).subscribe((res: any) => {
       console.log(res, '============selected data for edit===========');
       this.selectedData = res;
       if (this.selectedData.Status == '2') {
         this.StatusType = 'ApprovalScreen'
 
-
       } else if (this.selectedData.Status == '1') {
         this.StatusType = 'VerificationScreen'
-
 
       } else if (this.selectedData.Status == '5') {
         this.StatusType = 'ViewScreen'
@@ -604,38 +563,3 @@ export class ItemStorePropertiesLogComponent implements OnInit {
   }
 
 }
-@NgModule({
-  imports: [
-    CommonModule,
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    ItemsFormModule,
-    DxTabsModule,
-    DxTemplateModule,
-    DxoFormItemModule,
-    DxToolbarModule,
-    DxRadioGroupModule,
-    DxPopupModule,
-    DxTagBoxModule,
-    ItemStorePropertiesEditModule,
-    EditItemStorePropertyModule,
-  ],
-  providers: [],
-  exports: [ItemStorePropertiesLogComponent],
-  declarations: [ItemStorePropertiesLogComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class ItemStorePropertiesLogModule { }

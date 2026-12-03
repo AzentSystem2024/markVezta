@@ -1,47 +1,14 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   EventEmitter,
   Input,
-  NgModule,
   NgZone,
   Output,
   ViewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxDataGridComponent,
-} from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-  DxoSummaryModule,
-} from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 import { AddInvoiceComponent } from 'src/app/features/operations/pages/invoice/add-invoice/add-invoice.component';
 import { confirm } from 'devextreme/ui/dialog';
@@ -236,8 +203,6 @@ export class DeliveryNoteFormComponent {
     });
   }
 
-
-
   private async convertToBase64(path: string): Promise<string> {
     const response = await fetch(path);
     const blob = await response.blob();
@@ -288,8 +253,6 @@ export class DeliveryNoteFormComponent {
       DN_TYPE: data.DN_TYPE,
       DN_NO: data.DN_NO,
       COMPANY_NAME: data.COMPANY_NAME,
-
-
 
       Details: (data.Details || []).map((row: any) => ({
         ...row,
@@ -589,7 +552,6 @@ export class DeliveryNoteFormComponent {
       SO_DETAIL_ID: row.SO_DETAIL_ID || 0,
       PACKING_ID: row.PACKING_ID || 0,
     }));
-
 
     this.itemsGridRef.instance.refresh();
 
@@ -939,7 +901,6 @@ export class DeliveryNoteFormComponent {
       return;
     }
 
-
     const formatDate = (date: any): string => {
       if (!date) return '';
 
@@ -1088,7 +1049,6 @@ export class DeliveryNoteFormComponent {
     doc.text(`Reference No : ${data.REF_NO || ''}`, refX, y + 11);
     doc.text(`Date: ${data.DN_DATE || ''}`, refX, y + 17);
 
-
     y += 33;
 
     doc.setDrawColor(0);
@@ -1213,7 +1173,6 @@ export class DeliveryNoteFormComponent {
     });
 
     y = (doc as any).lastAutoTable.finalY + 12;
-
 
     const footStartY = y + 3;
 
@@ -1380,42 +1339,3 @@ function numberToWordsIndianNumber(num: number) {
 
   return str.trim();
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxoSummaryModule,
-  ],
-  providers: [],
-  declarations: [DeliveryNoteFormComponent],
-  exports: [DeliveryNoteFormComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class DeliveryNoteFormModule { }

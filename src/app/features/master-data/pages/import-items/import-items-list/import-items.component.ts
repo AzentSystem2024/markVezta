@@ -1,49 +1,17 @@
 import {
   ChangeDetectorRef,
   Component,
-  NgModule,
   NgZone,
   OnInit,
   ViewChild,
 } from '@angular/core';
-import {
-  DxDateBoxModule,
-  DxSelectBoxModule,
-  DxTagBoxModule,
-  DxToolbarModule,
-  DxTooltipModule,
-} from 'devextreme-angular';
-import { DxButtonModule } from 'devextreme-angular/ui/button';
-import {
-  DxDataGridComponent,
-  DxDataGridModule,
-} from 'devextreme-angular/ui/data-grid';
-import { eventNames } from 'process';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { DataService } from 'src/app/services/index';
 import notify from 'devextreme/ui/notify';
 import * as XLSX from 'xlsx'; // Import xlsx library
-import { kMaxLength } from 'buffer';
-import { CommonModule } from '@angular/common';
 import Validator from 'devextreme/ui/validator';
-import {
-  TooltipCellModule,
-  TooltipCellComponent,
-} from 'src/app/components/utils/tooltip-cell/tooltip-cell.component';
-import { NonNullableFormBuilder } from '@angular/forms';
-import { FormPopupModule } from 'src/app/components/index';
-import { DxPopupModule } from 'devextreme-angular';
-import {
-  ImportItemsDialogModule,
-  ImportItemsDialogComponent,
-} from 'src/app/features/master-data/pages/import-items/import-items-add-form/import-items-dialog.component';
-import { DxiButtonModule } from 'devextreme-angular/ui/nested';
-import {
-  ViewImportedItemsComponent,
-  ViewImportedItemsModule,
-} from 'src/app/features/master-data/pages/import-items/import-items-view-form/view-imported-items.component';
 import { ImportItemTemplateFormComponent } from 'src/app/features/master-data/pages/import-items-template/import-items-template-add-form/import-item-template-form.component';
 import DataSource from 'devextreme/data/data_source';
-import { DxLoadPanelModule } from 'devextreme-angular';
 import { Router } from '@angular/router';
 @Component({
   selector: 'app-import-items',
@@ -684,26 +652,3 @@ export class ImportItemsComponent implements OnInit {
     this.filterDataGrid('currentMonth');
   }
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxSelectBoxModule,
-    CommonModule,
-    TooltipCellModule,
-    DxTooltipModule,
-    DxTagBoxModule,
-    FormPopupModule,
-    ImportItemsDialogModule,
-    DxPopupModule,
-    DxDateBoxModule,
-    DxiButtonModule,
-    ViewImportedItemsModule,
-    DxLoadPanelModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [ImportItemsComponent],
-})
-export class ImportItemsModule { }

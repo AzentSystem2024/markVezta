@@ -1,25 +1,15 @@
 import {
   Component,
-  NgModule,
   ViewChild,
   NgZone,
   Output,
   EventEmitter,
 } from '@angular/core';
-import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
-import {
-  DxDataGridComponent,
-  DxDataGridModule,
-} from 'devextreme-angular/ui/data-grid';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { DataService } from 'src/app/services/index';
-import { FormPopupModule } from 'src/app/components/index';
-import {
-  StateFormComponent,
-  StateFormModule,
-} from 'src/app/features/master-data/pages/state/state-add-form/state-form.component';
+import { StateFormComponent } from 'src/app/features/master-data/pages/state/state-add-form/state-form.component';
 import notify from 'devextreme/ui/notify';
 import { ExportService } from 'src/app/services/export.service';
-import { StateEditModule } from 'src/app/features/master-data/pages/state/state-edit-form/state-edit.component';
 import { Router } from '@angular/router';
 import DataSource from 'devextreme/data/data_source';
 
@@ -121,15 +111,15 @@ export class StateListComponent {
     const menuGroups = menuResponse.MenuGroups || [];
 
     const packingRights = menuGroups
-      .flatMap((group: any) => group.Menus)
-      .find((menu: any) => menu.Path === currentUrl);
+      .flatMap((group: any) => group?.Menus || [])
+      .find((menu: any) => menu?.Path === currentUrl);
 
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
       this.canEdit = packingRights.CanEdit;
       this.canDelete = packingRights.CanDelete;
       this.canPrint = packingRights.CanPrint;
-      this.canView = packingRights.canView;
+      this.canView = packingRights.CanView ?? packingRights.canView;
       this.canApprove = packingRights.CanApprove;
     }
 
@@ -179,6 +169,7 @@ export class StateListComponent {
     }
     this.showState();
   }
+  
   onToolbarPreparing(e: any) {
     const toolbarItems = e.toolbarOptions.items;
 
@@ -335,9 +326,11 @@ export class StateListComponent {
     this.sessionData = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
-    this.selected_vat_id = this.sessionData.VAT_ID;
-    this.selectedCompanyId = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
-    this.appType = this.sessionData.Configuration[0].APP_TYPE;
+    this.selected_vat_id = this.sessionData?.VAT_ID;
+    this.selectedCompanyId = this.sessionData?.SELECTED_COMPANY?.COMPANY_ID;
+    const config = this.sessionData?.Configuration;
+    const parsedConfig = typeof config === 'string' ? JSON.parse(config) : config;
+    this.appType = parsedConfig?.[0]?.APP_TYPE;
   }
 
   onEditingRow(event: any) {
@@ -359,17 +352,3 @@ export class StateListComponent {
     this.dataservice.exportDataGrid(event, fileName);
   }
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    StateFormModule,
-    DxPopupModule,
-    StateEditModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [StateListComponent],
-})
-export class StateListModule {}

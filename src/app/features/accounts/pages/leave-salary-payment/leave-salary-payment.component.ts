@@ -1,9 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   NgZone,
   OnInit,
   ViewChild,
@@ -13,23 +9,7 @@ import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
 import validationEngine from 'devextreme/ui/validation_engine';
-import {
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxToolbarModule,
-  DxButtonModule,
-  DxTextAreaModule,
-  DxPopupModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxNumberBoxModule,
-  DxSelectBoxModule,
-  DxDateBoxModule,
-  DxValidatorModule,
-  DxLoadPanelModule,
-  DxRadioGroupModule,
-  DxDropDownBoxModule,
-} from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 @Component({
   selector: 'app-leave-salary-payment',
   templateUrl: './leave-salary-payment.component.html',
@@ -988,27 +968,3 @@ toggleFilters() {
     }, 0);
   }
 }
-@NgModule({
-  imports: [
-    CommonModule,
-    DxDataGridModule,
-    DxToolbarModule,
-    DxButtonModule,
-    DxTextAreaModule,
-    DxPopupModule,
-    DxFormModule,
-    DxTextBoxModule,
-    DxNumberBoxModule,
-    DxSelectBoxModule,
-    DxDateBoxModule,
-    DxValidatorModule,
-    DxLoadPanelModule,
-    DxRadioGroupModule,
-    DxDropDownBoxModule,
-    CustomDatePopupModule,
-  ],
-  declarations: [LeaveSalaryPaymentComponent],
-  exports: [LeaveSalaryPaymentComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class LeaveSalaryPaymentModule { }

@@ -59,12 +59,12 @@ import { PayrollAddComponent } from './pages/payroll/payroll-add/payroll-add.com
 import { PayrollEditComponent } from './pages/payroll/payroll-edit/payroll-edit.component';
 import { PayrollVerifyComponent } from './pages/payroll/payroll-verify/payroll-verify.component';
 import { PayrollApproveComponent } from './pages/payroll/payroll-approve/payroll-approve.component';
-import { PayrollViewModule } from './pages/payroll/payroll-view/payroll-view.component';
+import { PayrollViewComponent } from './pages/payroll/payroll-view/payroll-view.component';
 import { AdvanceComponent } from './pages/salary-advance/advance/advance.component';
 import { SalaryHeadAddComponent } from './pages/salary-head/salary-head-add/salary-head-add.component';
 import { SalaryHeadEditComponent } from './pages/salary-head/salary-head-edit/salary-head-edit.component';
 import { SalaryHeadListComponent } from './pages/salary-head/salary-head-list/salary-head-list.component';
-import { AddSalaryPaymentModule } from './pages/salary-payment/add-salary-payment/add-salary-payment.component';
+import { AddSalaryPaymentComponent } from './pages/salary-payment/add-salary-payment/add-salary-payment.component';
 import { ListSalaryPaymentComponent } from './pages/salary-payment/list-salary-payment/list-salary-payment.component';
 import { StaffEOSComponent } from './pages/staff-eos/staff-eos/staff-eos.component';
 import { TimesheetListComponent } from './pages/timesheet/timesheet-list/timesheet-list.component';
@@ -94,11 +94,13 @@ import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popu
     PayrollEditComponent,
     PayrollVerifyComponent,
     PayrollApproveComponent,
+    PayrollViewComponent,
 
     AdvanceComponent,
     SalaryHeadAddComponent,
     SalaryHeadEditComponent,
     SalaryHeadListComponent,
+    AddSalaryPaymentComponent,
     ListSalaryPaymentComponent,
     StaffEOSComponent,
 
@@ -148,8 +150,6 @@ import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popu
     FormPopupModule,
     FormTextboxModule,
     CustomDatePopupModule,
-    AddSalaryPaymentModule,
-    PayrollViewModule,
   ],
   exports: [
     EmployeeAddFormComponent,
@@ -169,11 +169,13 @@ import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popu
     PayrollEditComponent,
     PayrollVerifyComponent,
     PayrollApproveComponent,
+    PayrollViewComponent,
 
     AdvanceComponent,
     SalaryHeadAddComponent,
     SalaryHeadEditComponent,
     SalaryHeadListComponent,
+    AddSalaryPaymentComponent,
     ListSalaryPaymentComponent,
     StaffEOSComponent,
 

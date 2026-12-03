@@ -1,25 +1,12 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, NgModule, ViewChild } from '@angular/core';
 import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxLoadIndicatorModule,
-  DxLoadPanelModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import { LedgerStatementModule } from '../ledger-statement/ledger-statement.component';
+  ChangeDetectorRef,
+  Component,
+  ViewChild,
+} from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services/index';
 import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
-import { EditPurchaseInvoiceModule } from '../../../operations/pages/purchase-invoice/edit-purchase-invoice/edit-purchase-invoice.component';
 import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
 
@@ -170,7 +157,6 @@ export class SupplierReportComponent {
     this.formatted_To_date = SystemDate;
     this.get_DataSource();
   }
-
 
   // Expand or collapse the parameter panel.
   toggleParameters(): void {
@@ -519,28 +505,3 @@ onGridOptionChanged(e: any) {
     this.cdr.detectChanges();
   }
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    CommonModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxSelectBoxModule,
-    DxLoadPanelModule,
-    DxLoadIndicatorModule,
-    DxNumberBoxModule,
-    DxDateBoxModule,
-    DxSelectBoxModule,
-    DxButtonModule,
-    EditPurchaseInvoiceModule,
-    DxPopupModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [SupplierReportComponent],
-})
-export class SupplierReportModule { }

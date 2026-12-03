@@ -17,10 +17,15 @@ import { DxButtonModule } from 'devextreme-angular/ui/button';
 import { DxToolbarModule } from 'devextreme-angular/ui/toolbar';
 
 import { UserPanelModule } from '../user-panel/user-panel.component';
-import { AuthService, DataService, IUser, ThemeService } from 'src/app/services';
+import {
+  AuthService,
+  DataService,
+  IUser,
+  ThemeService,
+} from 'src/app/services';
 import { ThemeSwitcherModule } from 'src/app/components/library/theme-switcher/theme-switcher.component';
 import { Router } from '@angular/router';
-import { PendingActivityComponent, PendingActivityModule } from 'src/app/features/settings/pages/pending-activity/pending-activity.component';
+import { SettingsModule } from 'src/app/features/settings/settings.module';
 import { DxPopupModule, DxSelectBoxModule } from 'devextreme-angular';
 
 @Component({
@@ -40,8 +45,8 @@ export class AppHeaderComponent implements OnInit {
   customerInfo: any;
   user: IUser | null = { email: 'rererer' };
   UserName: any;
-  popupVisible: boolean = false
-    showPendingActivity = false;
+  popupVisible: boolean = false;
+  showPendingActivity = false;
 
   companyList: any[] = [];
   selectedCompanyId: number | null = null;
@@ -73,7 +78,7 @@ export class AppHeaderComponent implements OnInit {
   // taskBarData: any[] = [];
 
   // isPanelVisible = false;
-  
+
   canSwitchCompany = false;
 
   constructor(
@@ -82,10 +87,10 @@ export class AppHeaderComponent implements OnInit {
     private router: Router,
     private dataservice: DataService,
     public themeService: ThemeService,
-      // private cdr: ChangeDetectorRef
+    // private cdr: ChangeDetectorRef
     // private appRef: ApplicationRef,
     // private environmentInjector: EnvironmentInjector
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.authService.getUser().then((e) => (this.user = e.data));
@@ -101,10 +106,12 @@ export class AppHeaderComponent implements OnInit {
   }
 
   loadPendingActivities(): void {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
+    const sessionData = JSON.parse(
+      sessionStorage.getItem('savedUserData') || '{}',
+    );
     const payload = {
       USER_ID: sessionData?.USER_ID,
-      COMPANY_ID: sessionData?.SELECTED_COMPANY?.COMPANY_ID
+      COMPANY_ID: sessionData?.SELECTED_COMPANY?.COMPANY_ID,
     };
 
     if (payload.USER_ID && payload.COMPANY_ID) {
@@ -112,16 +119,19 @@ export class AppHeaderComponent implements OnInit {
         next: (res: any) => {
           this.pendingActivities = res?.TASK_LIST || [];
         },
-        error: () => {}
+        error: () => {},
       });
     }
   }
 
   // Total pending count
   get totalPending(): number {
-    if (!this.pendingActivities || this.pendingActivities.length === 0) return 0;
+    if (!this.pendingActivities || this.pendingActivities.length === 0)
+      return 0;
     return this.pendingActivities.reduce(
-      (total, item) => total + (Number(item.VERIFY_COUNT) || Number(item.count) || 0), 0
+      (total, item) =>
+        total + (Number(item.VERIFY_COUNT) || Number(item.count) || 0),
+      0,
     );
   }
 
@@ -139,24 +149,25 @@ export class AppHeaderComponent implements OnInit {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '');
+    const sessionData = JSON.parse(
+      sessionStorage.getItem('savedUserData') || '',
+    );
 
     this.UserName = sessionData?.USER_NAME;
     // Get all available companies
     this.companyList = sessionData?.Companies || [];
 
     // Get currently selected company
-    this.selectedCompanyId =
-      sessionData?.SELECTED_COMPANY?.COMPANY_ID ?? null;
+    this.selectedCompanyId = sessionData?.SELECTED_COMPANY?.COMPANY_ID ?? null;
 
     this.company = sessionData?.SELECTED_COMPANY?.COMPANY_NAME;
     this.finId = sessionData?.FINANCIAL_YEARS?.[0]?.FIN_CODE || '2026';
 
-    this.canSwitchCompany = sessionData?.IS_COMPANY_SWITCH
+    this.canSwitchCompany = sessionData?.IS_COMPANY_SWITCH;
 
     const initials = this.UserName?.trim()
       .split(/\s+/)
-      .map((x) => x[0])
+      .map((x: any) => x[0])
       .join('')
       .toUpperCase();
 
@@ -176,7 +187,7 @@ export class AppHeaderComponent implements OnInit {
 
   onCompanyChanged(item: any) {
     const sessionData = JSON.parse(
-      sessionStorage.getItem('savedUserData') || '{}'
+      sessionStorage.getItem('savedUserData') || '{}',
     );
 
     // Update selected company ID
@@ -186,10 +197,7 @@ export class AppHeaderComponent implements OnInit {
     sessionData.SELECTED_COMPANY = item;
 
     // Save updated session
-    sessionStorage.setItem(
-      'savedUserData',
-      JSON.stringify(sessionData)
-    );
+    sessionStorage.setItem('savedUserData', JSON.stringify(sessionData));
 
     // Update header
     this.company = item.COMPANY_NAME;
@@ -208,38 +216,12 @@ export class AppHeaderComponent implements OnInit {
   toggleMenu = () => {
     this.menuToggle.emit();
   };
- 
-// togglePanel() {
-//   this.showPendingActivityPanel();
-// }
-togglePanel(): void {
-  this.showPendingActivity = !this.showPendingActivity;
- 
-  // this.cdr.detectChanges();
-}
 
-//  
-// showPendingActivityPanel(): void {
+  togglePanel(): void {
+    this.showPendingActivity = !this.showPendingActivity;
 
-//   if (this.pendingComponentRef) {
-//     return;
-//   }
-
-//   this.pendingComponentRef = createComponent(
-//     PendingActivityComponent,
-//     {
-//       environmentInjector: this.environmentInjector
-//     }
-//   );
-
-//   this.appRef.attachView(this.pendingComponentRef.hostView);
-
-//   document.body.appendChild(
-//     this.pendingComponentRef.location.nativeElement
-//   );
-
-//   this.pendingComponentRef.changeDetectorRef.detectChanges();
-// }
+    // this.cdr.detectChanges();
+  }
 }
 
 @NgModule({
@@ -250,10 +232,10 @@ togglePanel(): void {
     ThemeSwitcherModule,
     UserPanelModule,
     DxPopupModule,
-    PendingActivityModule,
+    SettingsModule,
     DxSelectBoxModule,
   ],
   declarations: [AppHeaderComponent],
   exports: [AppHeaderComponent],
 })
-export class AppHeaderModule { }
+export class AppHeaderModule {}

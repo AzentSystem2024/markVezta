@@ -1,30 +1,5 @@
-import {
-  ChangeDetectorRef,
-  Component, NgModule,
-} from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import notify from 'devextreme/ui/notify';
-import {
-  DxButtonModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxToolbarModule,
-  DxFormModule,
-  DxNumberBoxModule,
-  DxDateBoxModule,
-  DxLoadPanelModule,
-  DxFileUploaderModule,
-  DxScrollViewModule,
-} from 'devextreme-angular';
-import { forkJoin } from 'rxjs';
-import { PhonePipeModule } from 'src/app/pipes/phone.pipe';
-import {
-  FormPhotoModule,
-  FormTextboxModule,
-  ChangeProfilePasswordFormModule,
-  ProfileCardModule,
-  FormPopupModule,
-} from 'src/app/components';
 import { DataService, ScreenService } from 'src/app/services';
 
 @Component({
@@ -208,29 +183,3 @@ export class UserProfileComponent {
   }
 
 }
-
-@NgModule({
-  imports: [
-    DxButtonModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxFileUploaderModule,
-    DxNumberBoxModule,
-    DxToolbarModule,
-    DxSelectBoxModule,
-    DxScrollViewModule,
-    DxLoadPanelModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    FormPhotoModule,
-    FormPopupModule,
-    ProfileCardModule,
-    ChangeProfilePasswordFormModule,
-    CommonModule,
-    PhonePipeModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [UserProfileComponent],
-})
-export class UserProfileListModule { }

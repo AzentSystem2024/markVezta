@@ -1,11 +1,7 @@
-
-import { CommonModule } from '@angular/common';
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   ElementRef,
   Input,
-  NgModule,
   OnInit,
   SimpleChanges,
   ViewChild,
@@ -13,48 +9,11 @@ import {
   Output,
   ChangeDetectorRef,
 } from '@angular/core';
-import { ActivatedRoute, Route, Router } from '@angular/router';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxDropDownBoxModule,
-  DxFileUploaderModule,
-  DxFormModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxProgressBarModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxTabsModule,
-  DxTemplateModule,
-  DxTextAreaModule,
-  DxTextBoxModule,
-  DxToolbarModule,
-  DxValidationGroupComponent,
-  DxValidationGroupModule,
-  DxValidatorModule,
-  DxTagBoxModule,
-} from 'devextreme-angular';
-import { FormPopupModule, FormTextboxModule } from 'src/app/components/index';
-import {
-  ItemsFormComponent,
-  ItemsFormModule,
-} from 'src/app/features/master-data/pages/items/items-add-form/items-form.component';
+import { Router } from '@angular/router';
+import { DxDataGridComponent, DxValidationGroupComponent } from 'devextreme-angular';
+import { ItemsFormComponent } from 'src/app/features/master-data/pages/items/items-add-form/items-form.component';
 import { AuthService, DataService } from 'src/app/services/index';
 import { CountryServiceService } from 'src/app/services/country-service.service';
-import {
-  ItemsListComponent,
-  ItemsListModule,
-} from '../items-list/items-list.component';
-import {
-  DxoFormItemModule,
-  DxoItemModule,
-  DxoLookupModule,
-} from 'devextreme-angular/ui/nested';
-import { BrowserModule } from '@angular/platform-browser';
 import notify from 'devextreme/ui/notify';
 import { isNullOrEmptyString } from '@devexpress/analytics-core/analytics-internal';
 
@@ -203,7 +162,6 @@ export class ItemsEditFormComponent implements OnInit {
   canApprove = false;
   canPrint = false;
   hideCost = false;
-
 
   item_alias: any[] = [
     {
@@ -1583,7 +1541,6 @@ export class ItemsEditFormComponent implements OnInit {
     this.selectedItemId = null;
   }
 
-
   onSupplierCellValueChanged(e: any) {
     if (e.dataField === 'IS_PRIMARY' && e.value === true) {
       this.edit_Suplier.forEach((item: any) => {
@@ -1678,52 +1635,3 @@ export class ItemsEditFormComponent implements OnInit {
   //   // }
   // }
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    ItemsFormModule,
-    DxTabsModule,
-    DxFileUploaderModule,
-    DxCheckBoxModule,
-    DxValidatorModule,
-    DxTextBoxModule,
-    DxTemplateModule,
-    CommonModule,
-    DxoFormItemModule,
-    DxDataGridModule,
-    DxToolbarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxNumberBoxModule,
-    DxValidationGroupModule,
-    DxTagBoxModule,
-  ],
-  providers: [],
-  exports: [ItemsEditFormComponent],
-  declarations: [ItemsEditFormComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class ItemsEditFormModule { }
-
-
-

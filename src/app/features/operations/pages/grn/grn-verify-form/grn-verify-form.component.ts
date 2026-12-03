@@ -2,34 +2,12 @@ import {
   ChangeDetectorRef,
   Component,
   Input,
-  NgModule,
   OnChanges,
   OnInit,
   SimpleChanges,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxTabsModule,
-  DxTabPanelModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-} from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { Recoverable } from 'repl';
-import { FormTextboxModule } from 'src/app/components';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -1698,30 +1676,3 @@ export class GrnVerifyFormComponent implements OnInit, OnChanges {
     }
   }
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxTabsModule,
-    DxTabPanelModule,
-    DxPopupModule,
-    DxButtonModule,
-    DxDropDownBoxModule,
-  ],
-  providers: [],
-  declarations: [GrnVerifyFormComponent],
-  exports: [GrnVerifyFormComponent],
-})
-export class GrnVerifyFormModule { }

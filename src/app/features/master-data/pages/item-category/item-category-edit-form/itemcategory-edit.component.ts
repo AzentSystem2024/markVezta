@@ -2,26 +2,15 @@ import {
   Component,
   EventEmitter,
   Input,
-  NgModule,
   OnInit,
   Output,
   SimpleChanges,
   ViewChild,
   OnChanges,
 } from '@angular/core';
-import { DxFormModule } from 'devextreme-angular/ui/form';
-import { DxTextBoxModule } from 'devextreme-angular/ui/text-box';
-import { DxValidatorModule } from 'devextreme-angular/ui/validator';
 // import { FormTextboxModule } from '../../utils/form-textbox/form-textbox.component';
 // import { FormPhotoUploaderModule } from '../../utils/form-photo-uploader/form-photo-uploader.component';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
-import {
-  DxButtonModule,
-  DxSelectBoxModule,
-  DxValidationGroupComponent,
-  DxValidationGroupModule,
-} from 'devextreme-angular';
+import { DxValidationGroupComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services/index';
 import notify from 'devextreme/ui/notify';
 // import { EventEmitter } from 'node:stream';
@@ -254,19 +243,3 @@ validateCategoryName = (e: any): boolean => {
 };
 
 }
-
-@NgModule({
-  imports: [
-    DxTextBoxModule,
-    DxFormModule,
-    DxValidatorModule,
-    DxButtonModule,
-    CommonModule,
-    ReactiveFormsModule,
-    DxSelectBoxModule,
-    DxValidationGroupModule,
-  ],
-  declarations: [ItemcategoryEditComponent],
-  exports: [ItemcategoryEditComponent],
-})
-export class ItemcategoryEditModule {}

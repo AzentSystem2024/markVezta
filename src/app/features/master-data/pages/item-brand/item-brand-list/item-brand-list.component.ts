@@ -1,12 +1,11 @@
-import { Component, OnInit, NgModule, ViewChild, NgZone } from '@angular/core';
-import { DxButtonModule } from 'devextreme-angular';
-import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
-import { DataService } from 'src/app/services';
-import { FormPopupModule } from 'src/app/components';
 import {
-  ItmBrandFormModule,
-  ItmBrandFormComponent,
-} from 'src/app/features/master-data/pages/item-brand/itm-brand-form/itm-brand-form.component';
+  Component,
+  OnInit,
+  ViewChild,
+  NgZone,
+} from '@angular/core';
+import { DataService } from 'src/app/services';
+import { ItmBrandFormComponent } from 'src/app/features/master-data/pages/item-brand/itm-brand-form/itm-brand-form.component';
 import notify from 'devextreme/ui/notify';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { ExportService } from 'src/app/services/export.service';
@@ -289,15 +288,3 @@ export class ItemBrandListComponent implements OnInit {
     });
   };
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    ItmBrandFormModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [ItemBrandListComponent],
-})
-export class ItemBrandListModule { }

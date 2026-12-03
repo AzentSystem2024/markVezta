@@ -2,49 +2,14 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   NgZone,
   ViewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxDataGridComponent,
-} from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-  DxoSummaryModule,
-} from 'devextreme-angular/ui/nested';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services/index';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { AddSalesInvoiceRetailModule } from '../../../operations/pages/sales-invoice-retail/add-sales-invoice-retail/add-sales-invoice-retail.component';
-import { AddInvoiceRetailModule } from '../../../operations/pages/invoice/add-invoice-retail/add-invoice-retail.component';
-import { EditPurchaseInvoiceModule } from '../../../operations/pages/purchase-invoice/edit-purchase-invoice/edit-purchase-invoice.component';
 import notify from 'devextreme/ui/notify';
 
 @Component({
@@ -56,7 +21,6 @@ export class VatReturnComponent {
 
   @ViewChild('dataGrid', { static: false })
   dataGrid!: DxDataGridComponent;
-
 
   isColumnChooserVisible = false;
   showParameters = false;
@@ -120,8 +84,6 @@ export class VatReturnComponent {
     }));
   }
 
-
-
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   selected_Company_id: any;
@@ -163,7 +125,6 @@ export class VatReturnComponent {
   private allVatReturnRows: any[] = [];
   ColumnNames:any;
 
-
   constructor(
     private dataservice: DataService,
     private sanitizer: DomSanitizer,
@@ -191,7 +152,6 @@ export class VatReturnComponent {
     onClick: () => this.Vat_Return_Data(),
   };
 
-
  toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
 
@@ -209,7 +169,6 @@ export class VatReturnComponent {
     this.cdr.detectChanges();
   };
 
-
   // Toggle filter panel
   toggleParameters(): void {
     this.showParameters = !this.showParameters;
@@ -225,7 +184,6 @@ export class VatReturnComponent {
     },
     text: '',
   };
-
 
   refreshGrid() {
     if (this.dataGrid?.instance) {
@@ -365,7 +323,6 @@ onGridOptionChanged(e: any) {
       return;
     }
 
-
     if (e.data.TYPE === 2) {
 
       const payload = {
@@ -501,7 +458,6 @@ onGridOptionChanged(e: any) {
       this.netVatDue = Number(difference.toFixed(2));
       console.log('Difference:', this.netVatDue);
       this.calculateNetVat();
-
 
       const dueTax =
         groupVat['VAT On Sale and Other Outputs'] || 0;
@@ -781,43 +737,3 @@ onGridOptionChanged(e: any) {
     this.dataservice.exportDataGridReport(event, fileName);
   }
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxoSummaryModule,
-    AddInvoiceRetailModule,
-    EditPurchaseInvoiceModule,
-  ],
-  providers: [],
-  declarations: [VatReturnComponent],
-  exports: [VatReturnComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class VatReturnModule { }

@@ -1,55 +1,14 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   NgZone,
   ViewChild,
 } from '@angular/core';
-import { FormBuilder, FormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxAutocompleteModule,
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxDropDownBoxModule,
-  DxFormModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxProgressBarModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxTagBoxModule,
-  DxTextAreaModule,
-  DxTextBoxModule,
-  DxToolbarModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-  DxDropDownButtonModule
-} from 'devextreme-angular';
-import {
-  DxoFormItemModule,
-  DxoItemModule,
-  DxoLookupModule,
-} from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components/index';
-import { ViewDebitModule } from '../../../accounts/pages/debit-note/view-debit/view-debit.component';
-import { ViewCreditNoteModule } from '../../../accounts/pages/credit-note/view-credit-note/view-credit-note.component';
-import { ViewInvoiceModule } from '../../../operations/pages/invoice/view-invoice/view-invoice.component';
-import { ViewCustomerReceiptModule } from '../../../accounts/pages/customer-receipts/view-customer-receipt/view-customer-receipt.component';
-import { EditPurchaseInvoiceModule } from '../../../operations/pages/purchase-invoice/edit-purchase-invoice/edit-purchase-invoice.component';
-import { NavigationEnd, Router } from '@angular/router';
+import { FormBuilder } from '@angular/forms';
+import { DxDataGridComponent } from 'devextreme-angular';
+import { Router } from '@angular/router';
 import { DataService } from 'src/app/services/index';
 import { filter } from 'rxjs/operators';
-import { PrePaymentEditModule } from '../../../accounts/pages/pre-payment/pre-payment-edit/pre-payment-edit.component';
-import { EditSupplierPaymentModule } from '../../../accounts/pages/supplier-payment/edit-supplier-payment/edit-supplier-payment.component';
-import { AccountsModule } from 'src/app/features/accounts/accounts.module';
-
 @Component({
   selector: 'app-input-vat',
   templateUrl: './input-vat.component.html',
@@ -59,7 +18,6 @@ export class InputVatComponent {
 
   @ViewChild('dataGrid', { static: false })
   dataGrid!: DxDataGridComponent;
-
 
   isColumnChooserVisible = false;
   showParameters = false;
@@ -118,7 +76,6 @@ export class InputVatComponent {
       visible: true,
     }));
   }
-
 
   InputVatReport: any[] = [];
   isFilterRowVisible: boolean = false;
@@ -220,7 +177,6 @@ export class InputVatComponent {
     text: '',
   };
 
-
   refreshGrid() {
     if (this.dataGrid?.instance) {
       this.dataGrid.instance.refresh(); // Or reload data from API if needed
@@ -302,7 +258,6 @@ export class InputVatComponent {
     };
     this.cdr.detectChanges();
   }
-
 
   onFromDateChange(event: any) {
     const rawDate: Date = new Date(event.value);
@@ -570,49 +525,3 @@ export class InputVatComponent {
       };
   }
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxValidationGroupModule,
-    DxAutocompleteModule,
-    DxTagBoxModule,
-    ViewDebitModule,
-    ViewCreditNoteModule,
-    ViewInvoiceModule,
-    ViewCustomerReceiptModule,
-    EditPurchaseInvoiceModule,
-    PrePaymentEditModule,
-    EditSupplierPaymentModule,
-    ViewDebitModule,
-    AccountsModule,
-    DxDropDownButtonModule
-  ],
-  providers: [],
-  declarations: [InputVatComponent],
-  exports: [InputVatComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class InputVatModule { }

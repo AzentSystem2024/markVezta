@@ -1,7 +1,8 @@
-import { Component, Input, NgModule, SimpleChanges } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { DxSelectBoxModule, DxTextAreaModule, DxDateBoxModule, DxFormModule, DxTextBoxModule, DxCheckBoxModule, DxRadioGroupModule, DxFileUploaderModule, DxDataGridModule, DxButtonModule, DxValidatorModule, DxProgressBarModule, DxTabsModule, DxTabPanelModule, DxPopupModule, DxDropDownBoxModule } from 'devextreme-angular';
-import { FormTextboxModule } from 'src/app/components';
+import {
+  Component,
+  Input,
+  SimpleChanges,
+} from '@angular/core';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
 
@@ -397,31 +398,3 @@ export class TransferOutEditFormComponent {
     } 
   } 
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxTabsModule,
-    DxTabPanelModule,
-    DxPopupModule,
-    DxButtonModule,
-    DxDropDownBoxModule,
-  ],
-  providers: [],
-  declarations: [TransferOutEditFormComponent],
-  exports: [TransferOutEditFormComponent],
-})
-export class TransferOutEditFormModule {}

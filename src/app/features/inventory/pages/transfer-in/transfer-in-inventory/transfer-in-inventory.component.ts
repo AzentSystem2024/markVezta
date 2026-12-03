@@ -1,57 +1,15 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   NgZone,
   ViewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxDataGridComponent,
-  DxTagBoxModule,
-} from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-  DxoSummaryModule,
-} from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components';
-import { AddCreditNoteModule } from 'src/app/features/accounts/pages/credit-note/add-credit-note/add-credit-note.component';
-import { EditCreditNoteModule } from 'src/app/features/accounts/pages/credit-note/edit-credit-note/edit-credit-note.component';
-import { ViewCreditNoteModule } from 'src/app/features/accounts/pages/credit-note/view-credit-note/view-credit-note.component';
-import { TransferOutInventoryAddModule } from '../../transfer-out/transfer-out-inventory-add/transfer-out-inventory-add.component';
-import { TransferOutInventoryComponent } from '../../transfer-out/transfer-out-inventory/transfer-out-inventory.component';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
 import notify from 'devextreme/ui/notify';
-import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 import { ExportService } from 'src/app/services/export.service';
 import { confirm } from 'devextreme/ui/dialog';
-import { TransferInInventoryFormModule } from '../transfer-in-inventory-form/transfer-in-inventory-form.component';
-
 @Component({
   selector: 'app-transfer-in-inventory',
   templateUrl: './transfer-in-inventory.component.html',
@@ -191,7 +149,7 @@ export class TransferInInventoryComponent {
     },
   ];
   selected_Data_Status: any;
-  buttonText: string;
+  buttonText: string='';
 
   constructor(
     private dataService: DataService,
@@ -575,46 +533,6 @@ export class TransferInInventoryComponent {
     });
   }
 
-  // onDeleteTrIn(event: any) {
-  //   const trInId = event.data.TRANSFER_ID;
-  //   const status = event.data.STATUS;
-  //   if (event.data.STATUS === 'APPROVED') {
-  //     event.cancel = true;
-  //     notify('This cannot be deleted.', 'error', 2000);
-  //     return;
-  //   }
-  //   event.cancel = true;
-  //   console.log(trInId, 'CREDITNOTEIDDDDDDDDDDDDDDDDDD');
-  //   // Call your delete API
-  //   this.dataService.deleteTrInForInventory(trInId).subscribe(
-  //     (response: any) => {
-  //       if (response) {
-  //         notify(
-  //           {
-  //             message: 'Deleted Successfully',
-  //             position: { at: 'top center', my: 'top center' },
-  //           },
-  //           'success',
-  //         );
-  //         this.getTransferInList();
-  //         // this.dataGrid.instance.refresh();
-  //       } else {
-  //         notify(
-  //           {
-  //             message: 'Your Data Not deleted',
-  //             position: { at: 'top right', my: 'top right' },
-  //           },
-  //           'error',
-  //         );
-  //       }
-  //       // or whatever method you use to refresh `employeeList`
-  //     },
-  //     (error) => {
-  //       console.error('Error deleting employee:', error);
-  //     },
-  //   );
-  // }
-
   onCellPrepared(event: any) {}
 
   handleClose() {
@@ -709,49 +627,3 @@ export class TransferInInventoryComponent {
       });
   }
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxoSummaryModule,
-    AddCreditNoteModule,
-    EditCreditNoteModule,
-    ViewCreditNoteModule,
-    TransferOutInventoryAddModule,
-    TransferInInventoryFormModule,
-    CustomDatePopupModule,
-    DxTagBoxModule,
-  ],
-  providers: [],
-  declarations: [TransferInInventoryComponent],
-  exports: [TransferInInventoryComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class TransferInInventoryModule {}

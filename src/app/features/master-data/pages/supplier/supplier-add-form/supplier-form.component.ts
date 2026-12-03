@@ -1,38 +1,17 @@
 import {
   Component,
-  NgModule,
-  enableProdMode,
   OnInit,
   ViewChild,
-  CUSTOM_ELEMENTS_SCHEMA,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
 import {
-  DxCheckBoxModule,
   DxDataGridComponent,
-  DxDropDownBoxModule,
-  DxListModule,
-  DxRadioGroupModule,
   DxValidationGroupComponent,
   DxValidatorComponent,
-  DxValidatorModule,
 } from 'devextreme-angular';
-import { DxValidationGroupModule } from 'devextreme-angular';
-import { DxDataGridModule } from 'devextreme-angular';
-
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-} from 'devextreme-angular';
-import { DxTextBoxComponent, DxTextBoxModule } from 'devextreme-angular/ui/text-box';
+import { DxTextBoxComponent } from 'devextreme-angular/ui/text-box';
 import { AuthService, DataService } from 'src/app/services/index';
 import CountryList from 'country-list-with-dial-code-and-flag';
 import { isValidPhoneNumber } from 'libphonenumber-js';
-
 
 @Component({
   selector: 'app-supplier-form',
@@ -492,7 +471,6 @@ export class SupplierFormComponent implements OnInit {
     // this.formatted_from_date=this.financialYeaDate
   }
 
-
   private extractDialCode(event: any): string {
     if (!event) return '';
     if (typeof event === 'string') return event;
@@ -682,25 +660,3 @@ export class SupplierFormComponent implements OnInit {
     return value.length === this.Phone_limit;
   };
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxRadioGroupModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxValidationGroupModule,
-    DxValidatorModule,
-    DxDataGridModule,
-    DxDropDownBoxModule,
-    DxListModule,
-  ],
-  declarations: [SupplierFormComponent],
-  exports: [SupplierFormComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class SupplierFormModule { }

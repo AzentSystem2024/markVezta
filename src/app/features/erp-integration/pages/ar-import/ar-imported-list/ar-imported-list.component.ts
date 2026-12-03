@@ -1,36 +1,15 @@
-import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   NgZone,
   OnInit,
   ViewChild,
 } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxDataGridModule,
-  DxButtonModule,
-  DxPopupModule,
-  DxTextBoxModule,
-  DxFormModule,
-  DxCheckBoxModule,
-  DxValidatorModule,
-  DxLoadPanelModule,
-  DxDataGridComponent,
-  DxSelectBoxModule,
-} from 'devextreme-angular';
-import { FormPopupModule } from 'src/app/components';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services/data.service';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
-import {
-  ERPJVModule,
-  ERPJVComponent,
-} from '../../erp-jv/erp-jv.component';
-import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
+import { ERPJVComponent } from '../../erp-jv/erp-jv.component';
 @Component({
   selector: 'app-ar-imported-list',
   templateUrl: './ar-imported-list.component.html',
@@ -804,27 +783,3 @@ export class ARImportedListComponent implements OnInit {
     }
   }
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    DxPopupModule,
-    CommonModule,
-    DxTextBoxModule,
-    DxFormModule,
-    DxCheckBoxModule,
-    ReactiveFormsModule,
-    DxValidatorModule,
-    DxLoadPanelModule,
-    ERPJVModule,
-    CustomDatePopupModule,
-    DxSelectBoxModule,
-  ],
-  providers: [],
-  declarations: [ARImportedListComponent],
-  exports: [ARImportedListComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class ARImportedListModule {}

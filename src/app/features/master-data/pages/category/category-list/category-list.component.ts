@@ -1,13 +1,11 @@
-import { Component, OnInit, NgModule, ViewChild } from '@angular/core';
-import { DxButtonModule } from 'devextreme-angular';
-import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
+import {
+  Component,
+  OnInit,
+  ViewChild,
+} from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { DataService } from 'src/app/services';
-import { FormPopupModule } from 'src/app/components';
-import {
-  CategoryFormComponent,
-  CategoryFormModule,
-} from 'src/app/features/master-data/pages/item-category/item-category-add-form/category-form.component';
+import { CategoryFormComponent } from 'src/app/features/master-data/pages/item-category/item-category-add-form/category-form.component';
 import notify from 'devextreme/ui/notify';
 import { ExportService } from 'src/app/services/export.service';
 
@@ -173,15 +171,3 @@ export class CategoryListComponent implements OnInit {
     this.dataGrid.instance.refresh();
   };
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    CategoryFormModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [CategoryListComponent],
-})
-export class CategoryListModule {}

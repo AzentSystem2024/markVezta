@@ -3,33 +3,12 @@ import {
   Component,
   EventEmitter,
   Input,
-  NgModule,
   OnChanges,
   OnInit,
   Output,
   SimpleChanges,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxTabsModule,
-  DxTabPanelModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-} from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { FormTextboxModule } from 'src/app/components';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -1183,30 +1162,3 @@ export class GrnEditFormComponent implements OnInit, OnChanges {
     this.isCostPopUpOpened = false;
   }
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxTabsModule,
-    DxTabPanelModule,
-    DxPopupModule,
-    DxButtonModule,
-    DxDropDownBoxModule,
-  ],
-  providers: [],
-  declarations: [GrnEditFormComponent],
-  exports: [GrnEditFormComponent],
-})
-export class GrnEditFormModule {}

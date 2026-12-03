@@ -1,47 +1,10 @@
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   EventEmitter,
-  NgModule,
   Output,
   ViewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxBoxModule,
-  DxDataGridComponent,
-  DxTagBoxModule,
-} from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-  DxoSummaryModule,
-  DxoPageSizeModule,
-} from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components/index';
-import { AddAccountComponent } from 'src/app/features/accounts/pages/chart-of-accounts/add-account/add-account.component';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services/index';
 import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
@@ -457,7 +420,6 @@ export class ArticleAddComponent {
       COMPANY_TYPE: this.Default_company_Type,
       COMPANY_ID: this.selected_Company_id
 
-
     }
     // const payload = { COMPANY_ID: this.selected_Company_id };
     this.dataService.getArticleList(payload).subscribe((response: any) => {
@@ -544,8 +506,6 @@ export class ArticleAddComponent {
 
     console.log('Selected Components:', this.selectedComponentArticles);
   }
-
-
 
   getCategory() {
     if (this.selectedCategoryId) {
@@ -788,7 +748,6 @@ export class ArticleAddComponent {
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.Default_company_Type = sessionData.SELECTED_COMPANY.COMPANY_TYPE;
 
-
   }
 
   // private getSelectedSizes(): number[] {
@@ -994,8 +953,6 @@ export class ArticleAddComponent {
     //   });
     //   return;
     // }
-
-
 
     const rows =
       this.itemsGridRef?.instance?.getVisibleRows().map((r: any) => r.data) ||
@@ -1347,8 +1304,6 @@ export class ArticleAddComponent {
     popupGrid.selectRows(selectedKeys, false);
   }
 
-
-
   // saveSelectedItems() {
   //   const popupGrid = this.bomGridRef.instance;
   //   const selectedRows = popupGrid.getSelectedRowsData();
@@ -1457,46 +1412,3 @@ export class ArticleAddComponent {
     this.ItempopupVisible = false;
   }
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxoSummaryModule,
-    DxBoxModule,
-    DxoPageSizeModule,
-    DxTabPanelModule,
-    DxTagBoxModule,
-  ],
-  providers: [],
-  declarations: [ArticleAddComponent],
-  exports: [ArticleAddComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class ArticleAddModule { }

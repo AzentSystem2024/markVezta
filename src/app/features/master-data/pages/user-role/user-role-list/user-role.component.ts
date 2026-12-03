@@ -1,33 +1,16 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
-  NgModule,
   OnInit,
   ViewChild,
   ChangeDetectorRef,
   NgZone,
 } from '@angular/core';
-import {
-  DxTabPanelModule,
-  DxCheckBoxModule,
-  DxSelectBoxModule,
-  DxTemplateModule,
-  DxButtonModule,
-  DxDataGridModule,
-  DxDataGridComponent,
-  DxLoadPanelModule,
-} from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { DxTabsModule } from 'devextreme-angular/ui/tabs';
-import { DxTextBoxModule } from 'devextreme-angular/ui/text-box';
-import { DxTreeViewModule } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Router } from '@angular/router';
 import { DataService } from 'src/app/services';
-import { FormPopupModule } from 'src/app/components';
-import { UserLevelNewFormModule } from '../user-role-add-form/user-level-new-form.component';
 import { UserLevelNewFormComponent } from '../user-role-add-form/user-level-new-form.component';
-import { UserLevelEditFormModule } from '../user-role-edit-form/user-level-edit-form.component';
 import { UserLevelEditFormComponent } from '../user-role-edit-form/user-level-edit-form.component';
 import { FormBuilder } from '@angular/forms';
 import { finalize, timeout } from 'rxjs/operators';
@@ -470,26 +453,3 @@ export class UserRoleComponent implements OnInit {
     return `${day}-${month}-${year} ${String(hours).padStart(2, '0')}:${minutes} ${ampm}`;
   }
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    DxTabPanelModule,
-    DxCheckBoxModule,
-    DxSelectBoxModule,
-    DxTemplateModule,
-    DxTabsModule,
-    DxTextBoxModule,
-    DxButtonModule,
-    DxDataGridModule,
-    DxTreeViewModule,
-    FormPopupModule,
-    UserLevelNewFormModule,
-    UserLevelEditFormModule,
-    DxLoadPanelModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [UserRoleComponent],
-})
-export class UserRoleModule {}

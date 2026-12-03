@@ -1,29 +1,12 @@
-import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
-  NgModule,
   NgZone,
   ViewChild,
 } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxLoadIndicatorModule,
-  DxLoadPanelModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxTagBoxModule,
-  DxTextBoxModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -205,7 +188,6 @@ export class ProfitAndLossDimensionComponent {
   toggleParameters(): void {
     this.showParameters = !this.showParameters;
   }
-
 
   columnChooserButtonOptions = {
     icon: 'columnchooser',
@@ -565,27 +547,3 @@ onGridOptionChanged(e: any) {
     this.router.navigate(['/ledger-statement']);
   }
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    CommonModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxSelectBoxModule,
-    DxLoadPanelModule,
-    DxLoadIndicatorModule,
-    DxNumberBoxModule,
-    DxDateBoxModule,
-    DxSelectBoxModule,
-    DxButtonModule,
-    DxTagBoxModule,
-    DxPopupModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [ProfitAndLossDimensionComponent],
-})
-export class ProfitAndLossDimensionModule { }

@@ -1,37 +1,9 @@
-import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, NgModule, NgZone, ViewChild } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import {
-  DomSanitizer,
-  SafeResourceUrl } from '@angular/platform-browser';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxDropDownBoxModule,
-  DxFileUploaderModule,
-  DxFormModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxProgressBarModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxTagBoxModule,
-  DxTextAreaModule,
-  DxTextBoxModule,
-  DxToolbarModule,
-  DxValidatorModule } from 'devextreme-angular';
-import {
-  DxiGroupModule,
-  DxiItemModule,
-  DxoFormItemModule,
-  DxoItemModule,
-  DxoLookupModule,
-  DxoSummaryModule } from 'devextreme-angular/ui/nested';
+  Component,
+  NgZone,
+  ViewChild,
+} from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -116,7 +88,6 @@ export class SalaryWPSComponent {
       ...column,
       visible: true }));
   }
-
 
   gridData: any;
   months: any[] = [];
@@ -278,7 +249,6 @@ export class SalaryWPSComponent {
       }
     );
 
-
     const payload1 = {
       COMPANY_ID: this.selected_Company_id
     }
@@ -293,7 +263,6 @@ export class SalaryWPSComponent {
     this.get_PaySettingsList();
     this.WpsList();
     this.generateYears();
-
 
   }
 
@@ -416,8 +385,6 @@ onGridOptionChanged(e: any) {
     this.updateVisibleColumnNames();
   }
 }
-
-
 
   goToPreviousMonth() {
     const currentDate = new Date(this.selectedMonth); // Ensure it's a Date object
@@ -555,7 +522,6 @@ onGridOptionChanged(e: any) {
     );
   }
 
-
   WpsList(): void {
     const salMonth = this.formatDate(
       new Date(
@@ -651,12 +617,10 @@ onGridOptionChanged(e: any) {
       return; //  stop execution
     }
 
-
     if (!this.PaySettings || this.PaySettings.length === 0) {
       alert('PaySettings not loaded');
       return;
     }
-
 
     const now = new Date();
     console.log(now)
@@ -686,7 +650,6 @@ onGridOptionChanged(e: any) {
     console.log('End Date:', endDate);
 
     let rows: string[] = [];
-
 
     let totalEmployees = 0;
     let totalSalary = 0;
@@ -768,7 +731,6 @@ onGridOptionChanged(e: any) {
     return `${y}-${m}-${d}`;
   }
 
-
   downloadFile(content: string, fileName: string) {
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8;' });
     const url = window.URL.createObjectURL(blob);
@@ -785,40 +747,3 @@ onGridOptionChanged(e: any) {
   }
 
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxoSummaryModule,
-    DxTagBoxModule,
-  ],
-  providers: [],
-  declarations: [SalaryWPSComponent],
-  exports: [SalaryWPSComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class SalaryWPSModule {}

@@ -1,24 +1,16 @@
-import { Component, OnInit, NgModule, ViewChild, NgZone } from '@angular/core';
-import { DxButtonModule } from 'devextreme-angular';
 import {
-  DxDataGridComponent,
-  DxDataGridModule,
-} from 'devextreme-angular/ui/data-grid';
+  Component,
+  OnInit,
+  ViewChild,
+  NgZone,
+} from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { DataService } from 'src/app/services';
-import { DxCheckBoxModule } from 'devextreme-angular';
-import { DxRadioGroupModule } from 'devextreme-angular';
-import { FormPopupModule } from 'src/app/components';
-import {
-  LandedCostFormComponent,
-  LandedCostFormModule,
-} from 'src/app/features/master-data/pages/landed-cost/landed-cost-add-form/landed-cost-form.component';
-import { ItemProperty1FormComponent } from 'src/app/features/master-data/pages/item-property1/item-property1-add-form/item-property1-form.component';
+import { LandedCostFormComponent } from 'src/app/features/master-data/pages/landed-cost/landed-cost-add-form/landed-cost-form.component';
 import notify from 'devextreme/ui/notify';
 import { ExportService } from 'src/app/services/export.service';
 import DataSource from 'devextreme/data/data_source';
 import { Router } from '@angular/router';
-import { CommonModule } from '@angular/common';
-
 @Component({
   selector: 'app-landed-cost-list',
   templateUrl: './landed-cost-list.component.html',
@@ -68,7 +60,6 @@ export class LandedCostListComponent implements OnInit {
   canDelete = false;
   canApprove = false;
   canPrint = false;
-
 
   addButtonOptions = {
     type: 'default',
@@ -560,19 +551,3 @@ export class LandedCostListComponent implements OnInit {
   }
 
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    LandedCostFormModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    CommonModule
-  ],
-  providers: [],
-  exports: [],
-  declarations: [LandedCostListComponent],
-})
-export class LandedCostListModule { }

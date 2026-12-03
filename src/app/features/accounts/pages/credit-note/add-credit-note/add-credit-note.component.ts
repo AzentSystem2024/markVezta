@@ -1,38 +1,13 @@
-import { AddJournalVoucharModule } from '../../journal-voucher/add-journal-vouchar/add-journal-vouchar.component';
-import { EditJournalVoucherModule } from '../../journal-voucher/edit-journal-voucher/edit-journal-voucher.component';
-import { ViewJournalVoucherModule } from '../../journal-voucher/view-journal-voucher/view-journal-voucher.component';
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   ElementRef,
   EventEmitter,
   Input,
-  NgModule,
   NgZone,
   Output,
   ViewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
 import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
   DxValidationGroupComponent,
   DxDataGridComponent,
   DxTextBoxComponent,
@@ -40,18 +15,6 @@ import {
   DxNumberBoxComponent,
   DxButtonComponent,
 } from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-  DxoSummaryModule,
-} from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components';
-import { ArticleAddModule } from 'src/app/features/master-data/pages/article/article-add-form/article-add.component';
-import { ArticleEditModule } from 'src/app/features/master-data/pages/article/article-edit-form/article-edit.component';
-import { JournalVoucherListComponent } from 'src/app/features/accounts/pages/journal-voucher/journal-voucher-list/journal-voucher-list.component';
 import { DataService } from 'src/app/services';
 import DevExpress from 'devextreme';
 import notify from 'devextreme/ui/notify';
@@ -1458,45 +1421,3 @@ export class AddCreditNoteComponent {
     return `${percent} %`;
   };
 }
-
-@NgModule({
-  imports: [
-    AddJournalVoucharModule, EditJournalVoucherModule, ViewJournalVoucherModule,
-    CommonModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxoSummaryModule,
-    ArticleAddModule,
-    ArticleEditModule,
-  ],
-  providers: [],
-  declarations: [AddCreditNoteComponent],
-  exports: [AddCreditNoteComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class AddCreditNoteModule {}

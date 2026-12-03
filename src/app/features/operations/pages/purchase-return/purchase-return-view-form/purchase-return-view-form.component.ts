@@ -1,8 +1,11 @@
-import { ChangeDetectorRef, Component, Input, NgModule, OnChanges, SimpleChanges } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { DxSelectBoxModule, DxTextAreaModule, DxDateBoxModule, DxFormModule, DxTextBoxModule, DxCheckBoxModule, DxRadioGroupModule, DxFileUploaderModule, DxDataGridModule, DxButtonModule, DxValidatorModule, DxProgressBarModule, DxTabsModule, DxTabPanelModule, DxPopupModule, DxDropDownBoxModule } from 'devextreme-angular';
+import {
+  ChangeDetectorRef,
+  Component,
+  Input,
+  OnChanges,
+  SimpleChanges,
+} from '@angular/core';
 import notify from 'devextreme/ui/notify';
-import { FormTextboxModule } from 'src/app/components';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -44,7 +47,6 @@ export class PurchaseReturnViewFormComponent implements OnChanges {
 
     newReturnData = this.returnData;
   getNewReturnData = () => ({ ...this.newReturnData });
-
 
   constructor(private service:DataService,private ref: ChangeDetectorRef){
     this.today = new Date();        
@@ -224,9 +226,6 @@ updateCell(event:any){
         }
       });
 
-
-
-
       this.needSummaryUpdate=true;
 
 }
@@ -263,8 +262,6 @@ this.grnDetails = res.Grndata
 })
 }
 
-
-
 onGrnSelected(e:any){
   const selectedRow = e.selectedRowsData[0];
 
@@ -300,7 +297,6 @@ onGrnSelected(e:any){
 
       this.newReturnData.PurchDetail = this.formdata.PurchDetail; 
 
-
       this.grnDetails = this.newReturnData.PurchDetail.filter((item: any, index: number, self: any[]) => 
       index === self.findIndex((t) => t.ITEM_ID === item.ITEM_ID) // Keep only the first occurrence of ITEM_ID
     ).map((item, index) => ({
@@ -316,32 +312,3 @@ onGrnSelected(e:any){
     
   } 
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxTabsModule,
-    DxTabPanelModule,
-    DxPopupModule,
-    DxButtonModule,
-    DxDropDownBoxModule,
-  ],
-  providers: [],
-  declarations: [PurchaseReturnViewFormComponent],
-  exports: [PurchaseReturnViewFormComponent],
-})
-export class PurchaseReturnViewFormModule {}
-

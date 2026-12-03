@@ -1,52 +1,10 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   ViewChild,
 } from '@angular/core';
-import { Router, NavigationEnd } from '@angular/router';
-import { filter } from 'rxjs/operators';
-import { FormBuilder, FormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
-
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxValidationGroupModule,
-  DxAutocompleteModule,
-  DxTagBoxModule,
-} from 'devextreme-angular';
-
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-} from 'devextreme-angular/ui/nested';
-
-import { FormTextboxModule } from 'src/app/components';
+import { Router } from '@angular/router';
 import { DataService } from 'src/app/services';
-import { AccountsModule } from 'src/app/features/accounts/accounts.module';
-import { AddSalaryPaymentModule } from 'src/app/features/hr/pages/salary-payment/add-salary-payment/add-salary-payment.component';
-import { ViewSalaryAdvanceModule } from 'src/app/features/master-data/pages/salary-advance/view-salary-advance/view-salary-advance.component';
 import notify from 'devextreme/ui/notify';
 
 @Component({
@@ -374,46 +332,3 @@ export class BankReconciliationAddComponent {
     return `${day}-${month}-${year}`;
   }
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxValidationGroupModule,
-    DxAutocompleteModule,
-    DxTagBoxModule,
-    AccountsModule,
-    AddSalaryPaymentModule,
-    ViewSalaryAdvanceModule,
-  ],
-  providers: [],
-  declarations: [BankReconciliationAddComponent],
-  exports: [BankReconciliationAddComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class BankReconciliationAddModule {}

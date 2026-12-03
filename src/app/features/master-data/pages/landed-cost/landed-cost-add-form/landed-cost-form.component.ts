@@ -1,17 +1,4 @@
-import { Component, NgModule, enableProdMode, OnInit } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
-import { DxCheckBoxModule, DxNumberBoxModule, DxValidatorModule } from 'devextreme-angular';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-} from 'devextreme-angular';
-import { DxTextBoxModule } from 'devextreme-angular/ui/text-box';
-import { DxRadioGroupModule } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
+import { Component } from '@angular/core';
 import { Input, OnChanges, SimpleChanges } from '@angular/core';
 
 @Component({
@@ -46,7 +33,6 @@ export class LandedCostFormComponent implements  OnChanges {
 
   getNewLandedcost = () => ({ ...this.newLandedCost });
 
-
   ngOnChanges(changes: SimpleChanges) {
   if (changes['formData'] && this.formData) {
     this.newLandedCost = this.formData;
@@ -66,21 +52,3 @@ export class LandedCostFormComponent implements  OnChanges {
     this.formLandedcostData.IS_FIXED_AMOUNT = event.value.value;
   }
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxValidatorModule,
-    DxNumberBoxModule
-  ],
-  declarations: [LandedCostFormComponent],
-  exports: [LandedCostFormComponent],
-})
-export class LandedCostFormModule {}

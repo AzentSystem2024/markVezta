@@ -1,35 +1,13 @@
-import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
-  NgModule,
   NgZone,
   ViewChild,
 } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDropDownBoxModule,
-  DxFormModule,
-  DxListModule,
-  DxLoadIndicatorModule,
-  DxLoadPanelModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxTabPanelModule,
-  DxTextBoxModule,
-  DxTreeListModule,
-  DxValidationGroupComponent,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
+import { DxDataGridComponent, DxValidationGroupComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { FormPopupModule } from 'src/app/components/index';
 import { DataService } from 'src/app/services/index';
 import DataSource from 'devextreme/data/data_source';
 import { event } from 'jquery';
@@ -198,7 +176,6 @@ toggleFilterRow() {
     }
   }
 
-
   getCompanyList(countryId: any, selectedStateId?: any): void {
     if (countryId === null || countryId === undefined || countryId === '') {
       this.stateList = [];
@@ -230,7 +207,6 @@ toggleFilterRow() {
     });
   }
 
-
   sesstion_Details() {
     const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '');
 
@@ -241,7 +217,6 @@ toggleFilterRow() {
       sessionData.GeneralSettings.DEFAULT_COUNTRY_CODE;
     console.log(this.DEFAULT_COUNTRY_CODE)
   }
-
 
   ngOnInit() {
     this.setDefaultCountryCode();
@@ -314,7 +289,6 @@ toggleFilterRow() {
     });
   }
 
-
   onCountrySelectionChanged(event: any): void {
     this.selecte_countyId = event.value;
 
@@ -333,11 +307,9 @@ toggleFilterRow() {
     this.selected_currency_id = event.value;
   }
 
-
   onStateChanged(event: any): void {
     this.state = event.value;
   }
-
 
   validateEmail = (e: any): boolean => {
     const value = (e.value || '').trim();
@@ -350,7 +322,6 @@ toggleFilterRow() {
 
     return emailRegex.test(value);
   };
-
 
   validatePhoneLength = (e: any): boolean => {
     const value = (e.value ?? '').toString().trim();
@@ -399,7 +370,6 @@ toggleFilterRow() {
       return false;
     }
   }
-
 
   onPhoneCountryCodeSelected(event: any): void {
     const selectedCountry = event?.itemData;
@@ -755,7 +725,6 @@ toggleFilterRow() {
             this.selectedEditId = data.ID ?? data.COMPANY_ID;
           }
 
-
           this.selecte_countyId = data.COUNTRY_ID != null
             ? Number(data.COUNTRY_ID)
             : null;
@@ -775,7 +744,6 @@ toggleFilterRow() {
             this.selecte_countyId,
             data.STATE_ID
           );
-
 
           this.selecte_countyId = data.COUNTRY_ID ?? null;
 
@@ -1155,31 +1123,3 @@ toggleFilterRow() {
     return item?.CODE ?? '';
   }
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    DxPopupModule,
-    CommonModule,
-    DxTextBoxModule,
-    DxFormModule,
-    DxCheckBoxModule,
-    ReactiveFormsModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxTabPanelModule,
-    DxSelectBoxModule,
-    DxTreeListModule,
-    DxLoadPanelModule,
-    DxLoadIndicatorModule,
-    DxNumberBoxModule,
-    DxListModule,
-    DxDropDownBoxModule
-  ],
-  providers: [],
-  exports: [],
-  declarations: [CompanyMasterComponent],
-})
-export class CompanyMasterModule { }

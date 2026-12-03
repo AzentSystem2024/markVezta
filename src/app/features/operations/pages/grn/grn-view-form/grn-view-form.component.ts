@@ -3,38 +3,14 @@ import {
   Component,
   EventEmitter,
   Input,
-  NgModule,
   Output,
   SimpleChanges,
 } from '@angular/core';
-import {
-  BrowserModule,
-  DomSanitizer,
-  SafeResourceUrl,
-} from '@angular/platform-browser';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxTabsModule,
-  DxTabPanelModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-} from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { FormTextboxModule } from 'src/app/components';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -1343,31 +1319,3 @@ function numberToWordsIndianNumber(num: number) {
 
   return str.trim();
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxTabsModule,
-    DxTabPanelModule,
-    DxPopupModule,
-    DxButtonModule,
-    DxDropDownBoxModule,
-  ],
-  providers: [],
-  declarations: [GrnViewFormComponent],
-  exports: [GrnViewFormComponent],
-})
-export class GrnViewFormModule {}

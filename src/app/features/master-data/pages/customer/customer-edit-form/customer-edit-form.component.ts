@@ -1,7 +1,6 @@
 // import { Component } from '@angular/core';
 import {
   Component,
-  NgModule,
   Input,
   SimpleChanges,
   Output,
@@ -10,28 +9,10 @@ import {
   OnChanges,
   OnInit,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDropDownBoxModule,
-  DxListModule,
-  DxRadioGroupModule,
-  DxTabPanelModule,
-  DxValidationGroupModule,
-  DxValidatorComponent,
-  DxValidatorModule,
-} from 'devextreme-angular';
+import { DxValidatorComponent } from 'devextreme-angular';
 import { confirm } from 'devextreme/ui/dialog';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-} from 'devextreme-angular';
-import { DxTextBoxComponent, DxTextBoxModule } from 'devextreme-angular/ui/text-box';
-import { AuthService, DataService } from 'src/app/services/index';
+import { DxTextBoxComponent } from 'devextreme-angular/ui/text-box';
+import { DataService } from 'src/app/services/index';
 import CountryList from 'country-list-with-dial-code-and-flag';
 import { isValidPhoneNumber } from 'libphonenumber-js';
 import notify from 'devextreme/ui/notify';
@@ -243,7 +224,6 @@ export class CustomerEditFormComponent implements OnInit, OnChanges {
     this.PhonenumberCode = phoneData.code;
     this.formCustomerData.PHONE = phoneData.number;
 
-
     // Dealer dropdown
     if (this.formCustomerData.CUST_TYPE === 2) {
       if (this.formCustomerData.DEALER_TYPE === 2) {
@@ -337,7 +317,6 @@ export class CustomerEditFormComponent implements OnInit, OnChanges {
     const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '');
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.userId = sessionData.USER_ID;
-
 
     this.selected_fin_id = sessionData.FINANCIAL_YEARS[0].FIN_ID;
 
@@ -477,7 +456,6 @@ export class CustomerEditFormComponent implements OnInit, OnChanges {
     }
   }
 
-
   ngOnInit(): void {
     this.sesstion_Details();
     this.getPaymentTerms();
@@ -611,7 +589,6 @@ export class CustomerEditFormComponent implements OnInit, OnChanges {
     this.editingIndex = i;
   }
 
-
   private parseIncomingPhone(
     fullPhone: string,
     defaultCode: string = '+91'
@@ -738,7 +715,6 @@ export class CustomerEditFormComponent implements OnInit, OnChanges {
     this.revalidateDeliveryMobile();
   }
 
-
   onPhoneCountrySelected(event: any) {
     const dialCode = this.extractDialCode(event);
 
@@ -772,7 +748,6 @@ export class CustomerEditFormComponent implements OnInit, OnChanges {
     this.isCountryDropdownOpen = false;
     this.revalidateMobile();
   }
-
 
   revalidateMobile() {
     setTimeout(() => {
@@ -934,27 +909,3 @@ export class CustomerEditFormComponent implements OnInit, OnChanges {
   };
 
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxButtonModule,
-    DxRadioGroupModule,
-    DxTabPanelModule,
-    DxButtonModule,
-    DxListModule,
-    DxDropDownBoxModule,
-  ],
-  declarations: [CustomerEditFormComponent],
-  exports: [CustomerEditFormComponent],
-})
-export class CustomerEditFormModule { }

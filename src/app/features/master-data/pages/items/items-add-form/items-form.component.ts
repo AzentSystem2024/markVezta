@@ -1,51 +1,13 @@
 import {
   AfterViewInit,
-  CUSTOM_ELEMENTS_SCHEMA,
   Component,
   ElementRef,
-  Input,
-  NgModule,
   OnInit,
-  Output,
-  SimpleChanges,
   ViewChild,
-  enableProdMode,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
-import {
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDropDownBoxModule,
-  DxFileUploaderComponent,
-  DxFormComponent,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxTagBoxModule,
-} from 'devextreme-angular';
-import { DxoItemModule } from 'devextreme-angular/ui/nested';
-import { DxoFormItemModule } from 'devextreme-angular/ui/nested';
-import { DxoLookupModule } from 'devextreme-angular/ui/nested';
+import { DxDataGridComponent, DxFormComponent } from 'devextreme-angular';
 import { ChangeDetectorRef } from '@angular/core';
-import { DxValidatorModule } from 'devextreme-angular';
-
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxDataGridModule,
-} from 'devextreme-angular';
-import { DxTextBoxModule } from 'devextreme-angular/ui/text-box';
-import { DxRadioGroupModule } from 'devextreme-angular';
 import { AuthService, DataService } from 'src/app/services/index';
-import { DxFileUploaderModule, DxProgressBarModule } from 'devextreme-angular';
-import { DxButtonModule } from 'devextreme-angular';
-
-import { EventEmitter } from '@angular/core';
 import { CountryServiceService } from 'src/app/services/country-service.service';
 import { ImageService } from 'src/app/services/image.service';
 
@@ -1299,36 +1261,3 @@ export class ItemsFormComponent implements OnInit, AfterViewInit {
     return Number(e.value) > 0;
   };
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxNumberBoxModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxTagBoxModule,
-  ],
-  providers: [],
-  declarations: [ItemsFormComponent],
-  exports: [ItemsFormComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class ItemsFormModule { }

@@ -2,62 +2,13 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   ViewChild,
 } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
-import { FormBuilder, FormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
+import { DxDataGridComponent } from 'devextreme-angular';
 
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxValidationGroupModule,
-  DxAutocompleteModule,
-  DxTagBoxModule,
-  DxLoadPanelModule,
-  DxDataGridComponent,
-  DxDropDownButtonModule
-} from 'devextreme-angular';
-
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-  DxoLoadPanelModule,
-} from 'devextreme-angular/ui/nested';
-
-import { FormTextboxModule } from 'src/app/components/index';
 import { DataService } from 'src/app/services/index';
-import { ViewDebitModule } from '../../../accounts/pages/debit-note/view-debit/view-debit.component';
-import { ViewCreditNoteModule } from '../../../accounts/pages/credit-note/view-credit-note/view-credit-note.component';
-import { ViewInvoiceModule } from '../../../operations/pages/invoice/view-invoice/view-invoice.component';
-import { ViewCustomerReceiptModule } from '../../../accounts/pages/customer-receipts/view-customer-receipt/view-customer-receipt.component';
-import { AccountsModule } from 'src/app/features/accounts/accounts.module';
-import { EditSupplierPaymentModule } from '../../../accounts/pages/supplier-payment/edit-supplier-payment/edit-supplier-payment.component';
-import { PrePaymentEditModule } from '../../../accounts/pages/pre-payment/pre-payment-edit/pre-payment-edit.component';
-import { AddSalaryPaymentModule } from 'src/app/features/hr/pages/salary-payment/add-salary-payment/add-salary-payment.component';
-
 @Component({
   selector: 'app-cash-book',
   templateUrl: './cash-book.component.html',
@@ -766,55 +717,3 @@ updateVisibleColumnNames(): void {
     },
   };
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxValidationGroupModule,
-    DxAutocompleteModule,
-    DxTagBoxModule,
-    ViewDebitModule,
-    ViewCreditNoteModule,
-    ViewInvoiceModule,
-    ViewCustomerReceiptModule,
-    AccountsModule,
-    PrePaymentEditModule,
-    EditSupplierPaymentModule,
-    AddSalaryPaymentModule,
-    DxLoadPanelModule,
-    DxoLoadPanelModule,
-    DxDropDownButtonModule
-  ],
-  providers: [],
-  declarations: [CashBookComponent],
-  exports: [CashBookComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class CashBookModule {}

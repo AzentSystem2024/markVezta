@@ -1,10 +1,10 @@
-import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectorRef, Component, NgModule, ViewChild } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
+import {
+  ChangeDetectorRef,
+  Component,
+  ViewChild,
+} from '@angular/core';
 import { Router } from '@angular/router';
-import { DxSelectBoxModule, DxTextAreaModule, DxDateBoxModule, DxFormModule, DxTextBoxModule, DxCheckBoxModule, DxFileUploaderModule, DxDataGridModule, DxButtonModule, DxValidatorModule, DxProgressBarModule, DxTabsModule, DxTemplateModule, DxToolbarModule, DxRadioGroupModule, DxPopupModule, DxTagBoxModule, DxToastModule, DxSwitchModule, DxDataGridComponent, DxDateRangeBoxModule } from 'devextreme-angular';
-import { DxoItemModule, DxoLookupModule, DxoFormItemModule } from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -88,7 +88,6 @@ export class InterStoreTransferListComponent {
     //   COMPANY_ID: 1
     // };
 
-
     // this.dataservice.getStockView(payload).subscribe((response: any) => {
     //   this.stockView = response
     //   this.stockData = this.stockView.Data
@@ -149,7 +148,6 @@ export class InterStoreTransferListComponent {
     this.selectedRowIndex = event.rowIndex;
     // console.log('Selected Row:', event.data);
   }
-
 
   filterClick = () => {
     console.log('Filter Clicked');
@@ -285,8 +283,6 @@ onCellPrepared = (e: any) => {
   }
 };
 
-
-
 highlightColumn = (columnIndex: number) => {
   const dataGridInstance = this.dataGrid?.instance; // Get the grid instance
 
@@ -328,39 +324,3 @@ highlightColumn = (columnIndex: number) => {
   }
 };
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxTabsModule,
-    DxTemplateModule,
-    DxoFormItemModule,
-    DxToolbarModule,
-    DxRadioGroupModule,
-    DxPopupModule,
-    DxTagBoxModule,
-    DxToastModule,
-    DxSwitchModule,
-    DxDateRangeBoxModule
-  ],
-  providers: [],
-  exports: [],
-  declarations: [InterStoreTransferListComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class InterStoreTransferListModule {}

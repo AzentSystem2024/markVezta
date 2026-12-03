@@ -1,13 +1,6 @@
-import { Component, NgModule, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { DxFormModule, DxTextAreaModule, DxValidatorModule } from 'devextreme-angular';
-import { FormTextboxModule, FormPhotoUploaderModule } from 'src/app/components';
+import { Component } from '@angular/core';
 import { getSizeQualifier } from 'src/app/services/screen.service';
-import { ReactiveFormsModule } from '@angular/forms';
 import { DataService } from 'src/app/services';
-import { DxSelectBoxModule } from 'devextreme-angular';
-import { DxTextBoxModule } from 'devextreme-angular/ui/text-box';
-
 @Component({
   selector: 'denial-new-form',
   templateUrl: './denial-new-form.component.html',
@@ -53,7 +46,6 @@ export class DenialNewFormComponent {
     });
   }
 
-
   checkDuplicateDenial = (params: any): Promise<boolean> => {
     const inputValue = params.value?.toLowerCase().trim();
 
@@ -76,20 +68,3 @@ export class DenialNewFormComponent {
   };
 
 }
-
-@NgModule({
-  imports: [
-    DxTextBoxModule,
-    DxFormModule,
-    DxValidatorModule,
-    FormTextboxModule,
-    FormPhotoUploaderModule,
-    CommonModule,
-    ReactiveFormsModule,
-    DxSelectBoxModule,
-    DxTextAreaModule
-  ],
-  declarations: [DenialNewFormComponent],
-  exports: [DenialNewFormComponent],
-})
-export class DenialNewFormModule {}

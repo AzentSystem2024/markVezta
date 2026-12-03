@@ -1,38 +1,8 @@
-import {
-  Component,
-  NgModule,
-  enableProdMode,
-  OnInit,
-  ViewChild,
-  CUSTOM_ELEMENTS_SCHEMA,
-} from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
+import { Component, ViewChild } from '@angular/core';
 // import { FormTextboxModule } from '../../utils/form-textbox/form-textbox.component';
-import {
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDropDownBoxModule,
-  DxListModule,
-  DxRadioGroupModule,
-  DxValidationGroupComponent,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import { DxValidationGroupModule } from 'devextreme-angular';
-import { DxDataGridModule } from 'devextreme-angular';
-
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-} from 'devextreme-angular';
-import {
-  DxTextBoxModule,
-  DxTextBoxComponent,
-} from 'devextreme-angular/ui/text-box';
+import { DxDataGridComponent, DxValidationGroupComponent } from 'devextreme-angular';
+import { DxTextBoxComponent } from 'devextreme-angular/ui/text-box';
 import { DxValidatorComponent } from 'devextreme-angular/ui/validator';
-import { FormTextboxModule } from 'src/app/components/utils/form-textbox/form-textbox.component';
 import { AuthService, DataService } from 'src/app/services';
 import CountryList from 'country-list-with-dial-code-and-flag';
 import { isValidPhoneNumber } from 'libphonenumber-js';
@@ -626,26 +596,3 @@ export class SupplierFinFormComponent {
     );
   };
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxValidationGroupModule,
-    DxValidatorModule,
-    DxDataGridModule,
-    DxRadioGroupModule,
-    DxDropDownBoxModule,
-    DxListModule,
-  ],
-  declarations: [SupplierFinFormComponent],
-  exports: [SupplierFinFormComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class SupplierFinFormModule {}

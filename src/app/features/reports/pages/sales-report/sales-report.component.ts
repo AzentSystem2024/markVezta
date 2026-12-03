@@ -1,31 +1,13 @@
 import {
   ChangeDetectorRef,
   Component,
-  NgModule,
   NgZone,
   OnInit,
   ViewChild,
 } from '@angular/core';
 import { DataService } from '../../../../services';
 import { Router } from '@angular/router';
-import { CommonModule } from '@angular/common';
-import {
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxButtonModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxValidatorModule,
-  DxValidationGroupModule,
-  DxSelectBoxModule,
-  DxLoadPanelModule,
-  DxLoadIndicatorModule,
-  DxNumberBoxModule,
-  DxDateBoxModule,
-  DxPopupModule,
-  DxTagBoxModule,
-  DxFormModule,
-} from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
 import { finalize } from 'rxjs/operators';
@@ -108,7 +90,6 @@ export class SalesReportComponent implements OnInit {
   displayMode: any = 'full';
   isFilterRowVisible: boolean = false;
 
-
   isColumnChooserVisible = false;
 
   tempColumns: {
@@ -170,7 +151,6 @@ export class SalesReportComponent implements OnInit {
       visible: true,
     }));
   }
-
 
   showParameters = true;
 
@@ -536,33 +516,8 @@ export class SalesReportComponent implements OnInit {
       });
   }
 
-
   onExporting(event: any) {
     const fileName = 'Sales_Report';
     this.dataService.exportDataGridReport(event, fileName);
   }
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxSelectBoxModule,
-    DxLoadPanelModule,
-    DxLoadIndicatorModule,
-    DxNumberBoxModule,
-    DxDateBoxModule,
-    DxPopupModule,
-    DxTagBoxModule,
-    DxFormModule,
-  ],
-  providers: [],
-  exports: [SalesReportComponent],
-  declarations: [SalesReportComponent],
-})
-export class SalesReportModule { }

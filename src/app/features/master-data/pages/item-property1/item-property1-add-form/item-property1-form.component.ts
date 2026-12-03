@@ -1,13 +1,4 @@
-import { Component, Input, NgModule } from '@angular/core';
-import { DxFormModule } from 'devextreme-angular/ui/form';
-import { DxTextBoxModule } from 'devextreme-angular/ui/text-box';
-import { DxValidatorModule } from 'devextreme-angular/ui/validator';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
-import { FormPhotoUploaderModule } from '../../../../../components/utils/form-photo-uploader/form-photo-uploader.component';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
-import { DxSelectBoxModule } from 'devextreme-angular';
-
+import { Component, Input } from '@angular/core';
 @Component({
   selector: 'app-item-property1-form',
   templateUrl: './item-property1-form.component.html',
@@ -53,18 +44,3 @@ export class ItemProperty1FormComponent {
     this.poData.USER_ID = sessionData.USER_ID;
   }
 }
-@NgModule({
-  imports: [
-    DxTextBoxModule,
-    DxFormModule,
-    DxValidatorModule,
-    FormTextboxModule,
-    FormPhotoUploaderModule,
-    CommonModule,
-    ReactiveFormsModule,
-    DxSelectBoxModule,
-  ],
-  declarations: [ItemProperty1FormComponent],
-  exports: [ItemProperty1FormComponent],
-})
-export class ItemProperty1FormModule {}

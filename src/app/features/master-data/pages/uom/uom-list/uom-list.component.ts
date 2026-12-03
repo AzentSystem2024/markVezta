@@ -1,29 +1,15 @@
 import {
   Component,
   OnInit,
-  NgModule,
   ViewChild,
   NgZone,
   EventEmitter,
   Output,
 } from '@angular/core';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxPopupModule,
-  DxTextAreaModule,
-  DxTextBoxModule,
-} from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { FormPopupModule } from 'src/app/components/index';
-import {
-  UomAddFormModule,
-  UomAddFormComponent,
-} from 'src/app/features/master-data/pages/uom/uom-add-form/uom-add-form.component';
+import { UomAddFormComponent } from 'src/app/features/master-data/pages/uom/uom-add-form/uom-add-form.component';
 import { DataService } from 'src/app/services/index';
-import { UomEditModule } from '../uom-edit-form/uom-edit.component';
 import { Router } from '@angular/router';
 import DataSource from 'devextreme/data/data_source';
 
@@ -319,20 +305,3 @@ export class UomListComponent implements OnInit {
     this.dataservice.exportDataGrid(event, fileName);
   }
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    UomAddFormModule,
-    DxCheckBoxModule,
-    DxTextAreaModule,
-    DxTextBoxModule,
-    UomEditModule,
-    DxPopupModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [UomListComponent],
-})
-export class UomListModule {}

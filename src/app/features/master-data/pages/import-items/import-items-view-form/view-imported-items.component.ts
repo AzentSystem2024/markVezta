@@ -1,25 +1,11 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
   Input,
-  NgModule,
   OnChanges,
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
-import {
-  DxFormModule,
-  DxSelectBoxModule,
-  DxTagBoxModule,
-  DxTextBoxModule,
-} from 'devextreme-angular';
-import { DxButtonModule } from 'devextreme-angular/ui/button';
-import {
-  DxDataGridComponent,
-  DxDataGridModule,
-} from 'devextreme-angular/ui/data-grid';
-import { FormTextboxModule } from '../../../../../components/index';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { DataService } from 'src/app/services/index';
 import DataSource from 'devextreme/data/data_source';
 
@@ -102,20 +88,3 @@ export class ViewImportedItemsComponent implements OnChanges {
     });
   }
 }
-
-@NgModule({
-  imports: [
-    DxTextBoxModule,
-    DxFormModule,
-    FormTextboxModule,
-    CommonModule,
-    ReactiveFormsModule,
-    DxSelectBoxModule,
-    DxTagBoxModule,
-    DxButtonModule,
-    DxDataGridModule,
-  ],
-  declarations: [ViewImportedItemsComponent],
-  exports: [ViewImportedItemsComponent],
-})
-export class ViewImportedItemsModule {}

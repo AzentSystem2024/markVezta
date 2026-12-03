@@ -2,24 +2,11 @@ import {
   Component,
   EventEmitter,
   Input,
-  NgModule,
   Output,
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import {
-  DxButtonModule,
-  DxFormModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxValidationGroupComponent,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
-import { FormPhotoUploaderModule } from '../../../../../components/utils/form-photo-uploader/form-photo-uploader.component';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
+import { DxValidationGroupComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services/index';
 import notify from 'devextreme/ui/notify';
 // import { EventEmitter } from 'node:stream';
@@ -92,9 +79,7 @@ export class ItemProperty1EditComponent {
       ...this.formItemProperty1Data,
     };
 
-
     console.log(this.itemproperty1, '      this.itemproperty1')
-
 
     // Exclude the current record (by ID) from duplicate check
     const isCodeDuplicate = this.itemproperty1.some(
@@ -162,20 +147,3 @@ export class ItemProperty1EditComponent {
   }
 
 }
-@NgModule({
-  imports: [
-    DxTextBoxModule,
-    DxFormModule,
-    DxValidatorModule,
-    FormTextboxModule,
-    FormPhotoUploaderModule,
-    CommonModule,
-    ReactiveFormsModule,
-    DxSelectBoxModule,
-    DxButtonModule,
-    DxValidationGroupModule,
-  ],
-  declarations: [ItemProperty1EditComponent],
-  exports: [ItemProperty1EditComponent],
-})
-export class ItemProperty1EditModule { }

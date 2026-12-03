@@ -1,51 +1,14 @@
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   EventEmitter,
   Input,
-  NgModule,
   Output,
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxBoxModule,
-  DxDataGridComponent,
-  DxTagBoxModule,
-} from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-  DxoSummaryModule,
-} from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components/index';
-import { ArticleAddComponent } from '../article-add-form/article-add.component';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services/index';
 import notify from 'devextreme/ui/notify';
-import { ColumnExpressionCollectionHelper } from '@devexpress/analytics-core/queryBuilder-internal';
 import { selected } from '@devexpress/analytics-core/queryBuilder-metadata';
 
 @Component({
@@ -773,7 +736,6 @@ export class ArticleEditComponent {
     this.isAttachPopupVisible = true;
   }
 
-
   onAttachRowSelected(event: any) {
 
     const selectedRows = event.selectedRowsData || [];
@@ -794,7 +756,6 @@ export class ArticleEditComponent {
     // optional (if you still need single reference)
     this.selectedAttachRow = selectedRows[selectedRows.length - 1] || null;
   }
-
 
   attachComponent() {
     if (this.selectedAttachRow) {
@@ -842,7 +803,6 @@ export class ArticleEditComponent {
       return;
     }
 
-
     if (!this.articleData.ART_NO) {
       notify({
         message: 'Please enter the Article Number.',
@@ -882,7 +842,6 @@ export class ArticleEditComponent {
       });
       return;
     }
-
 
     if (!this.articleData.PACK_QTY) {
       notify({
@@ -960,7 +919,6 @@ export class ArticleEditComponent {
       });
       return;
     }
-
 
     // Step 1: Collect selected sizes
     const selectedSizes =
@@ -1110,7 +1068,6 @@ export class ArticleEditComponent {
     });
   }
 
-
   onSupplierChanged(e: any) {
     const selected = this.materialUnits.find((s: any) => s.ID === e.value);
     this.articleData.SupplierName = selected ? selected.DESCRIPTION : '';
@@ -1209,7 +1166,6 @@ export class ArticleEditComponent {
   //   }, 200);
   // }
 
-
   addNewRow() {
 
     const grid = this.itemsGridRef?.instance;
@@ -1252,8 +1208,6 @@ export class ArticleEditComponent {
     // Close popup after selection
     this.ItempopupVisible = false;
   }
-
-
 
   // saveSelectedItems() {
 
@@ -1354,44 +1308,3 @@ export class ArticleEditComponent {
   }
 
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxoSummaryModule,
-    DxBoxModule,
-    DxTagBoxModule,
-  ],
-  providers: [],
-  declarations: [ArticleEditComponent],
-  exports: [ArticleEditComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class ArticleEditModule { }

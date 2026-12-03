@@ -1,56 +1,24 @@
 import {
   Component,
   OnInit,
-  NgModule,
   ViewChild,
   Output,
-  CUSTOM_ELEMENTS_SCHEMA,
   ElementRef,
   TemplateRef,
   ChangeDetectorRef,
   NgZone,
   EventEmitter,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { BrowserModule } from '@angular/platform-browser';
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 import { Router } from '@angular/router';
 
-import {
-  DxButtonModule,
-  DxDateBoxModule,
-  DxSelectBoxModule,
-  DxCheckBoxModule,
-  DxFileUploaderModule,
-  DxTabsModule,
-  DxValidatorModule,
-  DxTemplateModule,
-  DxPopupModule,
-} from 'devextreme-angular';
-
-import {
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDataGridTypes,
-} from 'devextreme-angular/ui/data-grid';
-import { DxTextBoxModule } from 'devextreme-angular/ui/text-box';
-
+import { DxDataGridComponent, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import DataSource from 'devextreme/data/data_source';
 import { DataSourceOptions } from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
 
 import { DataService, ScreenService } from 'src/app/services/index';
 import { CountryServiceService } from 'src/app/services/country-service.service';
-import { FormPopupModule } from 'src/app/components/index';
-import {
-  ItemsFormComponent,
-  ItemsFormModule,
-} from 'src/app/features/master-data/pages/items/items-add-form/items-form.component';
-import {
-  ItemsEditFormComponent,
-  ItemsEditFormModule,
-} from '../items-edit-form/items-edit-form.component';
-
+import { ItemsFormComponent } from 'src/app/features/master-data/pages/items/items-add-form/items-form.component';
 interface ItemAlias {
   ID: number;
   ALIAS: string;
@@ -581,31 +549,3 @@ export class ItemsListComponent implements OnInit {
     return date.toISOString().split('T')[0];
   }
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    ItemsFormModule,
-    DxTabsModule,
-    DxFileUploaderModule,
-    DxCheckBoxModule,
-    DxValidatorModule,
-    DxTextBoxModule,
-    DxTemplateModule,
-    CommonModule,
-    DxPopupModule,
-    ItemsEditFormModule,
-    DxSelectBoxModule,
-    DxDateBoxModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [ItemsListComponent],
-  bootstrap: [ItemsListComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class ItemsListModule { }
-platformBrowserDynamic().bootstrapModule(ItemsListModule);

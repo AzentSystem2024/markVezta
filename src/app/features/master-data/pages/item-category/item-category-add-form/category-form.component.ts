@@ -1,18 +1,9 @@
 import {
   Component,
   EventEmitter,
-  NgModule,
   OnInit,
   Output,
 } from '@angular/core';
-import { DxFormModule } from 'devextreme-angular/ui/form';
-import { DxTextBoxModule } from 'devextreme-angular/ui/text-box';
-import { DxValidatorModule } from 'devextreme-angular/ui/validator';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
-import { FormPhotoUploaderModule } from '../../../../../components/utils/form-photo-uploader/form-photo-uploader.component';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
-import { DxSelectBoxModule } from 'devextreme-angular';
 import { DataService } from 'src/app/services/index';
 
 @Component({
@@ -99,7 +90,6 @@ export class CategoryFormComponent implements OnInit {
 
     if (!value || !this.category?.length) return true;
 
-
     return !this.category.some((item: any) => {
       const code = (item.CAT_NAME || '').trim().toLowerCase();
 
@@ -108,18 +98,3 @@ export class CategoryFormComponent implements OnInit {
   };  
 
 }
-@NgModule({
-  imports: [
-    DxTextBoxModule,
-    DxFormModule,
-    DxValidatorModule,
-    FormTextboxModule,
-    FormPhotoUploaderModule,
-    CommonModule,
-    ReactiveFormsModule,
-    DxSelectBoxModule,
-  ],
-  declarations: [CategoryFormComponent],
-  exports: [CategoryFormComponent],
-})
-export class CategoryFormModule {}

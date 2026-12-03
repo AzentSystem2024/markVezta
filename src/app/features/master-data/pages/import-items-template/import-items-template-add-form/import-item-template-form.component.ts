@@ -1,18 +1,5 @@
-import { Component, NgModule, OnInit } from '@angular/core';
-import {
-  DxButtonModule,
-  DxDataGridModule,
-  DxFormModule,
-  DxSelectBoxModule,
-  DxTagBoxModule,
-  DxTextBoxModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
+import { Component, OnInit } from '@angular/core';
 import { DataService } from 'src/app/services/index';
-import { DxoRowDraggingModule } from 'devextreme-angular/ui/nested';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 
 @Component({
@@ -118,7 +105,6 @@ export class ImportItemTemplateFormComponent implements OnInit {
     }));
   }
 
-
   validateTemplateNameExists = (e: any) => {
     if (!e.value) return true;
 
@@ -132,22 +118,3 @@ export class ImportItemTemplateFormComponent implements OnInit {
     return !exists; // false → show error
   };
 }
-
-@NgModule({
-  imports: [
-    DxTextBoxModule,
-    DxFormModule,
-    DxValidatorModule,
-    FormTextboxModule,
-    CommonModule,
-    ReactiveFormsModule,
-    DxSelectBoxModule,
-    DxTagBoxModule,
-    DxButtonModule,
-    DxDataGridModule,
-    DxoRowDraggingModule,
-  ],
-  declarations: [ImportItemTemplateFormComponent],
-  exports: [ImportItemTemplateFormComponent],
-})
-export class ImportItemTemplateFormModule {}

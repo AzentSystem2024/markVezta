@@ -1,39 +1,14 @@
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   EventEmitter,
   Input,
-  NgModule,
   OnChanges,
   OnInit,
   Output,
   SimpleChanges,
-  ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { FormTextboxModule } from 'src/app/components';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxDataGridComponent } from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule } from 'devextreme-angular/ui/nested';
+  ViewChild,
+} from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 
 import { DataService } from 'src/app/services';
@@ -540,36 +515,3 @@ export class AddSalaryPaymentComponent implements OnInit, OnChanges {
     this.popupClosed.emit();
   }
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    FormsModule,
-    FormTextboxModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxToolbarModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxiItemModule,
-  ],
-  declarations: [AddSalaryPaymentComponent],
-  exports: [AddSalaryPaymentComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class AddSalaryPaymentModule {}
-
-

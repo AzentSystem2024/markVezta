@@ -1,51 +1,13 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   NgZone,
   ViewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxDataGridComponent,
-} from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-  DxoSummaryModule,
-} from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
-import { selected } from '@devexpress/analytics-core/queryBuilder-metadata';
-import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
-import { MiscellaneousPurchaseAddModule } from '../miscellaneous-purchase-add/miscellaneous-purchase-add.component';
-import { MiscellaneousInvoiceEditModule } from '../../miscellaneous-invoice/miscellaneous-invoice-edit/miscellaneous-invoice-edit.component';
-
 @Component({
   selector: 'app-miscellaneous-purchase',
   templateUrl: './miscellaneous-purchase.component.html',
@@ -620,44 +582,3 @@ export class MiscellaneousPurchaseComponent {
     this.getCreditNotes();
   }
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxoSummaryModule,
-    CustomDatePopupModule,
-    MiscellaneousPurchaseAddModule,
-    MiscellaneousInvoiceEditModule,
-  ],
-  providers: [],
-  declarations: [MiscellaneousPurchaseComponent],
-  exports: [MiscellaneousPurchaseComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class MiscellaneousPurchaseModule {}

@@ -1,48 +1,15 @@
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   EventEmitter,
   Input,
-  NgModule,
   OnChanges,
   OnInit,
   Output,
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxDataGridComponent,
-} from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-  DxoSummaryModule,
-} from 'devextreme-angular/ui/nested';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { FormTextboxModule } from 'src/app/components';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -122,7 +89,6 @@ export class MiscSalesInvoiceFormComponent implements OnInit, OnChanges {
     }
   }
 
-
   ngOnChanges(changes: SimpleChanges): void {
 
     if (changes['invoiceFormData'] && this.invoiceFormData) {
@@ -166,7 +132,6 @@ export class MiscSalesInvoiceFormComponent implements OnInit, OnChanges {
         vatAmount: d.VAT_AMOUNT,
         netAmount: d.NET_AMOUNT
       }));
-
 
       setTimeout(() => {
 
@@ -308,8 +273,6 @@ export class MiscSalesInvoiceFormComponent implements OnInit, OnChanges {
     });
   }
 
-
-
   getDocNo() {
     const payload = {
       TRANS_TYPE: 105,
@@ -363,7 +326,6 @@ export class MiscSalesInvoiceFormComponent implements OnInit, OnChanges {
   //   // 🔥 NET
   //   row.netAmount = gross + vatAmount - patientShare;
   // }
-
 
   updateCalculation(e: any) {
 
@@ -554,7 +516,6 @@ export class MiscSalesInvoiceFormComponent implements OnInit, OnChanges {
             e.component.cellValue(rowIndex, 'vatPercent', item.VAT_PERC);
             e.component.cellValue(rowIndex, 'vatID', item.VAT_CLASS_ID);
 
-
             //  recalc
             this.calculateRowWithGrid(e);
 
@@ -636,7 +597,6 @@ export class MiscSalesInvoiceFormComponent implements OnInit, OnChanges {
     // flatten all row-wise subdept lists
     return Object.values(this.subDeptMap || {}).flat();
   }
-
 
   onSave() {
 
@@ -799,7 +759,6 @@ export class MiscSalesInvoiceFormComponent implements OnInit, OnChanges {
     return true;
   }
 
-
   addNewManualRow() {
 
     if (!this.invoiceDetails) {
@@ -868,7 +827,6 @@ export class MiscSalesInvoiceFormComponent implements OnInit, OnChanges {
     });
   }
 
-
   calculateVatAmount = (row: any) => {
     const gross = Number(row.grossAmount) || 0;
     const vatPercent = Number(row.vatPercent) || 0;
@@ -887,42 +845,3 @@ export class MiscSalesInvoiceFormComponent implements OnInit, OnChanges {
   };
 
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxoSummaryModule,
-  ],
-  providers: [],
-  declarations: [MiscSalesInvoiceFormComponent],
-  exports: [MiscSalesInvoiceFormComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class MiscSalesInvoiceFormModule { }

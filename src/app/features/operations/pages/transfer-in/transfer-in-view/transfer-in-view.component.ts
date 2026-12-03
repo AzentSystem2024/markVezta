@@ -1,7 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { DxDataGridModule } from 'devextreme-angular';
-
+import { Component } from '@angular/core';
 @Component({
   selector: 'app-transfer-in-view',
   templateUrl: './transfer-in-view.component.html',
@@ -18,7 +15,6 @@ export class TransferInViewComponent {
   isFilterRowVisible: boolean = false;
   addPackingPopupVisible: boolean = false;
   editPackPopupOpened:boolean=false
-
 
    summaryColumnsData = {
     totalItems: [
@@ -77,17 +73,3 @@ export class TransferInViewComponent {
     },
   };
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-   
-    DxDataGridModule,
-   
-  ],
-  providers: [],
-  declarations: [TransferInViewComponent],
-  exports: [TransferInViewComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class TransferInViewModule {}
-

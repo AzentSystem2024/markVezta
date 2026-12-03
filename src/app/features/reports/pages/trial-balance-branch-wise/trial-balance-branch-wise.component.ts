@@ -1,22 +1,6 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, NgModule } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxLoadIndicatorModule,
-  DxLoadPanelModule,
-  DxNumberBoxModule,
-  DxSelectBoxModule,
-  DxTagBoxModule,
-  DxTextBoxModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-
 import { DataService } from 'src/app/services/index';
 @Component({
   selector: 'app-trial-balance-branch-wise',
@@ -566,27 +550,3 @@ export class TrialBalanceBranchWiseComponent {
     };
   }
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    CommonModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxSelectBoxModule,
-    DxLoadPanelModule,
-    DxLoadIndicatorModule,
-    DxNumberBoxModule,
-    DxDateBoxModule,
-    DxSelectBoxModule,
-    DxButtonModule,
-    DxTagBoxModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [TrialBalanceBranchWiseComponent],
-})
-export class TrialBalanceBranchWiseModule { }

@@ -1,61 +1,22 @@
-import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectorRef,
   Component,
-  NgModule,
   NgZone,
   OnInit,
   ViewChild,
 } from '@angular/core';
-import { BrowserModule, DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { environment } from 'src/environments/environment';
-import {
-  DevexpressReportingModule,
-  DxReportViewerComponent,
-  DxReportViewerModule,
-} from 'devexpress-reporting-angular';
-import {
-  DxDataGridModule,
-  DxButtonModule,
-  DxTabsModule,
-  DxPopupModule,
-  DxTextBoxModule,
-  DxDraggableModule,
-  DxSortableModule,
-  DxSelectBoxModule,
-  DxDataGridComponent,
-  DxCheckBoxModule,
-  DxDateBoxModule,
-  DxTagBoxModule,
-  DxTextAreaModule,
-} from 'devextreme-angular';
-import { FormPopupModule } from 'src/app/components';
-import { ItemsFormModule } from 'src/app/features/master-data/pages/items/items-add-form/items-form.component';
-import {
-  GrnNewFormComponent,
-  GrnNewFormModule,
-} from 'src/app/features/operations/pages/grn/grn-new-form/grn-new-form.component';
-import {
-  GrnEditFormComponent,
-  GrnEditFormModule,
-} from 'src/app/features/operations/pages/grn/grn-edit-form/grn-edit-form.component';
-import {
-  GrnVerifyFormComponent,
-  GrnVerifyFormModule,
-} from 'src/app/features/operations/pages/grn/grn-verify-form/grn-verify-form.component';
+import { DxReportViewerComponent } from 'devexpress-reporting-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
+import { GrnNewFormComponent } from 'src/app/features/operations/pages/grn/grn-new-form/grn-new-form.component';
+import { GrnEditFormComponent } from 'src/app/features/operations/pages/grn/grn-edit-form/grn-edit-form.component';
+import { GrnVerifyFormComponent } from 'src/app/features/operations/pages/grn/grn-verify-form/grn-verify-form.component';
 import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
-import {
-  GrnApproveFormComponent,
-  GrnApproveFormModule,
-} from 'src/app/features/operations/pages/grn/grn-approve-form/grn-approve-form.component';
-import {
-  GrnViewFormComponent,
-  GrnViewFormModule,
-} from 'src/app/features/operations/pages/grn/grn-view-form/grn-view-form.component';
+import { GrnApproveFormComponent } from 'src/app/features/operations/pages/grn/grn-approve-form/grn-approve-form.component';
 import { Router } from '@angular/router';
-import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 import { finalize } from 'rxjs/operators';
 import { confirm } from 'devextreme/ui/dialog';
 
@@ -151,15 +112,12 @@ export class GrnComponent implements OnInit {
   isVerifyOpened: boolean;
   finID: any;
 
-
-
   onCustomDateApplied(e: any) {
     this.customStartDate = e.start;
     this.customEndDate = e.end;
 
     this.applyCustomDateFilter();
   }
-
 
   searchButtonOptions = {
     icon: 'search',
@@ -341,8 +299,6 @@ export class GrnComponent implements OnInit {
         },
       });
   }
-
-
 
   async editGrnData() {
     const data = this.grnVerifyForm.getNewGrnData();
@@ -526,9 +482,6 @@ export class GrnComponent implements OnInit {
         this.grnDataSource = res.grnheader;
       });
   }
-
-
-
 
   onDateRangeChanged(e: any) {
     this.selectedDateRange = e.value;
@@ -742,7 +695,6 @@ export class GrnComponent implements OnInit {
     console.log(event.row.data.ID, '=================');
     const invoiceId = rowData.ID;
     const transStatus = rowData.STATUS;
-
 
     this.service.selectGrnData(invoiceId).subscribe((response: any) => {
       this.selectedRowData = response;
@@ -987,35 +939,3 @@ export class GrnComponent implements OnInit {
     }
   }
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    ItemsFormModule,
-    DxTabsModule,
-    CommonModule,
-    DxPopupModule,
-    DxTextBoxModule,
-    DxDraggableModule,
-    DxSortableModule,
-    DevexpressReportingModule,
-    DxReportViewerModule,
-    DxSelectBoxModule,
-    GrnNewFormModule,
-    GrnEditFormModule,
-    GrnVerifyFormModule,
-    GrnApproveFormModule,
-    DxCheckBoxModule,
-    GrnViewFormModule,
-    DxDateBoxModule,
-    CustomDatePopupModule,
-    DxTagBoxModule,
-    DxTextAreaModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [GrnComponent],
-})
-export class GrnModule { }

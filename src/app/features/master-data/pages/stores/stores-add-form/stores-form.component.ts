@@ -1,32 +1,15 @@
 import {
   Component,
-  NgModule,
-  enableProdMode,
   OnInit,
   Input,
   Output,
   EventEmitter,
   SimpleChanges,
-  CUSTOM_ELEMENTS_SCHEMA,
   ViewChild,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
-import {
-  DxCheckBoxModule,
-  DxTagBoxModule,
-  DxValidatorComponent,
-  DxValidatorModule,
-} from 'devextreme-angular';
+import { DxValidatorComponent } from 'devextreme-angular';
 
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-} from 'devextreme-angular';
-import { DxTextBoxComponent, DxTextBoxModule } from 'devextreme-angular/ui/text-box';
+import { DxTextBoxComponent } from 'devextreme-angular/ui/text-box';
 import { DataService } from 'src/app/services/index';
 import { CountryServiceService } from 'src/app/services/country-service.service';
 
@@ -342,7 +325,6 @@ export class StoresFormComponent implements OnInit {
   //   });
   // }
 
-
   onCountrycodeChangePhone(e: any) {
     const payload = {
       COUNTRY_CODE: e.value,
@@ -469,21 +451,3 @@ export class StoresFormComponent implements OnInit {
     });
   };
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxValidatorModule,
-    DxTagBoxModule,
-    DxCheckBoxModule,
-  ],
-  declarations: [StoresFormComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  exports: [StoresFormComponent],
-})
-export class StoresFormModule { }

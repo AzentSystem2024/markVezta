@@ -1,45 +1,15 @@
-import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, NgModule, NgZone, ViewChild } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
+import {
+  Component,
+  NgZone,
+  ViewChild,
+} from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxFileUploaderModule,
-  DxFormModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxProgressBarModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxTabsModule,
-  DxTagBoxModule,
-  DxTemplateModule,
-  DxTextAreaModule,
-  DxTextBoxModule,
-  DxToolbarModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-  DxDataGridComponent
-} from 'devextreme-angular';
-import {
-  DxoFormItemModule,
-  DxoItemModule,
-  DxoLookupModule,
-} from 'devextreme-angular/ui/nested';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { FormTextboxModule } from 'src/app/components';
-import { ItemsFormModule } from 'src/app/features/master-data/pages/items/items-add-form/items-form.component';
 import { DataService } from 'src/app/services';
-import { workerData } from 'worker_threads';
-import { PromotionEditModule } from '../promotion-edit/promotion-edit.component';
-import { EditPromotionModule } from '../edit-promotion/edit-promotion.component';
-import { ViewPromotionWizardModule } from '../view-promotion-wizard/view-promotion-wizard.component';
 import { filter } from 'rxjs/operators';
 import { ChangeDetectorRef } from '@angular/core';
-import { PromotionComponent, PromotionModule } from '../promotion-add/promotion.component';
+import { PromotionComponent } from '../promotion-add/promotion.component';
 import { ExportService } from 'src/app/services/export.service';
 
 @Component({
@@ -189,7 +159,6 @@ export class PromotionLogComponent {
       visible: (e: any) => {
         return this.canVerify && e.row.data.Status === 'Open';
 
-
       },
     },
     {
@@ -277,9 +246,7 @@ export class PromotionLogComponent {
 
   ngOnInit() {
 
-
     const currentUrl = this.router.url;
-
 
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -446,7 +413,6 @@ export class PromotionLogComponent {
     }
     else {
 
-
       e.cancel = true;
       const selectedId = e.row.data.ID;
       console.log('Edit row triggered for ID:', selectedId, e);
@@ -586,47 +552,6 @@ export class PromotionLogComponent {
         this.ViewPopupOpened = true;
         this.cdr.detectChanges();
 
-
       })
   }
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    ItemsFormModule,
-    DxTabsModule,
-    DxTemplateModule,
-    DxoFormItemModule,
-    DxToolbarModule,
-    DxRadioGroupModule,
-    DxPopupModule,
-    DxTagBoxModule,
-    DxNumberBoxModule,
-    DxValidationGroupModule,
-    DxValidatorModule,
-    EditPromotionModule,
-    ViewPromotionWizardModule,
-    PromotionModule
-  ],
-  providers: [],
-  exports: [],
-  declarations: [PromotionLogComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class PromotionLogModule { }

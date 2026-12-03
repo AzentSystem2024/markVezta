@@ -1,53 +1,19 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   ElementRef,
-  NgModule,
   NgZone,
   ViewChild,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import {
-  DxDataGridModule,
-  DxButtonModule,
-  DxTabsModule,
-  DxPopupModule,
-  DxTextBoxModule,
-  DxDraggableModule,
-  DxSortableModule,
-  DxSelectBoxModule,
-  DxDataGridComponent,
-  DxCheckBoxModule,
-  DxDateBoxModule,
-} from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { FormPopupModule } from 'src/app/components';
-import { ItemsFormModule } from 'src/app/features/master-data/pages/items/items-add-form/items-form.component';
-import {
-  PurchaseOrderApproveFormComponent,
-  PurchaseOrderApproveFormModule,
-} from 'src/app/features/operations/pages/purchase-order/purchase-order-approve-form/purchase-order-approve-form.component';
-import {
-  PurchaseOrderEditFormComponent,
-  PurchaseOrderEditFormModule,
-} from 'src/app/features/operations/pages/purchase-order/purchase-order-edit-form/purchase-order-edit-form.component';
-import {
-  PurchaseOrderNewFormComponent,
-  PurchaseOrderNewFormModule,
-} from 'src/app/features/operations/pages/purchase-order/purchase-order-new-form/purchase-order-new-form.component';
-import {
-  PurchaseOrderVerifyFormComponent,
-  PurchaseOrderVerifyFormModule,
-} from 'src/app/features/operations/pages/purchase-order/purchase-order-verify-form/purchase-order-verify-form.component';
-import {
-  PurchaseOrderViewFormComponent,
-  PurchaseOrderViewFormModule,
-} from 'src/app/features/operations/pages/purchase-order/purchase-order-view-form/purchase-order-view-form.component';
+import { PurchaseOrderApproveFormComponent } from 'src/app/features/operations/pages/purchase-order/purchase-order-approve-form/purchase-order-approve-form.component';
+import { PurchaseOrderEditFormComponent } from 'src/app/features/operations/pages/purchase-order/purchase-order-edit-form/purchase-order-edit-form.component';
+import { PurchaseOrderNewFormComponent } from 'src/app/features/operations/pages/purchase-order/purchase-order-new-form/purchase-order-new-form.component';
+import { PurchaseOrderVerifyFormComponent } from 'src/app/features/operations/pages/purchase-order/purchase-order-verify-form/purchase-order-verify-form.component';
+import { PurchaseOrderViewFormComponent } from 'src/app/features/operations/pages/purchase-order/purchase-order-view-form/purchase-order-view-form.component';
 import { DataService } from 'src/app/services';
 import { confirm } from 'devextreme/ui/dialog';
-import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 import { finalize } from 'rxjs/operators';
 
 @Component({
@@ -1376,35 +1342,3 @@ export class PurchaseOrderComponent {
 
   viewPdf(log: any) {}
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    ItemsFormModule,
-    DxTabsModule,
-    CommonModule,
-    DxPopupModule,
-    PurchaseOrderNewFormModule,
-    PurchaseOrderEditFormModule,
-    DxTextBoxModule,
-    PurchaseOrderVerifyFormModule,
-    PurchaseOrderApproveFormModule,
-    PurchaseOrderViewFormModule,
-    DxDraggableModule,
-    DxSortableModule,
-    DxSelectBoxModule,
-    DxDataGridModule,
-    PurchaseOrderEditFormModule,
-    DxCheckBoxModule,
-    CustomDatePopupModule,
-    DxDateBoxModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [PurchaseOrderComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class PurchaseOrderModule {}

@@ -1,45 +1,13 @@
-import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   ViewChild,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
 import { confirm } from 'devextreme/ui/dialog';
 import { filter } from 'rxjs';
 import { NavigationEnd, Router } from '@angular/router';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxFileUploaderModule,
-  DxFormModule,
-  DxPopupModule,
-  DxProgressBarModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxSwitchModule,
-  DxTabsModule,
-  DxTagBoxModule,
-  DxTemplateModule,
-  DxTextAreaModule,
-  DxTextBoxModule,
-  DxToastModule,
-  DxToolbarModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import {
-  DxoFormItemModule,
-  DxoItemModule,
-  DxoLookupModule,
-} from 'devextreme-angular/ui/nested';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { FormTextboxModule } from 'src/app/components';
-import { ItemsFormModule } from 'src/app/features/master-data/pages/items/items-add-form/items-form.component';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -585,7 +553,6 @@ export class ItemStorePriceApproveComponent {
       return;
     }
 
-
     const result = confirm(
       'Are you sure you want to approve this worksheet?',
       'Confirm Approval',
@@ -957,38 +924,3 @@ export class ItemStorePriceApproveComponent {
     return this.selectedRowKeys.length > 0;
   }
 }
-@NgModule({
-  imports: [
-    CommonModule,
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    ItemsFormModule,
-    DxTabsModule,
-    DxTemplateModule,
-    DxoFormItemModule,
-    DxToolbarModule,
-    DxRadioGroupModule,
-    DxPopupModule,
-    DxTagBoxModule,
-    DxToastModule,
-    DxSwitchModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [ItemStorePriceApproveComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class ItemStorePriceApproveModule { }

@@ -3,25 +3,14 @@ import {
   Component,
   EventEmitter,
   Input,
-  NgModule,
   Output,
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import {
-  DxButtonModule,
-  DxFormModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxValidationGroupComponent,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
+import { DxValidationGroupComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services/index';
 // import { FormTextboxModule } from '../../utils/form-textbox/form-textbox.component';
 // import { FormPhotoUploaderModule } from '../../utils/form-photo-uploader/form-photo-uploader.component';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
 import notify from 'devextreme/ui/notify';
 
 @Component({
@@ -220,19 +209,3 @@ export class SubcategoryEditComponent {
     });
   }
 }
-
-@NgModule({
-  imports: [
-    DxTextBoxModule,
-    DxFormModule,
-    DxValidatorModule,
-    CommonModule,
-    ReactiveFormsModule,
-    DxSelectBoxModule,
-    DxButtonModule,
-    DxValidationGroupModule,
-  ],
-  declarations: [SubcategoryEditComponent],
-  exports: [SubcategoryEditComponent],
-})
-export class SubcategoryEditModule {}

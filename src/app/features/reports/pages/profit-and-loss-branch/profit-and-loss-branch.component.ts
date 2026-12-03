@@ -1,34 +1,13 @@
-import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
-  NgModule,
   NgZone,
   ViewChild,
 } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxLoadIndicatorModule,
-  DxLoadPanelModule,
-  DxNumberBoxModule,
-  DxSelectBoxModule,
-  DxTagBoxModule,
-  DxTextBoxModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services/index';
-import {
-  LedgerStatementComponent,
-  LedgerStatementModule,
-} from '../ledger-statement/ledger-statement.component';
-
 @Component({
   selector: 'app-profit-and-loss-branch',
   templateUrl: './profit-and-loss-branch.component.html',
@@ -127,9 +106,6 @@ export class ProfitAndLossBranchComponent {
     }
     this.get_DataSource();
   }
-
-
-
 
   sesstion_Details() {
     const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
@@ -386,7 +362,6 @@ onGridOptionChanged(e: any) {
 
     return (order[a] || 99) - (order[b] || 99);
 
-
   };
 
   onViewClick(e: any) {
@@ -452,27 +427,3 @@ onGridOptionChanged(e: any) {
     }
   }
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    CommonModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxSelectBoxModule,
-    DxLoadPanelModule,
-    DxLoadIndicatorModule,
-    DxNumberBoxModule,
-    DxDateBoxModule,
-    DxSelectBoxModule,
-    DxButtonModule,
-    LedgerStatementModule,
-    DxTagBoxModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [ProfitAndLossBranchComponent],
-})
-export class ProfitAndLossBranchModule { }

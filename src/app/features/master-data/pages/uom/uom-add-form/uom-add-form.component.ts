@@ -1,7 +1,9 @@
-import { Component, NgModule, OnInit, ViewChild } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { DxCheckBoxModule, DxDateBoxModule, DxFormModule, DxSelectBoxModule, DxTextAreaModule, DxTextBoxModule, DxValidationGroupComponent, DxValidationGroupModule, DxValidatorModule } from 'devextreme-angular';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
+import {
+  Component,
+  OnInit,
+  ViewChild,
+} from '@angular/core';
+import { DxValidationGroupComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services/index';
 
 @Component({
@@ -26,23 +28,3 @@ export class UomAddFormComponent implements OnInit {
   }
 
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxValidationGroupModule,
-    DxValidatorModule
-  ],
-  declarations: [UomAddFormComponent],
-  exports: [UomAddFormComponent]
-
-})
-
-export class UomAddFormModule { }

@@ -2,43 +2,18 @@ import {
   Component,
   EventEmitter,
   Input,
-  NgModule,
   OnChanges,
   Output,
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import notify from 'devextreme/ui/notify';
-import {
-  BrowserModule,
-  DomSanitizer,
-  SafeResourceUrl,
-} from '@angular/platform-browser';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxTabsModule,
-  DxTabPanelModule,
-  DxPopupModule,
-  DxDataGridComponent,
-  DxTagBoxModule,
-} from 'devextreme-angular';
-import { FormTextboxModule } from 'src/app/components';
-import { PurchaseOrderVerifyFormComponent } from 'src/app/features/operations/pages/purchase-order/purchase-order-verify-form/purchase-order-verify-form.component';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 import jsPDF from 'jspdf';
-import autoTable, { ThemeType, UserOptions } from 'jspdf-autotable';
+import autoTable, {  } from 'jspdf-autotable';
 import CountryList from 'country-list-with-dial-code-and-flag';
 import { Router } from '@angular/router';
 import { environment } from 'src/environments/environment';
@@ -2043,31 +2018,3 @@ function numberToWordsIndianNumber(num: number) {
 
   return str.trim();
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    HttpClientModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxTabsModule,
-    DxTabPanelModule,
-    DxPopupModule,
-    DxButtonModule,
-    DxTagBoxModule,
-  ],
-  providers: [],
-  declarations: [PurchaseOrderViewFormComponent],
-  exports: [PurchaseOrderViewFormComponent],
-})
-export class PurchaseOrderViewFormModule { }

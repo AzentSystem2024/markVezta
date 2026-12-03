@@ -1,50 +1,15 @@
-import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   EventEmitter,
   Input,
-  NgModule,
   Output,
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxFileUploaderModule,
-  DxFormModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxProgressBarModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxSwitchModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxTagBoxModule,
-  DxTemplateModule,
-  DxTextAreaModule,
-  DxTextBoxModule,
-  DxToolbarModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import {
-  DxoFormItemModule,
-  DxoItemModule,
-  DxoLookupModule,
-} from 'devextreme-angular/ui/nested';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { Observable, tap } from 'rxjs';
-import { FormTextboxModule } from 'src/app/components';
-import { ItemsFormModule } from 'src/app/features/master-data/pages/items/items-add-form/items-form.component';
 import { DataService } from 'src/app/services';
 import { confirm } from 'devextreme/ui/dialog';
 
@@ -61,7 +26,6 @@ export class EditPromotionComponent {
   @Input() status: any = {};
 
   @Output() popupClosed = new EventEmitter<void>();
-
 
   worksheetData: any;
   AllowCommitWithSave: any;
@@ -258,8 +222,6 @@ export class EditPromotionComponent {
 
         }, 100);
 
-
-
         //===========status
 
         this.selectedStatus = data.Status
@@ -269,7 +231,6 @@ export class EditPromotionComponent {
 
         if (first) {
           this.narration = first.NARRATION || '';
-
 
           this.fromDate = first.DATE_FROM ? new Date(first.DATE_FROM) : null;
 
@@ -319,8 +280,6 @@ export class EditPromotionComponent {
         this.wsDate = data.WS_DATE
           ? this.formatDateOnly(data.WS_DATE)
           : '';
-
-
 
       }
     }
@@ -392,7 +351,6 @@ export class EditPromotionComponent {
 
         this.itemStoresList = response.PriceWizardData || [];
         this.mergePromotionData();
-
 
         console.log('Fetched Item Stores List:', this.itemStoresList);
 
@@ -507,7 +465,6 @@ export class EditPromotionComponent {
       return;
     }
 
-
     const data = this.dataGrid.instance.getDataSource().items()
     console.log(data, 'DATAAAAAA');
     const grid_Data = this.dataGrid.instance.getDataSource().items()
@@ -575,7 +532,6 @@ export class EditPromotionComponent {
       }))
 
     }
-
 
     if (this.selectedStatus == '2' || this.approveValue) {
       confirm(
@@ -776,7 +732,6 @@ export class EditPromotionComponent {
     return result.toISOString();
   }
 
-
   Cancel() {
     this.popupClosed.emit();
   }
@@ -932,7 +887,6 @@ export class EditPromotionComponent {
     this.isVisible = false;
   }
 
-
   updatePromotionPrice() {
 
     //    SAFETY INIT
@@ -1035,7 +989,6 @@ export class EditPromotionComponent {
   onApprovedChanged(e: any) {
 
   }
-
 
   calculateResult() {
     // Convert operationInputValue to number (ensure it's a valid number)
@@ -1214,7 +1167,6 @@ export class EditPromotionComponent {
     this.toTime
   }
 
-
   getButtonText(): string {
     if (this.status == 'EditScreen') {
       return 'Update';
@@ -1243,46 +1195,3 @@ export class EditPromotionComponent {
     return `${year}-${month}-${day}`;
   }
 }
-
-
-@NgModule({
-  imports: [
-    CommonModule,
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    ItemsFormModule,
-    DxTabsModule,
-    DxTemplateModule,
-    DxoFormItemModule,
-    DxToolbarModule,
-    DxRadioGroupModule,
-    DxPopupModule,
-    DxTagBoxModule,
-    DxNumberBoxModule,
-    DxValidationGroupModule,
-    DxValidatorModule,
-    DxTabsModule,
-    DxSwitchModule,
-    DxTabPanelModule,
-
-  ],
-  providers: [],
-  declarations: [EditPromotionComponent],
-  exports: [EditPromotionComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-
-})
-export class EditPromotionModule { }

@@ -1,35 +1,14 @@
-import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
-  NgModule,
   NgZone,
-  OnDestroy,
-  OnInit,
-  SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import {
-  DxDataGridModule,
-  DxButtonModule,
-  DxDropDownButtonModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxLookupModule,
-  DxDataGridComponent,
-  DxPopupModule,
-} from 'devextreme-angular';
-import { FormPopupModule } from 'src/app/components/index';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 
-import {
-  UserNewFormComponent,
-  UserNewFormModule,
-} from '../user-add-form/user-new-form.component';
-import {
-  UserEditFormComponent,
-  UserEditFormModule,
-} from '../user-edit-form/user-edit-form.component';
+import { UserNewFormComponent } from '../user-add-form/user-new-form.component';
+import { UserEditFormComponent } from '../user-edit-form/user-edit-form.component';
 import DataSource from 'devextreme/data/data_source';
 import { Router } from '@angular/router';
 import { DataService } from 'src/app/services/index';
@@ -351,24 +330,3 @@ export class UserComponent {
     this.dataGrid.instance.refresh();
   }
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxDataGridModule,
-    DxDropDownButtonModule,
-    DxSelectBoxModule,
-    DxTextBoxModule,
-    DxLookupModule,
-    FormPopupModule,
-    UserNewFormModule,
-    DxPopupModule,
-    UserEditFormModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [UserComponent],
-})
-export class UserModule {}

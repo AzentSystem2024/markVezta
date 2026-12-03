@@ -1,8 +1,8 @@
-import { ChangeDetectorRef, Component, NgModule, OnInit } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { DxSelectBoxModule, DxTextAreaModule, DxDateBoxModule, DxFormModule, DxTextBoxModule, DxCheckBoxModule, DxRadioGroupModule, DxFileUploaderModule, DxDataGridModule, DxButtonModule, DxValidatorModule, DxProgressBarModule, DxTabsModule, DxTabPanelModule, DxPopupModule, DxDropDownBoxModule } from 'devextreme-angular';
-import { DxoSummaryModule } from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components';
+import {
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+} from '@angular/core';
 import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
 
@@ -44,7 +44,6 @@ export class PurchaseReturnNewFormComponent implements OnInit {
     
     newReturnData = this.returnData;
   getNewReturnData = () => ({ ...this.newReturnData });
-
 
   constructor(private service:DataService,private ref: ChangeDetectorRef){
     this.today = new Date();        
@@ -215,8 +214,6 @@ updateCell(event:any){
       }
     });
 
-
-
       this.needSummaryUpdate=true;
 
 }
@@ -252,8 +249,6 @@ this.grnDetails = res.Grndata
     this.cwidth = '100';
 })
 }
-
-
 
 onGrnSelected(e:any){
   const selectedRow = e.selectedRowsData[0];
@@ -299,31 +294,3 @@ onGrnSelected(e:any){
   
 
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxTabsModule,
-    DxTabPanelModule,
-    DxPopupModule,
-    DxButtonModule,
-    DxDropDownBoxModule,
-  ],
-  providers: [],
-  declarations: [PurchaseReturnNewFormComponent],
-  exports: [PurchaseReturnNewFormComponent],
-})
-export class PurchaseReturnNewFormModule {}

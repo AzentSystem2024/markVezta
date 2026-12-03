@@ -1,9 +1,11 @@
-import { CommonModule } from '@angular/common';
-import { Component, NgModule, OnInit, ViewChild } from '@angular/core';
-import { DxButtonModule, DxDataGridComponent, DxDataGridModule, DxPopupModule } from 'devextreme-angular';
+import {
+  Component,
+  OnInit,
+  ViewChild,
+} from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { FormPopupModule } from 'src/app/components';
-import { PackingAddFormComponent, PackingFormModule } from 'src/app/features/master-data/pages/item-packing/packing-add-form/packing-add-form.component';
+import { PackingAddFormComponent } from 'src/app/features/master-data/pages/item-packing/packing-add-form/packing-add-form.component';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -26,7 +28,6 @@ export class PackingListComponent implements OnInit {
  
     this.storedUserData = sessionStorage.getItem('userData');
     console.log(this.storedUserData, 'STOREDUSERDATA');
-
 
   }
 
@@ -124,14 +125,4 @@ export class PackingListComponent implements OnInit {
     })
   }
 
-
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,DxButtonModule,FormPopupModule,DxPopupModule,CommonModule,PackingFormModule
-  ],
-  providers: [],
-  exports: [],
-  declarations: [PackingListComponent],
-})
-export class PackingListModule{}

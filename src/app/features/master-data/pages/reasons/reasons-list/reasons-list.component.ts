@@ -1,21 +1,13 @@
-import { Component, OnInit, NgModule, ViewChild, NgZone } from '@angular/core';
-import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
 import {
-  DxDataGridComponent,
-  DxDataGridModule,
-} from 'devextreme-angular/ui/data-grid';
+  Component,
+  ViewChild,
+  NgZone,
+} from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { DataService } from 'src/app/services';
-import { FormPopupModule } from 'src/app/components';
-import {
-  ReasonsFormComponent,
-  ReasonsFormModule,
-} from 'src/app/features/master-data/pages/reasons/reasons-add-form/reasons-form.component';
+import { ReasonsFormComponent } from 'src/app/features/master-data/pages/reasons/reasons-add-form/reasons-form.component';
 import notify from 'devextreme/ui/notify';
-import { LandedCostFormComponent } from 'src/app/features/master-data/pages/landed-cost/landed-cost-add-form/landed-cost-form.component';
-import { Console } from 'console';
 import { ExportService } from 'src/app/services/export.service';
-import { ReasonEditModule } from 'src/app/features/master-data/pages/reasons/reasons-edit-form/reason-edit.component';
-import { RoutedConnectorViewModel } from '@devexpress/analytics-core/analytics-diagram';
 import { Router } from '@angular/router';
 @Component({
   selector: 'app-reasons-list',
@@ -402,17 +394,3 @@ export class ReasonsListComponent {
     }
   }
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    ReasonsFormModule,
-    ReasonEditModule,
-    DxPopupModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [ReasonsListComponent],
-})
-export class ReasonsListModule {}

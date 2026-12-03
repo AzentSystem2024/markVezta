@@ -1,12 +1,5 @@
-import { Component, NgModule } from '@angular/core';
-import { DxFormModule } from 'devextreme-angular/ui/form';
-import { DxTextBoxModule } from 'devextreme-angular/ui/text-box';
-import { DxValidatorModule } from 'devextreme-angular/ui/validator';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
-import { FormPhotoUploaderModule } from '../../../../../components/utils/form-photo-uploader/form-photo-uploader.component';
-import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, ValidationErrors, ValidatorFn } from '@angular/forms';
-import { DxNumberBoxModule, DxSelectBoxModule, DxValidationGroupModule } from 'devextreme-angular';
+import { Component } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -28,8 +21,6 @@ export class CurrencyFormComponent {
   exchangeError: string;
 
   constructor(private fb: FormBuilder, private service: DataService) { }
-
-
 
   newCurrency = this.formCurrencyData;
 
@@ -70,7 +61,6 @@ export class CurrencyFormComponent {
     return !exists; // return false → validation error
   };
 
-
    validateSymbolExists = (e: any) => {
     if (!e.value) return true;
 
@@ -87,23 +77,3 @@ export class CurrencyFormComponent {
     return this.stateForm.get('EXCHANGE');
   }
 }
-@NgModule({
-  imports: [
-    DxTextBoxModule,
-    DxFormModule,
-    DxValidatorModule,
-    FormTextboxModule,
-    FormPhotoUploaderModule,
-    CommonModule,
-    ReactiveFormsModule,
-    DxSelectBoxModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    ReactiveFormsModule,
-    DxNumberBoxModule
-  ],
-  declarations: [CurrencyFormComponent],
-  exports: [CurrencyFormComponent],
-})
-export class CurrencyFormModule { }
-

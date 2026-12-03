@@ -1,13 +1,10 @@
-import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, NgModule, OnInit, Output } from '@angular/core';
-import { Router } from '@angular/router';
 import {
-  DxButtonModule,
-  DxLoadIndicatorModule,
-  DxPopupModule,
-  DxScrollViewModule
-} from 'devextreme-angular';
-
+  Component,
+  EventEmitter,
+  OnInit,
+  Output,
+} from '@angular/core';
+import { Router } from '@angular/router';
 import { DataService } from 'src/app/services/data.service';
 
 interface PendingActivity {
@@ -119,16 +116,3 @@ export class PendingActivityComponent implements OnInit {
     this.router.navigateByUrl(activity.MENU_PATH);
   }
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    DxButtonModule,
-    DxPopupModule,
-    DxScrollViewModule,
-    DxLoadIndicatorModule
-  ],
-  declarations: [PendingActivityComponent],
-  exports: [PendingActivityComponent]
-})
-export class PendingActivityModule { }

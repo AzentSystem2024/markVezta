@@ -1,47 +1,18 @@
 import {
   Component,
-  OnInit,
-  NgModule,
   ViewChild,
   NgZone,
   ChangeDetectorRef,
-  CUSTOM_ELEMENTS_SCHEMA,
 } from '@angular/core';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxTextBoxModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import {
-  DxDataGridComponent,
-  DxDataGridModule,
-} from 'devextreme-angular/ui/data-grid';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { DataService } from 'src/app/services';
-import { FormPopupModule } from 'src/app/components';
 // import { CustomerFormComponent, CustomerFormModule } from 'src/app/components/HR/Masters
 import { ExportService } from 'src/app/services/export.service';
 import notify from 'devextreme/ui/notify';
-import {
-  CustomerFinFormComponent,
-  CustomerFinFormModule,
-} from '../customer-finance-add-form/customer-fin-form.component';
-import {
-  CustomerFinEditFormComponent,
-  CustomerFinEditFormModule,
-} from '../customer-finance-edit-form/customer-fin-edit-form.component';
-import { FormTextboxModule } from 'src/app/components/utils/form-textbox/form-textbox.component';
+import { CustomerFinFormComponent } from '../customer-finance-add-form/customer-fin-form.component';
+import { CustomerFinEditFormComponent } from '../customer-finance-edit-form/customer-fin-edit-form.component';
 import { Router } from '@angular/router';
 import DataSource from 'devextreme/data/data_source';
-import { CustomerFormModule } from 'src/app/features/master-data/pages/customer/customer-add-form/customer-form.component';
-import { AnyCnameRecord } from 'dns';
-
 @Component({
   selector: 'app-customer-fin-list',
   templateUrl: './customer-fin-list.component.html',
@@ -156,7 +127,6 @@ export class CustomerFinListComponent {
   };
 
   //==========================Dummy data===========================
-
 
   Selected_Customer_Data: any;
   changed_Customer_Data: any;
@@ -623,28 +593,3 @@ export class CustomerFinListComponent {
     this.isAddCustomerPopupOpened = false;
   }
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    CustomerFinFormModule,
-    CustomerFinEditFormModule,
-    DxPopupModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxTextBoxModule,
-    DxSelectBoxModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextAreaModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [CustomerFinListComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class CustomerFinListModule { }

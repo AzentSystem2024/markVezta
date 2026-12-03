@@ -1,12 +1,11 @@
-import { Component, OnInit, NgModule, ViewChild, ChangeDetectorRef, NgZone } from '@angular/core';
-import { DxButtonModule } from 'devextreme-angular';
 import {
-  DxDataGridComponent,
-  DxDataGridModule,
-} from 'devextreme-angular/ui/data-grid';
+  Component,
+  ViewChild,
+  ChangeDetectorRef,
+  NgZone,
+} from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { DataService } from 'src/app/services';
-import { FormPopupModule } from 'src/app/components';
-import { PaymentTermsFormModule } from 'src/app/features/master-data/pages/payment-terms/payment-terms-add-form/payment-terms-form.component';
 import notify from 'devextreme/ui/notify';
 import { PaymentTermsFormComponent } from 'src/app/features/master-data/pages/payment-terms/payment-terms-add-form/payment-terms-form.component';
 import { ExportService } from 'src/app/services/export.service';
@@ -80,7 +79,6 @@ export class PaymentTermsListComponent {
     },
   };
 
-
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
@@ -116,8 +114,6 @@ export class PaymentTermsListComponent {
       grid.option('filterPanel.visible', this.isFilterOpened);
     }
   }
-
-
 
   showPaymentTerms() {
     this.dataservice.getPaymentTermsData().subscribe((response) => {
@@ -244,7 +240,6 @@ export class PaymentTermsListComponent {
       this.canApprove = packingRights.CanApprove;
     }
 
-
     this.showPaymentTerms();
   }
 
@@ -284,15 +279,3 @@ export class PaymentTermsListComponent {
     });
   };
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    PaymentTermsFormModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [PaymentTermsListComponent],
-})
-export class PaymentTermsListModule { }

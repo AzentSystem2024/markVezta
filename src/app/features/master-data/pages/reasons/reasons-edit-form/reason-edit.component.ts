@@ -7,26 +7,9 @@ import {
   ViewChild,
 } from '@angular/core';
 import { DataService } from 'src/app/services';
-import { NgModule, enableProdMode, OnInit } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 // import { FormTextboxModule } from '../../utils/form-textbox/form-textbox.component';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxValidationGroupComponent,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
+import { DxValidationGroupComponent } from 'devextreme-angular';
 
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxDataGridModule,
-} from 'devextreme-angular';
-import { DxTextBoxModule } from 'devextreme-angular/ui/text-box';
 import notify from 'devextreme/ui/notify';
 @Component({
   selector: 'app-reason-edit',
@@ -267,22 +250,3 @@ export class ReasonEditComponent {
     return !isNaN(value) && value > 0;
   };
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    DxDataGridModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxButtonModule,
-  ],
-  declarations: [ReasonEditComponent],
-  exports: [ReasonEditComponent],
-})
-export class ReasonEditModule {}

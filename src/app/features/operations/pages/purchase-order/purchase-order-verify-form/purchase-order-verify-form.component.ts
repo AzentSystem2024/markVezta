@@ -2,32 +2,11 @@ import {
   Component,
   EventEmitter,
   Input,
-  NgModule,
   OnChanges,
   Output,
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxTabsModule,
-  DxTabPanelModule,
-  DxPopupModule,
-} from 'devextreme-angular';
-import { FormTextboxModule } from 'src/app/components';
-import { PurchaseOrderEditFormComponent } from 'src/app/features/operations/pages/purchase-order/purchase-order-edit-form/purchase-order-edit-form.component';
 import {
   DxDataGridComponent,
   DxDataGridTypes,
@@ -852,30 +831,3 @@ export class PurchaseOrderVerifyFormComponent implements OnChanges {
     });
   }
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxTabsModule,
-    DxTabPanelModule,
-    DxPopupModule,
-    DxButtonModule,
-  ],
-  providers: [],
-  declarations: [PurchaseOrderVerifyFormComponent],
-  exports: [PurchaseOrderVerifyFormComponent],
-})
-export class PurchaseOrderVerifyFormModule { }

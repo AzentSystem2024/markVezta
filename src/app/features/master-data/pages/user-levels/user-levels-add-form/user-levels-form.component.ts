@@ -1,21 +1,4 @@
-import {
-  Component,
-  NgModule,
-  OnChanges,
-  OnDestroy,
-  OnInit,
-  SimpleChanges,
-} from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxCheckBoxModule,
-  DxDataGridModule,
-  DxFormModule,
-  DxTabsModule,
-  DxTextBoxModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
+import { Component, OnInit } from '@angular/core';
 import { DataService } from 'src/app/services/index';
 
 @Component({
@@ -236,21 +219,3 @@ export class UserLevelsFormComponent implements OnInit {
     return combinedRights;
   }
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxFormModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    DxValidationGroupModule,
-    DxValidatorModule,
-    DxDataGridModule,
-    DxValidatorModule,
-    DxTabsModule,
-    DxCheckBoxModule,
-  ],
-  providers: [UserLevelsFormComponent],
-  declarations: [UserLevelsFormComponent],
-  exports: [UserLevelsFormComponent],
-})
-export class UserLevelsFormModule {}

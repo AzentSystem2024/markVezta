@@ -1,53 +1,14 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   NgZone,
-  OnInit,
   ViewChild,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxValidationGroupModule,
-  DxAutocompleteModule,
-  DxTagBoxModule,
-  DxDataGridComponent,
-} from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-} from 'devextreme-angular/ui/nested';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services/index';
-import { ViewInvoiceModule } from '../../../../operations/pages/invoice/view-invoice/view-invoice.component';
 import { Router } from '@angular/router';
 import notify from 'devextreme/ui/notify';
 import DataSource from 'devextreme/data/data_source';
-import { ShiftMasterEditModule } from '../shift-master-edit/shift-master-edit.component';
-import { ShiftMasterAddModule } from '../shift-master-add/shift-master-add.component';
-
-
 @Component({
   selector: 'app-shift-master',
   templateUrl: './shift-master.component.html',
@@ -130,7 +91,6 @@ export class ShiftMasterComponent {
   isEditPopupVisible = false;
   selectedShift: any = {};
 
-
   constructor(
     private dataService: DataService,
     private router: Router,
@@ -149,7 +109,6 @@ export class ShiftMasterComponent {
     //============Month field dataSource===============
     this.monthDataSource = this.dataService.getMonths();
   }
-
 
   searchButtonOptions = {
     icon: 'search',
@@ -178,7 +137,6 @@ export class ShiftMasterComponent {
       this.load_shift_data();
     }
   }
-
 
   summaryButtonOptions = {
     icon: 'chevrondown',
@@ -348,8 +306,6 @@ export class ShiftMasterComponent {
     return `${year}-${month}-${day}`;
   }
 
-
-
   onEditShift(e: any) {
     e.cancel = true;
 
@@ -389,7 +345,6 @@ export class ShiftMasterComponent {
     });
   }
 
-
   onDeleteShift(e: any) {
     const shiftId = e.data.ID;
 
@@ -424,7 +379,6 @@ export class ShiftMasterComponent {
       },
     );
   }
-
 
   handleClose() {
     this.editLedgerPopup = false;
@@ -483,7 +437,6 @@ export class ShiftMasterComponent {
     },
   };
 
-
   load_shift_data() {
     const payload = {
       COMPANY_ID: this.selected_Company_id
@@ -521,46 +474,3 @@ export class ShiftMasterComponent {
   }
 
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-
-    DxNumberBoxModule,
-    DxValidationGroupModule,
-    DxAutocompleteModule,
-    DxTagBoxModule,
-    ViewInvoiceModule,
-    ShiftMasterAddModule,
-    ShiftMasterEditModule,
-  ],
-  providers: [],
-  declarations: [ShiftMasterComponent],
-  exports: [ShiftMasterComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class ShiftMasterModule { }

@@ -1,28 +1,10 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   OnInit,
   ViewChild,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-
-import {
-  DxSelectBoxModule,
-  DxDateBoxModule,
-  DxTextBoxModule,
-  DxNumberBoxModule,
-  DxCheckBoxModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxPopupModule,
-  DxTagBoxModule,
-  DxLoadPanelModule,
-  DxLoadIndicatorModule,
-  DxDataGridComponent,
-} from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import notify from 'devextreme/ui/notify';
@@ -690,25 +672,3 @@ export class DispatchReportComponent implements OnInit {
     this.isColumnChooserVisible = false;
   }
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    FormsModule,
-    DxSelectBoxModule,
-    DxDateBoxModule,
-    DxTextBoxModule,
-    DxNumberBoxModule,
-    DxCheckBoxModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxPopupModule,
-    DxTagBoxModule,
-    DxLoadPanelModule,
-    DxLoadIndicatorModule,
-  ],
-  declarations: [DispatchReportComponent],
-  exports: [DispatchReportComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class DispatchReportModule {}

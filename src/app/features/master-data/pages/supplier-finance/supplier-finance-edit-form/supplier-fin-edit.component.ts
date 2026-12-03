@@ -1,45 +1,18 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   EventEmitter,
   Input,
-  NgModule,
   Output,
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxDropDownBoxModule,
-  DxFormModule,
-  DxListModule,
-  DxPopupModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxValidationGroupComponent,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import {
-  DxTextBoxModule,
-  DxTextBoxComponent,
-} from 'devextreme-angular/ui/text-box';
+import { DxDataGridComponent, DxValidationGroupComponent } from 'devextreme-angular';
+import { DxTextBoxComponent } from 'devextreme-angular/ui/text-box';
 import { DxValidatorComponent } from 'devextreme-angular/ui/validator';
 import notify from 'devextreme/ui/notify';
-import { FormPopupModule, FormTextboxModule } from 'src/app/components';
-import {
-  SupplierFormComponent,
-  SupplierFormModule,
-} from 'src/app/features/master-data/pages/supplier/supplier-add-form/supplier-form.component';
+import { SupplierFormComponent } from 'src/app/features/master-data/pages/supplier/supplier-add-form/supplier-form.component';
 import { AuthService, DataService } from 'src/app/services';
 import { ExportService } from 'src/app/services/export.service';
 import CountryList from 'country-list-with-dial-code-and-flag';
@@ -681,31 +654,3 @@ export class SupplierFinEditComponent {
     });
   };
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxValidationGroupModule,
-    DxValidatorModule,
-    DxDataGridModule,
-    DxPopupModule,
-    DxButtonModule,
-    FormsModule,
-    SupplierFormModule,
-    DxRadioGroupModule,
-    DxDropDownBoxModule,
-    DxListModule,
-  ],
-  providers: [],
-  exports: [SupplierFinEditComponent],
-  declarations: [SupplierFinEditComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class SupplierFinEditModule {}

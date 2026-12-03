@@ -1,43 +1,16 @@
 // import { Component } from '@angular/core';
 import {
   Component,
-  NgModule,
   Input,
   SimpleChanges,
   Output,
   EventEmitter,
   ViewChild,
-  OnChanges,
-  OnInit,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { FormTextboxModule } from 'src/app/components/utils/form-textbox/form-textbox.component';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxNumberBoxModule,
-  DxRadioGroupModule,
-  DxTabPanelModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
 import { confirm } from 'devextreme/ui/dialog';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxDropDownBoxModule,
-  DxListModule,
-  DxPopupModule,
-  DxDataGridModule,
-} from 'devextreme-angular';
-import {
-  DxTextBoxModule,
-  DxTextBoxComponent,
-} from 'devextreme-angular/ui/text-box';
+import { DxTextBoxComponent } from 'devextreme-angular/ui/text-box';
 import { DxValidatorComponent } from 'devextreme-angular/ui/validator';
-import { AuthService, DataService } from 'src/app/services';
+import { DataService } from 'src/app/services';
 import CountryList from 'country-list-with-dial-code-and-flag';
 import { isValidPhoneNumber } from 'libphonenumber-js';
 
@@ -939,30 +912,3 @@ export class CustomerFinEditFormComponent {
     });
   }
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxButtonModule,
-    DxRadioGroupModule,
-    DxTabPanelModule,
-    DxButtonModule,
-    DxNumberBoxModule,
-    DxDropDownBoxModule,
-    DxListModule,
-    DxPopupModule,
-    DxDataGridModule,
-  ],
-  declarations: [CustomerFinEditFormComponent],
-  exports: [CustomerFinEditFormComponent],
-})
-export class CustomerFinEditFormModule { }

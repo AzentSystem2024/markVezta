@@ -1,40 +1,17 @@
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   EventEmitter,
   Input,
-  NgModule,
   NgZone,
   Output,
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import {
-  BrowserModule,
-  DomSanitizer,
-  SafeResourceUrl,
-} from '@angular/platform-browser';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxTextBoxModule,
-  DxValidationGroupComponent,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { DxValidationGroupComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { FormTextboxModule } from 'src/app/components';
 import { DataService } from 'src/app/services';
 import { confirm } from 'devextreme/ui/dialog';
 
@@ -573,7 +550,6 @@ export class PrePaymentEditComponent {
       return;
     }
 
-
     // this.isSaving = true;
     const result = (this.ExpenseAmountDetails || []).map((item) => ({
       DUE_DATE: this.convertToISO(item.DUE_DATE),
@@ -967,30 +943,3 @@ export class PrePaymentEditComponent {
     return this.sanitizer.bypassSecurityTrustResourceUrl(url);
   }
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxDataGridModule,
-    DxValidatorModule,
-    DxPopupModule,
-    DxButtonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    DxNumberBoxModule,
-    DxValidationGroupModule,
-  ],
-  providers: [],
-  declarations: [PrePaymentEditComponent],
-  exports: [PrePaymentEditComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class PrePaymentEditModule { }

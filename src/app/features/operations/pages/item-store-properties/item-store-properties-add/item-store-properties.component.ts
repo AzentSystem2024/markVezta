@@ -1,41 +1,11 @@
-import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   Input,
-  NgModule,
   ViewChild,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxFileUploaderModule,
-  DxFormModule,
-  DxPopupModule,
-  DxProgressBarModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxTabsModule,
-  DxTagBoxModule,
-  DxTemplateModule,
-  DxTextAreaModule,
-  DxTextBoxModule,
-  DxToolbarModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import {
-  DxoFormItemModule,
-  DxoItemModule,
-  DxoLookupModule,
-} from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components';
-import { ItemsFormModule } from 'src/app/features/master-data/pages/items/items-add-form/items-form.component';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 import { ActivatedRoute } from '@angular/router';
 import { WorksheetService } from 'src/app/services/worksheet.service';
@@ -191,7 +161,6 @@ export class ItemStorePropertiesComponent {
     }
   };
 
-
   preparePayload() {
     const finalData = this.Selected_Items_Data.map((item: any) => {
       const updated = this.updatedMap[item.ITEM_ID];
@@ -218,7 +187,6 @@ export class ItemStorePropertiesComponent {
   onSelectionChanged(e: any) {
     this.Selected_Items_Data = e.selectedRowsData;
   }
-
 
   fetchSelectedItem(id: number): void {
     this.dataservice.selectItems(id).subscribe(
@@ -556,7 +524,6 @@ export class ItemStorePropertiesComponent {
     this.updateColumnVisibility();
   }
 
-
   getStoresById(storeId: any) {
     const payload = {
       COMPANY_ID: this.selected_Company_id,
@@ -581,36 +548,3 @@ export class ItemStorePropertiesComponent {
     this.selectedStoreIds = Array.isArray(e?.value) ? e.value : [];
   }
 }
-@NgModule({
-  imports: [
-    CommonModule,
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    ItemsFormModule,
-    DxTabsModule,
-    DxTemplateModule,
-    DxoFormItemModule,
-    DxToolbarModule,
-    DxRadioGroupModule,
-    DxPopupModule,
-    DxTagBoxModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [ItemStorePropertiesComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class ItemStorePropertiesModule { }

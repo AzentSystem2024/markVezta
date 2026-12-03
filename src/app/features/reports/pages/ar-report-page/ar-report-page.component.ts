@@ -1,30 +1,11 @@
-import { CommonModule, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
-  NgModule,
   OnInit,
   ViewChild,
 } from '@angular/core';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxDropDownBoxModule,
-  DxListModule,
-  DxLoadIndicatorModule,
-  DxLoadPanelModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxSortableModule,
-  DxTagBoxModule,
-  DxTextBoxModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
@@ -61,7 +42,6 @@ export class ARReportPageComponent implements OnInit {
 
   monthDataSource: { name: string; value: any }[] = [];
   selectedmonth: any = '';
-
 
   isContentVisible: boolean = false;
   columndata: any;
@@ -360,30 +340,3 @@ export class ARReportPageComponent implements OnInit {
     this.dataservice.exportDataGridReport(event, fileName);
   }
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    CommonModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxSelectBoxModule,
-    DxLoadPanelModule,
-    DxLoadIndicatorModule,
-    DxNumberBoxModule,
-    DxDateBoxModule,
-    DxSelectBoxModule,
-    DxButtonModule,
-    DxTagBoxModule,
-    DxSortableModule,
-    DxListModule,
-    DxDropDownBoxModule,
-    DxPopupModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [ARReportPageComponent],
-})
-export class ARReportPageModule {}

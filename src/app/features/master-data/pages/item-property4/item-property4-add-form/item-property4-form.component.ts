@@ -1,15 +1,4 @@
-import { Component, Input, NgModule, Output } from '@angular/core';
-import {
-  DxFormModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
-import { FormPhotoUploaderModule } from '../../../../../components/utils/form-photo-uploader/form-photo-uploader.component';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
-
+import { Component, Input } from '@angular/core';
 @Component({
   selector: 'app-item-property4-form',
   templateUrl: './item-property4-form.component.html',
@@ -44,18 +33,3 @@ export class ItemProperty4FormComponent {
     };
   }
 }
-@NgModule({
-  imports: [
-    DxTextBoxModule,
-    DxFormModule,
-    DxValidatorModule,
-    FormTextboxModule,
-    FormPhotoUploaderModule,
-    CommonModule,
-    ReactiveFormsModule,
-    DxSelectBoxModule,
-  ],
-  declarations: [ItemProperty4FormComponent],
-  exports: [ItemProperty4FormComponent],
-})
-export class ItemProperty4FormModule {}

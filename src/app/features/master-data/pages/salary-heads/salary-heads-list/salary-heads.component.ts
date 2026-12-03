@@ -1,34 +1,14 @@
-import {
-  Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
-  ViewChild,
-} from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ViewChild } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
-  ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
 import notify from 'devextreme/ui/notify';
 
 // Later in your code:
 
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxFormModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import { FormPopupModule, FormTextboxModule } from 'src/app/components';
+import { DxDataGridComponent } from 'devextreme-angular';
 // import { SalesmanFormModule } from 'src/app/components/library/salesman-form/salesman-form.component';
 import { DataService } from 'src/app/services';
 
@@ -87,6 +67,7 @@ export class SalaryHeadsComponent {
   showPageSizeSelector = true;
   isSystem: boolean;
   is_System: boolean = false;
+  canAdd = false;
   addButtonOptions = {
     type: 'default',
     stylingMode: 'contained',
@@ -575,25 +556,3 @@ export class SalaryHeadsComponent {
     this.dataGrid.instance.refresh();
   }
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    DxPopupModule,
-    DxFormModule,
-    FormTextboxModule,
-    DxRadioGroupModule,
-    DxTextBoxModule,
-    DxNumberBoxModule,
-    DxSelectBoxModule,
-    DxCheckBoxModule,
-    DxValidatorModule,
-    ReactiveFormsModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [SalaryHeadsComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class SalaryHeadsModule {}

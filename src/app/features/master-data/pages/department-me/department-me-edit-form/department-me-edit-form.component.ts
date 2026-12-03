@@ -1,27 +1,14 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
   EventEmitter,
   Input,
-  NgModule,
   OnChanges,
-  OnInit,
   Output,
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
-import {
-  DxButtonModule,
-  DxFormModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxValidationGroupComponent,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
+import { DxValidationGroupComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { FormPhotoUploaderModule, FormTextboxModule } from 'src/app/components';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -260,7 +247,6 @@ export class DepartmentMeEditFormComponent implements OnChanges {
     }
   }
 
-
   validateDepartmentCode = (e: any): boolean => {
     const value = (e.value || '').trim().toLowerCase();
 
@@ -291,21 +277,3 @@ validateDepartmentName = (e: any): boolean => {
 };
 
 }
-
-@NgModule({
-  imports: [
-    DxTextBoxModule,
-    DxFormModule,
-    DxValidatorModule,
-    FormTextboxModule,
-    FormPhotoUploaderModule,
-    CommonModule,
-    ReactiveFormsModule,
-    DxSelectBoxModule,
-    DxValidationGroupModule,
-    DxButtonModule,
-  ],
-  declarations: [DepartmentMeEditFormComponent],
-  exports: [DepartmentMeEditFormComponent],
-})
-export class DepartmentMeEditFormModule {}

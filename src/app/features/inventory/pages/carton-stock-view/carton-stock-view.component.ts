@@ -1,7 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { DxDataGridModule } from 'devextreme-angular';
-
+import { Component } from '@angular/core';
 @Component({
   selector: 'app-carton-stock-view',
   templateUrl: './carton-stock-view.component.html',
@@ -19,7 +16,6 @@ export class CartonStockViewComponent {
   isFilterRowVisible: boolean = false;
   addPackingPopupVisible: boolean = false;
   editPackPopupOpened:boolean=false
-
 
        summaryColumnsData = {
     totalItems: [
@@ -78,19 +74,3 @@ export class CartonStockViewComponent {
     },
   };
 }
-
-
-@NgModule({
-  imports: [
-    BrowserModule,
-   
-    DxDataGridModule,
-   
-  ],
-  providers: [],
-  declarations: [CartonStockViewComponent],
-  exports: [CartonStockViewComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class CartonStockViewModule {}
-

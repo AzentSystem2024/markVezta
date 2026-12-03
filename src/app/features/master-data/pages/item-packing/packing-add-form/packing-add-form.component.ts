@@ -1,7 +1,4 @@
-import { Component, NgModule, OnInit } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { DxCheckBoxModule, DxDateBoxModule, DxFormModule, DxRadioGroupModule, DxSelectBoxModule, DxTextAreaModule, DxTextBoxModule } from 'devextreme-angular';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
+import { Component, OnInit } from '@angular/core';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -26,20 +23,3 @@ export class PackingAddFormComponent implements OnInit {
   }
 
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule
-  ],
-  declarations: [PackingAddFormComponent],
-  exports: [PackingAddFormComponent]
-
-})
-export class PackingFormModule { }

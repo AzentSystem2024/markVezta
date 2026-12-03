@@ -1,27 +1,10 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
   EventEmitter,
   Input,
-  NgModule,
   Output,
   SimpleChanges,
 } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridModule,
-  DxFormModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services/index';
 
@@ -135,25 +118,3 @@ export class UomEditComponent {
     });
   }
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    DxCheckBoxModule,
-    DxSelectBoxModule,
-    DxTextBoxModule,
-    DxButtonModule,
-    DxDataGridModule,
-    DxValidatorModule,
-    BrowserModule,
-    ReactiveFormsModule,
-    DxValidationGroupModule,
-    DxNumberBoxModule,
-    DxPopupModule,
-    DxFormModule,
-  ],
-  providers: [],
-  declarations: [UomEditComponent],
-  exports: [UomEditComponent],
-})
-export class UomEditModule { }

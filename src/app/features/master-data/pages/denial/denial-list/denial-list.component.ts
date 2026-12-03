@@ -1,24 +1,13 @@
-import { Component, ViewChild, NgModule, NgZone } from '@angular/core';
 import {
-  DxButtonModule,
-  DxDataGridModule,
-  DxDataGridComponent,
-  DxDropDownButtonModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxTextAreaModule,
-} from 'devextreme-angular';
+  Component,
+  ViewChild,
+  NgZone,
+} from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
-import { CommonModule } from '@angular/common';
 import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
-import { FormPopupModule } from 'src/app/components';
-import { DxLookupModule } from 'devextreme-angular';
-import { Router, ActivatedRoute } from '@angular/router';
-import {
-  DenialNewFormComponent,
-  DenialNewFormModule,
-} from '../denial-add-form/denial-new-form.component';
+import { DenialNewFormComponent } from '../denial-add-form/denial-new-form.component';
 
 @Component({
   templateUrl: './denial-list.component.html',
@@ -256,22 +245,3 @@ export class DenialListComponent {
     });
   }
 }
-
-@NgModule({
-  imports: [
-    DxButtonModule,
-    DxDataGridModule,
-    DxDropDownButtonModule,
-    DxSelectBoxModule,
-    DxTextBoxModule,
-    DxLookupModule,
-    DxTextAreaModule,
-    DenialNewFormModule,
-    FormPopupModule,
-    CommonModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [DenialListComponent],
-})
-export class DenialListModule { }

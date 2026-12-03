@@ -1,30 +1,10 @@
-import { CommonModule } from '@angular/common';
 import {
-  ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   EventEmitter,
   Input,
-  NgModule,
-  NgZone,
-  OnDestroy,
-  OnInit,
   Output,
   SimpleChanges,
-  ViewChild,
 } from '@angular/core';
-import {
-  DxDataGridModule,
-  DxButtonModule,
-  DxDropDownButtonModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxLookupModule,
-  DxDataGridComponent,
-  DxPopupModule,
-  DxDateBoxModule,
-  DxCheckBoxModule,
-} from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
@@ -336,7 +316,6 @@ export class PrepaymentPostingEditComponent {
     return this.sanitizer.bypassSecurityTrustResourceUrl(url);
   }
 
-
   getButtonText(): string {
     if (this.status == 'Editscreen') {
       return 'Update';
@@ -354,24 +333,3 @@ export class PrepaymentPostingEditComponent {
     }
   }
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxDataGridModule,
-    DxDropDownButtonModule,
-    DxSelectBoxModule,
-    DxTextBoxModule,
-    DxLookupModule,
-    DxPopupModule,
-    DxDateBoxModule,
-    DxCheckBoxModule,
-  ],
-  providers: [],
-  declarations: [PrepaymentPostingEditComponent],
-  exports: [PrepaymentPostingEditComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class PrepaymentPostingEditModule { }

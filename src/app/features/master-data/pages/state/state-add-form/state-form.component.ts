@@ -1,16 +1,4 @@
-import { Component, NgModule, OnInit } from '@angular/core';
-import { DxFormModule } from 'devextreme-angular/ui/form';
-import { DxTextBoxModule } from 'devextreme-angular/ui/text-box';
-import { DxValidatorModule } from 'devextreme-angular/ui/validator';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
-import { FormPhotoUploaderModule } from '../../../../../components/utils/form-photo-uploader/form-photo-uploader.component';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
-import {
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxValidationGroupModule,
-} from 'devextreme-angular';
+import { Component, OnInit } from '@angular/core';
 import { DataService } from 'src/app/services/index';
 
 @Component({
@@ -48,7 +36,9 @@ export class StateFormComponent implements OnInit {
     this.sessionData = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
-    this.appType = this.sessionData.Configuration[0].APP_TYPE;
+    const config = this.sessionData?.Configuration;
+    const parsedConfig = typeof config === 'string' ? JSON.parse(config) : config;
+    this.appType = parsedConfig?.[0]?.APP_TYPE;
   }
   resetStateForm() {
     this.newState = {
@@ -59,21 +49,3 @@ export class StateFormComponent implements OnInit {
   }
 
 }
-@NgModule({
-  imports: [
-    DxTextBoxModule,
-    DxFormModule,
-    DxValidatorModule,
-    FormTextboxModule,
-    FormPhotoUploaderModule,
-    CommonModule,
-    ReactiveFormsModule,
-    DxSelectBoxModule,
-    DxValidationGroupModule,
-    DxValidatorModule,
-    DxPopupModule,
-  ],
-  declarations: [StateFormComponent],
-  exports: [StateFormComponent],
-})
-export class StateFormModule { }

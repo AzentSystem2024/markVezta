@@ -1,16 +1,12 @@
-import { Component, OnInit, NgModule, ViewChild } from '@angular/core';
-import { DxButtonModule } from 'devextreme-angular';
 import {
-  DxDataGridComponent,
-  DxDataGridModule,
-} from 'devextreme-angular/ui/data-grid';
+  Component,
+  OnInit,
+  ViewChild,
+} from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { DataService } from 'src/app/services';
-import { FormPopupModule } from 'src/app/components';
 import notify from 'devextreme/ui/notify';
-import {
-  SalesmanFormComponent,
-  SalesmanFormModule,
-} from 'src/app/features/master-data/pages/salesman/salesman-add-form/salesman-form.component';
+import { SalesmanFormComponent } from 'src/app/features/master-data/pages/salesman/salesman-add-form/salesman-form.component';
 import { ExportService } from 'src/app/services/export.service';
 @Component({
   selector: 'app-salesman-list',
@@ -180,15 +176,3 @@ export class SalesmanListComponent implements OnInit {
     this.showSalesman();
   }
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    SalesmanFormModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [SalesmanListComponent],
-})
-export class SalesmanListModule {}

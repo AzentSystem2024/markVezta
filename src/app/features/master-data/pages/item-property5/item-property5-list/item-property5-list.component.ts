@@ -1,25 +1,12 @@
-import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   NgZone,
   ViewChild,
 } from '@angular/core';
-import {
-  DxButtonModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxPopupModule,
-} from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { FormPopupModule } from 'src/app/components/index';
-import { ItemProperty5EditModule } from 'src/app/features/master-data/pages/item-property5/item-property5-edit-form/item-property5-edit.component';
-import {
-  ItemProperty5FormComponent,
-  ItemProperty5FormModule,
-} from 'src/app/features/master-data/pages/item-property5/item-property5-add-form/item-property5-form.component';
+import { ItemProperty5FormComponent } from 'src/app/features/master-data/pages/item-property5/item-property5-add-form/item-property5-form.component';
 import { AuthService, DataService } from 'src/app/services/index';
 import DataSource from 'devextreme/data/data_source';
 
@@ -268,19 +255,3 @@ export class ItemProperty5ListComponent {
       });
   }
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    DxPopupModule,
-    CommonModule,
-    ItemProperty5FormModule,
-    ItemProperty5EditModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [ItemProperty5ListComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class ItemProperty5ListModule {}

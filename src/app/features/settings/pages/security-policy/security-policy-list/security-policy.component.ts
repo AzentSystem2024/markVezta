@@ -1,19 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, NgModule, OnDestroy, OnInit } from '@angular/core';
-import {
-  DxCheckBoxModule,
-  DxLoadPanelModule,
-  DxSwitchModule,
-} from 'devextreme-angular';
-import { DxTextBoxModule } from 'devextreme-angular/ui/text-box';
-import { DxNumberBoxModule } from 'devextreme-angular';
-import {
-  DxRadioGroupModule,
-  DxTemplateModule,
-  DxButtonModule,
-} from 'devextreme-angular';
+import { Component } from '@angular/core';
 import notify from 'devextreme/ui/notify';
-import { DxFormModule } from 'devextreme-angular';
 // import { SystemServicesService } from '../system-services.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataService } from 'src/app/services/index';
@@ -283,21 +269,3 @@ export class SecurityPolicyComponent {
       });
   }
 }
-@NgModule({
-  imports: [
-    CommonModule,
-    DxCheckBoxModule,
-    DxTextBoxModule,
-    DxNumberBoxModule,
-    DxRadioGroupModule,
-    DxTemplateModule,
-    DxFormModule,
-    DxButtonModule,
-    DxSwitchModule,
-    DxLoadPanelModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [SecurityPolicyComponent],
-})
-export class SecurityPolicyModule {}

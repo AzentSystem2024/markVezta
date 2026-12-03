@@ -1,28 +1,15 @@
-import { CommonModule } from '@angular/common';
-import { Component, NgModule, NgZone, OnInit, ViewChild } from '@angular/core';
 import {
-  DxButtonModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDropDownButtonModule,
-  DxLookupModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxPopupModule,
-} from 'devextreme-angular';
-import { FormPopupModule } from 'src/app/components';
+  Component,
+  NgZone,
+  ViewChild,
+} from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
 import DataSource from 'devextreme/data/data_source';
 import { ActivatedRoute } from '@angular/router';
-import {
-  ClinicianEditFormComponent,
-  ClinicianEditFormModule,
-} from '../clinician-master-edit-form/clinician-edit-form.component';
-import {
-  ClinicianNewFormComponent,
-  ClinicianNewFormModule,
-} from '../clinician-master-add-form/clinician-new-form.component';
+import { ClinicianEditFormComponent } from '../clinician-master-edit-form/clinician-edit-form.component';
+import { ClinicianNewFormComponent } from '../clinician-master-add-form/clinician-new-form.component';
 
 @Component({
   selector: 'app-clinician-master',
@@ -127,7 +114,6 @@ export class ClinicianMasterComponent {
     },
   ];
 
-
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
@@ -179,7 +165,6 @@ export class ClinicianMasterComponent {
     `;
     },
   };
-
 
   openEditingStart(event: any) {
     event.cancel = true;
@@ -491,24 +476,3 @@ export class ClinicianMasterComponent {
     this.dataGrid.instance.searchByText(query);
   }
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxDataGridModule,
-    DxDropDownButtonModule,
-    DxSelectBoxModule,
-    DxTextBoxModule,
-    DxLookupModule,
-    DxPopupModule,
-    FormPopupModule,
-    ClinicianNewFormModule,
-    ClinicianEditFormModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [ClinicianMasterComponent],
-})
-export class ClinicianMasterModule { }

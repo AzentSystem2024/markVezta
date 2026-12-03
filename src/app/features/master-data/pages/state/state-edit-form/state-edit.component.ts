@@ -1,26 +1,10 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
   EventEmitter,
   Input,
-  NgModule,
   Output,
   SimpleChanges,
 } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridModule,
-  DxFormModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
 import { DataService } from '../../../../../services/index';
 import notify from 'devextreme/ui/notify';
 
@@ -78,7 +62,9 @@ export class StateEditComponent {
     this.sessionData = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
-    this.appType = this.sessionData.Configuration[0].APP_TYPE;
+    const config = this.sessionData?.Configuration;
+    const parsedConfig = typeof config === 'string' ? JSON.parse(config) : config;
+    this.appType = parsedConfig?.[0]?.APP_TYPE;
   }
 
   onRowUpdating(validationGroup: any) {
@@ -164,25 +150,3 @@ export class StateEditComponent {
     this.formClosed.emit();
   }
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    DxCheckBoxModule,
-    DxSelectBoxModule,
-    DxTextBoxModule,
-    DxButtonModule,
-    DxDataGridModule,
-    DxValidatorModule,
-    BrowserModule,
-    ReactiveFormsModule,
-    DxValidationGroupModule,
-    DxNumberBoxModule,
-    DxPopupModule,
-    DxFormModule,
-  ],
-  providers: [],
-  declarations: [StateEditComponent],
-  exports: [StateEditComponent],
-})
-export class StateEditModule { }

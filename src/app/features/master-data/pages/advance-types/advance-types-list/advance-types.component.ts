@@ -1,27 +1,10 @@
-import {
-  Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
-  ViewChild,
-} from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
-  ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxFormModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxToolbarModule,
-} from 'devextreme-angular';
-import { FormPopupModule } from 'src/app/components';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
 
@@ -329,23 +312,3 @@ export class AdvanceTypesComponent {
     });
   }
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxToolbarModule,
-    DxButtonModule,
-    FormPopupModule,
-    DxPopupModule,
-    DxFormModule,
-    DxTextBoxModule,
-    DxSelectBoxModule,
-    DxCheckBoxModule,
-    ReactiveFormsModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [AdvanceTypesComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class AdvanceTypesModule {}

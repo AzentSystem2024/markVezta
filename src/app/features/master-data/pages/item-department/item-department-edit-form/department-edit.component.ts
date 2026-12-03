@@ -1,25 +1,13 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
   EventEmitter,
   Input,
-  NgModule,
   Output,
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
-import {
-  DxButtonModule,
-  DxFormModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxValidationGroupComponent,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
+import { DxValidationGroupComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { FormPhotoUploaderModule, FormTextboxModule } from 'src/app/components/index';
 import { DataService } from 'src/app/services/index';
 
 @Component({
@@ -296,21 +284,3 @@ validateDepartmentName = (e: any): boolean => {
 };
 
 }
-
-@NgModule({
-  imports: [
-    DxTextBoxModule,
-    DxFormModule,
-    DxValidatorModule,
-    FormTextboxModule,
-    FormPhotoUploaderModule,
-    CommonModule,
-    ReactiveFormsModule,
-    DxSelectBoxModule,
-    DxValidationGroupModule,
-    DxButtonModule,
-  ],
-  declarations: [DepartmentEditComponent],
-  exports: [DepartmentEditComponent],
-})
-export class DepartmentEditModule {}

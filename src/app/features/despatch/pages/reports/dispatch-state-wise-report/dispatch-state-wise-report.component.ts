@@ -1,28 +1,10 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   OnInit,
   ViewChild,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-
-import {
-  DxSelectBoxModule,
-  DxDateBoxModule,
-  DxTextBoxModule,
-  DxNumberBoxModule,
-  DxCheckBoxModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxPopupModule,
-  DxTagBoxModule,
-  DxLoadPanelModule,
-  DxLoadIndicatorModule,
-  DxDataGridComponent,
-} from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 import { Workbook } from 'exceljs';
 import { saveAs } from 'file-saver-es';
@@ -38,7 +20,6 @@ import { DataService } from 'src/app/services';
 export class DispatchStateWiseReportComponent implements OnInit {
   @ViewChild('dataGrid', { static: false })
   dataGrid!: DxDataGridComponent;
-
 
   // Filter Panel Visibility & Grid State
   showParameters = true;
@@ -606,25 +587,3 @@ export class DispatchStateWiseReportComponent implements OnInit {
     return `${day}-${month}-${year}`;
   }
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    FormsModule,
-    DxSelectBoxModule,
-    DxDateBoxModule,
-    DxTextBoxModule,
-    DxNumberBoxModule,
-    DxCheckBoxModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxPopupModule,
-    DxTagBoxModule,
-    DxLoadPanelModule,
-    DxLoadIndicatorModule,
-  ],
-  declarations: [DispatchStateWiseReportComponent],
-  exports: [DispatchStateWiseReportComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class DispatchStateWiseReportModule {}

@@ -1,44 +1,22 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   EventEmitter,
   Input,
-  NgModule,
   Output,
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import CountryList from 'country-list-with-dial-code-and-flag';
 import { isValidPhoneNumber } from 'libphonenumber-js';
 import {
-  DxButtonModule,
-  DxCheckBoxModule,
   DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxDropDownBoxModule,
-  DxFormModule,
-  DxListModule,
-  DxPopupModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxTextAreaModule,
   DxTextBoxComponent,
-  DxTextBoxModule,
-  DxValidationGroupModule,
   DxValidatorComponent,
-  DxValidatorModule,
 } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { FormPopupModule, FormTextboxModule } from 'src/app/components/index';
-import {
-  SupplierFormComponent,
-  SupplierFormModule,
-} from 'src/app/features/master-data/pages/supplier/supplier-add-form/supplier-form.component';
+import { SupplierFormComponent } from 'src/app/features/master-data/pages/supplier/supplier-add-form/supplier-form.component';
 import { AuthService, DataService } from 'src/app/services/index';
 import { ExportService } from 'src/app/services/export.service';
 
@@ -792,31 +770,3 @@ export class SupplierEditComponent {
     return value.length === this.Phone_limit;
   };
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxValidationGroupModule,
-    DxValidatorModule,
-    DxDataGridModule,
-    DxPopupModule,
-    DxButtonModule,
-    FormsModule,
-    SupplierFormModule,
-    DxRadioGroupModule,
-    DxDropDownBoxModule,
-    DxListModule
-  ],
-  providers: [],
-  exports: [SupplierEditComponent],
-  declarations: [SupplierEditComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class SupplierEditModule { }

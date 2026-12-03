@@ -1,17 +1,7 @@
-import { CommonModule } from '@angular/common';
-import { Component, NgModule, ViewChild } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  DxButtonModule,
-  DxDataGridModule,
-  DxTextBoxModule,
-  DxValidationGroupComponent,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
+import { DxValidationGroupComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { FormPopupModule } from 'src/app/components/utils/form-popup/form-popup.component';
-import { CustomReuseStrategy } from 'src/app/custome-reuse-strategy';
 import { AuthService, DataService } from 'src/app/services';
 
 @Component({
@@ -378,18 +368,3 @@ export class ChangePasswordComponent {
     this.resetForm();
   }
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxTextBoxModule,
-    FormPopupModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-  ],
-  exports: [ChangePasswordComponent],
-  declarations: [ChangePasswordComponent],
-})
-export class ChangePasswordModule { }

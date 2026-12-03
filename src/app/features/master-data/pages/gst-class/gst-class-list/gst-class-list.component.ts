@@ -1,32 +1,16 @@
 import {
   Component,
-  OnInit,
-  NgModule,
   ViewChild,
   ChangeDetectorRef,
   NgZone,
   EventEmitter,
   Output,
 } from '@angular/core';
-import {
-  DxButtonModule,
-  DxPopupModule,
-  DxValidationGroupModule,
-} from 'devextreme-angular';
-import {
-  DxDataGridComponent,
-  DxDataGridModule,
-} from 'devextreme-angular/ui/data-grid';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { DataService } from 'src/app/services';
-import { FormPopupModule } from 'src/app/components';
-import {
-  GstClassFormModule,
-  GstClassFormComponent,
-} from 'src/app/features/master-data/pages/gst-class/gst-class-add-form/gst-class-form.component';
+import { GstClassFormComponent } from 'src/app/features/master-data/pages/gst-class/gst-class-add-form/gst-class-form.component';
 import notify from 'devextreme/ui/notify';
 import { ExportService } from 'src/app/services/export.service';
-import { GstClassEditModule } from 'src/app/features/master-data/pages/gst-class/gst-class-edit-form/gst-class-edit.component';
-import { CommonModule } from '@angular/common';
 import DataSource from 'devextreme/data/data_source';
 import { Router } from '@angular/router';
 
@@ -334,19 +318,3 @@ export class GstClassListComponent {
     this.showVatclass();
   }
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    GstClassFormModule,
-    GstClassEditModule,
-    CommonModule,
-    DxPopupModule,
-    DxValidationGroupModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [GstClassListComponent],
-})
-export class GstClassListModule {}

@@ -1,52 +1,12 @@
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   EventEmitter,
-  NgModule,
   Output,
   ViewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxBoxModule,
-  DxDataGridComponent,
-  DxValidationGroupComponent,
-  DxValidationGroupModule,
-  DxTagBoxModule,
-} from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-  DxoSummaryModule,
-} from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components/index';
-import { ArticleAddComponent } from '../../article/article-add-form/article-add.component';
+import { DxDataGridComponent, DxValidationGroupComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services/index';
 import notify from 'devextreme/ui/notify';
-import { it } from 'node:test';
-
 @Component({
   selector: 'app-packing-add',
   templateUrl: './packing-add.component.html',
@@ -890,7 +850,6 @@ export class PackingAddComponent {
     this.getPartNo()
   }
 
-
   resetForm() {
     // FIRST reset validation
     this.formValidationGroup?.instance?.reset();
@@ -1138,45 +1097,3 @@ export class PackingAddComponent {
     this.ItempopupVisible = false;
   }
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxoSummaryModule,
-    DxBoxModule,
-    DxValidationGroupModule,
-    DxTagBoxModule,
-  ],
-  providers: [],
-  declarations: [PackingAddComponent],
-  exports: [PackingAddComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class PackingAddModule { }

@@ -1,21 +1,10 @@
 import {
   Component,
   Input,
-  NgModule,
   OnChanges,
   OnInit,
   SimpleChanges,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxCheckBoxModule,
-  DxDataGridModule,
-  DxFormModule,
-  DxTabsModule,
-  DxTextBoxModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
 import { DataService } from 'src/app/services/index';
 
 @Component({
@@ -263,21 +252,3 @@ export class UserLevelsEditFormComponent implements OnInit, OnChanges {
     });
   }
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxFormModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    DxValidationGroupModule,
-    DxValidatorModule,
-    DxDataGridModule,
-    DxValidatorModule,
-    DxTabsModule,
-    DxCheckBoxModule,
-  ],
-  providers: [UserLevelsEditFormComponent],
-  declarations: [UserLevelsEditFormComponent],
-  exports: [UserLevelsEditFormComponent],
-})
-export class UserLevelsEditFormModule {}

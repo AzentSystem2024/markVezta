@@ -1,36 +1,8 @@
-import {
-  Component,
-  NgModule,
-  enableProdMode,
-  OnInit,
-  ViewChild,
-} from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridModule,
-  DxDropDownBoxModule,
-  DxListModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxRadioGroupModule,
-  DxTabPanelModule,
-  DxValidationGroupModule,
-  DxValidatorComponent,
-  DxValidatorModule,
-} from 'devextreme-angular';
+import { Component, ViewChild } from '@angular/core';
+import { DxValidatorComponent } from 'devextreme-angular';
 import { confirm } from 'devextreme/ui/dialog';
 
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-} from 'devextreme-angular';
-import { DxTextBoxComponent, DxTextBoxModule } from 'devextreme-angular/ui/text-box';
+import { DxTextBoxComponent } from 'devextreme-angular/ui/text-box';
 import { AuthService, DataService } from 'src/app/services/index';
 import CountryList from 'country-list-with-dial-code-and-flag';
 import { isValidPhoneNumber } from 'libphonenumber-js';
@@ -172,7 +144,6 @@ export class CustomerFormComponent {
     this.setDefaultDeliveryCountryCode();
   }
 
-
   ngOnInit(): void {
 
     this.getDealerDropDown();
@@ -230,7 +201,6 @@ export class CustomerFormComponent {
 
     return emailRegex.test(value);
   };
-
 
   onCountrycodeChangeDeliveryAddress(e: any) {
     const payload = {
@@ -406,7 +376,6 @@ export class CustomerFormComponent {
       this.Salesman = data;
     });
   }
-
 
   onCountrySelectionChanged(event: any) {
     this.selecte_countyId = event.value;
@@ -831,28 +800,3 @@ export class CustomerFormComponent {
   };
 
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxNumberBoxModule,
-    DxRadioGroupModule,
-    DxPopupModule,
-    DxDataGridModule,
-    DxDropDownBoxModule,
-    DxListModule,
-    DxTabPanelModule,
-    DxButtonModule,
-  ],
-  declarations: [CustomerFormComponent],
-  exports: [CustomerFormComponent],
-})
-export class CustomerFormModule { }

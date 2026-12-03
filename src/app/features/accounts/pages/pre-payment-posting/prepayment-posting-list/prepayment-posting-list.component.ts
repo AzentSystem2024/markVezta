@@ -1,32 +1,13 @@
 // import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   NgZone,
-  OnDestroy,
-  OnInit,
-  SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import {
-  DxDataGridModule,
-  DxButtonModule,
-  DxDropDownButtonModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxLookupModule,
-  DxDataGridComponent,
-  DxPopupModule,
-} from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
-import {
-  PrepaymentPostingAddComponent,
-  PrepaymentPostingAddModule,
-} from '../prepayment-posting-add/prepayment-posting-add.component';
-import { PrepaymentPostingEditModule } from '../prepayment-posting-edit/prepayment-posting-edit.component';
+import { PrepaymentPostingAddComponent } from '../prepayment-posting-add/prepayment-posting-add.component';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
 @Component({
@@ -123,7 +104,6 @@ export class PrepaymentPostingListComponent {
       visible: (e: any) => e.row?.data?.TRANS_STATUS?.trim() === 'Open',
     },
   ];
-
 
   selecte_prepayment_Data: any;
   isEditReadOnly: boolean = false;
@@ -274,7 +254,6 @@ export class PrepaymentPostingListComponent {
     e.cancel = true;
     this.isEditPopupPrepaymentPosting = true;
     this.selected_Data(e);
-
 
   }
 
@@ -467,7 +446,6 @@ export class PrepaymentPostingListComponent {
       this.StatusType = 'Viewscreen';
     }
 
-
     this.isEditPopupPrepaymentPosting = true;
     this.selectedprepaymentposting = rowData.TRANS_ID;
 
@@ -478,26 +456,4 @@ export class PrepaymentPostingListComponent {
       });
   }
 
-
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxDataGridModule,
-    DxDropDownButtonModule,
-    DxSelectBoxModule,
-    DxTextBoxModule,
-    DxLookupModule,
-    DxPopupModule,
-    PrepaymentPostingAddModule,
-    PrepaymentPostingEditModule,
-  ],
-  providers: [],
-  declarations: [PrepaymentPostingListComponent],
-  exports: [PrepaymentPostingListComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class PrepaymentPostingListModule { }

@@ -1,51 +1,14 @@
-import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
-  Component, NgModule,
+  Component,
   NgZone,
-  ViewChild
+  ViewChild,
 } from '@angular/core';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxLoadIndicatorModule,
-  DxLoadPanelModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxTagBoxModule,
-  DxTextBoxModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services/index';
 import { Router } from '@angular/router';
-import { ViewDebitModule } from '../../../accounts/pages/debit-note/view-debit/view-debit.component';
-import { ViewCreditNoteModule } from '../../../accounts/pages/credit-note/view-credit-note/view-credit-note.component';
-import { ViewInvoiceModule } from '../../../operations/pages/invoice/view-invoice/view-invoice.component';
-import { ViewCustomerReceiptModule } from '../../../accounts/pages/customer-receipts/view-customer-receipt/view-customer-receipt.component';
-import { EditPurchaseInvoiceModule } from '../../../operations/pages/purchase-invoice/edit-purchase-invoice/edit-purchase-invoice.component';
-import { AccountsModule } from 'src/app/features/accounts/accounts.module';
-import { PrePaymentEditModule } from '../../../accounts/pages/pre-payment/pre-payment-edit/pre-payment-edit.component';
-import { EditSupplierPaymentModule } from '../../../accounts/pages/supplier-payment/edit-supplier-payment/edit-supplier-payment.component';
-import { PurchaseReturnDebitFormModule } from '../../../operations/pages/purchase-return/purchase-return-debit-form/purchase-return-debit-form.component';
-import { PrepaymentPostingEditModule } from '../../../accounts/pages/pre-payment-posting/prepayment-posting-edit/prepayment-posting-edit.component';
-import { TransferOutInventoryAddModule } from '../../../inventory/pages/transfer-out/transfer-out-inventory-add/transfer-out-inventory-add.component';
-import { EditCustomerReceiptModule } from '../../../accounts/pages/customer-receipts/edit-customer-receipt/edit-customer-receipt.component';
 import DataSource from 'devextreme/data/data_source';
-import { SaleReturnFormModule } from 'src/app/features/operations/pages/sales-return/sale-return-form/sale-return-form.component';
-import { ProductionJvViewModule } from 'src/app/features/operations/pages/production-jv/production-jv-view/production-jv-view.component';
-import { PayrollViewModule } from 'src/app/features/hr/pages/payroll/payroll-view/payroll-view.component';
-import { MiscSalesInvoiceFormModule } from '../../../operations/pages/misc-sales-invoice/misc-sales-invoice-form/misc-sales-invoice-form.component';
-import { PayrollViewReportModule } from 'src/app/features/reports/pages/payroll-view-report/payroll-view-report.component';
-import { AddInvoiceRetailModule } from '../../../operations/pages/invoice/add-invoice-retail/add-invoice-retail.component';
 import notify from 'devextreme/ui/notify';
-import { TransferInInventoryFormModule } from 'src/app/features/inventory/pages/transfer-in/transfer-in-inventory-form/transfer-in-inventory-form.component';
-
 @Component({
   selector: 'app-purchase-report',
   templateUrl: './purchase-report.component.html',
@@ -221,7 +184,6 @@ export class PurchaseReportComponent {
     this.isFilterVisible = !this.isFilterVisible;
   }
 
-
   toggleParameters(): void {
     this.showParameters = !this.showParameters;
   }
@@ -287,11 +249,9 @@ export class PurchaseReportComponent {
     this.selected_from_date = SystemDate;
     this.selected_To_date = SystemDate;
 
-
     this.store_dropdown();
     this.getCustomerOrUnitLst();
   }
-
 
   columnChooserButtonOptions = {
     icon: 'columnchooser',
@@ -326,7 +286,6 @@ export class PurchaseReportComponent {
       hint: this.isSummaryVisible ? 'Hide Summary' : 'Show Summary',
     };
   }
-
 
   ngAfterViewInit() {
     setTimeout(() => this.resetPopups());
@@ -714,48 +673,3 @@ export class PurchaseReportComponent {
     this.dataService.exportDataGridReport(event, fileName);
   }
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    CommonModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxSelectBoxModule,
-    DxLoadPanelModule,
-    DxLoadIndicatorModule,
-    DxNumberBoxModule,
-    DxDateBoxModule,
-    DxSelectBoxModule,
-    DxButtonModule,
-    DxPopupModule,
-    ViewDebitModule,
-    ViewCreditNoteModule,
-    ViewInvoiceModule,
-    ViewCustomerReceiptModule,
-    EditPurchaseInvoiceModule,
-    AccountsModule,
-    PrePaymentEditModule,
-    EditSupplierPaymentModule,
-    PurchaseReturnDebitFormModule,
-    PrepaymentPostingEditModule,
-    TransferOutInventoryAddModule,
-    TransferInInventoryFormModule,
-    EditCustomerReceiptModule,
-    SaleReturnFormModule,
-    ProductionJvViewModule,
-    PayrollViewModule,
-    MiscSalesInvoiceFormModule,
-    PayrollViewReportModule,
-    DxTagBoxModule,
-    DxFormModule,
-    AddInvoiceRetailModule,
-    EditPurchaseInvoiceModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [PurchaseReportComponent],
-})
-export class PurchaseReportModule { }

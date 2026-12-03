@@ -1,57 +1,19 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   EventEmitter,
   Input,
-  NgModule,
   NgZone,
   Output,
   ViewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxDataGridComponent,
-} from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-  DxoSummaryModule,
-} from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components';
-import { QuotationFormComponent } from 'src/app/features/operations/pages/quotation/quotation-form/quotation-form.component';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { AddInvoiceComponent } from 'src/app/features/operations/pages/invoice/add-invoice/add-invoice.component';
 import { Router } from '@angular/router';
-import { tap } from 'rxjs';
 import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
-import { PatternRule, RequiredRule } from 'devextreme/ui/validation_rules';
 import DevExpress from 'devextreme';
 import { confirm } from 'devextreme/ui/dialog';
-import { forkJoin } from 'rxjs';
-
 @Component({
   selector: 'app-sales-order-form',
   templateUrl: './sales-order-form.component.html',
@@ -1433,44 +1395,3 @@ export class SalesOrderFormComponent {
     });
   }
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxoSummaryModule,
-    DxTabPanelModule,
-    DxTabsModule,
-  ],
-  providers: [],
-  declarations: [SalesOrderFormComponent],
-  exports: [SalesOrderFormComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class SalesOrderFormModule { }

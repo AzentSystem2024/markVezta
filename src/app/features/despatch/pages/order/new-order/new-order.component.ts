@@ -1,8 +1,6 @@
 import {
   Component,
   OnInit,
-  NgModule,
-  CUSTOM_ELEMENTS_SCHEMA,
   Input,
   Output,
   EventEmitter,
@@ -10,23 +8,9 @@ import {
   SimpleChanges,
 } from '@angular/core';
 import { DataService } from 'src/app/services/data.service';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import {
-  DxSelectBoxModule,
-  DxCheckBoxModule,
-  DxDateBoxModule,
-  DxDataGridModule,
-  DxTextAreaModule,
-  DxButtonModule,
-  DxPopupModule,
-  DxTextBoxModule,
-} from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
-import { DxLoadPanelModule } from 'devextreme-angular';
-
 export interface SizeConfig {
   id: string;
   name: string;
@@ -1691,23 +1675,3 @@ export class NewOrderComponent implements OnInit, OnChanges {
     );
   }
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    FormsModule,
-    DxSelectBoxModule,
-    DxCheckBoxModule,
-    DxDateBoxModule,
-    DxDataGridModule,
-    DxTextAreaModule,
-    DxButtonModule,
-    DxPopupModule,
-    DxTextBoxModule,
-    DxLoadPanelModule,
-  ],
-  declarations: [NewOrderComponent],
-  exports: [NewOrderComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class NewOrderModule {}

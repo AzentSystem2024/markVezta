@@ -1,9 +1,7 @@
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   SimpleChanges,
   Input,
-  NgModule,
   Output,
   ViewChild,
   EventEmitter,
@@ -11,41 +9,6 @@ import {
   OnInit,
   OnChanges,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxBoxModule,
-  DxDataGridComponent,
-  DxValidationGroupComponent,
-  DxTagBoxModule,
-} from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-  DxoSummaryModule,
-} from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components';
 import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
@@ -59,7 +22,6 @@ import { confirm } from 'devextreme/ui/dialog';
 export class EditItemStorePropertyComponent implements OnInit, OnChanges {
   @Input() selectedData: any = {};
   @Input() status: any = {};
-
 
   @Output() popupClosed = new EventEmitter<void>();
   @ViewChild('dataGrid') dataGrid!: any;
@@ -176,7 +138,6 @@ export class EditItemStorePropertyComponent implements OnInit, OnChanges {
         this.isView = false
       }
 
-
       this.selectedStoreIds = (newData.worksheet_item_store || []).map(
         (x: any) => x.STORE_ID
       );
@@ -198,8 +159,6 @@ export class EditItemStorePropertyComponent implements OnInit, OnChanges {
       .map((s: any) => s.STORE_NAME)
       .join(', ');
   }
-
-
 
   sesstion_Details() {
     const sessionData = JSON.parse(
@@ -226,15 +185,7 @@ export class EditItemStorePropertyComponent implements OnInit, OnChanges {
     }
   }
 
-
-
   extractStoreProperties() {
-
-
-
-
-
-
 
   }
 
@@ -393,9 +344,6 @@ export class EditItemStorePropertyComponent implements OnInit, OnChanges {
     }
   }
 
-
-
-
   onApprove() {
     const payload = {
       COMPANY_ID: this.selected_Company_id,
@@ -526,42 +474,3 @@ export class EditItemStorePropertyComponent implements OnInit, OnChanges {
     return '';
   }
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxoSummaryModule,
-    DxBoxModule,
-    DxTagBoxModule,
-  ],
-  providers: [],
-  declarations: [EditItemStorePropertyComponent],
-  exports: [EditItemStorePropertyComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class EditItemStorePropertyModule { }

@@ -1,31 +1,13 @@
 import {
   Component,
-  NgModule,
-  enableProdMode,
   OnInit,
   ViewChild,
   Input,
   SimpleChanges,
   OnChanges,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
-import {
-  DxCheckBoxModule,
-  DxNumberBoxModule,
-  DxValidationGroupComponent,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
+import { DxValidationGroupComponent } from 'devextreme-angular';
 
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-} from 'devextreme-angular';
-import { DxTextBoxModule } from 'devextreme-angular/ui/text-box';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -82,7 +64,6 @@ export class TendersFormComponent implements OnInit, OnChanges {
       ? 0
       : this.newTender.CURRENCY_ID
   });
-
 
   get_Ledger_drop() {
     this.service.get_ac_ledger_drp().subscribe((res: any) => {
@@ -184,22 +165,3 @@ export class TendersFormComponent implements OnInit, OnChanges {
   };
 
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxValidationGroupModule,
-    DxValidatorModule,
-    DxNumberBoxModule
-  ],
-  declarations: [TendersFormComponent],
-  exports: [TendersFormComponent],
-})
-export class TendersFormModule { }

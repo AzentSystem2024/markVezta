@@ -1,59 +1,21 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   EventEmitter,
   Input,
-  NgModule,
   NgZone,
   Output,
   ViewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { BrowserModule, DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxDataGridComponent,
-  DxTagBoxModule,
-} from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-  DxoSummaryModule,
-} from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { Router } from '@angular/router';
-import { tap } from 'rxjs';
 import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
-import { PatternRule, RequiredRule } from 'devextreme/ui/validation_rules';
 import DevExpress from 'devextreme';
 import { confirm } from 'devextreme/ui/dialog';
-import { forkJoin } from 'rxjs';
-import { Console } from 'console';
-
 @Component({
   selector: 'app-sales-order-finance-popup-form',
   templateUrl: './sales-order-finance-popup-form.component.html',
@@ -377,7 +339,6 @@ export class SalesOrderFinancePopupFormComponent {
     }
   }
 
-
   getListOfItemsInColumn() {
     this.dataService.getItemsColumnList().subscribe((response: any) => {
       this.itemsList = response.Data;
@@ -648,7 +609,6 @@ export class SalesOrderFinancePopupFormComponent {
       const grid = event.component;
       grid.cellValue(rowIndex, 'CONTENT', this.combination);
     }
-
 
   }
 
@@ -1116,7 +1076,6 @@ export class SalesOrderFinancePopupFormComponent {
     );
   }
 
-
   PrintSalesOrder() {
     this.getTemplateList();
     this.showTemplatePopup = true;
@@ -1539,45 +1498,3 @@ export class SalesOrderFinancePopupFormComponent {
     notify('Items added successfully.', 'success', 2000);
   }
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxoSummaryModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxTagBoxModule,
-  ],
-  providers: [],
-  declarations: [SalesOrderFinancePopupFormComponent],
-  exports: [SalesOrderFinancePopupFormComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class SalesOrderFinancePopupFormModule {}

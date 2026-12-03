@@ -1,54 +1,17 @@
-import { AddJournalVoucharModule } from '../../journal-voucher/add-journal-vouchar/add-journal-vouchar.component';
-import { EditJournalVoucherModule } from '../../journal-voucher/edit-journal-voucher/edit-journal-voucher.component';
-import { ViewJournalVoucherModule } from '../../journal-voucher/view-journal-voucher/view-journal-voucher.component';
-import { CommonModule } from '@angular/common';
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   EventEmitter,
   Input,
-  NgModule,
   Output,
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
   DxSelectBoxComponent,
   DxTextBoxComponent,
   DxNumberBoxComponent,
   DxDataGridComponent,
 } from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-  DxoSummaryModule,
-} from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components';
-import { ArticleAddModule } from 'src/app/features/master-data/pages/article/article-add-form/article-add.component';
-import { ArticleEditModule } from 'src/app/features/master-data/pages/article/article-edit-form/article-edit.component';
-import { AddDebitComponent } from '../add-debit/add-debit.component';
 import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
@@ -1295,45 +1258,3 @@ export class EditDebitComponent {
     return `${percent} %`;
   };
 }
-
-@NgModule({
-  imports: [
-    AddJournalVoucharModule, EditJournalVoucherModule, ViewJournalVoucherModule,
-    CommonModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxoSummaryModule,
-    ArticleAddModule,
-    ArticleEditModule,
-  ],
-  providers: [],
-  declarations: [EditDebitComponent],
-  exports: [EditDebitComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class EditDebitModule { }

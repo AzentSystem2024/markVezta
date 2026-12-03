@@ -1,12 +1,4 @@
-import { Component, NgModule, OnInit } from '@angular/core';
-import { DxFormModule } from 'devextreme-angular/ui/form';
-import { DxTextBoxModule } from 'devextreme-angular/ui/text-box';
-import { DxValidatorModule } from 'devextreme-angular/ui/validator';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
-import { FormPhotoUploaderModule } from '../../../../../components/utils/form-photo-uploader/form-photo-uploader.component';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
-import { DxSelectBoxModule } from 'devextreme-angular';
+import { Component } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import { DataService } from 'src/app/services';
 
@@ -35,7 +27,6 @@ export class ItmBrandFormComponent{
 
   getNewBrandData = () => ({ ...this.newBrand });
 
-
   validateBrandCode = (e: any): boolean => {
     const value = (e.value || '').trim();
 
@@ -46,18 +37,3 @@ export class ItmBrandFormComponent{
     });
   };
 }
-@NgModule({
-  imports: [
-    DxTextBoxModule,
-    DxFormModule,
-    DxValidatorModule,
-    FormTextboxModule,
-    FormPhotoUploaderModule,
-    CommonModule,
-    ReactiveFormsModule,
-    DxSelectBoxModule,
-  ],
-  declarations: [ItmBrandFormComponent],
-  exports: [ItmBrandFormComponent],
-})
-export class ItmBrandFormModule {}

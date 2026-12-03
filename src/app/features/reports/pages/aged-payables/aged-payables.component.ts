@@ -1,7 +1,9 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, NgModule, ViewChild } from '@angular/core';
-import { DxButtonModule, DxCheckBoxModule, DxDataGridComponent, DxDataGridModule, DxDateBoxModule, DxLoadIndicatorModule, DxLoadPanelModule, DxNumberBoxModule, DxPopupModule, DxSelectBoxModule, DxTextBoxModule, DxValidationGroupModule, DxValidatorModule } from 'devextreme-angular';
-import { EditPurchaseInvoiceModule } from '../../../operations/pages/purchase-invoice/edit-purchase-invoice/edit-purchase-invoice.component';
+import {
+  ChangeDetectorRef,
+  Component,
+  ViewChild,
+} from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services/index';
 import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
@@ -243,7 +245,6 @@ onGridOptionChanged(e: any) {
   }
 }
 
-
   //================ Year value change ===================
   onYearChanged(e: any): void {
     this.selectedYear = e.value;
@@ -259,7 +260,6 @@ onGridOptionChanged(e: any) {
       this.formatted_To_date = new Date(this.selectedYear, 11, 31); // December 31
     }
   }
-
 
   //================Month value change ===================
   onMonthValueChanged(e: any) {
@@ -333,7 +333,6 @@ onGridOptionChanged(e: any) {
   //   //  const TRANS_TYPE_ID = e.row.data.TRANS_TYPE_ID;
   //   const trans_id = e.row.data.TRANS_ID;
 
-
   //     this.dataservice
   //       .selectPurchaseInvoice(trans_id)
   //       .subscribe((response: any) => {
@@ -347,7 +346,6 @@ onGridOptionChanged(e: any) {
   //         );
   //       });
   // // this.isEditInvoiceReadOnly = transStatus === 'Approved';
-
 
   //   }
 
@@ -364,7 +362,6 @@ onGridOptionChanged(e: any) {
 
     sessionStorage.setItem('SUPPID', (this.SuppId));
     console.log(sessionStorage.getItem('SUPPID'));
-
 
     // Navigate to ledger-statement route
     this.router.navigate(['/aged-payable-details']);
@@ -437,28 +434,3 @@ onGridOptionChanged(e: any) {
   }
 
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    CommonModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxSelectBoxModule,
-    DxLoadPanelModule,
-    DxLoadIndicatorModule,
-    DxNumberBoxModule,
-    DxDateBoxModule,
-    DxSelectBoxModule,
-    DxButtonModule,
-    EditPurchaseInvoiceModule,
-    DxPopupModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [AgedPayablesComponent,],
-})
-export class AgedPayablesModule { }

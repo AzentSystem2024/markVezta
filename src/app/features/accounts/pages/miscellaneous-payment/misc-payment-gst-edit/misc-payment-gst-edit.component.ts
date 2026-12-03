@@ -1,35 +1,13 @@
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   ElementRef,
   EventEmitter,
   Input,
-  NgModule,
   Output,
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
 import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxValidationGroupModule,
-  DxNumberBoxModule,
   DxButtonComponent,
   DxDataGridComponent,
   DxNumberBoxComponent,
@@ -37,15 +15,6 @@ import {
   DxTextBoxComponent,
   DxValidationGroupComponent,
 } from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-} from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components/utils/form-textbox/form-textbox.component';
-import { AddMiscellaneousPaymentComponent } from 'src/app/features/accounts/pages/miscellaneous-payment/add-miscellaneous-payment/add-miscellaneous-payment.component';
 import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
 
@@ -637,42 +606,3 @@ export class MiscPaymentGstEditComponent {
     this.popupClosed.emit();
   }
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxNumberBoxModule,
-  ],
-  providers: [],
-  declarations: [MiscPaymentGstEditComponent],
-  exports: [MiscPaymentGstEditComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class MiscPaymentGstEditModule {}

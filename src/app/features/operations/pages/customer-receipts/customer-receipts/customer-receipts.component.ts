@@ -1,55 +1,15 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   NgZone,
   ViewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxDataGridComponent,
-} from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-  DxoSummaryModule,
-} from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
-import {
-  AddCutomerReceiptComponent,
-  AddCutomerReceiptModule,
-} from '../add-cutomer-receipt/add-cutomer-receipt.component';
-import { EditCustomerReceiptModule } from '../edit-customer-receipt/edit-customer-receipt.component';
-import { ViewCustomerReceiptModule } from '../view-customer-receipt/view-customer-receipt.component';
+import { AddCutomerReceiptComponent } from '../add-cutomer-receipt/add-cutomer-receipt.component';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
 import DataSource from 'devextreme/data/data_source';
-import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
-
 @Component({
   selector: 'app-customer-receipts',
   templateUrl: './customer-receipts.component.html',
@@ -664,46 +624,3 @@ export class CustomerReceiptsComponent {
     this.applyCustomDateFilter(); // your existing function
   }
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxoSummaryModule,
-    AddCutomerReceiptModule,
-    EditCustomerReceiptModule,
-    ViewCustomerReceiptModule,
-    CustomDatePopupModule,
-  ],
-  providers: [],
-  declarations: [CustomerReceiptsComponent],
-  exports: [CustomerReceiptsComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class CustomerReceiptsModule {}

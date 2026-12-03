@@ -1,10 +1,4 @@
-import { Component, NgModule } from '@angular/core';
-import { DxFormModule } from 'devextreme-angular/ui/form';
-import { DxTextBoxModule } from 'devextreme-angular/ui/text-box';
-import { DxValidatorModule } from 'devextreme-angular/ui/validator';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
-import { DxSelectBoxModule } from 'devextreme-angular';
+import { Component } from '@angular/core';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -114,7 +108,6 @@ export class DepartmentMeAddFormComponent {
 
     if (!value || !this.department?.length) return true;
 
-
     return !this.department.some((item: any) => {
       const code = (item.CODE || '').trim().toLowerCase();
 
@@ -136,16 +129,3 @@ export class DepartmentMeAddFormComponent {
   });
 };
 }
-@NgModule({
-  imports: [
-    DxTextBoxModule,
-    DxFormModule,
-    DxValidatorModule,
-    CommonModule,
-    ReactiveFormsModule,
-    DxSelectBoxModule,
-  ],
-  declarations: [DepartmentMeAddFormComponent],
-  exports: [DepartmentMeAddFormComponent],
-})
-export class DepartmentMeAddFormModule {}

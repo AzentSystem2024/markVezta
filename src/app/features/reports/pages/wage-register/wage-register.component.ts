@@ -1,39 +1,5 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import {
-  BrowserModule,
-  DomSanitizer,
-  SafeResourceUrl,
-} from '@angular/platform-browser';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxDropDownBoxModule,
-  DxFileUploaderModule,
-  DxFormModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxProgressBarModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxTagBoxModule,
-  DxTextAreaModule,
-  DxTextBoxModule,
-  DxToolbarModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import {
-  DxiGroupModule,
-  DxiItemModule,
-  DxoFormItemModule,
-  DxoItemModule,
-  DxoLookupModule,
-  DxoSummaryModule,
-} from 'devextreme-angular/ui/nested';
+import { Component } from '@angular/core';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
@@ -556,42 +522,3 @@ export class WageRegisterComponent {
 
   }
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxoSummaryModule,
-    DxTagBoxModule,
-  ],
-  providers: [],
-  declarations: [WageRegisterComponent],
-  exports: [WageRegisterComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class WageRegisterModule { }

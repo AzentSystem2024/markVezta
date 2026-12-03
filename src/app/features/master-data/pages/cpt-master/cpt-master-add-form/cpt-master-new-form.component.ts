@@ -1,40 +1,14 @@
-import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
-  Input,
-  NgModule,
-  OnChanges,
   OnInit,
-  SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
-import {
-  DxBoxModule,
-  DxButtonModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDropDownBoxComponent,
-  DxDropDownBoxModule,
-  DxFormModule,
-  DxNumberBoxModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxTagBoxModule,
-  DxTextAreaModule,
-  DxTextBoxModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import { FormTextboxModule } from 'src/app/components';
-
+import { DxDataGridComponent, DxDropDownBoxComponent } from 'devextreme-angular';
 import { firstValueFrom } from 'rxjs';
 
 import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
-import { DxiValidationRuleModule } from 'devextreme-angular/ui/nested';
-
 @Component({
   selector: 'app-cpt-master-new-form',
   templateUrl: './cpt-master-new-form.component.html',
@@ -515,27 +489,3 @@ export class CptMasterNewFormComponent implements OnInit {
     return true; // All Ledger → always valid
   };
 }
-@NgModule({
-  imports: [
-    DxTextBoxModule,
-    DxFormModule,
-    DxValidatorModule,
-    FormTextboxModule,
-    DxTextAreaModule,
-    CommonModule,
-    ReactiveFormsModule,
-    DxSelectBoxModule,
-    DxBoxModule,
-    DxNumberBoxModule,
-    DxTagBoxModule,
-    DxDataGridModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxRadioGroupModule,
-    DxValidationGroupModule,
-    DxiValidationRuleModule,
-  ],
-  declarations: [CptMasterNewFormComponent],
-  exports: [CptMasterNewFormComponent],
-})
-export class CptMasterNewFormModule {}

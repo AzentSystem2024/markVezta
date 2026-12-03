@@ -1,50 +1,15 @@
-import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
-  NgModule,
   OnInit,
   ViewChild,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DevexpressReportingModule,
-  DxReportViewerModule,
-} from 'devexpress-reporting-angular';
-import {
-  DxDataGridModule,
-  DxButtonModule,
-  DxTabsModule,
-  DxPopupModule,
-  DxTextBoxModule,
-  DxDraggableModule,
-  DxSortableModule,
-  DxSelectBoxModule,
-} from 'devextreme-angular';
-import { FormPopupModule } from 'src/app/components';
-import { ItemsFormModule } from 'src/app/features/master-data/pages/items/items-add-form/items-form.component';
-import {
-  TransferOutNewFormComponent,
-  TransferOutNewFormModule,
-} from 'src/app/features/operations/pages/transfer-out/transfer-out-new-form/transfer-out-new-form.component';
+import { TransferOutNewFormComponent } from 'src/app/features/operations/pages/transfer-out/transfer-out-new-form/transfer-out-new-form.component';
 import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
-import {
-  TransferOutEditFormComponent,
-  TransferOutEditFormModule,
-} from 'src/app/features/operations/pages/transfer-out/transfer-out-edit-form/transfer-out-edit-form.component';
-import {
-  TransferOutVerifyFormComponent,
-  TransferOutVerifyFormModule,
-} from 'src/app/features/operations/pages/transfer-out/transfer-out-verify-form/transfer-out-verify-form.component';
-import {
-  TransferOutApproveFormComponent,
-  TransferOutApproveFormModule,
-} from 'src/app/features/operations/pages/transfer-out/transfer-out-approve-form/transfer-out-approve-form.component';
-import {
-  TransferOutViewFormComponent,
-  TransferOutViewFormModule,
-} from 'src/app/features/operations/pages/transfer-out/transfer-out-view-form/transfer-out-view-form.component';
+import { TransferOutEditFormComponent } from 'src/app/features/operations/pages/transfer-out/transfer-out-edit-form/transfer-out-edit-form.component';
+import { TransferOutVerifyFormComponent } from 'src/app/features/operations/pages/transfer-out/transfer-out-verify-form/transfer-out-verify-form.component';
+import { TransferOutApproveFormComponent } from 'src/app/features/operations/pages/transfer-out/transfer-out-approve-form/transfer-out-approve-form.component';
 @Component({
   selector: 'app-transfer-out',
   templateUrl: './transfer-out.component.html',
@@ -293,31 +258,3 @@ export class TransferOutComponent implements OnInit {
     return formattedDate; // Return only the date part
   }
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    ItemsFormModule,
-    DxTabsModule,
-    CommonModule,
-    DxPopupModule,
-    DxTextBoxModule,
-    DxDraggableModule,
-    DxSortableModule,
-    DevexpressReportingModule,
-    DxReportViewerModule,
-    DxSelectBoxModule,
-    TransferOutNewFormModule,
-    TransferOutEditFormModule,
-    TransferOutVerifyFormModule,
-    TransferOutApproveFormModule,
-    TransferOutViewFormModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [TransferOutComponent],
-})
-export class TransferOutModule {}

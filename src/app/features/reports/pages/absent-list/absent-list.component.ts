@@ -1,50 +1,13 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
-  NgZone,
-  OnInit,
   ViewChild,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxValidationGroupModule,
-  DxAutocompleteModule,
-  DxTagBoxModule,
-  DxDataGridComponent,
-} from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-} from 'devextreme-angular/ui/nested';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services/index';
-import { ViewInvoiceModule } from '../../../operations/pages/invoice/view-invoice/view-invoice.component';
 import { Router } from '@angular/router';
 import notify from 'devextreme/ui/notify';
 import DataSource from 'devextreme/data/data_source';
-
 
 @Component({
   selector: 'app-absent-list',
@@ -134,7 +97,6 @@ export class AbsentListComponent {
     //============Month field dataSource===============
     this.monthDataSource = this.dataService.getMonths();
   }
-
 
   searchButtonOptions = {
     icon: 'search',
@@ -258,7 +220,6 @@ export class AbsentListComponent {
       viopenColumnsible: true,
     }));
   }
-
 
   ngOnInit() {
     // this.loadLedgerData();
@@ -422,7 +383,6 @@ export class AbsentListComponent {
     },
   };
 
-
 load_GST_data() {
   let monthDate: string | null = null;
 
@@ -458,44 +418,3 @@ load_GST_data() {
 }
 
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-
-    DxNumberBoxModule,
-    DxValidationGroupModule,
-    DxAutocompleteModule,
-    DxTagBoxModule,
-    ViewInvoiceModule,
-  ],
-  providers: [],
-  declarations: [AbsentListComponent],
-  exports: [AbsentListComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class AbsentListModule { }

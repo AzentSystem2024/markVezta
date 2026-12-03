@@ -3,37 +3,15 @@ import {
   ChangeDetectorRef,
   Component,
   EventEmitter,
-  NgModule,
-  OnInit,
   Output,
   ViewChild,
 } from '@angular/core';
-import {
-  DxSelectBoxModule,
-  DxTagBoxModule,
-  DxToolbarModule,
-  DxTooltipModule,
-} from 'devextreme-angular';
-import { DxButtonModule } from 'devextreme-angular/ui/button';
-import {
-  DxDataGridComponent,
-  DxDataGridModule,
-} from 'devextreme-angular/ui/data-grid';
-import { eventNames } from 'process';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { DataService } from 'src/app/services/index';
 import notify from 'devextreme/ui/notify';
 import * as XLSX from 'xlsx'; // Import xlsx library
-import { kMaxLength } from 'buffer';
-import { CommonModule } from '@angular/common';
 import Validator from 'devextreme/ui/validator';
-import {
-  TooltipCellModule,
-  TooltipCellComponent,
-} from 'src/app/components/utils/tooltip-cell/tooltip-cell.component';
-import { NonNullableFormBuilder } from '@angular/forms';
-
 import { Router } from '@angular/router';
-import { DxLoadPanelModule } from 'devextreme-angular';
 import { ImportItemsComponent } from 'src/app/features/master-data/pages/import-items/import-items-list/import-items.component';
 
 @Component({
@@ -610,21 +588,3 @@ export class ImportItemsDialogComponent implements AfterViewInit {
     XLSX.writeFile(wb, `${templateName}.xlsx`);
   }
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxSelectBoxModule,
-    CommonModule,
-    TooltipCellModule,
-    DxTooltipModule,
-    DxTagBoxModule,
-    DxLoadPanelModule,
-  ],
-  providers: [],
-  exports: [ImportItemsDialogComponent],
-  declarations: [ImportItemsDialogComponent],
-})
-export class ImportItemsDialogModule { }

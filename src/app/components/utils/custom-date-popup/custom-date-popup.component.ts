@@ -36,7 +36,7 @@ import {
   DxiGroupModule,
   DxoSummaryModule,
 } from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from '../..';
+import { FormTextboxModule } from '../form-textbox/form-textbox.component';
 import { DataService } from '../../../services';
 
 @Component({

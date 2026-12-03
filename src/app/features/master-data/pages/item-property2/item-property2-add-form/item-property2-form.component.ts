@@ -1,19 +1,9 @@
 import {
   Component,
   Input,
-  NgModule,
   OnChanges,
   SimpleChanges,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { DxFormModule } from 'devextreme-angular/ui/form';
-import { DxTextBoxModule } from 'devextreme-angular/ui/text-box';
-import { DxValidatorModule } from 'devextreme-angular/ui/validator';
-import { ReactiveFormsModule } from '@angular/forms';
-import { DxSelectBoxModule } from 'devextreme-angular';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
-import { FormPhotoUploaderModule } from '../../../../../components/utils/form-photo-uploader/form-photo-uploader.component';
-
 @Component({
   selector: 'app-item-property2-form',
   templateUrl: './item-property2-form.component.html',
@@ -38,19 +28,3 @@ export class ItemProperty2FormComponent implements OnChanges {
     }
   }
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    DxTextBoxModule,
-    DxFormModule,
-    DxValidatorModule,
-    ReactiveFormsModule,
-    DxSelectBoxModule,
-    FormTextboxModule,
-    FormPhotoUploaderModule,
-  ],
-  declarations: [ItemProperty2FormComponent],
-  exports: [ItemProperty2FormComponent],
-})
-export class ItemProperty2FormModule {}

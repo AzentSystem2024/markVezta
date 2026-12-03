@@ -1,29 +1,9 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   ViewChild,
   AfterViewInit,
 } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxFormModule,
-  DxLoadPanelModule,
-  DxLoadIndicatorModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxValidatorModule,
-  DxDateBoxModule,
-} from 'devextreme-angular';
-import { FormPopupModule } from 'src/app/components';
-import { DepartmentFormModule } from 'src/app/features/master-data/pages/item-department/item-department-add-form/department-form.component';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services/data.service';
 import notify from 'devextreme/ui/notify';
 @Component({
@@ -553,28 +533,3 @@ export class ARManualMatchingComponent implements AfterViewInit {
     });
   }
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    DxPopupModule,
-    CommonModule,
-    DepartmentFormModule,
-    DxTextBoxModule,
-    DxFormModule,
-    DxCheckBoxModule,
-    ReactiveFormsModule,
-    DxValidatorModule,
-    DxLoadPanelModule,
-    DxLoadIndicatorModule,
-    DxSelectBoxModule,
-    DxDateBoxModule,
-  ],
-  providers: [],
-  declarations: [ARManualMatchingComponent],
-  exports: [ARManualMatchingComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class ARManualMatchingModule {}

@@ -1,38 +1,13 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   NgZone,
   ViewChild,
 } from '@angular/core';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxTextBoxModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import { DxoItemModule } from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
-import { PrePaymentAddModule } from '../pre-payment-add/pre-payment-add.component';
-import { PrePaymentEditModule } from '../pre-payment-edit/pre-payment-edit.component';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
-import { PrePaymentGstAddModule } from '../prepayment-gst-add/prepayment-gst-add.component';
-import { PrePaymentGstEditModule } from '../prepayment-gst-edit/prepayment-gst-edit.component';
-
 @Component({
   selector: 'app-prepayment-gst-list',
   templateUrl: './prepayment-gst-list.component.html',
@@ -243,32 +218,3 @@ export class PrepaymentGstListComponent {
     });
   }
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxDataGridModule,
-    DxoItemModule,
-    DxValidatorModule,
-    DxPopupModule,
-    DxButtonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    DxNumberBoxModule,
-    PrePaymentGstAddModule,
-    PrePaymentGstEditModule,
-  ],
-  providers: [],
-  declarations: [PrepaymentGstListComponent],
-  exports: [PrepaymentGstListComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class PrePaymentGstListModule { }

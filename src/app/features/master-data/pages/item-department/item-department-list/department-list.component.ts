@@ -1,25 +1,15 @@
 import {
   Component,
   OnInit,
-  NgModule,
   ViewChild,
   NgZone,
   ChangeDetectorRef,
 } from '@angular/core';
-import { DxButtonModule } from 'devextreme-angular';
-import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { DataService } from 'src/app/services/index';
-import { FormPopupModule } from 'src/app/components/index';
-import {
-  DepartmentFormComponent,
-  DepartmentFormModule,
-} from 'src/app/features/master-data/pages/item-department/item-department-add-form/department-form.component';
+import { DepartmentFormComponent } from 'src/app/features/master-data/pages/item-department/item-department-add-form/department-form.component';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import notify from 'devextreme/ui/notify';
-import { DxPopupModule } from 'devextreme-angular';
-import { CommonModule } from '@angular/common';
 import { ExportService } from 'src/app/services/export.service';
-import { DepartmentEditModule } from '../item-department-edit-form/department-edit.component';
 import { Router } from '@angular/router';
 @Component({
   selector: 'app-department-list',
@@ -306,18 +296,3 @@ export class DepartmentListComponent implements OnInit {
     this.showDepartment();
   };
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    DepartmentFormModule,
-    DxPopupModule,
-    CommonModule,
-    DepartmentEditModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [DepartmentListComponent],
-})
-export class DepartmentListModule {}

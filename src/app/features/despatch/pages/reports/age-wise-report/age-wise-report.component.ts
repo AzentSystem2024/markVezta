@@ -1,28 +1,10 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   OnInit,
   ViewChild,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-
-import {
-  DxSelectBoxModule,
-  DxDateBoxModule,
-  DxTextBoxModule,
-  DxNumberBoxModule,
-  DxCheckBoxModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxPopupModule,
-  DxTagBoxModule,
-  DxLoadPanelModule,
-  DxLoadIndicatorModule,
-  DxDataGridComponent,
-} from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 
 import { DataService } from 'src/app/services';
 
@@ -430,25 +412,3 @@ export class AgeWiseReportComponent implements OnInit {
     this.isColumnChooserVisible = false;
   }
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    FormsModule,
-    DxSelectBoxModule,
-    DxDateBoxModule,
-    DxTextBoxModule,
-    DxNumberBoxModule,
-    DxCheckBoxModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxPopupModule,
-    DxTagBoxModule,
-    DxLoadPanelModule,
-    DxLoadIndicatorModule,
-  ],
-  declarations: [AgeWiseReportComponent],
-  exports: [AgeWiseReportComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class AgeWiseReportModule {}

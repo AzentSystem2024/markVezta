@@ -4,57 +4,16 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   Input,
-  NgModule,
   NgZone,
-  SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
 
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxValidationGroupModule,
-  DxAutocompleteModule,
-  DxTagBoxModule,
-  DxDataGridComponent,
-  DxDropDownButtonModule
-} from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-  DxoLoadPanelModule,
-} from 'devextreme-angular/ui/nested';
 import { filter } from 'rxjs';
 import { DataService } from 'src/app/services/index';
-import { ViewInvoiceModule } from '../../../operations/pages/invoice/view-invoice/view-invoice.component';
-import { ViewCreditNoteModule } from '../../../accounts/pages/credit-note/view-credit-note/view-credit-note.component';
-import { ViewCustomerReceiptModule } from '../../../accounts/pages/customer-receipts/view-customer-receipt/view-customer-receipt.component';
-import { AddInvoiceRetailModule } from '../../../operations/pages/invoice/add-invoice-retail/add-invoice-retail.component';
-
 @Component({
   selector: 'app-output-vat',
   templateUrl: './output-vat.component.html',
@@ -64,7 +23,6 @@ export class OutputVatComponent {
 
   @ViewChild('dataGrid', { static: false })
   dataGrid!: DxDataGridComponent;
-
 
   isColumnChooserVisible = false;
 
@@ -174,7 +132,6 @@ export class OutputVatComponent {
   isFilterOpened = false;
   showParameters = false;
 
-
   constructor(
     private dataService: DataService,
     private router: Router,
@@ -231,7 +188,6 @@ export class OutputVatComponent {
       });
   }
 
-
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
@@ -256,7 +212,6 @@ export class OutputVatComponent {
     },
     text: '',
   };
-
 
   refreshGrid() {
     if (this.dataGrid?.instance) {
@@ -339,7 +294,6 @@ export class OutputVatComponent {
                    this.updateVisibleColumnNames();
                  }
                }
-
 
   get_customer_list() {
     const payload = {
@@ -685,49 +639,3 @@ export class OutputVatComponent {
     this.dataService.exportDataGridReport(event, fileName);
   }
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    ViewCustomerReceiptModule,
-    DxNumberBoxModule,
-    DxValidationGroupModule,
-    DxAutocompleteModule,
-    DxTagBoxModule,
-    ViewInvoiceModule,
-    ViewCreditNoteModule,
-    DxoLoadPanelModule,
-    AddInvoiceRetailModule,
-    DxDropDownButtonModule
-  ],
-  providers: [],
-  declarations: [OutputVatComponent],
-  exports: [OutputVatComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class OutputVatModule { }

@@ -1,42 +1,10 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   ViewChild,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxDataGridComponent,
-} from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-} from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components/utils/form-textbox/form-textbox.component';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
-import { PayRevisionEditModule } from '../pay-revision-edit/pay-revision-edit.component';
-import { PayRevisionAddModule } from '../pay-revision-add/pay-revision-add.component';
-import { PayRevisionVerifyModule } from '../pay-revision-verify/pay-revision-verify.component';
-import { PayRevisionApproveModule } from '../pay-revision-approve/pay-revision-approve.component';
-import { PayRevisionViewModule } from '../pay-revision-view/pay-revision-view.component';
 import notify from 'devextreme/ui/notify';
 
 @Component({
@@ -279,41 +247,3 @@ export class PayRevisionComponent {
     );
   }
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    PayRevisionEditModule,
-    PayRevisionAddModule,
-    PayRevisionVerifyModule,
-    PayRevisionApproveModule,
-    PayRevisionViewModule,
-  ],
-  providers: [],
-  declarations: [PayRevisionComponent],
-  exports: [PayRevisionComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class PayRevisionModule {}

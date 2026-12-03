@@ -1,29 +1,12 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
   Input,
-  NgModule,
   OnChanges,
   OnInit,
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
-import {
-  DxButtonModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDropDownBoxComponent,
-  DxDropDownBoxModule,
-  DxFormModule,
-  DxNumberBoxModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxTextBoxModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import { FormTextboxModule } from 'src/app/components';
+import { DxDataGridComponent, DxDropDownBoxComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 import { firstValueFrom } from 'rxjs';
 import notify from 'devextreme/ui/notify';
@@ -617,23 +600,3 @@ export class CptMasterEditFormComponent implements OnChanges, OnInit {
     return true; // All Ledger → always valid
   };
 }
-@NgModule({
-  imports: [
-    DxTextBoxModule,
-    DxFormModule,
-    DxValidatorModule,
-    FormTextboxModule,
-    DxTextAreaModule,
-    CommonModule,
-    ReactiveFormsModule,
-    DxSelectBoxModule,
-    DxNumberBoxModule,
-    DxDataGridModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxRadioGroupModule,
-  ],
-  declarations: [CptMasterEditFormComponent],
-  exports: [CptMasterEditFormComponent],
-})
-export class CptMasterEditFormModule {}

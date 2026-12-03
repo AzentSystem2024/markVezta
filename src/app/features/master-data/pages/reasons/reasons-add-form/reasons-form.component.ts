@@ -1,24 +1,10 @@
-import { Component, NgModule, enableProdMode, OnInit, OnChanges, Input, SimpleChanges } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
 import {
-  DxCheckBoxModule,
-  DxNumberBoxModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxDataGridModule,
-} from 'devextreme-angular';
-import { DxTextBoxModule } from 'devextreme-angular/ui/text-box';
+  Component,
+  OnChanges,
+  Input,
+  SimpleChanges,
+} from '@angular/core';
 import { DataService } from 'src/app/services';
-import { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
 @Component({
   selector: 'app-reasons-form',
   templateUrl: './reasons-form.component.html',
@@ -86,7 +72,6 @@ export class ReasonsFormComponent implements OnChanges {
       }
     }
   }
-
 
   sesstion_Details() {
     const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
@@ -193,22 +178,3 @@ export class ReasonsFormComponent implements OnChanges {
     return !isNaN(value) && value > 0;
   };
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxDataGridModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxNumberBoxModule,
-  ],
-  declarations: [ReasonsFormComponent],
-  exports: [ReasonsFormComponent],
-})
-export class ReasonsFormModule { }

@@ -1,35 +1,16 @@
-import { CommonModule } from '@angular/common';
-import { Component, NgModule, ViewChild } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, ViewChild } from '@angular/core';
+import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxFormModule,
-  DxLoadIndicatorModule,
-  DxLoadPanelModule,
   DxNumberBoxComponent,
-  DxNumberBoxModule,
-  DxPopupModule,
   DxSelectBoxComponent,
-  DxSelectBoxModule,
-  DxTabPanelModule,
   DxTextBoxComponent,
-  DxTextBoxModule,
-  DxTreeListModule,
   DxValidationGroupComponent,
-  DxValidationGroupModule,
-  DxValidatorModule,
 } from 'devextreme-angular';
-import {
-  DxDataGridComponent,
-  DxDataGridModule,
-} from 'devextreme-angular/ui/data-grid';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import notify from 'devextreme/ui/notify';
 // import { log } from 'node:console';
 
-import { FormPopupModule } from 'src/app/components';
-import { DepartmentFormModule } from 'src/app/features/master-data/pages/item-department/item-department-add-form/department-form.component';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -837,30 +818,3 @@ export class DealerComponent {
     this.dataservice.Delete_Dealer_Api(Id).subscribe((response: any) => { });
   }
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    DxPopupModule,
-    CommonModule,
-    DepartmentFormModule,
-    DxTextBoxModule,
-    DxFormModule,
-    DxCheckBoxModule,
-    ReactiveFormsModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxTabPanelModule,
-    DxSelectBoxModule,
-    DxTreeListModule,
-    DxLoadPanelModule,
-    DxLoadIndicatorModule,
-    DxNumberBoxModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [DealerComponent],
-})
-export class DealerModule { }

@@ -1,28 +1,13 @@
-import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
-  NgModule,
   NgZone,
   ViewChild,
 } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxFormModule,
-  DxPopupModule,
-  DxTextBoxModule,
-  DxValidationGroupComponent,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
+import { DxDataGridComponent, DxValidationGroupComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { FormPopupModule } from 'src/app/components/index';
-import { DepartmentFormModule } from 'src/app/features/master-data/pages/item-department/item-department-add-form/department-form.component';
 import { DataService } from 'src/app/services/index';
 import DataSource from 'devextreme/data/data_source';
 
@@ -453,24 +438,3 @@ export class ArticleColorComponent {
     this.dataservice.exportDataGrid(event, fileName);
   }
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    DxPopupModule,
-    CommonModule,
-    DepartmentFormModule,
-    DxTextBoxModule,
-    DxFormModule,
-    DxCheckBoxModule,
-    ReactiveFormsModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [ArticleColorComponent],
-})
-export class ArticleColorModule {}

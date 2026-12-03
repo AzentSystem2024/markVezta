@@ -1,17 +1,9 @@
-import { Component, NgModule, NgZone, ViewChild } from '@angular/core';
-import { DxFormModule } from 'devextreme-angular/ui/form';
-import { DxTextBoxModule } from 'devextreme-angular/ui/text-box';
-import { DxValidatorModule } from 'devextreme-angular/ui/validator';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
-import { FormPhotoUploaderModule } from '../../../../../components/utils/form-photo-uploader/form-photo-uploader.component';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
 import {
-  DxNumberBoxModule,
-  DxSelectBoxModule,
-  DxValidationGroupComponent,
-  DxValidationGroupModule,
-} from 'devextreme-angular';
+  Component,
+  NgZone,
+  ViewChild,
+} from '@angular/core';
+import { DxValidationGroupComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -172,20 +164,3 @@ export class GstClassFormComponent {
     }
   }
 }
-@NgModule({
-  imports: [
-    DxTextBoxModule,
-    DxFormModule,
-    DxValidatorModule,
-    FormTextboxModule,
-    FormPhotoUploaderModule,
-    CommonModule,
-    ReactiveFormsModule,
-    DxSelectBoxModule,
-    DxNumberBoxModule,
-    DxValidationGroupModule,
-  ],
-  declarations: [GstClassFormComponent],
-  exports: [GstClassFormComponent],
-})
-export class GstClassFormModule {}

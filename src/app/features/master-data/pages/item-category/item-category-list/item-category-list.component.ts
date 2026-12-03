@@ -1,38 +1,14 @@
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   NgZone,
   OnInit,
   ViewChild,
 } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxFormModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxToolbarModule,
-} from 'devextreme-angular';
-import { FormPopupModule } from 'src/app/components/index';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services/index';
 import notify from 'devextreme/ui/notify';
-import {
-  CategoryFormComponent,
-  CategoryFormModule,
-} from 'src/app/features/master-data/pages/item-category/item-category-add-form/category-form.component';
+import { CategoryFormComponent } from 'src/app/features/master-data/pages/item-category/item-category-add-form/category-form.component';
 import { ExportService } from 'src/app/services/export.service';
-import { ItemcategoryEditModule } from 'src/app/features/master-data/pages/item-category/item-category-edit-form/itemcategory-edit.component';
-import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import DataSource from 'devextreme/data/data_source';
 
@@ -365,26 +341,3 @@ export class ItemCategoryListComponent implements OnInit {
     this.dataservice.exportDataGrid(event, fileName);
   }
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxToolbarModule,
-    DxButtonModule,
-    FormPopupModule,
-    DxPopupModule,
-    DxFormModule,
-    DxTextBoxModule,
-    DxSelectBoxModule,
-    DxCheckBoxModule,
-    ReactiveFormsModule,
-    CategoryFormModule,
-    ItemcategoryEditModule,
-    CommonModule,
-  ],
-  providers: [],
-  exports: [ItemCategoryListComponent],
-  declarations: [ItemCategoryListComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class ItemCategoryModule {}

@@ -1,27 +1,12 @@
-import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
   Input,
-  NgModule,
   OnChanges,
   OnInit,
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import {
-  DxTabPanelModule,
-  DxCheckBoxModule,
-  DxSelectBoxModule,
-  DxTemplateModule,
-  DxTabsModule,
-  DxTextBoxModule,
-  DxButtonModule,
-  DxDataGridModule,
-  DxTreeViewModule,
-  DxValidatorModule,
-  DxLoadPanelModule,
-} from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -60,7 +45,6 @@ export class UserLevelNewFormComponent implements OnInit, OnChanges {
   displayMode: any = 'full';
   showPageSizeSelector = true;
   showInfo = true;
-
 
   constructor(
     private dataservice: DataService,
@@ -396,24 +380,3 @@ export class UserLevelNewFormComponent implements OnInit, OnChanges {
 
   getNewUSerLevelData = () => ({ ...this.allSelectedRows });
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    DxTabPanelModule,
-    DxCheckBoxModule,
-    DxSelectBoxModule,
-    DxTemplateModule,
-    DxTabsModule,
-    DxTextBoxModule,
-    DxButtonModule,
-    DxDataGridModule,
-    DxTreeViewModule,
-    DxValidatorModule,
-    DxLoadPanelModule,
-  ],
-  providers: [],
-  declarations: [UserLevelNewFormComponent],
-  exports: [UserLevelNewFormComponent],
-})
-export class UserLevelNewFormModule { }

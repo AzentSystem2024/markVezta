@@ -1,11 +1,14 @@
-import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, NgModule, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { DxButtonModule, DxPopupModule, DxTextBoxModule, DxTooltipModule, DxValidatorModule } from 'devextreme-angular';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+} from '@angular/core';
 // import { MasterReportService } from '../../MASTER PAGES/master-report.service';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
-
 
 @Component({
   selector: 'app-reset-password',
@@ -166,19 +169,3 @@ export class ResetPasswordComponent implements OnChanges {
   }
   
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    DxTextBoxModule,
-    DxButtonModule,
-    DxValidatorModule,
-    BrowserModule,
-    DxTooltipModule,
-    DxPopupModule
-  ],
-  providers: [],
-  declarations: [ResetPasswordComponent],
-  exports: [ResetPasswordComponent],
-})
-export class ResetPasswordModule {}

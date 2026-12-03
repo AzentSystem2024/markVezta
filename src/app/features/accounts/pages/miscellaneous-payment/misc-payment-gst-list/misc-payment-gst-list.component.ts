@@ -1,46 +1,13 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   NgZone,
   ViewChild,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxDataGridComponent,
-} from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-} from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components/utils/form-textbox/form-textbox.component';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
-import { VerifyMiscellaneousPaymentModule } from '../verify-miscellaneous-payment/verify-miscellaneous-payment.component';
-import { ApproveMiscellaneousPaymentModule } from '../approve-miscellaneous-payment/approve-miscellaneous-payment.component';
-import { ViewMiscellaneousPaymentModule } from '../view-miscellaneous-payment/view-miscellaneous-payment.component';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
-import { MiscPaymentGstAddModule } from '../misc-payment-gst-add/misc-payment-gst-add.component';
-import { MiscPaymentGstEditModule } from '../misc-payment-gst-edit/misc-payment-gst-edit.component';
-
 @Component({
   selector: 'app-misc-payment-gst-list',
   templateUrl: './misc-payment-gst-list.component.html',
@@ -488,41 +455,3 @@ export class MiscPaymentGstListComponent {
     this.getMiscPaymentList();
   }
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    MiscPaymentGstAddModule,
-    MiscPaymentGstEditModule,
-    VerifyMiscellaneousPaymentModule,
-    ApproveMiscellaneousPaymentModule,
-    ViewMiscellaneousPaymentModule,
-  ],
-  providers: [],
-  declarations: [MiscPaymentGstListComponent],
-  exports: [MiscPaymentGstListComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class MiscPaymentGstListModule { }

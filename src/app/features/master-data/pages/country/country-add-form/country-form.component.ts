@@ -1,17 +1,5 @@
-import { Component, NgModule } from '@angular/core';
-import { DxFormModule } from 'devextreme-angular/ui/form';
-import { DxTextBoxModule } from 'devextreme-angular/ui/text-box';
-import { DxValidatorModule } from 'devextreme-angular/ui/validator';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
-import { FormPhotoUploaderModule } from '../../../../../components/utils/form-photo-uploader/form-photo-uploader.component';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
-import { DxSelectBoxModule } from 'devextreme-angular';
-import { AsyncRule } from 'devextreme-angular/common';
-import { DxValidationGroupModule } from 'devextreme-angular/ui/validation-group';
+import { Component } from '@angular/core';
 import Validator from 'devextreme/ui/validator';
-import { HttpClient } from '@angular/common/http';
-import { lastValueFrom } from 'rxjs';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -132,19 +120,3 @@ export class CountryFormComponent {
     this.newCountry.CODE = value.replace(/[^0-9+]/g, '');
   }
 }
-@NgModule({
-  imports: [
-    DxTextBoxModule,
-    DxFormModule,
-    DxValidatorModule,
-    FormTextboxModule,
-    FormPhotoUploaderModule,
-    CommonModule,
-    ReactiveFormsModule,
-    DxSelectBoxModule,
-    DxValidationGroupModule,
-  ],
-  declarations: [CountryFormComponent],
-  exports: [CountryFormComponent],
-})
-export class CountryFormModule {}

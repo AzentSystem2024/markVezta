@@ -1,27 +1,15 @@
-import { CommonModule } from '@angular/common';
-import { Component, NgModule, NgZone, ViewChild } from '@angular/core';
 import {
-  DxDataGridModule,
-  DxButtonModule,
-  DxDropDownButtonModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxLookupModule,
-  DxDataGridComponent,
-} from 'devextreme-angular';
-import { FormPopupModule } from 'src/app/components';
+  Component,
+  NgZone,
+  ViewChild,
+} from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 
 import DataSource from 'devextreme/data/data_source';
 import { DataService } from 'src/app/services';
-import {
-  CptMasterEditFormComponent,
-  CptMasterEditFormModule,
-} from '../cpt-master-edit-form/cpt-master-edit-form.component';
-import {
-  CptMasterNewFormComponent,
-  CptMasterNewFormModule,
-} from '../cpt-master-add-form/cpt-master-new-form.component';
+import { CptMasterEditFormComponent } from '../cpt-master-edit-form/cpt-master-edit-form.component';
+import { CptMasterNewFormComponent } from '../cpt-master-add-form/cpt-master-new-form.component';
 
 @Component({
   selector: 'app-cpt-master',
@@ -350,22 +338,3 @@ export class CPTMasterComponent {
     return this.CptEditFormComponent?.validateForm();
   };
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxDropDownButtonModule,
-    DxSelectBoxModule,
-    DxTextBoxModule,
-    DxLookupModule,
-    FormPopupModule,
-    CptMasterNewFormModule,
-    CptMasterEditFormModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [CPTMasterComponent],
-})
-export class CPTMasterModule {}

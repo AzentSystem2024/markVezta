@@ -1,33 +1,13 @@
-import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
-  NgModule,
   NgZone,
   ViewChild,
 } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxLoadIndicatorModule,
-  DxLoadPanelModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services/index';
-import {
-  LedgerStatementComponent,
-  LedgerStatementModule,
-} from '../ledger-statement/ledger-statement.component';
 import notify from 'devextreme/ui/notify';
 import DataSource from 'devextreme/data/data_source';
 
@@ -193,7 +173,6 @@ export class ProfitAndLossComponent {
     // this.get_DataSource();
   }
 
-
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
@@ -205,7 +184,6 @@ export class ProfitAndLossComponent {
     this.isFilterRowVisible = !this.isFilterRowVisible;
     this.cdr.detectChanges();
   };
-
 
   refreshGrid() {
     if (this.dataGrid?.instance) {
@@ -239,7 +217,6 @@ export class ProfitAndLossComponent {
 
     this.cdr.detectChanges();
   }
-
 
   sesstion_Details() {
     const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
@@ -504,28 +481,3 @@ export class ProfitAndLossComponent {
     }
   }
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    CommonModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxSelectBoxModule,
-    DxLoadPanelModule,
-    DxLoadIndicatorModule,
-    DxNumberBoxModule,
-    DxDateBoxModule,
-    DxSelectBoxModule,
-    DxButtonModule,
-    LedgerStatementModule,
-    DxPopupModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [ProfitAndLossComponent],
-})
-export class ProfitAndLossModule { }

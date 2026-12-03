@@ -1,34 +1,18 @@
 import {
   Component,
   OnInit,
-  NgModule,
   ViewChild,
-  CUSTOM_ELEMENTS_SCHEMA,
   Output,
   EventEmitter,
   NgZone,
 } from '@angular/core';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxPopupModule,
-} from 'devextreme-angular';
-import {
-  DxDataGridComponent,
-  DxDataGridModule,
-} from 'devextreme-angular/ui/data-grid';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { DataService } from 'src/app/services/index';
-import { FormPopupModule } from 'src/app/components/index';
-import { DxTextBoxModule } from 'devextreme-angular';
-import {
-  SupplierFormComponent,
-  SupplierFormModule,
-} from 'src/app/features/master-data/pages/supplier/supplier-add-form/supplier-form.component';
+import { SupplierFormComponent } from 'src/app/features/master-data/pages/supplier/supplier-add-form/supplier-form.component';
 import notify from 'devextreme/ui/notify';
 import { ExportService } from 'src/app/services/export.service';
 import { Router } from '@angular/router';
 import { ChangeDetectorRef } from '@angular/core';
-import { SupplierEditModule } from '../supplier-edit-form/supplier-edit.component';
 import DataSource from 'devextreme/data/data_source';
 @Component({
   selector: 'app-supplier-list',
@@ -463,21 +447,3 @@ export class SupplierListComponent implements OnInit {
     this.userId = sessionData.USER_ID;
   }
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    SupplierFormModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    SupplierEditModule,
-    DxPopupModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [SupplierListComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class SupplierListModule {}

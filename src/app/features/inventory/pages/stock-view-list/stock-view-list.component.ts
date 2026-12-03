@@ -1,17 +1,12 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, CUSTOM_ELEMENTS_SCHEMA, NgModule, ViewChild, ViewEncapsulation } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
+import {
+  ChangeDetectorRef,
+  Component,
+  ViewChild,
+} from '@angular/core';
 import { Router } from '@angular/router';
-import { DxButtonModule, DxCheckBoxModule, DxDataGridComponent, DxDataGridModule, DxDateBoxModule, DxFileUploaderModule, DxFormModule, DxPopupModule, DxProgressBarModule, DxRadioGroupModule, DxSelectBoxModule, DxSwitchModule, DxTabsModule, DxTagBoxModule, DxTemplateModule, DxTextAreaModule, DxTextBoxModule, DxToastModule, DxToolbarModule, DxValidatorModule } from 'devextreme-angular';
-import { DxoFormItemModule, DxoItemModule, DxoLookupModule } from 'devextreme-angular/ui/nested';
-import { DxiDataGridColumn } from 'devextreme-angular/ui/nested/base/data-grid-column-dxi';
+import { DxDataGridComponent } from 'devextreme-angular';
 // import { DxiDataGridColumn } from 'devextreme-angular/ui/nested/base/data-grid-column-dxi';
-import { FormTextboxModule } from 'src/app/components';
-import { ItemsFormModule } from 'src/app/features/master-data/pages/items/items-add-form/items-form.component';
 import { DataService } from 'src/app/services';
-import { debounce } from 'lodash';
-
-
 @Component({
   selector: 'app-stock-view-list',
   templateUrl: './stock-view-list.component.html',
@@ -124,7 +119,6 @@ export class StockViewListComponent {
     this.selectedRowIndex = event.rowIndex;
     // console.log('Selected Row:', event.data);
   }
-
 
   filterClick = () => {
     console.log('Filter Clicked');
@@ -265,8 +259,6 @@ onCellPrepared = (e: any) => {
   }
 };
 
-
-
 highlightColumn = (columnIndex: number) => {
   const dataGridInstance = this.dataGrid?.instance; // Get the grid instance
 
@@ -308,45 +300,6 @@ highlightColumn = (columnIndex: number) => {
   }
 };
 
-
-
   
 
-
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxTabsModule,
-    DxTemplateModule,
-    DxoFormItemModule,
-    DxToolbarModule,
-    DxRadioGroupModule,
-    DxPopupModule,
-    DxTagBoxModule,
-    DxToastModule,
-    DxSwitchModule,
-    
-  ],
-  providers: [],
-  exports: [],
-  declarations: [StockViewListComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class StockViewListModule {}

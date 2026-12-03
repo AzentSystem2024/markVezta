@@ -1,9 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, NgModule } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
-import { DxButtonModule, DxCheckBoxModule, DxDataGridModule, DxFormModule, DxLoadIndicatorModule, DxLoadPanelModule, DxNumberBoxModule, DxPopupModule, DxSelectBoxModule, DxTabPanelModule, DxTextBoxModule, DxTreeListModule, DxValidationGroupModule, DxValidatorModule } from 'devextreme-angular';
-import { FormPopupModule } from 'src/app/components';
-
+import { Component } from '@angular/core';
 @Component({
   selector: 'app-stock-movement-view',
   templateUrl: './stock-movement-view.component.html',
@@ -76,29 +71,3 @@ export class StockMovementViewComponent {
     },
   };
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    DxPopupModule,
-    CommonModule,
-    DxTextBoxModule,
-    DxFormModule,
-    DxCheckBoxModule,
-    ReactiveFormsModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxTabPanelModule,
-    DxSelectBoxModule,
-    DxTreeListModule,
-    DxLoadPanelModule,
-    DxLoadIndicatorModule,
-    DxNumberBoxModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [StockMovementViewComponent],
-})
-export class StockMovementViewModule{}

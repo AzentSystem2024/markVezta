@@ -1,29 +1,18 @@
 import {
   Component,
   OnInit,
-  NgModule,
   ViewChild,
   ChangeDetectorRef,
   NgZone,
   EventEmitter,
   Output,
 } from '@angular/core';
-import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
-import {
-  DxDataGridComponent,
-  DxDataGridModule,
-} from 'devextreme-angular/ui/data-grid';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { DataService } from 'src/app/services';
-import { FormPopupModule } from 'src/app/components';
 import notify from 'devextreme/ui/notify';
 import { ExportService } from 'src/app/services/export.service';
-import { CommonModule } from '@angular/common';
 import DataSource from 'devextreme/data/data_source';
-import {
-  VatCalssFinanceFormComponent,
-  VatCalssFinanceFormModule,
-} from '../vat-class-finance-add-form/vat-calss-finance-form.component';
-import { VatCalssFinanceEditModule } from '../vat-class-finance-edit-form/vat-calss-finance-edit.component';
+import { VatCalssFinanceFormComponent } from '../vat-class-finance-add-form/vat-calss-finance-form.component';
 import { Router } from '@angular/router';
 
 @Component({
@@ -299,18 +288,3 @@ export class VatClassFinanceComponent implements OnInit {
     this.showVatclass();
   }
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    VatCalssFinanceFormModule,
-    VatCalssFinanceEditModule,
-    CommonModule,
-    DxPopupModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [VatClassFinanceComponent],
-})
-export class VatClassFinanceModule {}

@@ -1,38 +1,19 @@
 import {
   ChangeDetectorRef,
   Component,
-  NgModule,
   NgZone,
   OnInit,
   ViewChild,
 } from '@angular/core';
-import {
-  DxButtonModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxPopupModule,
-  DxTextBoxModule,
-} from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services/index';
-import { FormPopupModule } from 'src/app/components/index';
-import {
-  ImportItemTemplateFormComponent,
-  ImportItemTemplateFormModule,
-} from 'src/app/features/master-data/pages/import-items-template/import-items-template-add-form/import-item-template-form.component';
-import {
-  ImportItemTemplateEditFormModule,
-  ImportItemTemplateEditFormComponent,
-} from 'src/app/features/master-data/pages/import-items-template/import-items-template-edit-form/import-item-template-edit-form.component';
-import { DxoRowDraggingModule } from 'devextreme-angular/ui/nested';
+import { ImportItemTemplateFormComponent } from 'src/app/features/master-data/pages/import-items-template/import-items-template-add-form/import-item-template-form.component';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
-import { Column } from 'jspdf-autotable';
-import { forkJoin } from 'rxjs';
 import * as XLSX from 'xlsx';
 import notify from 'devextreme/ui/notify';
 import DataSource from 'devextreme/data/data_source';
 import { lastValueFrom } from 'rxjs';
 import { Router } from '@angular/router';
-
 
 @Component({
   selector: 'app-import-items-template',
@@ -44,7 +25,6 @@ export class ImportItemsTemplateComponent implements OnInit {
   dataGrid: DxDataGridComponent;
   @ViewChild(ImportItemTemplateFormComponent)
   itemComponent: ImportItemTemplateFormComponent;
-
 
   itemTemplate: any;
   itemTemplateArray: any[] = [];
@@ -65,7 +45,6 @@ export class ImportItemsTemplateComponent implements OnInit {
   canDelete = false;
   canApprove = false;
   canPrint = false;
-
 
   addButtonOptions = {
     type: 'default',
@@ -89,7 +68,6 @@ export class ImportItemsTemplateComponent implements OnInit {
     },
   };
 
-
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
@@ -107,8 +85,6 @@ export class ImportItemsTemplateComponent implements OnInit {
       this.ngZone.run(() => this.refreshGrid());
     },
   };
-
-
 
   constructor(
     private service: DataService,
@@ -348,20 +324,3 @@ export class ImportItemsTemplateComponent implements OnInit {
   }
 
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    DxTextBoxModule,
-    FormPopupModule,
-    ImportItemTemplateFormModule,
-    DxoRowDraggingModule,
-    DxPopupModule,
-    ImportItemTemplateEditFormModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [ImportItemsTemplateComponent],
-})
-export class ImportItemsTemplateModule { }

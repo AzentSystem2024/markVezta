@@ -1,27 +1,11 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, NgModule, NgZone, ViewChild } from '@angular/core';
-import { Router } from '@angular/router';
 import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxDropDownBoxModule,
-  DxDropDownButtonModule,
-  DxListModule,
-  DxLoadIndicatorModule,
-  DxLoadPanelModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxSortableModule,
-  DxTagBoxModule,
-  DxTextBoxModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
- 
-} from 'devextreme-angular';
+  ChangeDetectorRef,
+  Component,
+  NgZone,
+  ViewChild,
+} from '@angular/core';
+import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
 
 import { DataService } from 'src/app/services';
 
@@ -33,7 +17,6 @@ import { DataService } from 'src/app/services';
 export class TrialBalanceFinDimensionComponent {
   @ViewChild('dataGrid', { static: false })
   dataGrid!: DxDataGridComponent;
-
 
   isColumnChooserVisible = false;
 
@@ -139,7 +122,6 @@ export class TrialBalanceFinDimensionComponent {
   isSummaryVisible = true;
   ColumnNames : any;
 
-
   summaryColumnsData = {
     totalItems: [
       {
@@ -242,7 +224,6 @@ export class TrialBalanceFinDimensionComponent {
     },
   };
 
-
   get summaryConfig() {
     if (this.isSummaryVisible) {
       return this.summaryColumnsData;
@@ -292,7 +273,6 @@ export class TrialBalanceFinDimensionComponent {
     this.get_DataSource();
     console.log(this.ColumnNames,'--column names--')
   }
-
 
   // Toggle filter panel
   toggleParameters(): void {
@@ -381,7 +361,6 @@ export class TrialBalanceFinDimensionComponent {
     },
     text: '',
   };
-
 
   refreshGrid() {
     if (this.dataGrid?.instance) {
@@ -650,31 +629,3 @@ export class TrialBalanceFinDimensionComponent {
     this.router.navigate(['/ledger-statement']);
   }
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    CommonModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxSelectBoxModule,
-    DxLoadPanelModule,
-    DxLoadIndicatorModule,
-    DxNumberBoxModule,
-    DxDateBoxModule,
-    DxSelectBoxModule,
-    DxButtonModule,
-    DxTagBoxModule,
-    DxSortableModule,
-    DxListModule,
-    DxDropDownBoxModule,
-    DxPopupModule,
-    DxDropDownButtonModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [TrialBalanceFinDimensionComponent],
-})
-export class TrialBalanceFinDimensionModule { }

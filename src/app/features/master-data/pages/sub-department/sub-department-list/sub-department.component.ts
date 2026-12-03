@@ -1,35 +1,16 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   NgZone,
   OnInit,
   ViewChild,
 } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import {
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxToolbarModule,
-  DxButtonModule,
-  DxPopupModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxSelectBoxModule,
-  DxCheckBoxModule,
-} from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services/index';
 import { ExportService } from 'src/app/services/export.service';
-import {
-  SubDepartmentAddFormComponent,
-  SubDepartmentAddFormModule,
-} from '../sub-department-add-form/sub-department-add-form.component';
-import { SubDepartmentEditFormModule } from '../sub-department-edit-form/sub-department-edit-form.component';
-import { FormPopupModule } from 'src/app/components/index';
+import { SubDepartmentAddFormComponent } from '../sub-department-add-form/sub-department-add-form.component';
 @Component({
   selector: 'app-sub-department',
   templateUrl: './sub-department.component.html',
@@ -315,26 +296,3 @@ export class SubDepartmentComponent implements OnInit {
     this.dataservice.exportDataGrid(event, fileName);
   }
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxToolbarModule,
-    DxButtonModule,
-    FormPopupModule,
-    DxPopupModule,
-    DxFormModule,
-    DxTextBoxModule,
-    DxSelectBoxModule,
-    DxCheckBoxModule,
-    ReactiveFormsModule,
-    SubDepartmentAddFormModule,
-    SubDepartmentEditFormModule,
-    CommonModule,
-  ],
-  providers: [],
-  exports: [SubDepartmentComponent],
-  declarations: [SubDepartmentComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class SubDepartmentModule {}

@@ -1,25 +1,11 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
   Input,
-  NgModule,
   OnChanges,
   OnInit,
   SimpleChanges,
 } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
-import {
-  DxTabPanelModule,
-  DxCheckBoxModule,
-  DxSelectBoxModule,
-  DxTemplateModule,
-  DxTabsModule,
-  DxTextBoxModule,
-  DxButtonModule,
-  DxDataGridModule,
-  DxTreeViewModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -257,22 +243,3 @@ export class UserLevelEditFormComponent implements OnInit, OnChanges {
     this.editValue = '';
   };
 }
-@NgModule({
-  imports: [
-    CommonModule,
-    DxTabPanelModule,
-    DxCheckBoxModule,
-    DxSelectBoxModule,
-    DxTemplateModule,
-    DxTabsModule,
-    DxTextBoxModule,
-    DxButtonModule,
-    DxDataGridModule,
-    DxTreeViewModule,
-    DxValidatorModule,
-  ],
-  providers: [],
-  declarations: [UserLevelEditFormComponent],
-  exports: [UserLevelEditFormComponent],
-})
-export class UserLevelEditFormModule { }

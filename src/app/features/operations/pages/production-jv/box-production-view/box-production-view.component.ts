@@ -1,30 +1,4 @@
-import { CommonModule } from '@angular/common';
-import {
-  ChangeDetectorRef,
-  Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
-} from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxLoadIndicatorModule,
-  DxLoadPanelModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxTabPanelModule,
-  DxTagBoxModule,
-  DxTextBoxModule,
-  DxTreeListModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import { FormPopupModule } from 'src/app/components';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -359,32 +333,3 @@ export class BoxProductionViewComponent {
     },
   };
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    DxPopupModule,
-    CommonModule,
-    DxTextBoxModule,
-    DxFormModule,
-    DxCheckBoxModule,
-    ReactiveFormsModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxTabPanelModule,
-    DxSelectBoxModule,
-    DxTreeListModule,
-    DxLoadPanelModule,
-    DxLoadIndicatorModule,
-    DxNumberBoxModule,
-    DxTagBoxModule,
-    DxDateBoxModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [BoxProductionViewComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class BoxProductionViewModule {}

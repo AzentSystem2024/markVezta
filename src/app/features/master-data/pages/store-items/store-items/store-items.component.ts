@@ -1,39 +1,11 @@
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   Input,
-  NgModule,
   Output,
   SimpleChanges,
   EventEmitter,
 } from '@angular/core';
-import { DxButtonModule, DxDataGridModule } from 'devextreme-angular';
-import { FormPopupModule, FormTextboxModule } from 'src/app/components';
 import { DataService } from 'src/app/services';
-import {
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDateBoxModule,
-  DxFileUploaderModule,
-  DxFormModule,
-  DxProgressBarModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxTabsModule,
-  DxTemplateModule,
-  DxTextAreaModule,
-  DxTextBoxModule,
-  DxToolbarModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import { CommonModule } from '@angular/common';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxoFormItemModule,
-  DxoItemModule,
-  DxoLookupModule,
-} from 'devextreme-angular/ui/nested';
-import { ItemsFormModule } from 'src/app/features/master-data/pages/items/items-add-form/items-form.component';
 @Component({
   selector: 'app-store-items',
   templateUrl: './store-items.component.html',
@@ -187,44 +159,6 @@ export class StoreItemsComponent {
   openModal($event) {}
   onDropZoneClick() {}
 }
-@NgModule({
-  imports: [
-    CommonModule,
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    ItemsFormModule,
-    DxTabsModule,
-    DxFileUploaderModule,
-    DxCheckBoxModule,
-    DxValidatorModule,
-    DxTextBoxModule,
-    DxTemplateModule,
-    CommonModule,
-    DxoFormItemModule,
-    DxDataGridModule,
-    DxToolbarModule,
-  ],
-  providers: [],
-  exports: [StoreItemsComponent],
-  declarations: [StoreItemsComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class StoreItemsModule {}
-
 export class StoreData {
   SALE_PRICE: number;
   COST: number;

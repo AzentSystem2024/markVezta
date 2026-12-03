@@ -1,31 +1,12 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   ElementRef,
-  NgModule,
   NgZone,
   OnDestroy,
   OnInit,
   ViewChild,
 } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxFormModule,
-  DxLoadPanelModule,
-  DxPopupModule,
-  DxTextBoxModule,
-  DxValidatorModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-} from 'devextreme-angular';
-import { FormPopupModule } from 'src/app/components';
-import { DepartmentFormModule } from 'src/app/features/master-data/pages/item-department/item-department-add-form/department-form.component';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services/data.service';
 import * as XLSX from 'xlsx';
 import notify from 'devextreme/ui/notify';
@@ -1024,27 +1005,3 @@ export class ImportArDataComponent implements OnInit, OnDestroy {
     }
   }
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    DxPopupModule,
-    CommonModule,
-    DepartmentFormModule,
-    DxTextBoxModule,
-    DxFormModule,
-    DxCheckBoxModule,
-    ReactiveFormsModule,
-    DxValidatorModule,
-    DxLoadPanelModule,
-    DxRadioGroupModule,
-    DxSelectBoxModule,
-  ],
-  providers: [],
-  declarations: [ImportArDataComponent],
-  exports: [ImportArDataComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class ImportArDataModule {}

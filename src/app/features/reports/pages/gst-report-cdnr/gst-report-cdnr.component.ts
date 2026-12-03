@@ -1,38 +1,11 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, Input, NgModule, ViewChild } from '@angular/core';
-import { FormBuilder } from '@angular/forms';
 import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxLoadIndicatorModule,
-  DxLoadPanelModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
+  ChangeDetectorRef,
+  Component,
+  ViewChild,
+} from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services/index';
-import { Router, NavigationEnd } from '@angular/router';
-import { ViewDebitModule } from '../../../accounts/pages/debit-note/view-debit/view-debit.component';
-import { ViewCreditNoteModule } from '../../../accounts/pages/credit-note/view-credit-note/view-credit-note.component';
-import { ViewInvoiceModule } from '../../../operations/pages/invoice/view-invoice/view-invoice.component';
-import { ViewCustomerReceiptModule } from '../../../accounts/pages/customer-receipts/view-customer-receipt/view-customer-receipt.component';
-import { EditPurchaseInvoiceModule } from '../../../operations/pages/purchase-invoice/edit-purchase-invoice/edit-purchase-invoice.component';
-import { AccountsModule } from 'src/app/features/accounts/accounts.module';
-import { PrePaymentEditModule } from '../../../accounts/pages/pre-payment/pre-payment-edit/pre-payment-edit.component';
-import { EditSupplierPaymentModule } from '../../../accounts/pages/supplier-payment/edit-supplier-payment/edit-supplier-payment.component';
-import { PurchaseReturnDebitFormModule } from '../../../operations/pages/purchase-return/purchase-return-debit-form/purchase-return-debit-form.component';
-import { PrepaymentPostingEditModule } from '../../../accounts/pages/pre-payment-posting/prepayment-posting-edit/prepayment-posting-edit.component';
-import { TransferOutInventoryAddModule } from '../../../inventory/pages/transfer-out/transfer-out-inventory-add/transfer-out-inventory-add.component';
-import { TransferInInventoryModule } from '../../../inventory/pages/transfer-in/transfer-in-inventory/transfer-in-inventory.component';
-import { EditCustomerReceiptModule } from '../../../accounts/pages/customer-receipts/edit-customer-receipt/edit-customer-receipt.component';
-import { TransferInInventoryFormModule } from 'src/app/features/inventory/pages/transfer-in/transfer-in-inventory-form/transfer-in-inventory-form.component';
-
+import { Router } from '@angular/router';
 @Component({
   selector: 'app-gst-report-cdnr',
   templateUrl: './gst-report-cdnr.component.html',
@@ -252,7 +225,6 @@ export class GstReportCDNRComponent {
       viopenColumnsible: true,
     }));
   }
-
 
   ngOnInit() {
     // this.loadLedgerData();
@@ -571,39 +543,3 @@ export class GstReportCDNRComponent {
     // }
   }
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    CommonModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxSelectBoxModule,
-    DxLoadPanelModule,
-    DxLoadIndicatorModule,
-    DxNumberBoxModule,
-    DxDateBoxModule,
-    DxSelectBoxModule,
-    DxButtonModule,
-    DxPopupModule,
-    ViewDebitModule,
-    ViewCreditNoteModule,
-    ViewInvoiceModule,
-    ViewCustomerReceiptModule,
-    EditPurchaseInvoiceModule,
-    AccountsModule,
-    PrePaymentEditModule,
-    EditSupplierPaymentModule,
-    PurchaseReturnDebitFormModule,
-    PrepaymentPostingEditModule,
-    TransferOutInventoryAddModule,
-    TransferInInventoryFormModule,
-    EditCustomerReceiptModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [GstReportCDNRComponent],
-})
-export class GstReportCDNRModule { }

@@ -1,22 +1,11 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
   Input,
-  NgModule,
   OnChanges,
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
-import {
-  DxFormModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxValidatorModule,
-  DxRadioGroupModule,
-  DxValidatorComponent,
-} from 'devextreme-angular';
-import { FormTextboxModule, FormPhotoUploaderModule } from 'src/app/components';
+import { DxValidatorComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -180,21 +169,3 @@ export class ClinicianEditFormComponent implements OnChanges {
     }
   }
 }
-
-@NgModule({
-  imports: [
-    DxTextBoxModule,
-    DxFormModule,
-    DxValidatorModule,
-    FormTextboxModule,
-    FormPhotoUploaderModule,
-    CommonModule,
-    ReactiveFormsModule,
-    DxSelectBoxModule,
-    DxRadioGroupModule,
-    DxTextBoxModule,
-  ],
-  declarations: [ClinicianEditFormComponent],
-  exports: [ClinicianEditFormComponent],
-})
-export class ClinicianEditFormModule {}

@@ -1,19 +1,9 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
   EventEmitter,
-  NgModule,
   OnInit,
   Output,
 } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
-import {
-  DxTextBoxModule,
-  DxFormModule,
-  DxValidatorModule,
-  DxSelectBoxModule,
-} from 'devextreme-angular';
-import { FormTextboxModule, FormPhotoUploaderModule } from 'src/app/components/index';
 import { DataService } from 'src/app/services/index';
 
 @Component({
@@ -69,7 +59,6 @@ export class SubDepartmentAddFormComponent implements OnInit {
 
     if (!value || !this.subDepartment?.length) return true;
 
-
     return !this.subDepartment.some((item: any) => {
       const code = (item.CODE || '').trim().toLowerCase();
 
@@ -82,7 +71,6 @@ export class SubDepartmentAddFormComponent implements OnInit {
 
     if (!value || !this.subDepartment?.length) return true;
 
-
     return !this.subDepartment.some((item: any) => {
       const name = (item.DESCRIPTION || '').trim().toLowerCase();
 
@@ -90,18 +78,3 @@ export class SubDepartmentAddFormComponent implements OnInit {
     });
   };  
 }
-@NgModule({
-  imports: [
-    DxTextBoxModule,
-    DxFormModule,
-    DxValidatorModule,
-    FormTextboxModule,
-    FormPhotoUploaderModule,
-    CommonModule,
-    ReactiveFormsModule,
-    DxSelectBoxModule,
-  ],
-  declarations: [SubDepartmentAddFormComponent],
-  exports: [SubDepartmentAddFormComponent],
-})
-export class SubDepartmentAddFormModule {}

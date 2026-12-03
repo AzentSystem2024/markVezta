@@ -1,15 +1,12 @@
-import { Component, OnInit, NgModule, ViewChild, NgZone } from '@angular/core';
-import { DxButtonModule } from 'devextreme-angular';
 import {
-  DxDataGridComponent,
-  DxDataGridModule,
-} from 'devextreme-angular/ui/data-grid';
+  Component,
+  OnInit,
+  ViewChild,
+  NgZone,
+} from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { DataService } from 'src/app/services/index';
-import { FormPopupModule } from 'src/app/components/index';
-import {
-  StoresFormModule,
-  StoresFormComponent,
-} from 'src/app/features/master-data/pages/stores/stores-add-form/stores-form.component';
+import { StoresFormComponent } from 'src/app/features/master-data/pages/stores/stores-add-form/stores-form.component';
 import notify from 'devextreme/ui/notify';
 import { ExportService } from 'src/app/services/export.service';
 import { Router } from '@angular/router';
@@ -461,15 +458,3 @@ export class StoresListComponent implements OnInit {
     this.dataservice.exportDataGrid(event, fileName);
   }
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    StoresFormModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [StoresListComponent],
-})
-export class StoresListModule {}

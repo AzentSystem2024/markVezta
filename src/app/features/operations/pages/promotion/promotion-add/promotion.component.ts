@@ -1,51 +1,16 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   EventEmitter,
-  NgModule,
   NgZone,
   Output,
   ViewChild,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { error } from 'console';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxFileUploaderModule,
-  DxFormModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxProgressBarModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxTabsModule,
-  DxTagBoxModule,
-  DxTemplateModule,
-  DxTextAreaModule,
-  DxTextBoxModule,
-  DxToolbarModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-  DxSwitchModule,
-  DxTabPanelModule,
-} from 'devextreme-angular';
-import {
-  DxoFormItemModule,
-  DxoItemModule,
-  DxoLookupModule,
-} from 'devextreme-angular/ui/nested';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { FormTextboxModule } from 'src/app/components';
-import { ItemsFormModule } from 'src/app/features/master-data/pages/items/items-add-form/items-form.component';
 import { DataService } from 'src/app/services';
 import { confirm } from 'devextreme/ui/dialog';
-
 
 @Component({
   selector: 'app-promotion',
@@ -230,7 +195,6 @@ export class PromotionComponent {
 
   ngOnInit() {
     const currentUrl = this.router.url;
-
 
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -675,7 +639,6 @@ export class PromotionComponent {
       return;
     }
 
-
     if (!this.selectedRow || this.selectedRow.length === 0) {
       return;
     }
@@ -1012,7 +975,6 @@ export class PromotionComponent {
       return;
     }
 
-
     const grid_Data = this.dataGrid.instance
       .getDataSource()
       .items()
@@ -1262,7 +1224,6 @@ export class PromotionComponent {
     this.approveValue = false
     this.itemStoresList = []
 
-
     this.listItemsByMultipleStoreIds()
   }
   onPriceLevel(e: any) {
@@ -1303,42 +1264,3 @@ export class PromotionComponent {
     return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}.${milliseconds}`;
   }
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    ItemsFormModule,
-    DxTabsModule,
-    DxTemplateModule,
-    DxoFormItemModule,
-    DxToolbarModule,
-    DxRadioGroupModule,
-    DxPopupModule,
-    DxTagBoxModule,
-    DxNumberBoxModule,
-    DxValidationGroupModule,
-    DxValidatorModule,
-    DxSwitchModule,
-    DxTabPanelModule,
-  ],
-  providers: [],
-  exports: [PromotionComponent],
-  declarations: [PromotionComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class PromotionModule { }

@@ -1,48 +1,8 @@
-import {
-  Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
-  NgZone,
-  ViewChild,
-} from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxDataGridComponent,
-  DxTagBoxModule,
-} from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-  DxoSummaryModule,
-} from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components';
+import { Component, NgZone, ViewChild } from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
 import notify from 'devextreme/ui/notify';
-import { PhysicalInventoryFormModule } from '../physical-inventory-form/physical-inventory-form.component';
-import { ThisReceiver } from '@angular/compiler';
 import { ExportService } from 'src/app/services/export.service';
 
 @Component({
@@ -52,11 +12,11 @@ import { ExportService } from 'src/app/services/export.service';
 })
 export class PhysicalInventoryComponent {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter!: true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -67,7 +27,7 @@ export class PhysicalInventoryComponent {
   canView = false;
   canDelete = false;
   canApprove = false;
-  canVerify = false
+  canVerify = false;
   canPrint = false;
   sessionData: any;
   selected_vat_id: any;
@@ -83,12 +43,12 @@ export class PhysicalInventoryComponent {
     DEPT_ID: any[];
     ALL_ITEMS: boolean;
   } = {
-      CAT_ID: [],
-      SUPP_ID: [],
-      BRAND_ID: [],
-      DEPT_ID: [],
-      ALL_ITEMS: false,
-    };
+    CAT_ID: [],
+    SUPP_ID: [],
+    BRAND_ID: [],
+    DEPT_ID: [],
+    ALL_ITEMS: false,
+  };
   stores: any[] = [];
   dateFilteredList: any[] = [];
   refreshButtonOptions = {
@@ -119,7 +79,6 @@ export class PhysicalInventoryComponent {
     },
   };
 
-
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
@@ -147,6 +106,7 @@ export class PhysicalInventoryComponent {
     { label: 'Last 30 Days', value: 'last30' },
     { label: 'Custom', value: 'custom' },
   ];
+  
   selectedDateRange: string = 'today';
   customStartDate: any = null;
   customEndDate: any = null;
@@ -159,50 +119,53 @@ export class PhysicalInventoryComponent {
   StatusType: any;
   isReadOnlySalesOrder: boolean = false;
   selected_Data: any;
-  ;
-  isEditInventory: boolean = false;;
-  isReadOnlyInventory: boolean = false;;
+  isEditInventory: boolean = false;
+  isReadOnlyInventory: boolean = false;
   store: any;
   companyID: any;
   StoreIDData: any;
   Store: any[] = [];
   selectedStoreid: any[] = [];
   IS_HQ_App: boolean = false;
-  buttonText: any
+  buttonText: any;
+
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 5,
+    },
+    {
+      text: 'Open',
+      value: 1,
+    },
+  ];
   constructor(
     private dataService: DataService,
     private router: Router,
     private zone: NgZone,
     private exportService: ExportService,
-  ) { }
+  ) {}
   ngOnInit() {
     const currentUrl = this.router.url;
-    console.log('Current URL:', currentUrl);
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
-    console.log('Parsed ObjectData:', menuResponse);
     this.sessionData_tax();
     const menuGroups = menuResponse.MenuGroups || [];
-    console.log('MenuGroups:', menuGroups);
-
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === currentUrl);
-    console.log(packingRights, 'PACKINGRIGHTSSSSSSSSSSSSSSSSSSSSSSS');
+      .flatMap((group: any) => group?.Menus)
+      .find((menu: any) => menu?.Path === currentUrl);
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
-      console.log('packingRights.CanAdd:', packingRights.CanAdd);
-      console.log('this.canAdd after assign:', this.canAdd);
       this.canEdit = packingRights.CanEdit;
       this.canDelete = packingRights.CanDelete;
       this.canPrint = packingRights.CanPrint;
       this.canView = packingRights.CanView;
       this.canApprove = packingRights.CanApprove;
-      this.canVerify = packingRights.CanVerify
+      this.canVerify = packingRights.CanVerify;
     }
     this.getInventoryList();
-    this.getDropdownList()
+    this.getDropdownList();
   }
 
   onExporting(event: any) {
@@ -210,14 +173,14 @@ export class PhysicalInventoryComponent {
   }
 
   sessionData_tax() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '');
-    console.log(this.sessionData, '=================session data==========');
+    this.sessionData = JSON.parse(
+      sessionStorage.getItem('savedUserData') || '',
+    );
     this.selected_vat_id = this.sessionData.VAT_ID;
     this.companyID = this.sessionData.Companies[0].COMPANY_ID;
     this.IS_HQ_App = this.sessionData.GeneralSettings.IS_HQ_APP;
 
     this.getStoreDropdown();
-
 
     // this.IS_HQ_App=fa
   }
@@ -288,18 +251,6 @@ export class PhysicalInventoryComponent {
       });
   }
 
-
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 5,
-    },
-    {
-      text: 'Open',
-      value: 1,
-    },
-  ];
-
   onDateRangeChanged(e: any) {
     this.selectedDateRange = e.value;
 
@@ -316,7 +267,6 @@ export class PhysicalInventoryComponent {
       this.applyDateFilter();
     }
   }
-
 
   applyDateFilter() {
     if (!this.inventoryList) return;
@@ -399,7 +349,7 @@ export class PhysicalInventoryComponent {
 
     // 🔹 Apply filter
     this.filteredInventoryList = baseList.filter((item: any) =>
-      selectedNames.includes(item.STORE_NAME)
+      selectedNames.includes(item.STORE_NAME),
     );
   }
 
@@ -432,7 +382,7 @@ export class PhysicalInventoryComponent {
     this.dateRanges = this.dateRanges.map((option) =>
       option.value === 'custom'
         ? { ...option, label: `${fromLabel} to ${toLabel}` }
-        : option
+        : option,
     );
 
     this.showCustomDatePopup = false;
@@ -519,13 +469,11 @@ export class PhysicalInventoryComponent {
     }
   }
 
-
   onEditInventory(event: any) {
-    console.log(event, 'eventttttttttttttt');
     event.cancel = true;
     const orderId = event.data.TRANS_ID;
     const status = event.data.TRANS_STATUS;
-    this.StatusType = 'Editscreen'
+    this.StatusType = 'Editscreen';
 
     this.dataService
       .selectPhysicalInventory(orderId)
@@ -544,7 +492,6 @@ export class PhysicalInventoryComponent {
         }
 
         this.isEditInventory = true;
-
       });
   }
 
@@ -557,7 +504,6 @@ export class PhysicalInventoryComponent {
       return;
     }
     event.cancel = true;
-    console.log(inventoryId, 'CREDITNOTEIDDDDDDDDDDDDDDDDDD');
     // Call your delete API
     this.dataService.deletePhysicalInventory(inventoryId).subscribe(
       (response: any) => {
@@ -592,8 +538,8 @@ export class PhysicalInventoryComponent {
     if (!this.prePopupData.DEPT_ID || !this.department) return '';
     // Map selected IDs to descriptions
     const selectedNames = this.department
-      .filter((d) => this.prePopupData.DEPT_ID.includes(d.ID))
-      .map((d) => d.DESCRIPTION);
+      .filter((d: any) => this.prePopupData.DEPT_ID.includes(d.ID))
+      .map((d: any) => d.DESCRIPTION);
     return selectedNames.join(', '); // comma-separated tooltip
   }
 
@@ -601,8 +547,8 @@ export class PhysicalInventoryComponent {
     if (!this.prePopupData.BRAND_ID || !this.brand) return '';
     // Map selected IDs to descriptions
     const selectedNames = this.brand
-      .filter((d) => this.prePopupData.BRAND_ID.includes(d.ID))
-      .map((d) => d.DESCRIPTION);
+      .filter((d: any) => this.prePopupData.BRAND_ID.includes(d.ID))
+      .map((d: any) => d.DESCRIPTION);
     return selectedNames.join(', ');
   }
 
@@ -610,8 +556,8 @@ export class PhysicalInventoryComponent {
     if (!this.prePopupData.SUPP_ID || !this.brand) return '';
     // Map selected IDs to descriptions
     const selectedNames = this.supplier
-      .filter((d) => this.prePopupData.SUPP_ID.includes(d.ID))
-      .map((d) => d.DESCRIPTION);
+      .filter((d: any) => this.prePopupData.SUPP_ID.includes(d.ID))
+      .map((d: any) => d.DESCRIPTION);
     return selectedNames.join(', ');
   }
 
@@ -619,8 +565,8 @@ export class PhysicalInventoryComponent {
     if (!this.prePopupData.CAT_ID || !this.brand) return '';
     // Map selected IDs to descriptions
     const selectedNames = this.category
-      .filter((d) => this.prePopupData.CAT_ID.includes(d.ID))
-      .map((d) => d.DESCRIPTION);
+      .filter((d: any) => this.prePopupData.CAT_ID.includes(d.ID))
+      .map((d: any) => d.DESCRIPTION);
     return selectedNames.join(', ');
   }
 
@@ -639,6 +585,7 @@ export class PhysicalInventoryComponent {
   closePrePopup() {
     this.isPrePopupVisible = false;
   }
+
   applyPrePopup() {
     if (this.prePopupData.ALL_ITEMS) {
       if (!this.StoreIDData) {
@@ -677,23 +624,19 @@ export class PhysicalInventoryComponent {
     };
     this.dataService.getDropdownData(payload).subscribe((response: any) => {
       if (this.IS_HQ_App) {
-        // 🔹 HQ App → show only store with ID = 1
+        // HQ App → show only store with ID = 1
         this.stores = response.filter((item: any) => item.ID === 1);
         this.StoreIDData = 1;
       } else {
-        // 🔹 Not HQ → show all stores
+        // Not HQ → show all stores
         this.stores = response;
       }
-      this.Store = response
+      this.Store = response;
     });
   }
 
-
   onStoreChanged(e: any) {
-
-    console.log('Selected store IDs:', this.selectedStoreid);
     this.applyStoreFilter(); //  ONLY store filter
-
   }
 
   onVerifyClick(e: any) {
@@ -718,14 +661,13 @@ export class PhysicalInventoryComponent {
 
     const orderId = rowData.TRANS_ID;
 
-    this.dataService.selectPhysicalInventory(orderId)
+    this.dataService
+      .selectPhysicalInventory(orderId)
       .subscribe((response: any) => {
-
         this.selectedInventory = response.Data;
         this.isEditInventory = true;
 
         switch (rowData.TRANS_STATUS) {
-
           case 1:
             // Verify
             this.StatusType = 'VerifyScreen';
@@ -749,46 +691,4 @@ export class PhysicalInventoryComponent {
         }
       });
   }
-
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxTagBoxModule,
-    DxoSummaryModule,
-    PhysicalInventoryFormModule,
-    DxTagBoxModule
-  ],
-  providers: [],
-  declarations: [PhysicalInventoryComponent],
-  exports: [PhysicalInventoryComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class PhysicalInventoryModule { }

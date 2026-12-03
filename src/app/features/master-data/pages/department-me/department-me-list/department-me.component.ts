@@ -1,26 +1,16 @@
 import {
   Component,
   OnInit,
-  NgModule,
   ViewChild,
   NgZone,
   ChangeDetectorRef,
 } from '@angular/core';
-import { DxButtonModule } from 'devextreme-angular';
-import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { DataService } from 'src/app/services';
-import { FormPopupModule } from 'src/app/components';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import notify from 'devextreme/ui/notify';
-import { DxPopupModule } from 'devextreme-angular';
-import { CommonModule } from '@angular/common';
 import { ExportService } from 'src/app/services/export.service';
 import { Router } from '@angular/router';
-import {
-  DepartmentMeAddFormModule,
-  DepartmentMeAddFormComponent,
-} from '../department-me-add-form/department-me-add-form.component';
-import { DepartmentMeEditFormModule } from '../department-me-edit-form/department-me-edit-form.component';
+import { DepartmentMeAddFormComponent } from '../department-me-add-form/department-me-add-form.component';
 @Component({
   selector: 'app-department-me',
   templateUrl: './department-me.component.html',
@@ -123,7 +113,6 @@ export class DepartmentMeComponent implements OnInit {
     this.sesstion_Details();
     this.showDepartment();
   }
-
 
   addDepartment() {
     this.isAddDepartmentPopupOpened = true;
@@ -322,18 +311,3 @@ export class DepartmentMeComponent implements OnInit {
     this.showDepartment();
   }
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    DxPopupModule,
-    CommonModule,
-    DepartmentMeAddFormModule,
-    DepartmentMeEditFormModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [DepartmentMeComponent],
-})
-export class DepartmentMeModule { }

@@ -1,37 +1,12 @@
-import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   NgZone,
   ViewChild,
 } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxLoadIndicatorModule,
-  DxLoadPanelModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxTabPanelModule,
-  DxTagBoxModule,
-  DxTextBoxModule,
-  DxTreeListModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import { FormPopupModule } from 'src/app/components';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 import DataSource from 'devextreme/data/data_source';
-import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
-
 @Component({
   selector: 'app-article-production-view',
   templateUrl: './article-production-view.component.html',
@@ -401,33 +376,3 @@ export class ArticleProductionViewComponent {
     this.applyCustomDateFilter(); // your existing function
   }
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    DxPopupModule,
-    CommonModule,
-    DxTextBoxModule,
-    DxFormModule,
-    DxCheckBoxModule,
-    ReactiveFormsModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxTabPanelModule,
-    DxSelectBoxModule,
-    DxTreeListModule,
-    DxLoadPanelModule,
-    DxLoadIndicatorModule,
-    DxNumberBoxModule,
-    DxTagBoxModule,
-    DxDateBoxModule,
-    CustomDatePopupModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [ArticleProductionViewComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class ArticleProductionViewModule {}

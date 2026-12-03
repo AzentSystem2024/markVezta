@@ -1,35 +1,13 @@
-import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
-  NgModule,
   NgZone,
   ViewChild,
 } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxLoadIndicatorModule,
-  DxLoadPanelModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxTagBoxModule,
-  DxTextBoxModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
-import {
-  LedgerStatementComponent,
-  LedgerStatementModule,
-} from '../../../../reports/pages/ledger-statement/ledger-statement.component';
-
 @Component({
   selector: 'app-storewise-stock-view',
   templateUrl: './storewise-stock-view.component.html',
@@ -39,7 +17,6 @@ export class StorewiseStockViewComponent {
 
   @ViewChild('dataGrid', { static: false }) dataGrid!: DxDataGridComponent;
   @ViewChild(DxDataGridComponent) grid!: DxDataGridComponent;
-
 
   // Custom Column Chooser
   isColumnChooserVisible = false;
@@ -107,7 +84,6 @@ export class StorewiseStockViewComponent {
     }));
   }
 
-
   refreshButtonOptions = {
     icon: 'refresh',
     hint: 'Refresh',
@@ -164,8 +140,6 @@ export class StorewiseStockViewComponent {
   isFilterOpened = false;
   showPageSizeSelector = true;
 
-
-
   constructor(
     private dataservice: DataService,
     private fb: FormBuilder,
@@ -213,7 +187,6 @@ export class StorewiseStockViewComponent {
     this.get_DataSource();
   }
 
-
   summaryButtonOptions = {
     icon: 'chevrondown',
     hint: 'Hide Summary',
@@ -240,7 +213,6 @@ export class StorewiseStockViewComponent {
     onClick: () => this.openColumnChooser(),
   };
 
-
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
@@ -252,7 +224,6 @@ export class StorewiseStockViewComponent {
     this.isFilterOpened = !this.isFilterOpened;
     this.isFilterRowVisible = this.isFilterOpened;
   }
-
 
   sesstion_Details() {
     const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '');
@@ -359,8 +330,6 @@ export class StorewiseStockViewComponent {
     const day = ('0' + date.getDate()).slice(-2);
     return `${year}-${month}-${day}`;
   }
-
-
 
   updateStoreHint() {
     if (!this.selectedStoreid || this.selectedStoreid.length === 0) {
@@ -505,7 +474,6 @@ export class StorewiseStockViewComponent {
     });
   }
 
-
   typeSorting = (a: string, b: string) => {
     const order = {
       REVENUE: 1,
@@ -513,7 +481,6 @@ export class StorewiseStockViewComponent {
     };
 
     return (order[a] || 99) - (order[b] || 99);
-
 
   };
 
@@ -595,29 +562,3 @@ export class StorewiseStockViewComponent {
     }
   }
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    CommonModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxSelectBoxModule,
-    DxLoadPanelModule,
-    DxLoadIndicatorModule,
-    DxNumberBoxModule,
-    DxDateBoxModule,
-    DxSelectBoxModule,
-    DxButtonModule,
-    LedgerStatementModule,
-    DxTagBoxModule,
-    DxPopupModule
-  ],
-  providers: [],
-  exports: [],
-  declarations: [StorewiseStockViewComponent],
-})
-export class StorewiseStockViewModule { }

@@ -1,30 +1,15 @@
 import {
   Component,
-  OnInit,
-  NgModule,
   ViewChild,
   ChangeDetectorRef,
   NgZone,
 } from '@angular/core';
-import { DxButtonModule } from 'devextreme-angular';
-import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { AuthService, DataService } from 'src/app/services/index';
-import { FormPopupModule } from 'src/app/components/index';
 import DataSource from 'devextreme/data/data_source';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import notify from 'devextreme/ui/notify';
-import { DxPopupModule } from 'devextreme-angular';
-import { CommonModule } from '@angular/common';
-import {
-  ItemProperty1FormModule,
-  ItemProperty1FormComponent,
-} from 'src/app/features/master-data/pages/item-property1/item-property1-add-form/item-property1-form.component';
 import { ExportService } from 'src/app/services/export.service';
-import { ItemProperty2EditModule } from 'src/app/features/master-data/pages/item-property2/item-property2-edit-form/item-property2-edit.component';
-import {
-  ItemProperty2FormComponent,
-  ItemProperty2FormModule,
-} from 'src/app/features/master-data/pages/item-property2/item-property2-add-form/item-property2-form.component';
+import { ItemProperty2FormComponent } from 'src/app/features/master-data/pages/item-property2/item-property2-add-form/item-property2-form.component';
 import { Router } from '@angular/router';
 @Component({
   selector: 'app-item-property2-list',
@@ -337,7 +322,6 @@ export class ItemProperty2ListComponent {
       this.canApprove = packingRights.CanApprove;
     }
 
-
     this.sessionDetails();
     this.showItemProperty2();
   }
@@ -347,19 +331,3 @@ export class ItemProperty2ListComponent {
     this.showItemProperty2();
   }
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    ItemProperty1FormModule,
-    DxPopupModule,
-    CommonModule,
-    ItemProperty2EditModule,
-    ItemProperty2FormModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [ItemProperty2ListComponent],
-})
-export class ItemProperty2ListModule { }

@@ -1,8 +1,4 @@
-import { Component, NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common';
-
-import { CardAuthModule, LoginFormModule } from 'src/app/components';
-
+import { Component } from '@angular/core';
 @Component({
   selector: 'app-sign-in-form',
   templateUrl: './sign-in-form.component.html',
@@ -11,15 +7,3 @@ import { CardAuthModule, LoginFormModule } from 'src/app/components';
 export class AppSignInComponent {
   constructor() { }
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    LoginFormModule,
-    CardAuthModule,
-  ],
-  providers: [],
-  exports: [AppSignInComponent],
-  declarations: [AppSignInComponent],
-})
-export class AppSignInModule { }

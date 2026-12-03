@@ -1,23 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, NgModule } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridModule,
-  DxFormModule,
-  DxLoadIndicatorModule,
-  DxLoadPanelModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxTabPanelModule,
-  DxTextBoxModule,
-  DxTreeListModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import { FormPopupModule } from 'src/app/components';
+import { Component } from '@angular/core';
+import { FormBuilder } from '@angular/forms';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -119,29 +101,3 @@ export class TransferOutViewComponent {
     },
   };
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    DxPopupModule,
-    CommonModule,
-    DxTextBoxModule,
-    DxFormModule,
-    DxCheckBoxModule,
-    ReactiveFormsModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxTabPanelModule,
-    DxSelectBoxModule,
-    DxTreeListModule,
-    DxLoadPanelModule,
-    DxLoadIndicatorModule,
-    DxNumberBoxModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [TransferOutViewComponent],
-})
-export class TransferOutViewModule {}

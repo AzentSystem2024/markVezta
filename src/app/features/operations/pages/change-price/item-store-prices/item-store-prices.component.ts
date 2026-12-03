@@ -1,51 +1,15 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   EventEmitter,
-  NgModule,
-  OnInit,
   Output,
   ViewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxFileUploaderModule,
-  DxFormModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxProgressBarModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxSwitchModule,
-  DxTabsModule,
-  DxTagBoxModule,
-  DxTemplateModule,
-  DxTextAreaModule,
-  DxTextBoxModule,
-  DxToastModule,
-  DxToolbarModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import {
-  DxoFormItemModule,
-  DxoItemModule,
-  DxoLookupModule,
-} from 'devextreme-angular/ui/nested';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { filter, forkJoin } from 'rxjs';
-import { FormTextboxModule } from 'src/app/components';
-import { ItemsFormModule } from 'src/app/features/master-data/pages/items/items-add-form/items-form.component';
+import { filter } from 'rxjs';
 import { DataService } from 'src/app/services';
-import { confirm } from 'devextreme/ui/dialog';
-
 @Component({
   selector: 'app-item-store-prices',
   templateUrl: './item-store-prices.component.html',
@@ -583,7 +547,6 @@ export class ItemStorePricesComponent {
     }
 
     console.log('========selectedPriceColumns==================', this.selectedPriceColumns)
-
 
     const invalidItems_required: string[] = [];
 
@@ -1305,40 +1268,3 @@ export class ItemStorePricesComponent {
     return this.selectedRowKeys.length > 0;
   }
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    ItemsFormModule,
-    DxTabsModule,
-    DxTemplateModule,
-    DxoFormItemModule,
-    DxToolbarModule,
-    DxRadioGroupModule,
-    DxPopupModule,
-    DxTagBoxModule,
-    DxToastModule,
-    DxSwitchModule,
-    DxNumberBoxModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [ItemStorePricesComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class ItemStorePricesModule { }

@@ -1,28 +1,5 @@
-import {
-  Component,
-  NgModule,
-  enableProdMode,
-  OnInit,
-  ViewChild,
-} from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
-import {
-  DxCheckBoxModule,
-  DxValidationGroupComponent,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import { DxRadioGroupModule } from 'devextreme-angular';
-import { DxValidationGroupModule } from 'devextreme-angular';
-
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-} from 'devextreme-angular';
-import { DxTextBoxModule } from 'devextreme-angular/ui/text-box';
+import { Component, ViewChild } from '@angular/core';
+import { DxValidationGroupComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-salesman-form',
@@ -97,21 +74,3 @@ export class SalesmanFormComponent {
     }
   }
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-  ],
-  declarations: [SalesmanFormComponent],
-  exports: [SalesmanFormComponent],
-})
-export class SalesmanFormModule {}

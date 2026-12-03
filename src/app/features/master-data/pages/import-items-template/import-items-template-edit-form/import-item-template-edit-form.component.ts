@@ -2,27 +2,13 @@ import {
   Component,
   EventEmitter,
   Input,
-  NgModule,
   OnChanges,
   OnInit,
   Output,
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import {
-  DxButtonModule,
-  DxDataGridModule,
-  DxFormModule,
-  DxSelectBoxModule,
-  DxTagBoxModule,
-  DxTextBoxModule,
-  DxValidationGroupComponent,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
-import { DxoRowDraggingModule } from 'devextreme-angular/ui/nested';
+import { DxValidationGroupComponent } from 'devextreme-angular';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { DataService } from 'src/app/services/index';
 import notify from 'devextreme/ui/notify';
@@ -217,7 +203,6 @@ export class ImportItemTemplateEditFormComponent implements OnChanges,OnInit {
     this.onExportClick();
   }
 
-
   validateTemplateNameExists = (e: any) => {
     if (!e.value) return true;
 
@@ -233,21 +218,3 @@ export class ImportItemTemplateEditFormComponent implements OnChanges,OnInit {
   };
 
 }
-@NgModule({
-  imports: [
-    DxTextBoxModule,
-    DxFormModule,
-    DxValidatorModule,
-    FormTextboxModule,
-    CommonModule,
-    ReactiveFormsModule,
-    DxSelectBoxModule,
-    DxTagBoxModule,
-    DxButtonModule,
-    DxDataGridModule,
-    DxoRowDraggingModule,
-  ],
-  declarations: [ImportItemTemplateEditFormComponent],
-  exports: [ImportItemTemplateEditFormComponent],
-})
-export class ImportItemTemplateEditFormModule {}

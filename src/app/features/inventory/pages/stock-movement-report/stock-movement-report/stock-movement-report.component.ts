@@ -1,61 +1,15 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   NgZone,
   ViewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import {
-  BrowserModule,
-  DomSanitizer,
-  SafeResourceUrl,
-} from '@angular/platform-browser';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxDropDownBoxModule,
-  DxFileUploaderModule,
-  DxFormModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxProgressBarModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxTagBoxModule,
-  DxTextAreaModule,
-  DxTextBoxModule,
-  DxToolbarModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import {
-  DxiGroupModule,
-  DxiItemModule,
-  DxoFormItemModule,
-  DxoItemModule,
-  DxoLookupModule,
-  DxoSummaryModule,
-} from 'devextreme-angular/ui/nested';
-import { BoxproductionJvAddModule } from 'src/app/features/operations/pages/production-jv/boxproduction-jv-add/boxproduction-jv-add.component';
-import { DeliveryNoteFormModule } from 'src/app/features/operations/pages/delivery-note/delivery-note-form/delivery-note-form.component';
-import { ViewInvoiceModule } from 'src/app/features/operations/pages/invoice/view-invoice/view-invoice.component';
-import { PurchaseReturnDebitFormModule } from 'src/app/features/operations/pages/purchase-return/purchase-return-debit-form/purchase-return-debit-form.component';
-import { GrnViewFormModule } from 'src/app/features/operations/pages/grn/grn-view-form/grn-view-form.component';
-import { ProductionJvAddModule } from 'src/app/features/operations/pages/production-jv/production-jv-add/production-jv-add.component';
-import { ProductionJvViewModule } from 'src/app/features/operations/pages/production-jv/production-jv-view/production-jv-view.component';
-import { SaleReturnFormModule } from 'src/app/features/operations/pages/sales-return/sale-return-form/sale-return-form.component';
+import { DomSanitizer } from '@angular/platform-browser';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 import { ExportService } from 'src/app/services/export.service';
 import { Subscription } from 'rxjs';
 import notify from 'devextreme/ui/notify';
-import { DeliveryNoteFormFinanceModule } from 'src/app/features/operations/pages/delivery-note-finance/delivery-note-form/delivery-note-form-finance.component';
-
 @Component({
   selector: 'app-stock-movement-report',
   templateUrl: './stock-movement-report.component.html',
@@ -64,7 +18,6 @@ import { DeliveryNoteFormFinanceModule } from 'src/app/features/operations/pages
 export class StockMovementReportComponent {
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
-
 
   // Custom Column Chooser
   isColumnChooserVisible = false;
@@ -287,7 +240,6 @@ export class StockMovementReportComponent {
     this.exportService.onExporting(event, 'stock-movement-report');
   }
 
-
   constructor(
     private dataService: DataService,
     private sanitizer: DomSanitizer,
@@ -310,7 +262,6 @@ export class StockMovementReportComponent {
     const currentMonth = new Date().getMonth(); // 0 = Jan, 6 = Jul, 11 = Dec
     this.selectedmonth = currentMonth;
   }
-
 
   ngOnInit() {
     this.updateSummaryColumnsData();
@@ -455,7 +406,6 @@ onGridOptionChanged(e: any) {
     this.updateVisibleColumnNames();
   }
 }
-
 
   store_dropdown() {
     const payload = {
@@ -624,7 +574,6 @@ onGridOptionChanged(e: any) {
     this.cdr.detectChanges();
   }
 
-
   onCellClick(e: any) {
     if (e.rowType !== 'data') return;
 
@@ -757,7 +706,6 @@ onGridOptionChanged(e: any) {
     });
   }
 
-
   loadPurchReturnDetails(itemId: number) {
     const payload = {
       ITEM_ID: itemId,
@@ -802,7 +750,6 @@ onGridOptionChanged(e: any) {
       this.salesInvoiceDetails = res.data || [];
     });
   }
-
 
   loadAdjustedDetails(itemId: number) {
     const payload = {
@@ -1083,51 +1030,3 @@ onGridOptionChanged(e: any) {
     }
   }
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxoSummaryModule,
-    DxTagBoxModule,
-    ProductionJvAddModule,
-    ProductionJvViewModule,
-    BoxproductionJvAddModule,
-    GrnViewFormModule,
-    PurchaseReturnDebitFormModule,
-    SaleReturnFormModule,
-    DeliveryNoteFormModule,
-    ViewInvoiceModule,
-    DeliveryNoteFormFinanceModule,
-  ],
-  providers: [],
-  declarations: [StockMovementReportComponent],
-  exports: [StockMovementReportComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class StockMovementReportModule { }

@@ -1,39 +1,11 @@
 import {
   Component,
-  NgModule,
-  enableProdMode,
-  OnInit,
   ViewChild,
   Input,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
-import { FormTextboxModule } from 'src/app/components/utils/form-textbox/form-textbox.component';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxRadioGroupModule,
-  DxTabPanelModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
 import { confirm } from 'devextreme/ui/dialog';
 
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxDropDownBoxModule,
-  DxListModule,
-} from 'devextreme-angular';
-import {
-  DxTextBoxModule,
-  DxTextBoxComponent,
-} from 'devextreme-angular/ui/text-box';
+import { DxTextBoxComponent } from 'devextreme-angular/ui/text-box';
 import { DxValidatorComponent } from 'devextreme-angular/ui/validator';
 import { AuthService, DataService } from 'src/app/services';
 import CountryList from 'country-list-with-dial-code-and-flag';
@@ -828,29 +800,3 @@ export class CustomerFinFormComponent {
     });
   }
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxNumberBoxModule,
-    DxRadioGroupModule,
-    DxPopupModule,
-    DxDataGridModule,
-    DxTabPanelModule,
-    DxButtonModule,
-    DxDropDownBoxModule,
-    DxListModule,
-  ],
-  declarations: [CustomerFinFormComponent],
-  exports: [CustomerFinFormComponent],
-})
-export class CustomerFinFormModule {}

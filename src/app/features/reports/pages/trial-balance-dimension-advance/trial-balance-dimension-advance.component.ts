@@ -1,25 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, NgModule } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxDropDownBoxModule,
-  DxListModule,
-  DxLoadIndicatorModule,
-  DxLoadPanelModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxSortableModule,
-  DxTagBoxModule,
-  DxTextBoxModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-
 import { DataService } from 'src/app/services/index';
 
 @Component({
@@ -448,7 +428,6 @@ export class TrialBalanceDimensionAdvanceComponent {
     this.router.navigate(['/ledger-statement']);
   }
 
-
   getStoreDropdown() {
     const payload = {
       COMPANY_ID: this.selected_Company_id,
@@ -466,28 +445,3 @@ export class TrialBalanceDimensionAdvanceComponent {
   }
 
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    CommonModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxSelectBoxModule,
-    DxLoadPanelModule,
-    DxLoadIndicatorModule,
-    DxNumberBoxModule,
-    DxDateBoxModule,
-    DxSelectBoxModule,
-    DxButtonModule,
-    DxTagBoxModule,
-    DxPopupModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [TrialBalanceDimensionAdvanceComponent],
-})
-export class TrialBalanceDimensionAdvanceModule { }

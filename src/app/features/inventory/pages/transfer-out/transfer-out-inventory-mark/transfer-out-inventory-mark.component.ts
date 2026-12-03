@@ -1,59 +1,15 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   NgZone,
   ViewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxDataGridComponent,
-  DxTagBoxModule,
-} from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-  DxoSummaryModule,
-} from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components';
-
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
 
 import notify from 'devextreme/ui/notify';
-import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
-import { TransferOutInventoryAddModule } from '../transfer-out-inventory-add/transfer-out-inventory-add.component';
-import { AddCreditNoteModule } from 'src/app/features/accounts/pages/credit-note/add-credit-note/add-credit-note.component';
-import { EditCreditNoteModule } from 'src/app/features/accounts/pages/credit-note/edit-credit-note/edit-credit-note.component';
-import { ViewCreditNoteModule } from 'src/app/features/accounts/pages/credit-note/view-credit-note/view-credit-note.component';
 import { ExportService } from 'src/app/services/export.service';
-import { TransferOutInventoryAddMarkModule } from '../transfer-out-inventory-add-mark/transfer-out-inventory-add-mark.component';
-
-
-
 @Component({
   selector: 'app-transfer-out-inventory-mark',
   templateUrl: './transfer-out-inventory-mark.component.html',
@@ -264,7 +220,6 @@ export class TransferOutInventoryMarkComponent {
     this.selected_vat_id = this.sessionData.VAT_ID;
     this.selected_Company_id = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
-
 
   getTransferOutList(dateRange: string = this.selectedDateRange) {
     const payload = {
@@ -548,7 +503,6 @@ export class TransferOutInventoryMarkComponent {
     this.isAddTransferOut = true;
   }
 
-
   onCellPrepared(e: any) {
     if (e.rowType === 'data' && e.column.command === 'edit') {
       if (e.data.STATUS === 'APPROVED') {
@@ -589,7 +543,6 @@ export class TransferOutInventoryMarkComponent {
         this.isEditTransferOut = true;
 
         this.cdr.detectChanges();
-
 
       });
 
@@ -710,7 +663,6 @@ export class TransferOutInventoryMarkComponent {
         this.isEditTransferOut = true;
         this.cdr.detectChanges();
 
-
       });
   }
   onVerifyClick(e: any) {
@@ -765,47 +717,3 @@ export class TransferOutInventoryMarkComponent {
   }
 
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxoSummaryModule,
-    AddCreditNoteModule,
-    EditCreditNoteModule,
-    ViewCreditNoteModule,
-    TransferOutInventoryAddMarkModule,
-    CustomDatePopupModule,
-    DxTagBoxModule
-  ],
-  providers: [],
-  declarations: [TransferOutInventoryMarkComponent],
-  exports: [TransferOutInventoryMarkComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class TransferOutInventoryMarkModule { }

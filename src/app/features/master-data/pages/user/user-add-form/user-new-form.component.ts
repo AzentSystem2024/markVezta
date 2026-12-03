@@ -1,51 +1,16 @@
-import { CommonModule } from '@angular/common';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
-import {
-  AfterViewChecked,
   ChangeDetectorRef,
   Component,
   ElementRef,
-  HostListener,
-  Input,
-  NgModule,
-  OnChanges,
-  OnInit,
-  SimpleChanges,
   ViewChild,
 } from '@angular/core';
 import {
-  DxTabPanelModule,
-  DxCheckBoxModule,
-  DxSelectBoxModule,
-  DxTemplateModule,
-  DxTabsModule,
-  DxTextBoxModule,
   DxTextBoxComponent,
-  DxButtonModule,
-  DxDataGridModule,
-  DxTreeViewModule,
-  DxValidatorModule,
   DxValidatorComponent,
-  DxValidationSummaryModule,
-  DxRadioGroupModule,
-  DxDateBoxModule,
-  DxFileUploaderModule,
-  DxProgressBarModule,
   DxFileUploaderComponent,
-  DxTooltipModule,
-  DxValidationGroupModule,
   DxValidationGroupComponent,
-  DxNumberBoxModule,
-  DxDropDownBoxModule,
-  DxListModule,
 } from 'devextreme-angular';
-import { FormTextboxModule } from 'src/app/components/index';
-import { BrowserModule } from '@angular/platform-browser';
 import CountryList from 'country-list-with-dial-code-and-flag';
 import { DataService } from 'src/app/services/index';
 import notify from 'devextreme/ui/notify';
@@ -131,8 +96,6 @@ export class UserNewFormComponent {
       display: `${country.dial_code}`,
     }));
   }
-
-
 
   countryCodes: any[] = [];
 
@@ -861,35 +824,3 @@ export class UserNewFormComponent {
     };
   };
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    DxTabPanelModule,
-    DxCheckBoxModule,
-    DxSelectBoxModule,
-    DxTemplateModule,
-    DxTabsModule,
-    DxTextBoxModule,
-    DxButtonModule,
-    DxDataGridModule,
-    DxTreeViewModule,
-    DxValidatorModule,
-    DxRadioGroupModule,
-    FormTextboxModule,
-    DxDateBoxModule,
-    DxFileUploaderModule,
-    DxProgressBarModule,
-    BrowserModule,
-    DxTooltipModule,
-    ReactiveFormsModule,
-    DxValidationGroupModule,
-    DxNumberBoxModule,
-    DxDropDownBoxModule,
-    DxListModule,
-  ],
-  providers: [],
-  declarations: [UserNewFormComponent],
-  exports: [UserNewFormComponent],
-})
-export class UserNewFormModule { }

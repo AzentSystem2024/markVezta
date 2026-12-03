@@ -1,30 +1,12 @@
-import { CommonModule } from '@angular/common';
 import {
   AfterViewInit,
-  ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   EventEmitter,
   Input,
-  NgModule,
-  NgZone,
-  OnDestroy,
-  OnInit,
   Output,
-  SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import {
-  DxDataGridModule,
-  DxButtonModule,
-  DxDropDownButtonModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxLookupModule,
-  DxDataGridComponent,
-  DxPopupModule,
-  DxDateBoxModule,
-} from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
 @Component({
@@ -196,23 +178,3 @@ export class PrepaymentPostingAddComponent implements AfterViewInit {
     this.popupClosed.emit();
   }
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxDataGridModule,
-    DxDropDownButtonModule,
-    DxSelectBoxModule,
-    DxTextBoxModule,
-    DxLookupModule,
-    DxPopupModule,
-    DxDateBoxModule,
-  ],
-  providers: [],
-  declarations: [PrepaymentPostingAddComponent],
-  exports: [PrepaymentPostingAddComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class PrepaymentPostingAddModule { }

@@ -1,48 +1,12 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   ViewChild,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
+import { DxDataGridComponent } from 'devextreme-angular';
 
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxValidationGroupModule,
-  DxAutocompleteModule,
-  DxTagBoxModule,
-  DxDataGridComponent,
-} from 'devextreme-angular';
-
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-} from 'devextreme-angular/ui/nested';
 import { DataService } from 'src/app/services/index';
-import { ViewInvoiceModule } from '../../../operations/pages/invoice/view-invoice/view-invoice.component';
 import { Router } from '@angular/router';
-import { CustomerStatementDetailsModule } from '../customer-statement-details/customer-statement-details.component';
 import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
 
@@ -200,7 +164,6 @@ export class CustomerReportComponent {
     }, 0);
   }
 
-
   // Expand or collapse the parameter panel.
   toggleParameters(): void {
     this.showParameters = !this.showParameters;
@@ -256,7 +219,6 @@ export class CustomerReportComponent {
 
     this.cdr.detectChanges();
   }
-
 
   //================ Year value change ===================
   onYearChanged(e: any): void {
@@ -409,7 +371,6 @@ onGridOptionChanged(e: any) {
   //   });
   // }
 
-
   GET_CUSTOMER_LIST() {
     this.showParameters = false;
     const payload = {
@@ -492,7 +453,6 @@ onGridOptionChanged(e: any) {
     this.isViewInvoice = false;
   }
 
-
   summaryColumnsData: any = {
     totalItems: [],
     groupItems: [],
@@ -539,46 +499,3 @@ onGridOptionChanged(e: any) {
     this.cdr.detectChanges();
   }
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-
-    DxNumberBoxModule,
-    DxValidationGroupModule,
-    DxAutocompleteModule,
-    DxTagBoxModule,
-    ViewInvoiceModule,
-    CustomerStatementDetailsModule,
-  ],
-  providers: [],
-  declarations: [CustomerReportComponent],
-  exports: [CustomerReportComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class CustomerReportModule { }

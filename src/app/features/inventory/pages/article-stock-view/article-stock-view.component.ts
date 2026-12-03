@@ -1,13 +1,10 @@
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   NgZone,
   ViewChild,
 } from '@angular/core';
-import { FormBuilder, Validators } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
-import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular';
+import { FormBuilder } from '@angular/forms';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 import DataSource from 'devextreme/data/data_source';
 
@@ -164,12 +161,3 @@ export class ArticleStockViewComponent {
     },
   };
 }
-
-@NgModule({
-  imports: [BrowserModule, DxDataGridModule],
-  providers: [],
-  declarations: [ArticleStockViewComponent],
-  exports: [ArticleStockViewComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class ArticleStockViewModule {}

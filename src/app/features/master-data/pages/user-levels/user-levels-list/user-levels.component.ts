@@ -1,33 +1,17 @@
 import {
   ChangeDetectorRef,
   Component,
-  NgModule,
   NgZone,
   OnInit,
   ViewChild,
 } from '@angular/core';
-import { DxButtonModule } from 'devextreme-angular/ui/button';
-import {
-  DxDataGridComponent,
-  DxDataGridModule,
-} from 'devextreme-angular/ui/data-grid';
-import { FormPopupModule } from 'src/app/components/index';
-import {
-  UserLevelsFormComponent,
-  UserLevelsFormModule,
-} from 'src/app/features/master-data/pages/user-levels/user-levels-add-form/user-levels-form.component';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
+import { UserLevelsFormComponent } from 'src/app/features/master-data/pages/user-levels/user-levels-add-form/user-levels-form.component';
 import { DataService } from 'src/app/services/index';
 import notify from 'devextreme/ui/notify';
-import { DxoPopupModule } from 'devextreme-angular/ui/nested';
-import { DxPopupModule } from 'devextreme-angular';
-import {
-  UserLevelsEditFormComponent,
-  UserLevelsEditFormModule,
-} from 'src/app/features/master-data/pages/user-levels/user-levels-edit-form/user-levels-edit-form.component';
+import { UserLevelsEditFormComponent } from 'src/app/features/master-data/pages/user-levels/user-levels-edit-form/user-levels-edit-form.component';
 import { ExportService } from 'src/app/services/export.service';
 import { Router } from '@angular/router';
-import { DxLoadPanelModule } from 'devextreme-angular';
-
 @Component({
   selector: 'app-user-levels',
   templateUrl: './user-levels.component.html',
@@ -290,18 +274,3 @@ export class UserLevelsComponent implements OnInit {
     });
   }
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    UserLevelsFormModule,
-    DxPopupModule,
-    UserLevelsEditFormModule,
-    DxLoadPanelModule,
-  ],
-  providers: [UserLevelsComponent],
-  exports: [],
-  declarations: [UserLevelsComponent],
-})
-export class UserLevelsModule {}

@@ -1,30 +1,7 @@
-import {
-  Component,
-  OnInit,
-  NgModule,
-  CUSTOM_ELEMENTS_SCHEMA,
-} from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component } from '@angular/core';
 import { map, share } from 'rxjs/operators';
 import { Observable, forkJoin } from 'rxjs';
-import { DxPieChartModule } from 'devextreme-angular/ui/pie-chart';
-import { DxChartModule } from 'devextreme-angular/ui/chart';
-import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
-import { DxFunnelModule } from 'devextreme-angular/ui/funnel';
-import { DxBulletModule } from 'devextreme-angular/ui/bullet';
-import { DxLoadPanelModule } from 'devextreme-angular/ui/load-panel';
-import { DxScrollViewModule } from 'devextreme-angular/ui/scroll-view';
 import { DataService } from 'src/app/services';
-import { CardAnalyticsModule } from 'src/app/components/library/card-analytics/card-analytics.component';
-import { ToolbarAnalyticsModule } from 'src/app/components/utils/toolbar-analytics/toolbar-analytics.component';
-import { ConversionCardModule } from 'src/app/components/utils/conversion-card/conversion-card.component';
-import { RevenueCardModule } from 'src/app/components/utils/revenue-card/revenue-card.component';
-import { RevenueAnalysisCardModule } from 'src/app/components/utils/revenue-analysis-card/revenue-analysis-card.component';
-import { RevenueSnapshotCardModule } from 'src/app/components/utils/revenue-snapshot-card/revenue-snapshot-card.component';
-import { OpportunitiesTickerModule } from 'src/app/components/utils/opportunities-ticker/opportunities-ticker.component';
-import { RevenueTotalTickerModule } from 'src/app/components/utils/revenue-total-ticker/revenue-total-ticker.component';
-import { ConversionTickerModule } from 'src/app/components/utils/conversion-ticker/conversion-ticker.component';
-import { LeadsTickerModule } from 'src/app/components/utils/leads-ticker/leads-ticker.component';
 import { analyticsPanelItems, Dates } from 'src/app/types/resource';
 import {
   Sales,
@@ -32,15 +9,6 @@ import {
   SalesByStateAndCity,
   SalesOrOpportunitiesByCategory,
 } from 'src/app/types/analytics';
-import { ApplyPipeModule } from 'src/app/pipes/apply.pipe';
-import {
-  DxDateBoxModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 import notify from 'devextreme/ui/notify';
 type DashboardData =
   | SalesOrOpportunitiesByCategory
@@ -742,38 +710,3 @@ ${this.formatAmount(arg.value)}`;
     }
   }
 }
-@NgModule({
-  imports: [
-    DxScrollViewModule,
-    DxDataGridModule,
-    DxBulletModule,
-    DxFunnelModule,
-    DxPieChartModule,
-    DxChartModule,
-    CardAnalyticsModule,
-    ToolbarAnalyticsModule,
-    DxLoadPanelModule,
-    ApplyPipeModule,
-    ConversionCardModule,
-    RevenueAnalysisCardModule,
-    RevenueCardModule,
-    RevenueSnapshotCardModule,
-    OpportunitiesTickerModule,
-    RevenueTotalTickerModule,
-    ConversionTickerModule,
-    LeadsTickerModule,
-    CommonModule,
-    DxSelectBoxModule,
-    DxValidationGroupModule,
-    DxValidatorModule,
-    DxDateBoxModule,
-    DxLoadPanelModule,
-    CustomDatePopupModule,
-    DxPopupModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [DashboardMarkComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class DashboardMarkModule {}

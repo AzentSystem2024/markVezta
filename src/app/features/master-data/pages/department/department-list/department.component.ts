@@ -1,21 +1,12 @@
-import { Component, NgModule, NgZone, ViewChild } from '@angular/core';
 import {
-  DxDataGridModule,
-  DxButtonModule,
-  DxTextBoxModule,
-  DxFormModule,
-  DxCheckBoxModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import { DxPopupModule } from 'devextreme-angular';
-import { CommonModule } from '@angular/common';
-import { FormPopupModule } from 'src/app/components/index';
-import { DepartmentFormModule } from '../../item-department/item-department-add-form/department-form.component';
+  Component,
+  NgZone,
+  ViewChild,
+} from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 import {
   FormBuilder,
   FormGroup,
-  ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
 import { DataService } from 'src/app/services/index';
@@ -364,22 +355,3 @@ export class DepartmentComponent {
     this.dataservice.Delete_Department_Api(ID).subscribe((response: any) => {});
   }
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    DxPopupModule,
-    CommonModule,
-    DepartmentFormModule,
-    DxTextBoxModule,
-    DxFormModule,
-    DxCheckBoxModule,
-    ReactiveFormsModule,
-    DxValidatorModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [DepartmentComponent],
-})
-export class DepartmentModule {}

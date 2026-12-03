@@ -2,25 +2,12 @@ import {
   Component,
   OnInit,
   ViewChild,
-  NgModule,
   NgZone,
   ChangeDetectorRef,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { DataService } from 'src/app/services/data.service';
-import {
-  DxDataGridModule,
-  DxButtonModule,
-  DxDataGridComponent,
-  DxSelectBoxModule,
-  DxTagBoxModule,
-  DxLoadIndicatorModule,
-  DxLoadPanelModule,
-} from 'devextreme-angular';
-import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { ExportService } from 'src/app/services/export.service';
-import { NewOrderModule } from '../new-order/new-order.component';
-import { DxPopupModule } from 'devextreme-angular';
 import { confirm } from 'devextreme/ui/dialog';
 import notify from 'devextreme/ui/notify';
 
@@ -750,21 +737,3 @@ export class OrderViewComponent implements OnInit {
     });
   }
 }
-
-@NgModule({
-  imports: [
-    CommonModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxSelectBoxModule,
-    DxTagBoxModule,
-    DxLoadIndicatorModule,
-    DxLoadPanelModule,
-    CustomDatePopupModule,
-    NewOrderModule,
-    DxPopupModule,
-  ],
-  declarations: [OrderViewComponent],
-  exports: [OrderViewComponent],
-})
-export class OrderViewModule {}

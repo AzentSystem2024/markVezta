@@ -1,33 +1,17 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
   ElementRef,
-  NgModule,
   OnInit,
   ViewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import {
-  DxDataGridModule,
-  DxButtonModule,
-  DxToolbarModule,
-  DxSelectBoxModule,
-  DxPopupModule,
-  DxCheckBoxModule,
-} from 'devextreme-angular';
-import {
-  DxReportDesignerComponent,
-  DxReportDesignerModule,
-  DxReportViewerModule,
-} from 'devexpress-reporting-angular';
+import { DxReportDesignerComponent } from 'devexpress-reporting-angular';
 import { ActionId } from 'devexpress-reporting/dx-reportdesigner';
 import * as ko from 'knockout';
 import { DataService } from 'src/app/services';
 import { ChangeDetectorRef } from '@angular/core';
 import notify from 'devextreme/ui/notify';
-import { PreviewElements } from 'devexpress-reporting/dx-webdocumentviewer';
-import { troubleshootingPageWrapper } from '@devexpress/analytics-core/analytics-internal';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-document-templates-list',
@@ -407,22 +391,3 @@ export class DocumentTemplatesListComponent implements OnInit {
     console.log(this.DataSource, 'datasource');
   }
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxSelectBoxModule,
-    CommonModule,
-    DxPopupModule,
-    DxReportDesignerModule,
-    DxReportViewerModule,
-    DxSelectBoxModule,
-    DxCheckBoxModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [DocumentTemplatesListComponent],
-})
-export class DocumentTemplatesListModule {}

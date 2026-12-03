@@ -1,43 +1,13 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   NgZone,
   ViewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxFileUploaderModule,
-  DxFormModule,
-  DxPopupModule,
-  DxProgressBarModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxTabsModule,
-  DxTagBoxModule,
-  DxTemplateModule,
-  DxTextAreaModule,
-  DxTextBoxModule,
-  DxToolbarModule,
-  DxValidatorModule,
-} from 'devextreme-angular';
-import {
-  DxoFormItemModule,
-  DxoItemModule,
-  DxoLookupModule,
-} from 'devextreme-angular/ui/nested';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 import { filter } from 'rxjs/operators';
-import { FormTextboxModule } from 'src/app/components';
-import { ItemsFormModule } from 'src/app/features/master-data/pages/items/items-add-form/items-form.component';
 import { DataService } from 'src/app/services';
 import { ExportService } from 'src/app/services/export.service';
 interface CustomButton {
@@ -98,7 +68,6 @@ export class ItemStorePricesLogComponent {
       onClick: (e: any) => this.onVerifyClick(e),
       visible: (e: any) => {
         return this.canVerify && e.row.data.Status === 'Open';
-
 
       },
     },
@@ -196,7 +165,6 @@ export class ItemStorePricesLogComponent {
   ) { }
 
   ngOnInit() {
-
 
     const currentUrl = this.router.url;
 
@@ -301,7 +269,6 @@ export class ItemStorePricesLogComponent {
       });
   }
 
-
   selectWorksheetById(worksheetId: number, action: 'edit' | 'approve' | 'view' | 'verify') {
     this.dataservice.selectWorksheetForPrice(worksheetId).subscribe((response: any) => {
 
@@ -352,8 +319,6 @@ export class ItemStorePricesLogComponent {
           });
           return;
         }
-
-
 
       }
     });
@@ -719,35 +684,3 @@ export class ItemStorePricesLogComponent {
   }
   onCellPrepared(event: any) { }
 }
-@NgModule({
-  imports: [
-    CommonModule,
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxTabsModule,
-    DxTemplateModule,
-    DxoFormItemModule,
-    DxToolbarModule,
-    DxRadioGroupModule,
-    DxPopupModule,
-    DxTagBoxModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [ItemStorePricesLogComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class ItemStorePricesLogModule { }

@@ -1,71 +1,15 @@
 import {
   ChangeDetectorRef,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  NgModule,
   NgZone,
   ViewChild,
 } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
-import { FormBuilder, FormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
+import { DxValidationGroupComponent } from 'devextreme-angular';
 
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxValidationGroupModule,
-  DxAutocompleteModule,
-  DxTagBoxModule,
-  DxValidationGroupComponent,
-} from 'devextreme-angular';
-
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-} from 'devextreme-angular/ui/nested';
-
-import { FormTextboxModule } from 'src/app/components/index';
 import { DataService } from 'src/app/services/index';
-import { ViewDebitModule } from '../../../accounts/pages/debit-note/view-debit/view-debit.component';
-import { ViewCreditNoteModule } from '../../../accounts/pages/credit-note/view-credit-note/view-credit-note.component';
-import { ViewInvoiceModule } from '../../../operations/pages/invoice/view-invoice/view-invoice.component';
-import { ViewCustomerReceiptModule } from '../../../accounts/pages/customer-receipts/view-customer-receipt/view-customer-receipt.component';
-import { EditSupplierPaymentModule } from '../../../accounts/pages/supplier-payment/edit-supplier-payment/edit-supplier-payment.component';
-import { AccountsModule } from 'src/app/features/accounts/accounts.module';
-import { PrePaymentEditModule } from '../../../accounts/pages/pre-payment/pre-payment-edit/pre-payment-edit.component';
-import { AddSalaryPaymentModule } from 'src/app/features/hr/pages/salary-payment/add-salary-payment/add-salary-payment.component';
-import { ViewSalaryAdvanceModule } from 'src/app/features/master-data/pages/salary-advance/view-salary-advance/view-salary-advance.component';
-import { EditPurchaseInvoiceModule } from '../../../operations/pages/purchase-invoice/edit-purchase-invoice/edit-purchase-invoice.component';
-import { PurchaseReturnDebitFormModule } from '../../../operations/pages/purchase-return/purchase-return-debit-form/purchase-return-debit-form.component';
-import { TransferOutInventoryAddModule } from '../../../inventory/pages/transfer-out/transfer-out-inventory-add/transfer-out-inventory-add.component';
-import { EditCustomerReceiptModule } from '../../../accounts/pages/customer-receipts/edit-customer-receipt/edit-customer-receipt.component';
 import DataSource from 'devextreme/data/data_source';
-import { SaleReturnFormModule } from 'src/app/features/operations/pages/sales-return/sale-return-form/sale-return-form.component';
-import { ProductionJvViewModule } from 'src/app/features/operations/pages/production-jv/production-jv-view/production-jv-view.component';
-import { MiscSalesInvoiceFormModule } from '../../../operations/pages/misc-sales-invoice/misc-sales-invoice-form/misc-sales-invoice-form.component';
-import { PayrollViewModule } from 'src/app/features/hr/pages/payroll/payroll-view/payroll-view.component';
-import { TransferInInventoryFormModule } from 'src/app/features/inventory/pages/transfer-in/transfer-in-inventory-form/transfer-in-inventory-form.component';
-
 @Component({
   selector: 'app-ledger-statement-dimension',
   templateUrl: './ledger-statement-dimension.component.html',
@@ -246,7 +190,6 @@ export class LedgerStatementDimensionComponent {
 
     this.loadLedgerData();
 
-
   }
 
   loadHeadList() {
@@ -258,7 +201,6 @@ export class LedgerStatementDimensionComponent {
         this.HEAD_ID_LIST = res?.LEDGER_HEADS || [];
       });
   }
-
 
   //================ Year value change ===================
   onYearChanged(e: any): void {
@@ -831,7 +773,6 @@ export class LedgerStatementDimensionComponent {
       .join(' - ');
   };
 
-
   // POPUP shown → allow child to render
   onPopupShown() {
     this.popupReady = true;
@@ -971,63 +912,3 @@ export class LedgerStatementDimensionComponent {
     this.dataService.exportDataGridReport(event, fileName);
   }
 }
-
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxValidationGroupModule,
-    DxAutocompleteModule,
-    DxTagBoxModule,
-    ViewDebitModule,
-    ViewCreditNoteModule,
-    ViewInvoiceModule,
-    ViewCustomerReceiptModule,
-    EditCustomerReceiptModule,
-    EditSupplierPaymentModule,
-    AccountsModule,
-    PrePaymentEditModule,
-    AddSalaryPaymentModule,
-    ViewSalaryAdvanceModule,
-    AccountsModule,
-    EditPurchaseInvoiceModule,
-    PurchaseReturnDebitFormModule,
-    TransferOutInventoryAddModule,
-    TransferInInventoryFormModule,
-    SaleReturnFormModule,
-    ProductionJvViewModule,
-    MiscSalesInvoiceFormModule,
-
-  ],
-  providers: [],
-  declarations: [LedgerStatementDimensionComponent],
-  exports: [LedgerStatementDimensionComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class LedgerStatementDimensionModule { }

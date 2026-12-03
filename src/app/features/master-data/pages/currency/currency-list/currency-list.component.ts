@@ -1,14 +1,13 @@
-import { Component, OnInit, NgModule, ViewChild, NgZone } from '@angular/core';
-import { DxButtonModule } from 'devextreme-angular';
-import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
+import {
+  Component,
+  OnInit,
+  ViewChild,
+  NgZone,
+} from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { DataService } from 'src/app/services';
-import { FormPopupModule } from 'src/app/components';
 import notify from 'devextreme/ui/notify';
-import {
-  CurrencyFormComponent,
-  CurrencyFormModule,
-} from 'src/app/features/master-data/pages/currency/currency-add-form/currency-form.component';
+import { CurrencyFormComponent } from 'src/app/features/master-data/pages/currency/currency-add-form/currency-form.component';
 import { ExportService } from 'src/app/services/export.service';
 import { Router } from '@angular/router';
 
@@ -56,7 +55,6 @@ export class CurrencyListComponent implements OnInit {
     },
   };
 
-
   addButtonOptions = {
     type: 'default',
     stylingMode: 'contained',
@@ -91,8 +89,6 @@ export class CurrencyListComponent implements OnInit {
   onEditingStart(e: any) {
     this.currentEditId = e.data.ID;
   }
-
-
 
   addCurrency() {
     this.isAddCurrencyPopupOpened = true;
@@ -287,7 +283,6 @@ export class CurrencyListComponent implements OnInit {
       this.canApprove = packingRights.CanApprove;
     }
 
-
     this.showCurrency();
 
     const userDataString = localStorage.getItem('userData');
@@ -340,16 +335,3 @@ export class CurrencyListComponent implements OnInit {
     }
   }
 }
-
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    FormPopupModule,
-    CurrencyFormModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [CurrencyListComponent],
-})
-export class CurrencyListModule { }

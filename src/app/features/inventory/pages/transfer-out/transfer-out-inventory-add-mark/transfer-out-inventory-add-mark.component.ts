@@ -1,50 +1,14 @@
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   EventEmitter,
   Input,
-  NgModule,
   NgZone,
   Output,
   SimpleChanges,
   OnChanges,
   ViewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxDataGridComponent,
-} from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-  DxoSummaryModule,
-} from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components';
-import { AddCreditNoteModule } from 'src/app/features/accounts/pages/credit-note/add-credit-note/add-credit-note.component';
-import { EditCreditNoteModule } from 'src/app/features/accounts/pages/credit-note/edit-credit-note/edit-credit-note.component';
-import { ViewCreditNoteModule } from 'src/app/features/accounts/pages/credit-note/view-credit-note/view-credit-note.component';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
 import CustomStore from 'devextreme/data/custom_store';
@@ -53,7 +17,6 @@ import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-
 
 @Component({
   selector: 'app-transfer-out-inventory-add-mark',
@@ -424,7 +387,6 @@ export class TransferOutInventoryAddMarkComponent implements OnChanges {
     console.log('Bound transferOutFormData:', this.transferOutFormData);
   }
 
-
   sesstion_Details() {
     this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.userId = this.sessionData.USER_ID;
@@ -736,7 +698,6 @@ export class TransferOutInventoryAddMarkComponent implements OnChanges {
       };
     }
 
-
     // Quantity change
     if (
       e.parentType === 'dataRow' &&
@@ -869,7 +830,6 @@ export class TransferOutInventoryAddMarkComponent implements OnChanges {
       notify('Please select a Transfer To store', 'error');
       return;
     }
-
 
     if (
       !this.transferOutFormData.DETAILS ||
@@ -1358,44 +1318,3 @@ export class TransferOutInventoryAddMarkComponent implements OnChanges {
     this.popupClosed.emit();
   }
 }
-@NgModule({
-  imports: [
-    BrowserModule,
-    DxSelectBoxModule,
-    DxTextAreaModule,
-    DxDateBoxModule,
-    DxFormModule,
-    DxTextBoxModule,
-    FormTextboxModule,
-    DxCheckBoxModule,
-    DxRadioGroupModule,
-    DxFileUploaderModule,
-    DxDataGridModule,
-    DxButtonModule,
-    DxoItemModule,
-    DxoFormItemModule,
-    DxoLookupModule,
-    DxValidatorModule,
-    DxProgressBarModule,
-    DxPopupModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
-    DxToolbarModule,
-    DxiItemModule,
-    DxoItemModule,
-    DxTabPanelModule,
-    DxTabsModule,
-    DxiGroupModule,
-    FormsModule,
-    DxNumberBoxModule,
-    DxoSummaryModule,
-    AddCreditNoteModule,
-    EditCreditNoteModule,
-    ViewCreditNoteModule,
-  ],
-  providers: [],
-  declarations: [TransferOutInventoryAddMarkComponent],
-  exports: [TransferOutInventoryAddMarkComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class TransferOutInventoryAddMarkModule { }

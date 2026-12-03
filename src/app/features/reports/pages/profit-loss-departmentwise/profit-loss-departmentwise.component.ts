@@ -1,8 +1,10 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, NgModule, NgZone, ViewChild } from '@angular/core';
-import { DxDataGridModule, DxButtonModule, DxTextBoxModule, DxCheckBoxModule, DxValidatorModule, DxValidationGroupModule, DxSelectBoxModule, DxLoadPanelModule, DxLoadIndicatorModule, DxNumberBoxModule, DxDateBoxModule, DxDataGridComponent, DxTagBoxModule, DxPopupModule } from 'devextreme-angular';
-import { LedgerStatementModule } from '../ledger-statement/ledger-statement.component';
-import { ProfitAndLossComponent } from '../profit-and-loss/profit-and-loss.component';
+import {
+  ChangeDetectorRef,
+  Component,
+  NgZone,
+  ViewChild,
+} from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services/index';
@@ -17,7 +19,6 @@ import { Router } from '@angular/router';
 export class ProfitLossDepartmentwiseComponent {
   @ViewChild('dataGrid', { static: false }) dataGrid!: DxDataGridComponent;
   @ViewChild(DxDataGridComponent) grid!: DxDataGridComponent;
-
 
   isColumnChooserVisible = false;
 
@@ -71,7 +72,6 @@ export class ProfitLossDepartmentwiseComponent {
       visible: true,
     }));
   }
-
 
   isFilterRowVisible: boolean = false;
   ProfitLossReport: any = [];
@@ -192,7 +192,6 @@ export class ProfitLossDepartmentwiseComponent {
     },
     text: '',
   };
-
 
   refreshGrid() {
     if (this.dataGrid?.instance) {
@@ -516,28 +515,3 @@ onGridOptionChanged(e: any) {
     }
   }
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    CommonModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxSelectBoxModule,
-    DxLoadPanelModule,
-    DxLoadIndicatorModule,
-    DxNumberBoxModule,
-    DxDateBoxModule,
-    DxSelectBoxModule,
-    DxTagBoxModule,
-    DxButtonModule,
-    LedgerStatementModule,
-    DxPopupModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [ProfitLossDepartmentwiseComponent],
-})
-export class ProfitLossDepartmentwiseModule { }

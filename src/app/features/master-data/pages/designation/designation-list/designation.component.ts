@@ -1,22 +1,10 @@
-import { CommonModule } from '@angular/common';
-import { Component, NgModule, ViewChild } from '@angular/core';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxPopupModule,
-  DxTextBoxModule,
-} from 'devextreme-angular';
-import { FormPopupModule } from 'src/app/components';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
-import { DxFormModule } from 'devextreme-angular';
+import { Component, ViewChild } from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 import {
   FormGroup,
   FormBuilder,
   Validators,
-  ReactiveFormsModule,
 } from '@angular/forms';
 import notify from 'devextreme/ui/notify';
 
@@ -255,24 +243,6 @@ export class DesignationComponent {
       .subscribe((response: any) => {});
   }
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxFormModule,
-    DxButtonModule,
-    FormPopupModule,
-    DxPopupModule,
-    CommonModule,
-    FormTextboxModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    ReactiveFormsModule,
-  ],
-  providers: [],
-  exports: [],
-  declarations: [DesignationComponent],
-})
-export class DesignationModule {}
 function get_Designation_List() {
   throw new Error('Function not implemented.');
 }

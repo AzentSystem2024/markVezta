@@ -1,12 +1,9 @@
-import { Component,Input,NgModule, OnInit, SimpleChanges } from '@angular/core';
-import { DxFormModule } from 'devextreme-angular/ui/form';
-import { DxTextBoxModule } from 'devextreme-angular/ui/text-box';
-import { DxValidatorModule } from 'devextreme-angular/ui/validator';
-import { FormTextboxModule } from '../../../../../components/utils/form-textbox/form-textbox.component';
-import { FormPhotoUploaderModule } from '../../../../../components/utils/form-photo-uploader/form-photo-uploader.component';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
-import { DxSelectBoxModule, DxValidationGroupModule } from 'devextreme-angular';
+import {
+  Component,
+  Input,
+  OnInit,
+  SimpleChanges,
+} from '@angular/core';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -86,19 +83,3 @@ showPaymentTerms() {
   };
 
 }
-@NgModule({
-  imports: [
-    DxTextBoxModule,
-    DxFormModule,
-    DxValidatorModule,
-    FormTextboxModule,
-    FormPhotoUploaderModule,
-    CommonModule,
-    ReactiveFormsModule,
-    DxSelectBoxModule,
-    DxValidationGroupModule
-  ],
-  declarations: [PaymentTermsFormComponent],
-  exports: [PaymentTermsFormComponent],
-})
-export class PaymentTermsFormModule {}

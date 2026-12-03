@@ -1,24 +1,11 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, NgModule, ViewChild } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  ViewChild,
+} from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxLoadIndicatorModule,
-  DxLoadPanelModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxTagBoxModule,
-  DxTextBoxModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
-  DxDropDownButtonModule
-} from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -200,8 +187,6 @@ export class BalanceSheetDimensionComponent {
     elementAttr: { class: 'toolbar-icon-btn' },
     onClick: () => this.get_DataSource(),
   };
-
-
 
   columnChooserButtonOptions = {
     icon: 'columnchooser',
@@ -529,28 +514,3 @@ export class BalanceSheetDimensionComponent {
     }
   }
 }
-@NgModule({
-  imports: [
-    DxDataGridModule,
-    DxButtonModule,
-    CommonModule,
-    DxTextBoxModule,
-    DxCheckBoxModule,
-    DxValidatorModule,
-    DxValidationGroupModule,
-    DxSelectBoxModule,
-    DxLoadPanelModule,
-    DxLoadIndicatorModule,
-    DxNumberBoxModule,
-    DxDateBoxModule,
-    DxSelectBoxModule,
-    DxButtonModule,
-    DxTagBoxModule,
-    DxPopupModule,
-    DxDropDownButtonModule
-  ],
-  providers: [],
-  exports: [],
-  declarations: [BalanceSheetDimensionComponent],
-})
-export class BalanceSheetDimensionModule { }
