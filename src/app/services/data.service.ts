@@ -7797,6 +7797,13 @@ The result can be exported to HTML or Markdown.`;
     );
   }
 
+  getOrderPackingViewReport(payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.apiUrl}OrderRpt/OrderPackingView`,
+      payload,
+    );
+  }
+
   saveNewOrderCartToOrder(payload: any): Observable<any> {
     return this.http.post<any>(
       `${this.apiUrl}NewOrder/SaveCartToOrder`,
