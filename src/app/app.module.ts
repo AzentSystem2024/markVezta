@@ -17,6 +17,7 @@ import {
   DxValidatorModule,
   DxValidationGroupModule,
   DxFileUploaderModule,
+  DxCheckBoxModule,
 } from 'devextreme-angular';
 import { AppComponent } from './app.component';
 import { SideNavOuterToolbarModule, SingleCardModule } from './layouts';
@@ -975,6 +976,7 @@ import { UploadPackingImageComponent } from './pages/MASTER/upload-packing-image
     DxValidatorModule,
     DxValidationGroupModule,
     DxFileUploaderModule,
+    DxCheckBoxModule,
   ],
 
   providers: [

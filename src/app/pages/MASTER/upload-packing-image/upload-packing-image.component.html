@@ -161,77 +161,180 @@
 
   <dx-popup
     [(visible)]="isUploadPopupVisible"
-    title="Upload Image"
-    [width]="800"
-    [height]="popupHeight"
-    [showCloseButton]="true"
-    [dragEnabled]="true"
+    [width]="900"
+    height="auto"
+    [maxHeight]="'95vh'"
+    [showTitle]="false"
+    [showCloseButton]="false"
+    [dragEnabled]="false"
     [hideOnOutsideClick]="false"
+    [wrapperAttr]="{ class: 'upload-popup' }"
     (onHiding)="resetUploadForm()"
   >
-    <div *dxTemplate="let data of 'content'">
-      <div class="upload-section">
-        <dx-file-uploader
-          #imageUploader
-          [multiple]="false"
-          accept="image/*"
-          uploadMode="useForm"
-          selectButtonText="Choose Image"
-          (onValueChanged)="onImageSelected($event)"
-        ></dx-file-uploader>
-      </div>
-
-      <div *ngIf="imagePreviewUrl" class="selected-image-preview">
-        <img
-          [src]="imagePreviewUrl"
-          alt="Selected Image"
-          class="thumbnail-image"
-          title="Click to preview"
-          (click)="showImagePreview()"
-        />
-
-        <span>Click image to preview</span>
-      </div>
-
-      <div class="upload-popup-content">
-        <div
-          *ngFor="let item of selectedRows; let i = index"
-          class="selected-item"
+    <div *dxTemplate="let data of 'content'" class="up-body">
+      <!-- Header -->
+      <div class="up-header">
+        <div>
+          <div class="up-title">Upload images</div>
+          <div class="up-subtitle">
+            Attach product photos to selected catalog items.
+          </div>
+        </div>
+        <button
+          type="button"
+          class="up-close"
+          (click)="isUploadPopupVisible = false"
         >
-          <div class="selected-item-header">Selected Item {{ i + 1 }}</div>
+          <i class="dx-icon-close"></i>
+        </button>
+      </div>
 
-          <div class="selected-item-details">
-            <div>
-              <strong>Image:</strong>
+      <div class="up-content">
+        <!-- LEFT: preview + file info + dropzone -->
+        <div class="left-panel">
+          <div
+            class="preview-box"
+            [class.has-image]="imagePreviewUrl"
+            (click)="showImagePreview()"
+          >
+            <img
+              *ngIf="imagePreviewUrl"
+              [src]="imagePreviewUrl"
+              class="preview-img"
+              alt="Selected Image"
+              title="Click to enlarge"
+            />
+
+            <!-- Placeholder (shown until an image is chosen). Swap with your own illustration if you have one -->
+            <svg
+              *ngIf="!imagePreviewUrl"
+              class="placeholder-svg"
+              viewBox="0 0 160 130"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <!-- frame -->
+              <rect
+                x="5"
+                y="5"
+                width="150"
+                height="120"
+                rx="14"
+                fill="none"
+                stroke="#bdbdbd"
+                stroke-width="8"
+              />
+              <!-- sun -->
+              <circle cx="45" cy="42" r="12" fill="#bdbdbd" />
+              <!-- mountains -->
+              <path
+                d="M10 118 L62 62 Q68 56 74 62 L92 82 L106 66 Q112 60 118 66 L150 104 L150 118 Z"
+                fill="#bdbdbd"
+              />
+            </svg>
+
+            <div *ngIf="!imagePreviewUrl" class="preview-label">
+              Image Preview
+            </div>
+          </div>
+
+          <div class="file-info" *ngIf="selectedImageFile">
+            <div class="file-name">{{ selectedImageFile.name }}</div>
+            <div class="file-meta">
+              Size - {{ selectedImageFile.size / 1024 | number: "1.0-0" }} KB ·
+              {{ selectedImageFile.type.split("/")[1] || "" | uppercase }}
+            </div>
+          </div>
+
+          <div class="upload-dropzone">
+            <div class="dz-icon">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"
+                ></path>
+                <polyline points="16 16 12 12 8 16"></polyline>
+                <line x1="12" y1="12" x2="12" y2="21"></line>
+              </svg>
+            </div>
+            <div class="dz-text">
+              Click to <span class="dz-link">upload</span> an image.
+            </div>
+            <div class="dz-hint">
+              Supported formats: <b>JPG, PNG, or WEBP</b> up to
+              <b>20 MB each.</b>
+            </div>
+          </div>
+
+          <dx-file-uploader
+            #imageUploader
+            class="hidden-uploader"
+            [multiple]="false"
+            accept="image/jpeg,image/png,image/webp"
+            [allowedFileExtensions]="['.jpg', '.jpeg', '.png', '.webp']"
+            [maxFileSize]="5242880"
+            invalidFileExtensionMessage="Only JPG, PNG or WEBP images are allowed."
+            invalidMaxFileSizeMessage="Image must be 5 MB or smaller."
+            uploadMode="useForm"
+            [showFileList]="false"
+            dropZone=".upload-dropzone"
+            dialogTrigger=".upload-dropzone"
+            (onValueChanged)="onImageSelected($event)"
+          ></dx-file-uploader>
+        </div>
+
+        <!-- RIGHT: selected items -->
+        <div class="right-panel">
+          <div class="selected-header">
+            <span>Selected Items</span>
+            <span class="count-badge">{{ selectedRows.length }}</span>
+          </div>
+
+          <div class="selected-list">
+            <div *ngFor="let item of selectedRows" class="selected-item">
               <img
                 *ngIf="item.IMAGE_NAME"
                 [src]="getImageUrl(item.IMAGE_NAME)"
                 alt="Packing Image"
                 class="popup-image"
               />
+              <div class="selected-info">
+                <div class="art-no">Art No. {{ item.ART_NO }}</div>
+                <div class="meta">
+                  <span
+                    >Color: <b>{{ item.COLOR }}</b></span
+                  >
+                  <span
+                    >Category: <b>{{ item.CATEGORY_NAME }}</b></span
+                  >
+                </div>
+              </div>
             </div>
-
-            <div><strong>Art No:</strong> {{ item.ART_NO }}</div>
-            <div><strong>Color:</strong> {{ item.COLOR }}</div>
-            <div><strong>Category:</strong> {{ item.CATEGORY_NAME }}</div>
           </div>
         </div>
+      </div>
 
-        <!-- Buttons INSIDE content template -->
-        <div class="popup-buttons">
-          <dx-button
-            text="Cancel"
-            stylingMode="outlined"
-            (onClick)="isUploadPopupVisible = false"
-          ></dx-button>
-
-          <dx-button
-            text="Upload"
-            type="default"
-            [disabled]="!selectedImageFile"
-            (onClick)="uploadImage()"
-          ></dx-button>
-        </div>
+      <!-- Footer -->
+      <div class="popup-buttons">
+        <dx-button
+          text="Cancel"
+          stylingMode="outlined"
+          (onClick)="isUploadPopupVisible = false"
+        ></dx-button>
+        <dx-button
+          text="Upload"
+          type="default"
+          [disabled]="!selectedImageFile"
+          (onClick)="uploadImage()"
+        ></dx-button>
       </div>
     </div>
   </dx-popup>

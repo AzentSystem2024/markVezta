@@ -7960,4 +7960,16 @@ The result can be exported to HTML or Markdown.`;
     const data = items;
     return this.http.post(`${this.apiUrl}View_Upload/update`, data)
   }
+
+  //======EMPLOYEE EXIT REPORT=========
+  EmployeeExitReport(items: any) {
+    const data = items;
+    return this.http.post(`${this.apiUrl}Report/ExitExport`, data)
+  }
+
+  //========ATTENDANCE MONITOR REPORT=========
+  AttendanceMonitorReport(items: any) {
+    const data = items;
+    return this.http.post(`${this.apiUrl}Report/GetStaffAttendance`, data)
+  }
 }

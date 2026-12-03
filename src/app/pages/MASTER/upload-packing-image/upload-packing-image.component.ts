@@ -46,6 +46,7 @@ export class UploadPackingImageComponent {
 
 
 
+
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
@@ -199,8 +200,8 @@ export class UploadPackingImageComponent {
 
     // Calculate popup height based on selected items
     const itemHeight = 160;
-    const fixedSectionHeight = 230;
-    const maxHeight = window.innerHeight * 0.8;
+    const fixedSectionHeight = 280;
+    const maxHeight = window.innerHeight * 0.95;
 
     const calculatedHeight =
       (this.selectedRows.length * itemHeight) + fixedSectionHeight;
@@ -212,10 +213,28 @@ export class UploadPackingImageComponent {
 
   // Get selected image
   onImageSelected(e: any) {
+    const file: File | undefined = e.value?.[0];
+
+    if (file) {
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+      const maxSize = 5 * 1024 * 1024;
+
+      if (!allowedTypes.includes(file.type)) {
+        notify('Only JPG, PNG or WEBP images are allowed.', 'error', 2500);
+        this.imageUploader?.instance.reset();
+        return;
+      }
+
+      if (file.size > maxSize) {
+        notify('Image must be 5 MB or smaller.', 'error', 2500);
+        this.imageUploader?.instance.reset();
+        return;
+      }
+    }
+
+    // ---- your existing code below, unchanged ----
     this.selectedImageFile = e.value?.[0] || null;
-    this.selectedImage = e.value && e.value.length > 0
-      ? e.value[0]
-      : null;
+    this.selectedImage = e.value && e.value.length > 0 ? e.value[0] : null;
 
     this.imagePreviewUrl = null;
 
@@ -262,6 +281,43 @@ export class UploadPackingImageComponent {
     }
   }
 
+  // saveImage() {
+  //   if (!this.selectedImage) {
+  //     notify('Please select an image.', 'warning', 2000);
+  //     return;
+  //   }
+
+  //   if (!this.selectedRows?.length) {
+  //     notify('Please select at least one item.', 'warning', 2000);
+  //     return;
+  //   }
+
+  //   const payload = {
+  //     ID: this.selectedRows[0].ID.toString(),
+  //     IMAGE_NAME: this.selectedImage.name
+  //   };
+
+
+  //   console.log('Save payload:', payload);
+
+  //   this.dataservice.SaveUploadImage(payload).subscribe({
+  //     next: (res: any) => {
+  //       if (res.Flag === 1) {
+  //         notify(res.Message || 'Image saved successfully.', 'success', 2000);
+  //         this.showPackingList();
+  //         this.isUploadPopupVisible = false;
+  //       } else {
+  //         notify(res.Message || 'Unable to save image.', 'error', 2000);
+  //       }
+  //     },
+  //     error: (error: any) => {
+  //       console.error('Save image error:', error);
+  //       notify('Something went wrong while saving.', 'error', 2000);
+  //     }
+  //   });
+  // }
+
+
   saveImage() {
     if (!this.selectedImage) {
       notify('Please select an image.', 'warning', 2000);
@@ -273,31 +329,43 @@ export class UploadPackingImageComponent {
       return;
     }
 
-    const payload = {
-      ID: this.selectedRows[0].ID.toString(),
-      IMAGE_NAME: this.selectedImage.name
+    const reader = new FileReader();
+
+    reader.onload = () => {
+
+      const base64String = reader.result as string;
+
+      const payload = {
+        ID: this.selectedRows.map((item: any) => item.ID).join(',').toString(),
+        IMAGE_NAME: this.selectedImage!.name,
+        IMAGE_BASE64: base64String.split(',')[1]
+      };
+
+      console.log('Save payload:', payload);
+
+      this.dataservice.SaveUploadImage(payload).subscribe({
+        next: (res: any) => {
+          if (res.Flag === 1) {
+            notify(res.Message || 'Image saved successfully.', 'success', 2000);
+            this.showPackingList();
+            this.isUploadPopupVisible = false;
+          } else {
+            notify(res.Message || 'Unable to save image.', 'error', 2000);
+          }
+        },
+        error: (error: any) => {
+          console.error('Save image error:', error);
+          notify('Something went wrong while saving.', 'error', 2000);
+        }
+      });
     };
 
+    reader.onerror = () => {
+      notify('Unable to read the selected image.', 'error', 2000);
+    };
 
-    console.log('Save payload:', payload);
-
-    this.dataservice.SaveUploadImage(payload).subscribe({
-      next: (res: any) => {
-        if (res.Flag === 1) {
-          notify(res.Message || 'Image saved successfully.', 'success', 2000);
-          this.showPackingList();
-          this.isUploadPopupVisible = false;
-        } else {
-          notify(res.Message || 'Unable to save image.', 'error', 2000);
-        }
-      },
-      error: (error: any) => {
-        console.error('Save image error:', error);
-        notify('Something went wrong while saving.', 'error', 2000);
-      }
-    });
+    reader.readAsDataURL(this.selectedImage);
   }
-
 
 
   onExporting(event: any) {
