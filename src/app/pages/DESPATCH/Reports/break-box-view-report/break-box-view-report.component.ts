@@ -4,6 +4,8 @@ import {
   DxValidationGroupComponent,
 } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
+import { Workbook } from 'exceljs';
+import { saveAs } from 'file-saver-es';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -233,8 +235,7 @@ export class BreakBoxViewReportComponent implements OnInit {
     if (!rowData) return;
     this.selectedRowInfo = rowData;
     this.popupGridDataSource = (this.semiDataSource || []).filter(
-      (item: any) =>
-        item.PACKING_ID === rowData.PACKING_ID
+      (item: any) => item.PACKING_ID === rowData.PACKING_ID,
     );
     this.isSemiPopupVisible = true;
     this.cdr.detectChanges();
@@ -267,7 +268,282 @@ export class BreakBoxViewReportComponent implements OnInit {
   }
 
   onExporting(event: any): void {
-    this.dataService.exportDataGridReport(event, 'Break Box View Report');
+    event.cancel = true;
+
+    const workbook = new Workbook();
+    const worksheet = workbook.addWorksheet('Break Box View Report');
+
+    const mainColumns: Array<{
+      header: string;
+      key: string;
+      width: number;
+      align: 'left' | 'center' | 'right';
+      isNumber: boolean;
+      isDate?: boolean;
+    }> = [
+      {
+        header: 'Date',
+        key: 'DATE',
+        width: 14,
+        align: 'center',
+        isNumber: false,
+        isDate: true,
+      },
+      {
+        header: 'Unit',
+        key: 'UNIT',
+        width: 18,
+        align: 'left',
+        isNumber: false,
+      },
+      {
+        header: 'Category',
+        key: 'CATEGORY',
+        width: 18,
+        align: 'left' as const,
+        isNumber: false,
+      },
+      {
+        header: 'Art No',
+        key: 'ART_NO',
+        width: 15,
+        align: 'left' as const,
+        isNumber: false,
+      },
+      {
+        header: 'Color',
+        key: 'COLOR',
+        width: 14,
+        align: 'left' as const,
+        isNumber: false,
+      },
+      {
+        header: 'Size',
+        key: 'SIZE',
+        width: 12,
+        align: 'center' as const,
+        isNumber: false,
+      },
+      {
+        header: 'Order Qty',
+        key: 'ORDER_QTY',
+        width: 12,
+        align: 'center' as const,
+        isNumber: true,
+      },
+      {
+        header: 'Order Details',
+        key: 'ORDER_DETAILS',
+        width: 32,
+        align: 'left' as const,
+        isNumber: false,
+      },
+      {
+        header: 'Stock Warehouse',
+        key: 'STOCK_WH',
+        width: 17,
+        align: 'center' as const,
+        isNumber: true,
+      },
+      {
+        header: 'In Transit',
+        key: 'STOCK_TRANSIT',
+        width: 13,
+        align: 'center' as const,
+        isNumber: true,
+      },
+      {
+        header: 'Unit Stock',
+        key: 'STOCK_UNIT',
+        width: 13,
+        align: 'center' as const,
+        isNumber: true,
+      },
+      {
+        header: 'Total Stock',
+        key: 'STOCK_TOTAL',
+        width: 13,
+        align: 'center' as const,
+        isNumber: true,
+      },
+      {
+        header: 'Transfer Qty',
+        key: 'TRANSFER_QTY',
+        width: 14,
+        align: 'center' as const,
+        isNumber: true,
+      },
+      {
+        header: 'Balance Required',
+        key: 'REQUIRED_QTY',
+        width: 17,
+        align: 'center' as const,
+        isNumber: true,
+      },
+    ];
+
+    const semiColumns = [
+      {
+        header: 'Size',
+        key: 'SIZE',
+        width: 12,
+        align: 'center' as const,
+        isNumber: false,
+      },
+      {
+        header: 'Required Qty',
+        key: 'REQUIED_QTY',
+        width: 14,
+        align: 'center' as const,
+        isNumber: true,
+      },
+      {
+        header: 'Semi Stock',
+        key: 'SEMI_STOCK',
+        width: 13,
+        align: 'center' as const,
+        isNumber: true,
+      },
+      {
+        header: 'Carton Break',
+        key: 'BREAK_QTY',
+        width: 14,
+        align: 'center' as const,
+        isNumber: true,
+      },
+      {
+        header: 'Upper Stock',
+        key: 'UPPER_STOCK',
+        width: 14,
+        align: 'center' as const,
+        isNumber: true,
+      },
+    ];
+
+    // Semi data starts after 1 blank separator column
+    const semiStartCol = mainColumns.length + 2;
+
+    const thinBorder = {
+      top: { style: 'thin' as const, color: { argb: 'FFD0D7DE' } },
+      left: { style: 'thin' as const, color: { argb: 'FFD0D7DE' } },
+      bottom: { style: 'thin' as const, color: { argb: 'FFD0D7DE' } },
+      right: { style: 'thin' as const, color: { argb: 'FFD0D7DE' } },
+    };
+
+    const mainHeaderFill = {
+      type: 'pattern' as const,
+      pattern: 'solid' as const,
+      fgColor: { argb: 'FF2F5597' },
+    };
+
+    const mainDataFill = {
+      type: 'pattern' as const,
+      pattern: 'solid' as const,
+      fgColor: { argb: 'FFEFF5FC' },
+    };
+
+    const semiHeaderFill = {
+      type: 'pattern' as const,
+      pattern: 'solid' as const,
+      fgColor: { argb: 'FF2E7D32' },
+    };
+
+    const semiDataFill = {
+      type: 'pattern' as const,
+      pattern: 'solid' as const,
+      fgColor: { argb: 'FFEEF7EE' },
+    };
+
+    // Header row (Row 1)
+    const headerRow = worksheet.getRow(1);
+    mainColumns.forEach((col, idx) => {
+      const colIndex = idx + 1;
+      const cell = headerRow.getCell(colIndex);
+      cell.value = col.header;
+      cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+      cell.fill = mainHeaderFill;
+      cell.border = thinBorder;
+      cell.alignment = { horizontal: col.align, vertical: 'middle' };
+      worksheet.getColumn(colIndex).width = col.width;
+    });
+
+    worksheet.getColumn(mainColumns.length + 1).width = 4;
+
+    semiColumns.forEach((col, idx) => {
+      const colIndex = semiStartCol + idx;
+      const cell = headerRow.getCell(colIndex);
+      cell.value = col.header;
+      cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+      cell.fill = semiHeaderFill;
+      cell.border = thinBorder;
+      cell.alignment = { horizontal: col.align, vertical: 'middle' };
+      worksheet.getColumn(colIndex).width = col.width;
+    });
+
+    // Data rows starting at Row 2
+    let currentRow = 2;
+    const mainRows = this.reportDataSource || [];
+    const semiRows = this.semiDataSource || [];
+
+    for (const rowData of mainRows) {
+      const excelRow = worksheet.getRow(currentRow);
+
+      mainColumns.forEach((col, idx) => {
+        const cell = excelRow.getCell(idx + 1);
+        const val = rowData?.[col.key];
+        if (col.isDate) {
+          const parsedDate = val ? new Date(val) : null;
+          if (parsedDate && !isNaN(parsedDate.getTime())) {
+            cell.value = parsedDate;
+            cell.numFmt = 'dd/mm/yyyy';
+          } else {
+            cell.value = val ?? '';
+          }
+        } else if (col.isNumber) {
+          cell.value =
+            val !== null && val !== undefined ? Number(val) : 0;
+          cell.numFmt = '#,##0';
+        } else {
+          cell.value = val ?? '';
+        }
+        cell.fill = mainDataFill;
+        cell.border = thinBorder;
+        cell.alignment = { horizontal: col.align, vertical: 'middle' };
+      });
+
+      const matchingSemi = semiRows.filter(
+        (item: any) => item.PACKING_ID === rowData.PACKING_ID,
+      );
+
+      // Semi data starts on the next row after the main data row
+      matchingSemi.forEach((semiItem: any, semiIdx: number) => {
+        const semiExcelRow = worksheet.getRow(currentRow + 1 + semiIdx);
+        semiColumns.forEach((col, colIdx) => {
+          const cell = semiExcelRow.getCell(semiStartCol + colIdx);
+          const val = semiItem?.[col.key];
+          cell.value = col.isNumber
+            ? val !== null && val !== undefined
+              ? Number(val)
+              : 0
+            : (val ?? '');
+          cell.fill = semiDataFill;
+          cell.border = thinBorder;
+          cell.alignment = { horizontal: col.align, vertical: 'middle' };
+          if (col.isNumber) {
+            cell.numFmt = '#,##0';
+          }
+        });
+      });
+
+      currentRow += 1 + matchingSemi.length;
+    }
+
+    workbook.xlsx.writeBuffer().then((buffer) => {
+      saveAs(
+        new Blob([buffer], { type: 'application/octet-stream' }),
+        'Break Box View Report.xlsx',
+      );
+    });
   }
 
   toggleSummary(): void {

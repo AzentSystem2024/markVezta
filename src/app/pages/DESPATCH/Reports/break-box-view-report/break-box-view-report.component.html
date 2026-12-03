@@ -6,7 +6,7 @@
         <div class="filter-row">
           <dx-select-box
             class="filter-control-warehouse"
-            label="Warehouse"
+            label="Warehouse *"
             labelMode="floating"
             [dataSource]="warehouseList"
             displayExpr="DESCRIPTION"
@@ -16,7 +16,14 @@
             [showClearButton]="true"
             placeholder="Warehouse"
             width="400"
-          ></dx-select-box>
+          >
+            <dx-validator>
+              <dxi-validation-rule
+                type="required"
+                message="Warehouse is required"
+              ></dxi-validation-rule>
+            </dx-validator>
+          </dx-select-box>
 
           <dx-select-box
             class="filter-control-unit"
@@ -39,6 +46,7 @@
 
           <div class="filter-btn-group">
             <dx-button
+              class="mt-2"
               text="Apply"
               type="default"
               stylingMode="contained"
@@ -144,11 +152,21 @@
       </dxo-header-filter>
 
       <dxi-column
-        dataField="PACKING_ID"
-        caption="Packing ID"
-        dataType="number"
-        alignment="center"
-        [width]="100"
+        dataField="DATE"
+        caption="Date"
+        dataType="date"
+        format="dd/MMM/yyyy"
+        [width]="120"
+      ></dxi-column>
+      <dxi-column
+        dataField="UNIT"
+        caption="Unit"
+        [width]="120"
+      ></dxi-column>
+      <dxi-column
+        dataField="CATEGORY"
+        caption="Category"
+        [width]="120"
       ></dxi-column>
       <dxi-column
         dataField="ART_NO"
@@ -156,11 +174,6 @@
         [width]="110"
       ></dxi-column>
       <dxi-column dataField="COLOR" caption="Color" [width]="110"></dxi-column>
-      <dxi-column
-        dataField="CATEGORY"
-        caption="Category"
-        [width]="120"
-      ></dxi-column>
       <dxi-column
         dataField="SIZE"
         caption="Size"
@@ -182,23 +195,23 @@
       ></dxi-column>
       <dxi-column
         dataField="STOCK_WH"
-        caption="Stock WH"
+        caption="Stock Warehouse"
         dataType="number"
         alignment="right"
         [format]="{ type: 'fixedPoint', precision: 0, useGrouping: true }"
-        [width]="100"
+        [width]="135"
       ></dxi-column>
       <dxi-column
         dataField="STOCK_TRANSIT"
-        caption="Stock Transit"
+        caption="In Transit"
         dataType="number"
         alignment="right"
         [format]="{ type: 'fixedPoint', precision: 0, useGrouping: true }"
-        [width]="115"
+        [width]="105"
       ></dxi-column>
       <dxi-column
         dataField="STOCK_UNIT"
-        caption="Stock Unit"
+        caption="Unit Stock"
         dataType="number"
         alignment="right"
         [format]="{ type: 'fixedPoint', precision: 0, useGrouping: true }"
@@ -206,7 +219,7 @@
       ></dxi-column>
       <dxi-column
         dataField="STOCK_TOTAL"
-        caption="Stock Total"
+        caption="Total Stock"
         dataType="number"
         alignment="right"
         [format]="{ type: 'fixedPoint', precision: 0, useGrouping: true }"
@@ -222,11 +235,11 @@
       ></dxi-column>
       <dxi-column
         dataField="REQUIRED_QTY"
-        caption="Required Qty"
+        caption="Balance Required"
         dataType="number"
         alignment="right"
         [format]="{ type: 'fixedPoint', precision: 0, useGrouping: true }"
-        [width]="115"
+        [width]="135"
       ></dxi-column>
       <dxi-column
         type="buttons"
@@ -282,16 +295,11 @@
       [rowAlternationEnabled]="true"
     >
       <dxi-column
-        dataField="PACKING_ID"
-        caption="Packing ID"
-        dataType="number"
-        alignment="center"
-      ></dxi-column>
-      <dxi-column
         dataField="SIZE"
         caption="Size"
         alignment="center"
       ></dxi-column>
+
       <dxi-column
         dataField="REQUIED_QTY"
         caption="Required Qty"
@@ -299,6 +307,7 @@
         alignment="right"
         [format]="{ type: 'fixedPoint', precision: 0, useGrouping: true }"
       ></dxi-column>
+
       <dxi-column
         dataField="SEMI_STOCK"
         caption="Semi Stock"
@@ -306,13 +315,23 @@
         alignment="right"
         [format]="{ type: 'fixedPoint', precision: 0, useGrouping: true }"
       ></dxi-column>
+
       <dxi-column
         dataField="BREAK_QTY"
-        caption="Break Qty"
+        caption="Carton Break"
         dataType="number"
         alignment="right"
         [format]="{ type: 'fixedPoint', precision: 0, useGrouping: true }"
       ></dxi-column>
+
+      <dxi-column
+        dataField="PACKING_ID"
+        caption="Packing ID"
+        dataType="number"
+        alignment="center"
+        [visible]="false"
+      ></dxi-column>
+
       <dxi-column
         dataField="UPPER_STOCK"
         caption="Upper Stock"
