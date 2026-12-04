@@ -58,6 +58,8 @@
 
         <dxi-item location="after" template="todateboxTemplate"></dxi-item>
 
+        <dxi-item location="after" template="companyTemplate"></dxi-item>
+
         <dxi-item
           location="after"
           widget="dxButton"
@@ -142,6 +144,20 @@
           displayFormat="dd-MM-yyyy"
           (onValueChanged)="onToDateChange($event)"
         ></dx-date-box>
+      </div>
+
+      <div *dxTemplate="let data of 'companyTemplate'">
+        <dx-select-box
+          [dataSource]="companyList"
+          displayExpr="DESCRIPTION"
+          valueExpr="ID"
+          [value]="selected_Company_id"
+          (onValueChanged)="onCompanyChange($event)"
+          [width]="250"
+          label="Select Company"
+          labelMode="floating"
+          [searchEnabled]="true"
+        ></dx-select-box>
       </div>
 
       <dxo-sorting mode="none"></dxo-sorting>

@@ -27,8 +27,8 @@
       [summary]="summaryColumnsData"
       (onExporting)="onExporting($event)"
       [loadPanel]="{ enabled: true, text: 'Loading...' }"
-       (onContentReady)="updateVisibleColumnNames()"
-     (onOptionChanged)="onGridOptionChanged($event)"
+      (onContentReady)="updateVisibleColumnNames()"
+      (onOptionChanged)="onGridOptionChanged($event)"
     >
       <dxo-column-chooser
         [height]="500"
@@ -57,7 +57,6 @@
           </div>
         </dxi-item>
       </dxo-toolbar> -->
-     
 
       <dxo-toolbar>
         <dxi-item location="before">
@@ -156,6 +155,8 @@
           template="departmentFilterTemplate"
         ></dxi-item>
 
+        <dxi-item location="after" template="companyFilterTemplate"></dxi-item>
+
         <dxi-item
           location="after"
           locateInMenu="auto"
@@ -194,7 +195,7 @@
           widget="dxButton"
           [options]="applyButtonOptions"
         ></dxi-item>
-         <dxi-item
+        <dxi-item
           class="columnfinderclass"
           widget="dxDropDownButton"
           [options]="{
@@ -225,6 +226,20 @@
           [showClearButton]="true"
         >
         </dx-select-box>
+      </div>
+
+      <div *dxTemplate="let data of 'companyFilterTemplate'">
+        <dx-select-box
+          [dataSource]="companyList"
+          displayExpr="DESCRIPTION"
+          valueExpr="ID"
+          [value]="selected_Company_id"
+          (onValueChanged)="onCompanyChange($event)"
+          [width]="250"
+          label="Select Company"
+          labelMode="floating"
+          [searchEnabled]="true"
+        ></dx-select-box>
       </div>
 
       <dxo-grouping

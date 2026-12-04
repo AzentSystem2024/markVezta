@@ -24,6 +24,7 @@
           [(value)]="selectedmonth"
           (onValueChanged)="onMonthValueChanged($event)"
           [dropDownOptions]="{ width: 'auto' }"
+          width="120"
         >
         </dx-select-box>
 
@@ -59,6 +60,18 @@
           [showClearButton]="true"
         >
         </dx-select-box>
+
+        <dx-select-box
+          [dataSource]="companyList"
+          displayExpr="DESCRIPTION"
+          valueExpr="ID"
+          [value]="selected_Company_id"
+          (onValueChanged)="onCompanyChange($event)"
+          [width]="250"
+          label="Select Company"
+          labelMode="floating"
+          [searchEnabled]="true"
+        ></dx-select-box>
 
         <dx-select-box
           [items]="paymentType"
@@ -116,8 +129,8 @@
       }"
       [summary]="summaryColumnsData"
       (onExporting)="onExporting($event)"
-       (onContentReady)="updateVisibleColumnNames()"
-     (onOptionChanged)="onGridOptionChanged($event)"
+      (onContentReady)="updateVisibleColumnNames()"
+      (onOptionChanged)="onGridOptionChanged($event)"
     >
       <dxo-column-chooser
         [height]="500"
@@ -177,7 +190,7 @@
           widget="dxButton"
           [options]="summaryButtonOptions"
         ></dxi-item>
-         <dxi-item
+        <dxi-item
           class="columnfinderclass"
           widget="dxDropDownButton"
           [options]="{

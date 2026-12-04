@@ -57,6 +57,7 @@ export class AttendanceSheetComponent {
   selected_Company_name: any;
   financialYeaDate: any;
   selected_fin_id: any;
+  companyList: any[] = [];
 
   pdfSrc: SafeResourceUrl | null = null;
 
@@ -66,6 +67,7 @@ export class AttendanceSheetComponent {
     this.onMonthChange({
       value: this.selectedMonth
     });
+    this.GetCompanyList();
   }
 
   constructor(
@@ -73,6 +75,27 @@ export class AttendanceSheetComponent {
     private sanitizer: DomSanitizer,
   ) {
     this.sesstion_Details();
+  }
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',   // use the same value as on the other screens
+    };
+    this.dataService.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    // Ignore the programmatic change when the default session value is set
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
+    this.selected_Company_name = this.companyList.find((c: any) => c.ID === e.value)?.DESCRIPTION
+      || this.selected_Company_name;
+
+    // Clear the old sheet so it doesn't show another company's data
+    this.pdfSrc = null;
   }
 
   onMonthChange(e: any) {

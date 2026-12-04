@@ -120,6 +120,7 @@ export class ExcessBreakDetailsComponent {
   employeeDropdownData: any[] = [];
   selected_employee: any;
   selected_Excess_Minutes: any;
+  companyList: any[] = [];
 
   constructor(
     private dataService: DataService,
@@ -285,6 +286,7 @@ export class ExcessBreakDetailsComponent {
     this.selected_from_date = SystemDate;
     this.selected_To_date = SystemDate;
     this.EmployeeDropdown();
+    this.GetCompanyList();
     this.load_GST_data();
   }
   sesstion_Details() {
@@ -293,6 +295,27 @@ export class ExcessBreakDetailsComponent {
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
 
     this.selected_fin_id = sessionData.FINANCIAL_YEARS[0].FIN_ID;
+  }
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',   // use the same value as on the other screens
+    };
+    this.dataService.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    // Ignore the programmatic change when the default session value is set
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
+
+    // Employees belong to a company, so reset and reload them
+    this.selected_employee = null;
+    this.employeeDropdownData = [];
+    this.GST_datasource = [];
   }
 
   //================ Year value change ===================
@@ -429,6 +452,7 @@ export class ExcessBreakDetailsComponent {
   load_GST_data() {
     this.showParameters = false;
     const payload = {
+      COMPANY_ID: this.selected_Company_id,
       EMP_ID: this.selected_employee || null,
       EXCESS_MINUTES: this.selected_Excess_Minutes,
       DATE_FROM: this.formatted_from_date ?? this.selected_from_date,

@@ -74,6 +74,7 @@ export class ExitReportComponent {
   isSummaryVisible = true;
   auto: string = 'auto';
   selected_Excess_Minutes: any;
+  companyList: any[] = [];
 
   constructor(
     private dataService: DataService,
@@ -236,6 +237,7 @@ export class ExitReportComponent {
 
     this.selected_from_date = SystemDate;
     this.selected_To_date = SystemDate;
+    this.GetCompanyList();
     this.load_Exit_data();
   }
   sesstion_Details() {
@@ -245,6 +247,24 @@ export class ExitReportComponent {
 
     this.selected_fin_id = sessionData.FINANCIAL_YEARS[0].FIN_ID;
   }
+
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',   // use the same value as on the Pay Slip and ESI screens
+    };
+    this.dataService.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    // Ignore the programmatic change when the default session value is set
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
+  }
+
 
   //================ Year value change ===================
   onYearChanged(e: any): void {

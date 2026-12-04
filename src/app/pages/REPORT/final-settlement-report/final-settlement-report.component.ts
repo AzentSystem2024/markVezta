@@ -63,19 +63,21 @@ export class FinalSettlementReportComponent {
   EmployeeDropdown: any;
   selectedEmployeeId: number;
   headerCaption = 'Value';
+  companyList: any[] = [];
 
   constructor(
     private dataService: DataService,
     private router: Router,
     private cdr: ChangeDetectorRef,
     private ngZone: NgZone,
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.get_sessionstorage_data();
     this.get_fin_id();
     this.sesstion_Details();
     this.EmployeeListDropDown();
+    this.GetCompanyList();
     const userDataString = localStorage.getItem('userData');
 
     if (userDataString) {
@@ -129,6 +131,31 @@ export class FinalSettlementReportComponent {
     });
   }
 
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',   // use the same value as on the other screens
+    };
+    this.dataService.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    // Ignore the programmatic change when the default session value is set
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
+
+    // Clear everything that belongs to the previous company
+    this.selectedEmployeeId = null;
+    this.EmployeeDropdown = [];
+    this.reportData = [];
+    this.headerCaption = 'Value';
+
+    // Reload the employee list for the new company
+    this.EmployeeListDropDown();
+  }
+
   reportData: any[] = [];
 
   FinalSettlement_Report() {
@@ -138,6 +165,7 @@ export class FinalSettlementReportComponent {
     }
     const payload = {
       EmployeeId: this.selectedEmployeeId || 0,
+      COMPANY_ID: this.selected_Company_id,
     };
 
     this.dataService.FinalSettlementReport(payload).subscribe((res: any) => {
@@ -272,4 +300,4 @@ export class FinalSettlementReportComponent {
   exports: [FinalSettlementReportComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class FinalSettlementReportModule {}
+export class FinalSettlementReportModule { }

@@ -71,7 +71,7 @@ export class WageRegisterComponent {
   selected_Company_name: any;
   financialYeaDate: any;
   selected_fin_id: any;
-
+  companyList: any[] = [];
   pdfSrc: SafeResourceUrl | null = null;
   appType: any;
 
@@ -86,6 +86,7 @@ export class WageRegisterComponent {
     private sanitizer: DomSanitizer,
   ) {
     this.sesstion_Details();
+    this.GetCompanyList();
   }
 
   onMonthChange(e: any) {
@@ -147,169 +148,29 @@ export class WageRegisterComponent {
     });
   }
 
-  //  getWageRegister(): void {
-  //     const monthToUse =
-  //       this.selectedMonth ||
-  //       (() => {
-  //         const now = new Date();
-  //         return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-  //       })();
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',   // <-- use the key your dropdown API expects for companies
+    };
+    this.dataService.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
 
-  //     const payload = {
-  //       Month: this.payloadDate || `${monthToUse}-01`,
-  //       ReportType: this.selectedReport,
-  //     };
+  onCompanyChange(e: any): void {
+    // Ignore the programmatic change when the default session value is set
+    if (!e.event || !e.value) return;
 
-  //     this.dataService.getWageRegister(payload).subscribe((response: any) => {
-  //       //       if (
-  //   (!response?.WageDetails || response.WageDetails.length === 0)
+    this.selected_Company_id = e.value;
 
-  // ) {
-  //   return; // nothing to show
-  // }
+    const company = this.companyList.find((c: any) => c.ID === e.value);
+    this.selected_Company_name = company?.DESCRIPTION || this.selected_Company_name;
 
-  //       const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
-
-  //       // Header
-  //       doc.setFontSize(14);
-  //    const pageWidth = doc.internal.pageSize.getWidth();
-
-  // // --- Centered Headings ---
-  // doc.setFontSize(14);
-  // const formXiText = 'FORM XI';
-  // let textWidth = doc.getTextWidth(formXiText);
-  // doc.text(formXiText, (pageWidth - textWidth) / 2, 30);
-
-  // const reportHeading =
-  //   this.selectedReport === 'Salary'
-  //     ? 'REGISTER OF SALARY [Rule 29(1)]'
-  //     : 'REGISTER OF WAGES [Rule 29(1)]';
-
-  // doc.setFontSize(16);
-  // textWidth = doc.getTextWidth(reportHeading);
-  // doc.text(reportHeading, (pageWidth - textWidth) / 2, 50);
-
-  // // --- Left & Right Sub-Headings ---
-  // const reportTitle =
-  //   this.selectedReport === 'Salary' ? 'Salary Register' : 'Wage Register';
-
-  // doc.setFontSize(12);
-  // const subHeadingY = 75; // leave some gap below main heading
-
-  // // Left-aligned: Report Title
-  // doc.text(`${reportTitle} for the month of ${monthToUse}`, 40, subHeadingY);
-
-  // // Right-aligned: Establishment Name
-  // const establishmentText = `Name of Establishment: ${this.selected_Company_name}`;
-  // const estTextWidth = doc.getTextWidth(establishmentText);
-  // doc.text(establishmentText, pageWidth - estTextWidth - 40, subHeadingY);
-
-  //       // Table headers
-  //     const head = [
-  //   [
-  //     { content: 'Sl.No', rowSpan: 2 },
-  //     { content: 'Name of the Employee', rowSpan: 2 },
-  //     { content: 'Father/Husband name', rowSpan: 2 },
-  //     { content: 'Designation', rowSpan: 2 },
-  //     { content: 'Minimum rate of wages payable', colSpan: 2 },
-  //     { content: 'Rate of wages actually paid', colSpan: 2 },
-  //     { content: 'Total attendance units of workdone', rowSpan: 2 },
-  //     { content: 'Overtime Worked', rowSpan: 2 },
-  //     { content: 'Gross wages payable', rowSpan: 2 },
-  //     { content: 'Deductions', colSpan: 4 },
-  //     { content: 'Wages paid', rowSpan: 2 },
-  //     { content: 'date of payment', rowSpan: 2 },
-  //     { content: 'Signature/Thumb impression of employee', rowSpan: 2 }
-  //   ],
-  //   [
-  //     { content: 'Basic' },
-  //     { content: 'DA' },
-  //     { content: 'Basic' },
-  //     { content: 'DA' },
-  //     { content: 'Employee contribution of PF' },
-  //     { content: 'HR' },
-  //     { content: 'Other Deductions' },
-  //     { content: 'Total Deductions' }
-  //   ]
-  // ];
-
-  //       // Table body (map API response)
-  //       const body = response.WageDetails.map((row: any) => [
-  //         row.SL_NO,
-  //         row.EMP_NAME,
-  //         row.FATHER_NAME || '',
-  //         row.DESIGNATION || '',
-  //         row.MIN_BASIC || '',
-  //         row.MIN_DA || '',
-  //         row.ACTUAL_BASIC || '',
-  //         row.ACTUAL_DA || '',
-  //         row.TOTAL_DAYS || '',
-  //         row.OVERTIME || '',
-  //         row.GROSS_WAGES || '',
-  //         row.PF || '',
-  //         row.HR || '',
-  //         row.OTHER_DEDUCTIONS || '',
-  //         row.TOTAL_DEDUCTIONS || '',
-  //         row.WAGES_PAID || '',
-  //         row.PAYMENT_DATE || '',
-  //         ''
-  //       ]);
-
-  //       // Generate table
-  //       autoTable(doc, {
-  //         head,
-  //         body,
-  //         startY: 90,
-  //         styles: { fontSize: 8, cellPadding: 4, halign: 'center', valign: 'middle' },
-  //         headStyles: { fillColor: [135, 206, 235], textColor: 0, fontStyle: 'bold' },
-  //         theme: 'grid',
-  //       });
-
-  //       // Convert PDF to blob & preview in iframe
-  //       const blob = doc.output('blob');
-  //       const url = URL.createObjectURL(blob);
-  //       this.pdfSrc = this.sanitizer.bypassSecurityTrustResourceUrl(url);
-  //     });
-
-  //   }
-
-  //   getWageRegister(): void{
-
-  // // if (!this.selectedEmployee || this.selectedEmployee.length === 0) return;
-  //  const monthToUse =
-  //       this.selectedMonth ||
-  //       (() => {
-  //         const now = new Date();
-  //         return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
-  //           2,
-  //           '0'
-  //         )}`;
-  //       })();
-
-  //        // Determine the month to display in PDF
-  //     const monthToDisplay = this.payloadDate
-  //       ? new Date(this.payloadDate)
-  //       : new Date(`${monthToUse}-01`);
-
-  //       const payload = {
-  //       Month: this.payloadDate || `${monthToUse}-01`,
-  //       ReportType: this.selectedReport,
-  //     };
-
-  //      this.dataService.getWageRegister(payload).subscribe((response: any) => {
-  //       //       if (!response?.WageRegisterDetails?.length) return;
-
-  //       const doc = new jsPDF();
-
-  //       response.WageRegisterDetails.forEach((emp: any, index: number) => {
-
-  //       })
-
-  //       const blob = doc.output('blob');
-  //       const url = URL.createObjectURL(blob);
-  //       this.pdfSrc = this.sanitizer.bypassSecurityTrustResourceUrl(url);
-  //      })
-  //   }
+    // Employees belong to a company, so reset and reload them
+    this.selectedEmployee = [];
+    this.allSelected = false;
+    this.pdfSrc = null;
+  }
 
   getWageRegister(): void {
     const monthToUse =

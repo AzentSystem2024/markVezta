@@ -117,6 +117,7 @@ export class LateComerListComponent {
   isSummaryVisible = true;
   auto: string = 'auto';
   selected_Less_Minutes: any;
+  companyList: any[] = [];
 
   constructor(
     private dataService: DataService,
@@ -283,14 +284,36 @@ export class LateComerListComponent {
 
     this.selected_from_date = SystemDate;
     this.selected_To_date = SystemDate;
+    this.GetCompanyList();
     this.load_GST_data();
   }
+
   sesstion_Details() {
     const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
 
     this.selected_fin_id = sessionData.FINANCIAL_YEARS[0].FIN_ID;
+  }
+
+  toggleParameters(): void {
+    this.showParameters = !this.showParameters;
+  }
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',   // use the same value as on the other screens
+    };
+    this.dataService.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    // Ignore the programmatic change when the default session value is set
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
   }
 
   //================ Year value change ===================
@@ -428,6 +451,7 @@ export class LateComerListComponent {
   };
 
   load_GST_data() {
+    this.showParameters = false;
     const payload = {
       COMPANY_ID: this.selected_Company_id,
       LESS_MINUTE: this.selected_Less_Minutes,

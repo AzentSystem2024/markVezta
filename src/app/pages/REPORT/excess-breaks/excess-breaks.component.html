@@ -58,6 +58,8 @@
 
         <dxi-item location="after" template="excessminutesTemplate"></dxi-item>
 
+        <dxi-item location="after" template="companyboxTemplate"></dxi-item>
+
         <dxi-item
           location="after"
           widget="dxButton"
@@ -142,6 +144,20 @@
           displayFormat="dd-MM-yyyy"
           (onValueChanged)="onToDateChange($event)"
         ></dx-date-box>
+      </div>
+
+      <div *dxTemplate="let data of 'companyboxTemplate'">
+        <dx-select-box
+          label="Company"
+          labelMode="floating"
+          [width]="250"
+          [dataSource]="companyList"
+          displayExpr="DESCRIPTION"
+          valueExpr="ID"
+          [(value)]="selected_Company_id"
+          (onValueChanged)="onCompanyChange($event)"
+          [searchEnabled]="true"
+        ></dx-select-box>
       </div>
 
       <div *dxTemplate="let data of 'excessminutesTemplate'">

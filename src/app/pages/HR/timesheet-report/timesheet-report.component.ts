@@ -55,6 +55,7 @@ export class TimesheetReportComponent {
 
   isColumnChooserVisible = false;
 
+
   // Controls whether the report parameters are expanded or collapsed.
   showParameters = true;
 
@@ -163,7 +164,8 @@ export class TimesheetReportComponent {
   years: number[] = [];
   isFilterOpened = false;
   isSummaryVisible = true;
-  ColumnNames:any;
+  ColumnNames: any;
+  companyList: any[] = [];
 
 
   summaryColumnsData = {
@@ -301,6 +303,32 @@ export class TimesheetReportComponent {
     this.sesstion_Details();
     this.Department_dropdown();
     this.generateYears();
+    this.GetCompanyList();
+  }
+
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',   // use the same value as on the other screens
+    };
+    this.dataservice.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    // Ignore the programmatic change when the default session value is set
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
+
+    // Clear everything that belongs to the previous company
+    this.select_department_id = null;
+    this.Department = [];
+    this.TimesheetReport = [];
+
+    // Reload the department list for the new company
+    this.Department_dropdown();
   }
 
   applyButtonOptions = {
@@ -386,7 +414,7 @@ export class TimesheetReportComponent {
       hint: this.isSummaryVisible ? 'Hide Summary' : 'Show Summary',
     };
   }
-   findColumnLocation = (e: any) => {
+  findColumnLocation = (e: any) => {
     const columnName = e.itemData;
     if (columnName != '' && columnName != null) {
       this.dataservice.makeColumnVisible(this.dataGrid, columnName);
@@ -394,23 +422,23 @@ export class TimesheetReportComponent {
   };
 
   updateVisibleColumnNames() {
-  if (this.dataGrid?.instance) {
-    const columns = this.dataGrid.instance.getVisibleColumns();
+    if (this.dataGrid?.instance) {
+      const columns = this.dataGrid.instance.getVisibleColumns();
 
-    this.ColumnNames = columns
-      .filter((col: any) => col.caption && col.dataField)
-      .map((col: any) => col.caption);
+      this.ColumnNames = columns
+        .filter((col: any) => col.caption && col.dataField)
+        .map((col: any) => col.caption);
+    }
   }
-}
 
-onGridOptionChanged(e: any) {
-  if (
-    e.name === 'columns' ||
-    (e.fullName && e.fullName.includes('visible'))
-  ) {
-    this.updateVisibleColumnNames();
+  onGridOptionChanged(e: any) {
+    if (
+      e.name === 'columns' ||
+      (e.fullName && e.fullName.includes('visible'))
+    ) {
+      this.updateVisibleColumnNames();
+    }
   }
-}
 
 
   generateYears() {
@@ -521,10 +549,6 @@ onGridOptionChanged(e: any) {
     if (this.fin_id.length) {
       this.finID = this.fin_id[0].FIN_ID;
     }
-  }
-
-  onCompanyChange(event: any) {
-    this.company_id = event.value;
   }
 
 

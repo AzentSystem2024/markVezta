@@ -18,7 +18,7 @@
           labelMode="floating"
           labelLocation="left"
           label="month"
-          [width]="100"
+          [width]="120"
           [dataSource]="monthDataSource"
           displayExpr="name"
           valueExpr="value"
@@ -47,6 +47,18 @@
           (onValueChanged)="onToDateChange($event)"
         >
         </dx-date-box>
+
+        <dx-select-box
+          [dataSource]="companyList"
+          displayExpr="DESCRIPTION"
+          valueExpr="ID"
+          [value]="selected_Company_id"
+          (onValueChanged)="onCompanyChange($event)"
+          [width]="250"
+          label="Select Company"
+          labelMode="floating"
+          [searchEnabled]="true"
+        ></dx-select-box>
 
         <dx-select-box
           [width]="200"
@@ -119,7 +131,7 @@
       (onExporting)="onExporting($event)"
       [loadPanel]="{ enabled: true, text: 'Loading...' }"
       (onContentReady)="updateVisibleColumnNames()"
-     (onOptionChanged)="onGridOptionChanged($event)"
+      (onOptionChanged)="onGridOptionChanged($event)"
     >
       <dxo-paging [pageSize]="10"></dxo-paging>
 

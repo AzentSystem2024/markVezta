@@ -116,6 +116,7 @@ export class AbsentListComponent {
   selectedmonth: any = '';
   isSummaryVisible = true;
   auto: string = 'auto';
+  companyList: any[] = [];
 
   constructor(
     private dataService: DataService,
@@ -278,6 +279,7 @@ export class AbsentListComponent {
 
     this.selected_from_date = SystemDate;
     this.selected_To_date = SystemDate;
+    this.GetCompanyList();
     this.load_GST_data();
   }
   sesstion_Details() {
@@ -322,6 +324,22 @@ export class AbsentListComponent {
         0,
       );
     }
+  }
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',   // use the same value as on the other screens
+    };
+    this.dataService.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    // Ignore the programmatic change when the default session value is set
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
   }
 
   get_fin_id() {
@@ -423,39 +441,39 @@ export class AbsentListComponent {
   };
 
 
-load_GST_data() {
-  let monthDate: string | null = null;
+  load_GST_data() {
+    let monthDate: string | null = null;
 
-  if (this.selectedmonth !== '' && this.selectedmonth !== null) {
-    const date = new Date(
-      this.selectedYear,
-      this.selectedmonth,
-      1,
-      7, 20, 28, 606
-    );
+    if (this.selectedmonth !== '' && this.selectedmonth !== null) {
+      const date = new Date(
+        this.selectedYear,
+        this.selectedmonth,
+        1,
+        7, 20, 28, 606
+      );
 
-    monthDate = date.toISOString();
-  }
-
-  const payload = {
-    COMPANY_ID: this.selected_Company_id,
-    MONTH: monthDate
-  };
-
-  this.dataService.AbsentList(payload).subscribe({
-    next: (res: any) => {
-      console.log('API Response:', res);
-
-      this.GST_datasource = res?.data || [];
-
-      console.log('Grid Data:', this.GST_datasource);
-    },
-    error: (err) => {
-      console.error('Absent List API Error:', err);
-      this.GST_datasource = [];
+      monthDate = date.toISOString();
     }
-  });
-}
+
+    const payload = {
+      COMPANY_ID: this.selected_Company_id,
+      MONTH: monthDate
+    };
+
+    this.dataService.AbsentList(payload).subscribe({
+      next: (res: any) => {
+        console.log('API Response:', res);
+
+        this.GST_datasource = res?.data || [];
+
+        console.log('Grid Data:', this.GST_datasource);
+      },
+      error: (err) => {
+        console.error('Absent List API Error:', err);
+        this.GST_datasource = [];
+      }
+    });
+  }
 
 }
 @NgModule({

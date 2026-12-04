@@ -58,12 +58,14 @@ export class ESIComponent {
   selected_Company_name: any;
   financialYeaDate: any;
   selected_fin_id: any;
+  companyList: any[] = [];
 
   pdfSrc: SafeResourceUrl | null = null;
 
   ngOnInit() {
     const currentYear = new Date().getFullYear();
     this.generateMonths(currentYear);
+    this.GetCompanyList();
   }
 
   constructor(
@@ -71,6 +73,28 @@ export class ESIComponent {
     private sanitizer: DomSanitizer,
   ) {
     this.sesstion_Details();
+  }
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',   // use the same value you used on the Pay Slip screen
+    };
+    this.dataService.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    // Ignore the programmatic change when the default session value is set
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
+
+    const company = this.companyList.find((c: any) => c.ID === e.value);
+    this.selected_Company_name = company?.DESCRIPTION || this.selected_Company_name;
+
+    // Clear the old report so it doesn't show another company's data
+    this.pdfSrc = null;
   }
 
   onMonthChange(e: any) {

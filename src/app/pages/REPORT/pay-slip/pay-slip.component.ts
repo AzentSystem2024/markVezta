@@ -66,6 +66,7 @@ export class PaySlipComponent implements OnInit {
   gridData: any[] = [];
   allSelected = false;
   currencyName: string = '';
+  companyList: any[] = [];
 
   constructor(
     private dataService: DataService,
@@ -79,6 +80,33 @@ export class PaySlipComponent implements OnInit {
     const currentYear = new Date().getFullYear();
     this.generateMonths(currentYear);
     this.sesstion_Details();
+    this.GetCompanyList();
+    this.GetEmployeeList();
+  }
+
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',   // <-- use the key your dropdown API expects for companies
+    };
+    this.dataService.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    // Ignore the programmatic change when the default session value is set
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
+
+    const company = this.companyList.find((c: any) => c.ID === e.value);
+    this.selected_Company_name = company?.DESCRIPTION || this.selected_Company_name;
+
+    // Employees belong to a company, so reset and reload them
+    this.selectedEmployee = [];
+    this.allSelected = false;
+    this.pdfSrc = null;
     this.GetEmployeeList();
   }
 

@@ -51,6 +51,7 @@ export class SalaryWPSComponent {
   dataGrid: DxDataGridComponent;
 
   isColumnChooserVisible = false;
+  companyList: any[] = [];
 
   // Controls whether the report parameters are expanded or collapsed.
   showParameters = true;
@@ -177,7 +178,7 @@ export class SalaryWPSComponent {
   selectedEmployees: any[] = [];
   isSummaryVisible = true;
   isFilterOpened = false;
-  ColumnNames:any;
+  ColumnNames: any;
 
   summaryColumnsData = {
 
@@ -304,7 +305,7 @@ export class SalaryWPSComponent {
     this.get_PaySettingsList();
     this.WpsList();
     this.generateYears();
-
+    this.GetCompanyList();
 
   }
 
@@ -407,7 +408,7 @@ export class SalaryWPSComponent {
       hint: this.isSummaryVisible ? 'Hide Summary' : 'Show Summary',
     };
   }
-   findColumnLocation = (e: any) => {
+  findColumnLocation = (e: any) => {
     const columnName = e.itemData;
     if (columnName != '' && columnName != null) {
       this.dataService.makeColumnVisible(this.dataGrid, columnName);
@@ -415,23 +416,23 @@ export class SalaryWPSComponent {
   };
 
   updateVisibleColumnNames() {
-  if (this.dataGrid?.instance) {
-    const columns = this.dataGrid.instance.getVisibleColumns();
+    if (this.dataGrid?.instance) {
+      const columns = this.dataGrid.instance.getVisibleColumns();
 
-    this.ColumnNames = columns
-      .filter((col: any) => col.caption && col.dataField)
-      .map((col: any) => col.caption);
+      this.ColumnNames = columns
+        .filter((col: any) => col.caption && col.dataField)
+        .map((col: any) => col.caption);
+    }
   }
-}
 
-onGridOptionChanged(e: any) {
-  if (
-    e.name === 'columns' ||
-    (e.fullName && e.fullName.includes('visible'))
-  ) {
-    this.updateVisibleColumnNames();
+  onGridOptionChanged(e: any) {
+    if (
+      e.name === 'columns' ||
+      (e.fullName && e.fullName.includes('visible'))
+    ) {
+      this.updateVisibleColumnNames();
+    }
   }
-}
 
 
 
@@ -572,6 +573,33 @@ onGridOptionChanged(e: any) {
     );
   }
 
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',   // use the same value as on the other screens
+    };
+    this.dataService.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    // Ignore the programmatic change when the default session value is set
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
+
+    // Clear everything that belongs to the previous company
+    this.select_department_id = null;
+    this.Department = [];
+    this.employeeslist = [];
+    this.employees = [];
+    this.selectedEmployeeIds = [];
+    this.selectedEmployees = [];
+    this.dataGrid?.instance?.clearSelection();
+
+    // Reload company-specific data
+    this.Department_dropdown();
+  }
 
   WpsList(): void {
     const salMonth = this.formatDate(
