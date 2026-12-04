@@ -11,7 +11,7 @@ import { Workbook } from 'exceljs';
 import { saveAs } from 'file-saver-es';
 import { exportDataGrid as exportDataGridToPdf } from 'devextreme/pdf_exporter';
 import { exportDataGrid as exportDataGridToXLSX } from 'devextreme/excel_exporter';
-import { environment } from 'src/environments/environment';
+import { AppConfigService } from './app-config.service';
 import { AnyARecord } from 'dns';
 import { DxDataGridComponent } from 'devextreme-angular';
 
@@ -58,9 +58,14 @@ export class DataService {
   private worksheetDataSubject = new BehaviorSubject<any>(null); // Initialize with null
   worksheetData$ = this.worksheetDataSubject.asObservable();
 
-  private apiUrl = environment.apiUrl;
+  get apiUrl(): string {
+    return this.appConfigService.apiUrl;
+  }
 
-  constructor(private http: HttpClient) {
+  constructor(
+    private http: HttpClient,
+    private appConfigService: AppConfigService,
+  ) {
     this.sesstion_Details();
   }
   getLeavesByEmployee(empId: number) {
@@ -1668,6 +1673,14 @@ export class DataService {
   //   const reqbody = { NAME: 'CUSTOMER' };
   //   return this.http.post(`${this.apiUrl}dropdown`, reqbody);
   // }
+
+  //=================get Zone Dropdown ===================
+  get_Zone_Dropdown_Api() {
+    const reqbody = {
+      NAME: 'ZONE',
+    };
+    return this.http.post(`${this.apiUrl}dropdown`, reqbody);
+  }
 
   Customer_Dropdown(payload: any) {
     const getEndpoint = `${this.apiUrl}dropdown`;
@@ -5806,14 +5819,6 @@ The result can be exported to HTML or Markdown.`;
     return this.http.post(`${this.apiUrl}dropdown`, reqbody);
   }
 
-  //=================get Zone Dropdown ===================
-  get_Zone_Dropdown_Api() {
-    const reqbody = {
-      NAME: 'ZONE',
-    };
-    return this.http.post(`${this.apiUrl}dropdown`, reqbody);
-  }
-
   //================get Dealer Master List=========================
   get_DealerList_Api() {
     const getEndpoint = this.apiUrl + 'Distributor/list';
@@ -7785,6 +7790,20 @@ The result can be exported to HTML or Markdown.`;
     return this.http.post<any>(`${this.apiUrl}OrderRpt/Transferout`, payload);
   }
 
+  getDealerWiseReport(payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.apiUrl}OrderRpt/DealerWiseReport`,
+      payload,
+    );
+  }
+
+  getOrderPackingViewReport(payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.apiUrl}OrderRpt/OrderPackingView`,
+      payload,
+    );
+  }
+
   saveNewOrderCartToOrder(payload: any): Observable<any> {
     return this.http.post<any>(
       `${this.apiUrl}NewOrder/SaveCartToOrder`,
@@ -7914,5 +7933,50 @@ The result can be exported to HTML or Markdown.`;
 
   DeleteShiftMasterReport(id: any) {
     return this.http.post(`${this.apiUrl}ShiftMaster/delete/` + id, {});
+  }
+
+  //---------------ZONE------------------------
+  getZoneData() {
+    return this.http.post(`${this.apiUrl}zone/list`, {});
+  }
+
+  InsertZone(items: any) {
+    const data = items
+    return this.http.post(`${this.apiUrl}zone/insert`, data)
+  }
+
+  UpdateZone(items: any) {
+    const data = items;
+    return this.http.post(`${this.apiUrl}zone/update`, data)
+  }
+  SelectZone(id: any) {
+    return this.http.post(`${this.apiUrl}zone/select/` + id, {});
+  }
+
+  removeZone(id: any) {
+    return this.http.post(`${this.apiUrl}zone/delete/` + id, {})
+  }
+
+  //=====view or upload image for packing list=====
+  PackingListforUploadImage(items: any) {
+    const data = items;
+    return this.http.post(`${this.apiUrl}View_Upload/list`, data)
+  }
+
+  SaveUploadImage(items: any) {
+    const data = items;
+    return this.http.post(`${this.apiUrl}View_Upload/update`, data)
+  }
+
+  //======EMPLOYEE EXIT REPORT=========
+  EmployeeExitReport(items: any) {
+    const data = items;
+    return this.http.post(`${this.apiUrl}Report/ExitExport`, data)
+  }
+
+  //========ATTENDANCE MONITOR REPORT=========
+  AttendanceMonitorReport(items: any) {
+    const data = items;
+    return this.http.post(`${this.apiUrl}Report/GetStaffAttendance`, data)
   }
 }

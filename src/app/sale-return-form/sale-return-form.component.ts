@@ -12,7 +12,6 @@ import {
 import { FormsModule } from '@angular/forms';
 import { BrowserModule, DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { HttpClient } from '@angular/common/http';
-import { environment } from 'src/environments/environment';
 import {
   DxSelectBoxModule,
   DxTextAreaModule,
@@ -1441,7 +1440,7 @@ export class SaleReturnFormComponent {
     const retNo = this.salesReturnFormData?.RET_NO || this.retNo || '';
     const retId = this.salesReturnFormData?.RET_ID || this.salesReturnFormData?.TRANS_ID || this.salesReturnFormData?.ID || 0;
 
-    const url = `${environment.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?retId=${retId}&retNo=${encodeURIComponent(retNo)}`;
+    const url = `${this.dataService.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?retId=${retId}&retNo=${encodeURIComponent(retNo)}`;
 
     this.http.get(url, { responseType: 'blob' }).subscribe({
       next: (blob: Blob) => {

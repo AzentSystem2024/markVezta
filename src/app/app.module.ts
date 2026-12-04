@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { APP_INITIALIZER, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import {
   DxSelectBoxModule,
@@ -9,6 +9,15 @@ import {
   DxRadioGroupModule,
   DxDateBoxModule,
   DxButtonModule,
+  DxDataGridModule,
+  DxLoadPanelModule,
+  DxFilterBuilderModule,
+  DxPopupModule,
+  DxTextBoxModule,
+  DxValidatorModule,
+  DxValidationGroupModule,
+  DxFileUploaderModule,
+  DxCheckBoxModule,
 } from 'devextreme-angular';
 import { AppComponent } from './app.component';
 import { SideNavOuterToolbarModule, SingleCardModule } from './layouts';
@@ -21,12 +30,17 @@ import {
   ToastContainerModule,
 } from './components';
 import {
+  AppConfigService,
   AuthService,
   ScreenService,
   AppInfoService,
   DataService,
   ToastService,
 } from './services';
+
+export function initializeAppConfig(appConfigService: AppConfigService) {
+  return () => appConfigService.loadConfig();
+}
 import { UnauthenticatedContentModule } from './layouts/unauthenticated-content/unauthenticated-content';
 import { AppRoutingModule } from './app-routing.module';
 import { AnalyticsDashboardModule } from './pages/analytics-dashboard/analytics-dashboard.component';
@@ -460,12 +474,28 @@ import { ShiftMasterModule } from './pages/REPORT/shift-master/shift-master.comp
 import { ShiftMasterAddModule } from './pages/REPORT/shift-master-add/shift-master-add.component';
 import { ShiftMasterEditModule } from './pages/REPORT/shift-master-edit/shift-master-edit.component';
 import { ExcessBreakDetailsModule } from './pages/REPORT/excess-break-details/excess-break-details.component';
+import { ZoneComponent } from './pages/MASTER/zone/zone.component';
+import { ZoneAddComponent } from './pages/MASTER/zone-add/zone-add.component';
+import { ZoneEditComponent } from './pages/MASTER/zone-edit/zone-edit.component';
+import { DealerwiseMonthwiseArticlewiseComponent } from './pages/DESPATCH/Reports/dealerwise-monthwise-articlewise/dealerwise-monthwise-articlewise.component';
+import { ExitReportComponent } from './pages/REPORT/exit-report/exit-report.component';
+import { AttendanceMonitorReportComponent } from './pages/REPORT/attendance-monitor-report/attendance-monitor-report.component';
+import { UploadPackingImageComponent } from './pages/MASTER/upload-packing-image/upload-packing-image.component';
+import { BreakBoxViewReportComponent } from './pages/DESPATCH/Reports/break-box-view-report/break-box-view-report.component';
 
 
 @NgModule({
   declarations: [
     AppComponent,
     AnalyticsDashboardVeztaMedicalComponent,
+    ZoneComponent,
+    ZoneAddComponent,
+    ZoneEditComponent,
+    DealerwiseMonthwiseArticlewiseComponent,
+    ExitReportComponent,
+    AttendanceMonitorReportComponent,
+    UploadPackingImageComponent,
+    BreakBoxViewReportComponent,
   ],
   imports: [
     ApListPageModule,
@@ -491,6 +521,9 @@ import { ExcessBreakDetailsModule } from './pages/REPORT/excess-break-details/ex
     DxTagBoxModule,
     DxDateBoxModule,
     DxButtonModule,
+    DxDataGridModule,
+    DxValidatorModule,
+    DxValidationGroupModule,
     DxRadioGroupModule,
     DxChartModule,
     DxPieChartModule,
@@ -936,9 +969,26 @@ import { ExcessBreakDetailsModule } from './pages/REPORT/excess-break-details/ex
     ShiftMasterAddModule,
     ShiftMasterEditModule,
     ExcessBreakDetailsModule,
+    DxDataGridModule,
+    DxButtonModule,
+    DxLoadPanelModule,
+    DxFilterBuilderModule,
+    DxPopupModule,
+    DxTextBoxModule,
+    DxValidatorModule,
+    DxValidationGroupModule,
+    DxFileUploaderModule,
+    DxCheckBoxModule,
   ],
 
   providers: [
+    AppConfigService,
+    {
+      provide: APP_INITIALIZER,
+      useFactory: initializeAppConfig,
+      deps: [AppConfigService],
+      multi: true,
+    },
     AuthService,
     ScreenService,
     AppInfoService,

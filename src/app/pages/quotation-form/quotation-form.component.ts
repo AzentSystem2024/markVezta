@@ -51,7 +51,6 @@ import { Router } from '@angular/router';
 import { AddInvoiceComponent } from '../INVOICE/add-invoice/add-invoice.component';
 import { HttpClient } from '@angular/common/http';
 import { DomSanitizer } from '@angular/platform-browser';
-import { environment } from 'src/environments/environment';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
@@ -1369,7 +1368,7 @@ export class QuotationFormComponent {
   }
 
   getTemplateList() {
-    this.http.get<any[]>(environment.apiUrl + 'Reports').subscribe({
+    this.http.get<any[]>(this.dataService.apiUrl + 'Reports').subscribe({
       next: (data) => {
         // Category for Quotation — filter by categoryId 4 or name match
         const filtered = data.filter((t: any) => t.categoryId === 4 || t.name?.toLowerCase().includes('quotation'));
@@ -1395,7 +1394,7 @@ export class QuotationFormComponent {
       return;
     }
 
-    const url = `${environment.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?quotationId=${invId}`;
+    const url = `${this.dataService.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?quotationId=${invId}`;
     this.http.get(url, { responseType: 'blob' }).subscribe({
       next: (blob: Blob) => {
         this.currentPdfBlob = blob;

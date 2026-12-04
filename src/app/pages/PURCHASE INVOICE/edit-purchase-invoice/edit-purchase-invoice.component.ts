@@ -11,7 +11,6 @@ import {
 import { FormsModule } from '@angular/forms';
 import { BrowserModule, DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { HttpClient } from '@angular/common/http';
-import { environment } from 'src/environments/environment';
 import {
   DxSelectBoxModule,
   DxTextAreaModule,
@@ -1713,7 +1712,7 @@ export class EditPurchaseInvoiceComponent {
   }
 
   getTemplateList() {
-    this.http.get<any[]>(environment.apiUrl + 'Reports').subscribe({
+    this.http.get<any[]>(this.dataService.apiUrl + 'Reports').subscribe({
       next: (data) => {
         // Category 19 is for Purchase Invoice
         this.templateList = data.filter((t: any) => t.categoryId === 19);
@@ -1745,7 +1744,7 @@ export class EditPurchaseInvoiceComponent {
     }
     
     // Using the endpoint and passing invoiceId
-    const url = `${environment.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?invoiceId=${invId}`;
+    const url = `${this.dataService.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?invoiceId=${invId}`;
 
     this.http.get(url, { responseType: 'blob' }).subscribe({
       next: (blob: Blob) => {

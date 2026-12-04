@@ -13,7 +13,6 @@ import {
 import { FormsModule } from '@angular/forms';
 import { BrowserModule, DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { HttpClient } from '@angular/common/http';
-import { environment } from 'src/environments/environment';
 import {
   DxSelectBoxModule,
   DxTextAreaModule,
@@ -1316,7 +1315,7 @@ export class MiscellaneousPurchaseEditComponent {
   }
 
   fetchTemplates() {
-    fetch(environment.apiUrl + 'Reports')
+    fetch(this.dataService.apiUrl + 'Reports')
       .then(res => res.json())
       .then(data => {
         // Category 27 is for MiscPurchaseInvoice
@@ -1351,7 +1350,7 @@ export class MiscellaneousPurchaseEditComponent {
       return;
     }
 
-    const url = `${environment.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?miscPurchId=${transId}&miscPurchNo=${encodeURIComponent(docNo)}`;
+    const url = `${this.dataService.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?miscPurchId=${transId}&miscPurchNo=${encodeURIComponent(docNo)}`;
 
     this.http.get(url, { responseType: 'blob' }).subscribe({
       next: (blob: Blob) => {
