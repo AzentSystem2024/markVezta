@@ -61,19 +61,11 @@
   height: 60px;
   object-fit: contain;
   border-radius: 4px;
-  cursor: pointer;
-  transition: transform 0.3s ease;
-  position: relative;
-  z-index: 1;
+  cursor: zoom-in;
 }
 
-.grid-image:hover {
-  transform: scale(2.5);
-  z-index: 9999;
-  position: relative;
-  background: white;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  border: 1px solid #ddd;
+.grid-image.no-zoom {
+  cursor: default;
 }
 
 .popup-image {

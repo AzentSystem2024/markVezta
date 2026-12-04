@@ -42,6 +42,8 @@ export class UploadPackingImageComponent {
   isImagePreviewVisible = false;
   selectedImageFile: File | null = null;
   popupHeight: string = 'auto';
+  isGridImageVisible = false;
+  gridImageUrl = '';
 
 
 
@@ -247,6 +249,19 @@ export class UploadPackingImageComponent {
     if (this.imagePreviewUrl) {
       this.isImagePreviewVisible = true;
     }
+  }
+
+  openGridImagePreview(imageName: string) {
+    if (!this.hasRealImage(imageName)) return;
+
+    const url = this.getImageUrl(imageName);
+    if (!url) return;
+
+    this.gridImageUrl = url;
+    this.isGridImageVisible = true;
+  }
+  hasRealImage(imageName: string): boolean {
+    return !!imageName && imageName.trim().toLowerCase() !== 'noimage.jpg';
   }
 
   // Upload image

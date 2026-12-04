@@ -111,11 +111,6 @@
     </dxo-toolbar>
 
     <dxi-column
-      dataField="SL_NO"
-      caption="SLNo."
-      alignment="center"
-    ></dxi-column>
-    <dxi-column
       dataField="IMAGE_NAME"
       caption="Image"
       cellTemplate="imageCellTemplate"
@@ -127,7 +122,14 @@
       <img
         [src]="getImageUrl(cell.data.IMAGE_NAME)"
         class="grid-image"
+        [class.no-zoom]="!hasRealImage(cell.data.IMAGE_NAME)"
         alt="Packing Image"
+        [attr.title]="
+          hasRealImage(cell.data.IMAGE_NAME) ? 'Click to enlarge' : null
+        "
+        (click)="
+          openGridImagePreview(cell.data.IMAGE_NAME); $event.stopPropagation()
+        "
       />
     </div>
     <dxi-column dataField="COMPANY_NAME" caption="Unit"></dxi-column>
@@ -353,6 +355,25 @@
     <img
       *ngIf="imagePreviewUrl"
       [src]="imagePreviewUrl"
+      class="large-preview-image"
+      alt="Image Preview"
+    />
+  </div>
+</dx-popup>
+
+<dx-popup
+  [(visible)]="isGridImageVisible"
+  title="Image Preview"
+  [width]="750"
+  [height]="750"
+  [showCloseButton]="true"
+  [dragEnabled]="true"
+  [hideOnOutsideClick]="true"
+>
+  <div *dxTemplate="let data of 'content'" class="preview-container">
+    <img
+      *ngIf="gridImageUrl"
+      [src]="gridImageUrl"
       class="large-preview-image"
       alt="Image Preview"
     />
