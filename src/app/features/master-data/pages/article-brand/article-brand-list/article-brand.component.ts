@@ -1,15 +1,14 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DxDataGridComponent, DxValidationGroupComponent } from 'devextreme-angular';
+import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services/index';
-import DataSource from 'devextreme/data/data_source';
 
 @Component({
   selector: 'app-article-brand',
@@ -17,7 +16,7 @@ import DataSource from 'devextreme/data/data_source';
   styleUrls: ['./article-brand.component.scss'],
 })
 
-export class ArticleBrandComponent {
+export class ArticleBrandComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
 
@@ -47,22 +46,6 @@ export class ArticleBrandComponent {
   canApprove = false;
   canPrint = false;
   selected_Company_id: any;
-
-  constructor(
-    private fb: FormBuilder,
-    private dataservice: DataService,
-    private router: Router,
-    private ngZone: NgZone,
-    private cdr: ChangeDetectorRef,
-  ) {
-    this.formsource = this.fb.group({
-      Code: ['', Validators.required],
-      Description: ['', Validators.required],
-      Inactive: [false],
-    });
-    this.sesstion_Details();
-    this.get_ArticleBrand_List();
-  }
 
   addButtonOptions = {
     type: 'default',
@@ -101,6 +84,49 @@ export class ArticleBrandComponent {
     text: '',
   };
 
+  constructor(
+    private fb: FormBuilder,
+    private dataservice: DataService,
+    private router: Router,
+    private ngZone: NgZone,
+    private cdr: ChangeDetectorRef,
+  ) {
+    this.formsource = this.fb.group({
+      Code: ['', Validators.required],
+      Description: ['', Validators.required],
+      Inactive: [false],
+    });
+    this.sesstion_Details();
+    this.get_ArticleBrand_List();
+  }
+
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+
+  statusCellTemplate = (cellElement: any, cellInfo: any) => {
+    const status = cellInfo.value; // Get the value from `calculateCellValue`
+
+    // Determine background color and display text based on the status
+    const color = status === 'Inactive' ? 'red' : 'green';
+    const text = status; // Use the calculated value ("Inactive" or "Active")
+
+    // Apply the dynamic styles and content
+    cellElement.innerHTML = `
+      <span style="
+        background-color: ${color};
+        color: white;
+        padding: 2px 3px;
+        border-radius: 5px;
+        display: inline-block;
+        text-align: center;
+        min-width: 60px;"
+      >
+        ${text}
+      </span>`;
+  };
+
   refreshGrid() {
     if (this.dataGrid?.instance) {
       this.dataGrid.instance.refresh();
@@ -108,11 +134,6 @@ export class ArticleBrandComponent {
       this.get_ArticleBrand_List();
     }
   }
-
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
 
   ngOnInit() {
     const currentUrl = this.router.url;
@@ -136,28 +157,6 @@ export class ArticleBrandComponent {
       this.canApprove = packingRights.CanApprove;
     }
   }
-
-  statusCellTemplate = (cellElement: any, cellInfo: any) => {
-    const status = cellInfo.value; // Get the value from `calculateCellValue`
-
-    // Determine background color and display text based on the status
-    const color = status === 'Inactive' ? 'red' : 'green';
-    const text = status; // Use the calculated value ("Inactive" or "Active")
-
-    // Apply the dynamic styles and content
-    cellElement.innerHTML = `
-      <span style="
-        background-color: ${color};
-        color: white;
-        padding: 2px 3px;
-        border-radius: 5px;
-        display: inline-block;
-        text-align: center;
-        min-width: 60px;"
-      >
-        ${text}
-      </span>`;
-  };
 
   getStatusFlagClass(IS_INACTIVE: boolean): string {
     return IS_INACTIVE ? 'flag-red' : 'flag-green';

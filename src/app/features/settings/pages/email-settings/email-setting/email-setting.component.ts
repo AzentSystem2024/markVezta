@@ -1,25 +1,24 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
-import { Workbook } from 'exceljs';
-import { exportDataGrid } from 'devextreme/excel_exporter';
-import saveAs from 'file-saver';
+import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
-import notify from 'devextreme/ui/notify';
+import { exportDataGrid } from 'devextreme/excel_exporter';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { Workbook } from 'exceljs';
+import saveAs from 'file-saver';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-email-setting',
   templateUrl: './email-setting.component.html',
   styleUrls: ['./email-setting.component.scss']
 })
-export class EmailSettingComponent {
+export class EmailSettingComponent implements OnInit {
     @ViewChild(DxDataGridComponent, { static: true })
     dataGrid: any = DxDataGridComponent;
    readonly allowedPageSizes: any = [5, 10, 'all'];
@@ -52,8 +51,8 @@ export class EmailSettingComponent {
   canVerify: boolean = false;
   canPrint = false;
   companyID: any;
-  filteredStoreList: { ID: any; DESCRIPTION: any }[];
-  storeList: { ID: any; DESCRIPTION: any }[];
+  filteredStoreList: { ID: any; DESCRIPTION: any }[] = [];
+  storeList: { ID: any; DESCRIPTION: any }[] = [];
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
@@ -98,8 +97,8 @@ export class EmailSettingComponent {
   filteredSettingsList: any;
   settingsArray: any;
   emailDataSource: any;
-  isSettings: boolean;
-  isAddSettings: boolean;
+  isSettings!: boolean;
+  isAddSettings!: boolean;
   isEditSettings: boolean = false;
   selectedEmailSetting: any;
   emailTypeList: any[] = [];
@@ -112,7 +111,6 @@ export class EmailSettingComponent {
   ) {}
 
   ngOnInit() {
-    console.log('******************');
     const currentUrl = this.router.url;
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -122,13 +120,10 @@ export class EmailSettingComponent {
     this.vatTitle = userData?.GeneralSettings?.VAT_TITLE;
     this.companyID = menuResponse?.SELECTED_COMPANY?.COMPANY_ID;
     this.isHQApp = userData?.GeneralSettings?.IS_HQ_APP;
-    const configStore = userData?.Configuration?.[0];
     const menuGroups = menuResponse?.MenuGroups || [];
-    console.log(menuGroups, 'MENUGROUPSSSSSSSSSSS');
     const packingRights = menuGroups
       .flatMap((group: any) => group.Menus)
       .find((menu: any) => menu.Path === currentUrl);
-    console.log(packingRights, 'PACKINGRIGHTSSSSSSSS');
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
       this.canEdit = packingRights.CanEdit;
@@ -259,7 +254,6 @@ export class EmailSettingComponent {
           .getEmailSettings()
           .toPromise()
           .then((response: any) => {
-            console.log('Email settings list response:', response);
             const list = response?.DataList || response?.Data || response?.data || (Array.isArray(response) ? response : []);
             this.settingsArray = list;
             return list;
@@ -271,67 +265,6 @@ export class EmailSettingComponent {
           });
       },
     });
-  }
-      private getDateRangePayload(range: string) {
-    const today = new Date();
-    let fromDate: Date | null = null;
-    let toDate: Date | null = null;
-
-    switch (range) {
-      case 'today':
-        fromDate = new Date();
-        fromDate.setHours(0, 0, 0, 0);
-        toDate = new Date();
-        toDate.setHours(23, 59, 59, 999);
-        break;
-
-      case 'last7':
-        fromDate = new Date();
-        fromDate.setDate(today.getDate() - 6);
-        fromDate.setHours(0, 0, 0, 0);
-        toDate = new Date();
-        toDate.setHours(23, 59, 59, 999);
-        break;
-
-      case 'last15':
-        fromDate = new Date();
-        fromDate.setDate(today.getDate() - 14);
-        fromDate.setHours(0, 0, 0, 0);
-        toDate = new Date();
-        toDate.setHours(23, 59, 59, 999);
-        break;
-
-      case 'last30':
-        fromDate = new Date();
-        fromDate.setDate(today.getDate() - 29);
-        fromDate.setHours(0, 0, 0, 0);
-        toDate = new Date();
-        toDate.setHours(23, 59, 59, 999);
-        break;
-
-      case 'custom':
-        if (this.customStartDate && this.customEndDate) {
-          fromDate = new Date(this.customStartDate);
-          fromDate.setHours(0, 0, 0, 0);
-          toDate = new Date(this.customEndDate);
-          toDate.setHours(23, 59, 59, 999);
-        }
-        break;
-
-      case 'all':
-        return { DATE_FROM: null, DATE_TO: null };
-    }
-
-    return {
-      DATE_FROM: fromDate ? this.formatAsYYYYMMDD(fromDate) : null,
-      DATE_TO: toDate ? this.formatAsYYYYMMDD(toDate) : null,
-    };
-  }
-    private formatAsYYYYMMDD(date: Date): string {
-    const yyyy = date.getFullYear();
-    const mm = (date.getMonth() + 1).toString().padStart(2, '0');
-    const dd = date.getDate().toString().padStart(2, '0');
-    return `${yyyy}-${mm}-${dd}`;
   }
 
     onDateRangeChanged(e: any) {
@@ -408,7 +341,6 @@ export class EmailSettingComponent {
     const fromLabel = this.formatAsDDMMYYYY(new Date(this.customStartDate));
     const toLabel = this.formatAsDDMMYYYY(new Date(this.customEndDate));
 
-    //  THIS IS THE MAGIC (same as Credit Note)
     this.dateRanges = this.dateRanges.map((option) =>
       option.value === 'custom'
         ? { ...option, label: `${fromLabel} - ${toLabel}` }
@@ -425,13 +357,6 @@ export class EmailSettingComponent {
     const month = (d.getMonth() + 1).toString().padStart(2, '0');
     const year = d.getFullYear();
     return `${day}-${month}-${year}`;
-  }
-
-    private parseDateString(dateStr: string): Date {
-    const [day, month, year] = dateStr
-      .split('-')
-      .map((part) => parseInt(part, 10));
-    return new Date(year, month - 1, day);
   }
 
     displayExpr = (item: any) => {

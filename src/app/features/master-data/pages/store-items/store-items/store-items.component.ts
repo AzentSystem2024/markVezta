@@ -1,9 +1,6 @@
 import {
-  Component,
-  Input,
-  Output,
-  SimpleChanges,
-  EventEmitter,
+    Component, EventEmitter, Input, OnChanges, OnInit, Output,
+    SimpleChanges
 } from '@angular/core';
 import { DataService } from 'src/app/services';
 @Component({
@@ -11,12 +8,12 @@ import { DataService } from 'src/app/services';
   templateUrl: './store-items.component.html',
   styleUrls: ['./store-items.component.scss'],
 })
-export class StoreItemsComponent {
+export class StoreItemsComponent implements OnInit, OnChanges {
   @Input() storeData: any;
 
   @Output() formClosed: EventEmitter<void> = new EventEmitter<void>();
 
-  countries: any[];
+  countries: any[] = [];
   isParentItemSelected: boolean = false;
   parentitem: any;
   selectedRowKeys: number[] = [];
@@ -48,6 +45,8 @@ export class StoreItemsComponent {
   itemprop5: any;
   selected_Company_id: any;
 
+  copyStoreData: any;
+
   constructor(private dataservice: DataService) {
     dataservice.getCountryWithFlags().subscribe((data) => {
       this.countries = data;
@@ -57,7 +56,6 @@ export class StoreItemsComponent {
     });
     dataservice.getDropdownData('PACKING').subscribe((data) => {
       this.packing = data;
-      // console.log(this.packing,"packing")
     });
     dataservice.getDropdownData('UOM').subscribe((data) => {
       this.uom = data;
@@ -76,7 +74,6 @@ export class StoreItemsComponent {
     });
     dataservice.getDropdownData('BRAND').subscribe((data) => {
       this.brand = data;
-      // console.log(this.brand, 'BRAND');
     });
     const payload = {
       COMPANY_ID: this.selected_Company_id,
@@ -101,10 +98,8 @@ export class StoreItemsComponent {
     });
   }
 
-  copyStoreData: any;
-
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
@@ -114,20 +109,15 @@ export class StoreItemsComponent {
     if (this.storeData == undefined) {
       this.storeData = new StoreData();
     }
-    console.log(this.storeData, 'STOREDATA');
   }
   ngOnChanges(changes: SimpleChanges): void {
-    console.log(this.storeData.item_stores, 'Stores1');
     const validStore = this.storeData.item_stores.find(
       (store: any) => store.ID > 0,
     );
 
     if (validStore) {
-      console.log(validStore.STORE_NAME);
       this.storeName = validStore.STORE_NAME;
-      console.log(this.storeName, '-------');
     } else {
-      console.log('No store with a valid ID found');
     }
   }
   closeForm(): void {
@@ -149,23 +139,23 @@ export class StoreItemsComponent {
   }
   closeModal() {}
   clearImage() {}
-  onFileInputChange($event) {}
-  onFileChanged($event) {}
-  onUploadStarted($event) {}
-  onProgress($event) {}
-  onUploaded($event) {}
-  onDropZoneLeave($event) {}
-  onDropZoneEnter($event) {}
-  openModal($event) {}
+  onFileInputChange($event: any) {}
+  onFileChanged($event: any) {}
+  onUploadStarted($event: any) {}
+  onProgress($event: any) {}
+  onUploaded($event: any) {}
+  onDropZoneLeave($event: any) {}
+  onDropZoneEnter($event: any) {}
+  openModal($event: any) {}
   onDropZoneClick() {}
 }
 export class StoreData {
-  SALE_PRICE: number;
-  COST: number;
-  PURCH_PRICE: number;
-  SALE_PRICE1: number;
-  SALE_PRICE2: number;
-  SALE_PRICE3: number;
-  SALE_PRICE4: number;
-  SALE_PRICE5: number;
+  SALE_PRICE!: number;
+  COST!: number;
+  PURCH_PRICE!: number;
+  SALE_PRICE1!: number;
+  SALE_PRICE2!: number;
+  SALE_PRICE3!: number;
+  SALE_PRICE4!: number;
+  SALE_PRICE5!: number;
 }

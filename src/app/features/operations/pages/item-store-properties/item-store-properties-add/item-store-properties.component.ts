@@ -1,22 +1,20 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  Input,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    Input, OnInit, ViewChild
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import { ActivatedRoute } from '@angular/router';
-import { WorksheetService } from 'src/app/services/worksheet.service';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
+import { WorksheetService } from 'src/app/services/worksheet.service';
 
 @Component({
   selector: 'app-item-store-properties',
   templateUrl: './item-store-properties.component.html',
   styleUrls: ['./item-store-properties.component.scss'],
 })
-export class ItemStorePropertiesComponent {
+export class ItemStorePropertiesComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: false })
   dataGrid!: DxDataGridComponent;
   @Input() selectedWorksheetData: any;
@@ -109,17 +107,8 @@ export class ItemStorePropertiesComponent {
   listStoreItemProperty() {
     this.dataservice.getStoreItemPropertyList().subscribe((response) => {
       this.itemStoresList = response.data;
-      console.log(
-        this.itemStoresList,
-        '================item store list===================',
-      );
 
       // Find items with matching ITEM_IDs from selectedItems
-      const matchingItems = this.itemStoresList.filter((itemStore: any) => {
-        return this.selectedItems.some(
-          (selectedItem: any) => selectedItem.ITEM_ID === itemStore.ITEM_ID,
-        );
-      });
 
       // Log the matching items
     });
@@ -146,7 +135,6 @@ export class ItemStorePropertiesComponent {
       const original = e.editorOptions.onValueChanged;
 
       e.editorOptions.onValueChanged = (args: any) => {
-        // keep default DevExtreme behavior (important)
         if (original) original(args);
         e.setValue(args.value); // make sure grid data actually updates
 
@@ -179,8 +167,6 @@ export class ItemStorePropertiesComponent {
 
     this.selecte_grid_Data = payload;
 
-    console.log('FINAL PAYLOAD:', payload);
-
     return payload;
   }
 
@@ -202,7 +188,6 @@ export class ItemStorePropertiesComponent {
         }
       },
       (error) => {
-        // console.error('Error fetching selected item:', error);
       },
     );
   }
@@ -262,7 +247,6 @@ export class ItemStorePropertiesComponent {
       );
 
       if (!worksheetItem) {
-        // If no worksheetItem exists, initialize it with the current values (old values)
         worksheetItem = {
           ID: 0,
           ITEM_ID: rowData.ITEM_ID, // Use the ITEM_ID from rowData
@@ -325,8 +309,6 @@ export class ItemStorePropertiesComponent {
 
   saveChanges() {
     this.preparePayload();
-    console.log(this.dataGrid);
-    console.log(this.selecte_grid_Data);
     if (this.selecte_grid_Data.length > 0) {
       const worksheetdata = this.selecte_grid_Data.map((item: any) => ({
         ID: 0,
@@ -363,7 +345,6 @@ export class ItemStorePropertiesComponent {
           STORE_ID: storeId,
         })),
       };
-      console.log(payload);
       this.dataservice.saveWorksheetItemPropertyData(payload).subscribe(
         (response: any) => {
           this.savedWorksheet = response;
@@ -451,7 +432,6 @@ export class ItemStorePropertiesComponent {
             },
             'success',
           );
-          // this.dataGrid.instance.refresh();
         } else {
           notify(
             {
@@ -533,7 +513,6 @@ export class ItemStorePropertiesComponent {
         (store: any) => store.ID === storeId,
       );
       if (this.filteredStores.length > 0) {
-        // this.listItemsByStoreId(storeId);
       }
     });
   }

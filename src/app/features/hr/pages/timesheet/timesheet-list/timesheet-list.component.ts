@@ -1,33 +1,13 @@
 import {
-  Component,
-  NgZone,
-  ViewChild } from '@angular/core';
+    Component,
+    NgZone, OnInit, ViewChild
+} from '@angular/core';
 import { Router } from '@angular/router';
 import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxDataGridComponent,
-  DxDateRangeBoxModule } from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule } from 'devextreme-angular/ui/nested';
-import notify from 'devextreme/ui/notify';
+    DxDataGridComponent
+} from 'devextreme-angular';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
 
 // Custom Modules & Components
 import { DataService } from 'src/app/services';
@@ -36,7 +16,7 @@ import { DataService } from 'src/app/services';
   selector: 'app-timesheet-list',
   templateUrl: './timesheet-list.component.html',
   styleUrls: ['./timesheet-list.component.scss'] })
-export class TimesheetListComponent {
+export class TimesheetListComponent implements OnInit {
   // VIEW CHILD & UI COMPONENTS
   // ==========================================
   @ViewChild(DxDataGridComponent, { static: true })

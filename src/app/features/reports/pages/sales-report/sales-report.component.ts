@@ -1,16 +1,16 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  OnInit,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone,
+    OnInit,
+    ViewChild
 } from '@angular/core';
-import { DataService } from '../../../../services';
 import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
 import { finalize } from 'rxjs/operators';
+import { DataService } from '../../../../services';
 
 @Component({
   selector: 'app-sales-report',
@@ -115,6 +115,71 @@ export class SalesReportComponent implements OnInit {
   ];
   UserId: any;
 
+  showParameters = true;
+  // Loading state
+  isLoading = false;
+
+  // Summary visibility
+  isSummaryVisible = true;
+
+  summaryColumnsData: any = {
+    totalItems: [],
+    groupItems: [],
+  };
+
+  refreshButtonOptions = {
+    icon: 'refresh',
+    hint: 'Refresh',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.refreshGrid(),
+    text: '',
+  };
+
+  searchButtonOptions = {
+    icon: 'search',
+    hint: 'Show / Hide Filters',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.toggleFilterRow(),
+  };
+
+  columnChooserButtonOptions = {
+    icon: 'columnchooser',
+    hint: 'Choose Columns',
+    stylingMode: 'outlined',
+    onClick: () => this.openColumnChooser(),
+  };
+
+  summaryButtonOptions = {
+    icon: 'chevrondown',
+    hint: 'Hide Summary',
+    stylingMode: 'outlined',
+    onClick: () => this.toggleSummary(),
+  };
+
+  constructor(
+    private dataService: DataService,
+    private router: Router,
+    private zone: NgZone,
+    private cdr: ChangeDetectorRef,
+  ) {
+    // ============ Year field dataSource ===============
+    const currentYear = new Date().getFullYear();
+    for (let year = currentYear; year >= 2015; year--) {
+      this.years.push(year);
+    }
+    this.selectedYear = currentYear;
+
+    // ============ Month field dataSource ===============
+    this.monthDataSource = this.dataService.getMonths();
+    const currentMonth = new Date().getMonth();
+    this.selectedmonth = currentMonth;
+  }
+
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+
   openColumnChooser(): void {
     this.tempColumns = this.chooserColumns.map((column) => ({
       ...column,
@@ -152,8 +217,6 @@ export class SalesReportComponent implements OnInit {
     }));
   }
 
-  showParameters = true;
-
   toggleParameters(): void {
     this.showParameters = !this.showParameters;
   }
@@ -176,16 +239,6 @@ export class SalesReportComponent implements OnInit {
 
     this.load_Sales_data();
   }
-  // Loading state
-  isLoading = false;
-
-  // Summary visibility
-  isSummaryVisible = true;
-
-  summaryColumnsData: any = {
-    totalItems: [],
-    groupItems: [],
-  };
 
   updateSummaryColumnsData(): void {
     if (!this.isSummaryVisible) {
@@ -251,26 +304,6 @@ export class SalesReportComponent implements OnInit {
     };
   }
 
-  refreshButtonOptions = {
-    icon: 'refresh',
-    hint: 'Refresh',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.refreshGrid(),
-    text: '',
-  };
-
-  searchButtonOptions = {
-    icon: 'search',
-    hint: 'Show / Hide Filters',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleFilterRow(),
-  };
-
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
-
   refreshGrid() {
     if (this.dataGrid?.instance) {
       this.dataGrid.instance.refresh();
@@ -278,20 +311,6 @@ export class SalesReportComponent implements OnInit {
       this.load_Sales_data();
     }
   }
-
-  columnChooserButtonOptions = {
-    icon: 'columnchooser',
-    hint: 'Choose Columns',
-    stylingMode: 'outlined',
-    onClick: () => this.openColumnChooser(),
-  };
-
-  summaryButtonOptions = {
-    icon: 'chevrondown',
-    hint: 'Hide Summary',
-    stylingMode: 'outlined',
-    onClick: () => this.toggleSummary(),
-  };
 
   toggleSummary(): void {
     this.isSummaryVisible = !this.isSummaryVisible;
@@ -303,25 +322,6 @@ export class SalesReportComponent implements OnInit {
       icon: this.isSummaryVisible ? 'chevrondown' : 'chevronup',
       hint: this.isSummaryVisible ? 'Hide Summary' : 'Show Summary',
     };
-  }
-
-  constructor(
-    private dataService: DataService,
-    private router: Router,
-    private zone: NgZone,
-    private cdr: ChangeDetectorRef,
-  ) {
-    // ============ Year field dataSource ===============
-    const currentYear = new Date().getFullYear();
-    for (let year = currentYear; year >= 2015; year--) {
-      this.years.push(year);
-    }
-    this.selectedYear = currentYear;
-
-    // ============ Month field dataSource ===============
-    this.monthDataSource = this.dataService.getMonths();
-    const currentMonth = new Date().getMonth();
-    this.selectedmonth = currentMonth;
   }
 
   ngOnInit() {

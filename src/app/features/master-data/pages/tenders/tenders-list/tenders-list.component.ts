@@ -1,14 +1,14 @@
 import {
-  Component,
-  OnInit,
-  ViewChild,
+    Component,
+    OnInit,
+    ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { DataService } from 'src/app/services';
-import { TendersFormComponent } from 'src/app/features/master-data/pages/tenders/tenders-add-form/tenders-form.component';
-import notify from 'devextreme/ui/notify';
-import { ExportService } from 'src/app/services/export.service';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
+import notify from 'devextreme/ui/notify';
+import { TendersFormComponent } from 'src/app/features/master-data/pages/tenders/tenders-add-form/tenders-form.component';
+import { DataService } from 'src/app/services';
+import { ExportService } from 'src/app/services/export.service';
 @Component({
   selector: 'app-tenders-list',
   templateUrl: './tenders-list.component.html',
@@ -108,11 +108,9 @@ export class TendersListComponent implements OnInit {
     const component = this.isEditMode
       ? this.editFormComponent
       : this.addFormComponent;
-    console.log(component, '=======================type of components===================')
 
     const data = component.getNewTenderData();
 
-    console.log('FINAL DATA', data);
 
     const {
       CODE,
@@ -231,10 +229,9 @@ export class TendersListComponent implements OnInit {
   getVATRuleDropDown() {
     this.dataservice.getCurrencyData().subscribe((data: any) => {
       this.VATRuleDropdownData = data;
-      console.log('dropdownCurrency', this.VATRuleDropdownData);
     });
   }
-  onRowUpdating(event) {
+  onRowUpdating(event: any) {
     const updataDate = event.newData;
     const oldData = event.oldData;
     const combinedData = { ...oldData, ...updataDate };
@@ -274,7 +271,6 @@ export class TendersListComponent implements OnInit {
       this.isEditMode = true;
       this.currentEditId = id;
 
-      console.log(this.editingRowData, 'this.editingRowData');
       this.isEditTendersPopupOpened = true;
     });
   }

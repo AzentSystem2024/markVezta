@@ -1,7 +1,6 @@
 import {
-  Component,
-  Input,
-  SimpleChanges,
+    Component,
+    Input, OnChanges, OnInit, SimpleChanges
 } from '@angular/core';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
@@ -11,7 +10,7 @@ import { DataService } from 'src/app/services';
   templateUrl: './transfer-out-verify-form.component.html',
   styleUrls: ['./transfer-out-verify-form.component.scss']
 })
-export class TransferOutVerifyFormComponent {
+export class TransferOutVerifyFormComponent implements OnInit, OnChanges {
   @Input() formdata: any;
   isItemsPopVisible:boolean=false;
     isScanPopVisible:boolean=false;
@@ -44,11 +43,9 @@ export class TransferOutVerifyFormComponent {
       }
   
     newTransferOutData = this.transferOutData;
-    getNewTransferOutData = () => ({ ...this.newTransferOutData });
 
     constructor(private service : DataService){
       this.today = this.formatDate();
-      console.log(this.today,"today")
       const settingsData=sessionStorage.getItem('settings');
       const data = settingsData ? JSON.parse(settingsData) : null;
       this.dateFormat = data ? data.DATE_FORMAT : 'MM/dd/yyyy';
@@ -63,12 +60,11 @@ export class TransferOutVerifyFormComponent {
         this.cwidth= '999'
       }
 
-      console.log(this.dateFormat,"date")
     }
+    getNewTransferOutData = () => ({ ...this.newTransferOutData });
 
     onItemsSelectionChanged(event:any){
       this.selectedItems = event.selectedRowsData;
-      console.log(this.selectedItems,"selected items")
     }
 
     SaveItems() {
@@ -76,8 +72,8 @@ export class TransferOutVerifyFormComponent {
         return;
       }
     
-      const existingItemIDs = new Set(this.savedItemsDataGrid.map(item => item.ITEM_ID));
-      const newUniqueItems = this.selectedItems.filter(item => !existingItemIDs.has(item.ITEM_ID));
+      const existingItemIDs = new Set(this.savedItemsDataGrid.map((item: any) => item.ITEM_ID));
+      const newUniqueItems = this.selectedItems.filter((item: any) => !existingItemIDs.has(item.ITEM_ID));
     
       if (this.selectedItems.length === 1 && newUniqueItems.length === 0) {
        // Notify for single duplicate item
@@ -94,7 +90,7 @@ export class TransferOutVerifyFormComponent {
       // Add only the new unique items
       this.savedItemsDataGrid = [
         ...this.savedItemsDataGrid,
-        ...newUniqueItems.map((item, index) => ({
+        ...newUniqueItems.map((item: any, index: any) => ({
           ...item,
           SL_NO: this.savedItemsDataGrid.length + index + 1, // Serial number continues from existing items
         }))
@@ -104,10 +100,8 @@ export class TransferOutVerifyFormComponent {
     }
 
     updateCell(event:any){
-      console.log(event,"event");
         const updatedRow = event.key; // Get the updated row
         const updatedData = event.data; // Get the updated data
-        console.log(updatedData,"updateddata");
         if ('QUANTITY' in updatedData) {
           
           const qty_issued = updatedData.QUANTITY;
@@ -136,11 +130,11 @@ export class TransferOutVerifyFormComponent {
           
     
          
-          this.newTransferOutData.NET_AMOUNT = this.savedItemsDataGrid.reduce((sum, item) => {
+          this.newTransferOutData.NET_AMOUNT = this.savedItemsDataGrid.reduce((sum: any, item: any) => {
             return sum + Number(item.AMOUNT || 0);
           }, 0).toFixed(2);
 
-          this.newTransferOutData.NET_QUANTITY = this.savedItemsDataGrid.reduce((sum, item) => {
+          this.newTransferOutData.NET_QUANTITY = this.savedItemsDataGrid.reduce((sum: any, item: any) => {
             return sum + Number(item.QUANTITY || 0);
           }, 0); 
     
@@ -157,7 +151,6 @@ export class TransferOutVerifyFormComponent {
             this.updatedItems.push({ ...updatedRow });
           }
     
-          console.log(this.updatedItems, "All Updated Rows");
     
           const bindedData = this.updatedItems.map((item) => ({
             COMPANY_ID: 1, // Static value or dynamically set if needed
@@ -171,33 +164,28 @@ export class TransferOutVerifyFormComponent {
             EXPIRY_DATE: "",
           }));
     
-          console.log(bindedData,"binded data");
     
         bindedData.forEach((item) => {
           const detailItemIndex = this.newTransferOutData.TransferOutDetail.findIndex(
             (detailItem: any) => detailItem.ITEM_ID === item.ITEM_ID
           );
 
-          console.log(detailItemIndex,"detailItemIndex")
         
           if (detailItemIndex !== -1) {
             // If item already exists in GRNDetails, update it
             const existingItem = this.newTransferOutData.TransferOutDetail[detailItemIndex];
             
-            console.log(existingItem,"existingItem");
             // Update only the fields that need to be changed, keeping the ID intact
             this.newTransferOutData.TransferOutDetail[detailItemIndex] = {
               ...existingItem, // Keep the existing item fields intact
               QUANTITY: item.QUANTITY,
               AMOUNT : item.AMOUNT
             };
-            console.log(this.newTransferOutData.TransferOutDetail,"if");
 
           } else {
             // If item does not exist, add it to GRNDetails
             this.newTransferOutData.TransferOutDetail.push({ ...item });
 
-            console.log(this.newTransferOutData.TransferOutDetail,"else");
           }
         });
     
@@ -223,7 +211,7 @@ export class TransferOutVerifyFormComponent {
       if (res && res.data) {
         // Use Map to filter out duplicate ITEM_ID values
         const uniqueItems = Array.from(
-          new Map(res.data.map(item => [item.ITEM_ID, item])).values()
+          new Map(res.data.map((item: any) => [item.ITEM_ID, item])).values()
         );
   
         this.storeItemsDataGrid = uniqueItems;
@@ -255,19 +243,16 @@ export class TransferOutVerifyFormComponent {
   
     // Find the item in storeItemsDataGrid
     const foundItem = this.storeItemsDataGrid.find(
-      item => item.BAR_CODE === this.QuickScanBarcode
+      (item: any) => item.BAR_CODE === this.QuickScanBarcode
     );
 
-    console.log(foundItem,"found item");
   
     if (foundItem) {
       // Check if the item already exists in savedItemsDataGrid
       const existingItem = this.savedItemsDataGrid.find(
-        item => item.BAR_CODE === this.QuickScanBarcode
+        (item: any) => item.BAR_CODE === this.QuickScanBarcode
       );
       
-      console.log(existingItem,"existingItem")
-      console.log(this.savedItemsDataGrid,"savedItemsDataGrid")
   
       if (existingItem) {
 
@@ -282,7 +267,6 @@ export class TransferOutVerifyFormComponent {
       } else {
         // Determine the next SL_NO
         let issuedQty = this.isQuantityVisible && this.QuickScanQty ? this.QuickScanQty : '';
-        console.log(issuedQty,"issuedQty")
 
       // Check if issued quantity exceeds available stock
       if (issuedQty > foundItem.QTY_STOCK) {
@@ -302,7 +286,7 @@ export class TransferOutVerifyFormComponent {
       // Determine the next SL_NO
       const nextSLNo =
         this.savedItemsDataGrid.length > 0
-          ? Math.max(...this.savedItemsDataGrid.map(item => item.SL_NO)) + 1
+          ? Math.max(...this.savedItemsDataGrid.map((item: any) => item.SL_NO)) + 1
           : 1;
 
       // Add a new entry
@@ -327,8 +311,6 @@ export class TransferOutVerifyFormComponent {
       }
     } 
 
-      // notify("Item added successfully!", "success", 2000);
-      // this.clearQuickScan(); // Clear the form after adding
     else {
 
       notify(
@@ -354,16 +336,16 @@ export class TransferOutVerifyFormComponent {
 
   getStoresLIst(){
     this.service.getDropdownData('STORE').subscribe(res=>{
-      this.storesList = res.filter(store => store.ID !== this.storeId);
+      this.storesList = res.filter((store: any) => store.ID !== this.storeId);
     })
   }
 
   onContentReady(event:any){
-    this.newTransferOutData.NET_AMOUNT = this.savedItemsDataGrid.reduce((sum, item) => {
+    this.newTransferOutData.NET_AMOUNT = this.savedItemsDataGrid.reduce((sum: any, item: any) => {
       return sum + Number(item.AMOUNT || 0);
     }, 0).toFixed(2);
 
-    this.newTransferOutData.NET_QUANTITY = this.savedItemsDataGrid.reduce((sum, item) => {
+    this.newTransferOutData.NET_QUANTITY = this.savedItemsDataGrid.reduce((sum: any, item: any) => {
       return sum + Number(item.QUANTITY || 0);
     }, 0); 
   }
@@ -375,7 +357,6 @@ export class TransferOutVerifyFormComponent {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.formdata && changes.formdata.currentValue) {
-      console.log(this.formdata,"formdata");
 
       this.today=this.formdata.TRANSFER_DATE
 
@@ -385,7 +366,7 @@ export class TransferOutVerifyFormComponent {
 
       this.savedItemsDataGrid = this.newTransferOutData.TransferOutDetail.filter((item: any, index: number, self: any[]) => 
       index === self.findIndex((t) => t.ITEM_ID === item.ITEM_ID) // Keep only the first occurrence of ITEM_ID
-    ).map((item, index) => ({
+    ).map((item: any, index: any) => ({
         ...item,
         SL_NO: index + 1, // Add SL_NO starting from 1
         QUANTITY: item.QUANTITY,
@@ -393,7 +374,7 @@ export class TransferOutVerifyFormComponent {
       }));
 
       this.newTransferOutData.NET_QUANTITY = this.newTransferOutData.TransferOutDetail
-       .reduce((sum, item) => sum + (item.QUANTITY || 0), 0)
+       .reduce((sum: any, item: any) => sum + (item.QUANTITY || 0), 0)
 
     } 
   } 

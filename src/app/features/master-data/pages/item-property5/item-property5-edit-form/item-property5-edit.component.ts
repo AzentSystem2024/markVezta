@@ -1,21 +1,20 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnChanges, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DxValidationGroupComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services/index';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-item-property5-edit',
   templateUrl: './item-property5-edit.component.html',
   styleUrls: ['./item-property5-edit.component.scss'],
 })
-export class ItemProperty5EditComponent {
+export class ItemProperty5EditComponent implements OnChanges {
   @ViewChild('departmentValidationGroup', { static: false })
   validationGroup!: DxValidationGroupComponent;
 
@@ -33,7 +32,6 @@ export class ItemProperty5EditComponent {
   companyStateID: any;
   GST_PERC: any;
   selected_Company_id: any;
-  // itemproperty5: any;
 
   constructor(private service: DataService) {}
   ngOnChanges(changes: SimpleChanges): void {
@@ -53,7 +51,7 @@ export class ItemProperty5EditComponent {
   }
 
   sessionDetails() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.HSN_CODE = sessionData.GeneralSettings.HSN_CODE;
     this.companyID = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.companyStateID = sessionData.SELECTED_COMPANY.STATE_ID;
@@ -64,10 +62,6 @@ export class ItemProperty5EditComponent {
   }
 
   UpdateData() {
-    //                       const result = this.validationGroup.instance.validate();
-    // if (!result.isValid) {
-    //   return;
-    // }
     const payload = {
       ...this.formItemProperty5Data,
     };
@@ -78,8 +72,6 @@ export class ItemProperty5EditComponent {
       .getItemProperty5Data(itemProp5payload)
       .subscribe((response) => {
         this.itemproperty5 = response;
-
-        // this.showItemProperty1()
 
         // Exclude the current record (by ID) from duplicate check
         const isCodeDuplicate = this.itemproperty5.some(

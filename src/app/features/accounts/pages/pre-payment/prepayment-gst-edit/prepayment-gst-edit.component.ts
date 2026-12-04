@@ -1,11 +1,10 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  NgZone,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input,
+    NgZone, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DxValidationGroupComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
@@ -16,9 +15,9 @@ import { DataService } from 'src/app/services';
   templateUrl: './prepayment-gst-edit.component.html',
   styleUrls: ['./prepayment-gst-edit.component.scss'],
 })
-export class PrepaymentGstEditComponent {
+export class PrepaymentGstEditComponent implements OnInit, OnChanges {
   @ViewChild('formValidationGroup', { static: false })
-  formValidationGroup: DxValidationGroupComponent;
+  formValidationGroup!: DxValidationGroupComponent;
 
   @Output() formClosed = new EventEmitter<void>();
   @Input() selectedPrePayment: any;
@@ -111,7 +110,6 @@ export class PrepaymentGstEditComponent {
         (this.PrePaymentFormData.TAX_PERCENT / 100)
       ).toFixed(2);
 
-      // Calculate Net Amount (Amount + GST)
       this.PrePaymentFormData.NET_AMOUNT = +(
         this.PrePaymentFormData.EXPENSE_AMOUNT +
         this.PrePaymentFormData.TAX_AMOUNT
@@ -124,19 +122,12 @@ export class PrepaymentGstEditComponent {
   }
 
   sessionData_tax() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
   }
 
-  //    convertToISO(dateStr: string): string {
   //   // dateStr is in "DD/MM/YYYY"
-  //   const [day, month, year] = dateStr.split("/").map(Number);
 
-  //   // Create JS Date (note: month is 0-based)
-  //   const date = new Date(year, month - 1, day +1);
-
-  //   return date.toISOString();  // Converts to ISO string
-  // }
   convertToISO(dateStr: any): string {
     if (!dateStr) return ''; // ⛔ Return empty if missing
 
@@ -283,21 +274,10 @@ export class PrepaymentGstEditComponent {
 
   onSelectionChanged(e: any) {
     this.selectedRows = e.selectedRowKeys;
-    console.log('User selected:', this.selectedRows);
   }
 
   onEditorPreparing(e: any) {
-    // console.log(e, 'Editor Preparing Event');
 
-    console.log(e, 'Editor Preparing Event');
-
-    const headNature = e.row?.data.HEAD_NATURE;
-    console.log(headNature, '=======error===============');
-    console.log(headNature, 'HEAD_NATURE in Editor Preparing Event');
-
-    const headId = e.row?.data.HEAD_ID;
-
-    const isRowSelected = this.selectedRows?.includes(headId);
   }
 
   onSupplierChanged(event: any) {
@@ -310,27 +290,22 @@ export class PrepaymentGstEditComponent {
       COMPANY_ID: this.selected_Company_id,
     };
     this.dataservice.Supplier_Dropdown(payload).subscribe((res: any) => {
-      console.log('supplier dropdown', res);
       this.Supplier = res;
     });
   }
 
   get_ExpenseLedger_dropdown() {
     this.dataservice.ExxpenseLedger_Dropdown().subscribe((res: any) => {
-      console.log('customer dropdown', res);
       this.ExpenseLedger = res;
     });
   }
 
   get_PrePaymentLedger_dropdown() {
     this.dataservice.ExxpenseLedger_Dropdown().subscribe((res: any) => {
-      console.log('customer dropdown', res);
       this.PrePaymentLedger = res;
     });
   }
 
-  //        resetForm() {
-  //          this.PrePaymentFormData = {
   //     COMPANY_ID: '',
   //     FIN_ID:'',
 
@@ -351,22 +326,12 @@ export class PrepaymentGstEditComponent {
   //   NO_OF_DAYS: '',
   //   EXPENSE_AMOUNT: '',
   // PREPAY_DETAIL: [
-  //   { DUE_DATE: null, DUE_AMOUNT: null }
   // ]
 
-  //   }
-
-  //   this.ExpenseAmountDetails = [];
-  //   this.showGrid = false;
   //       // ✅ Reset form validations after value reset
-  //   setTimeout(() => {
   //      // Reset previous validation results
-  //   this.formValidationGroup?.instance?.reset();
-  //   });
-  //      }
 
   cancel() {
-    //  this.resetForm()
     this.formClosed.emit();
   }
 
@@ -396,17 +361,13 @@ export class PrepaymentGstEditComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
 
     this.selected_fin_id = sessionData.FINANCIAL_YEARS[0].FIN_ID;
 
     this.selected_user_id = sessionData.USER_ID;
-    console.log(
-      this.selected_user_id,
-      '===========selected user id===================',
-    );
     this.selectedstoreId = sessionData.Configuration[0].STORE_ID;
   }
 
@@ -416,45 +377,29 @@ export class PrepaymentGstEditComponent {
       changes['selectedPrePayment'].currentValue
     ) {
       const data = changes['selectedPrePayment'].currentValue;
-      console.log(data, 'dataaaaaaaaaaaaaaaaaaaaaaaaaa');
       this.PrePaymentFormData = data;
 
       // Bind details to grid data source
-      this.ExpenseAmountDetails = (data.Details || []).map((item) => ({
+      this.ExpenseAmountDetails = (data.Details || []).map((item: any) => ({
         ...item,
         DUE_DATE: new Date(item.DUE_DATE), // Ensure it's a Date object
       }));
 
       this.showGrid = true; // Ensure grid is shown
     }
-    console.log(
-      this.ExpenseAmountDetails,
-      '=================ExpenseAmountDetails==========',
-    );
   }
 
   savePrePayment() {
-    //              const validationResult = this.formValidationGroup?.instance?.validate();
-    //   if (!validationResult?.isValid) {
-    //     console.log('Validation failed');
-    //     return;
-    //   }
 
-    // if (this.fieldChanged && !this.scheduleGenerated) {
-    //     notify({
     //       message: 'Please click "Generate Schedule" before saving since Date/Months/Days were modified.',
     //       type: 'warning',
     //       position: { at: 'top right', my: 'top right' },
     //       displayTime: 2000,
-    //     });
-    //     return;
-    //   }
 
     const result = (this.ExpenseAmountDetails || []).map((item) => ({
       DUE_DATE: this.convertToISO(item.DUE_DATE),
       DUE_AMOUNT: item.DUE_AMOUNT,
     }));
-    console.log(result);
 
     const payload = {
       TRANS_ID: this.PrePaymentFormData.TRANS_ID || 0,
@@ -482,19 +427,14 @@ export class PrepaymentGstEditComponent {
       PREPAY_DETAIL: result,
     };
 
-    console.log('Payload to save PrePayment:', payload);
-
     if (this.PrePaymentFormData.TRANS_STATUS === true) {
       this.dataservice
         .Approve_PrePayment(payload)
         .subscribe((approveRes: any) => {
-          console.log('Response from approve PrePayment:', approveRes);
-          //  this.resetForm();
           this.formClosed.emit();
         });
     } else {
       this.dataservice.Update_PrePayment(payload).subscribe((res: any) => {
-        console.log('Response from save PrePayment:', res);
 
         notify({
           message: 'PrePayment Updated successfully',
@@ -502,7 +442,6 @@ export class PrepaymentGstEditComponent {
           position: { at: 'top right', my: 'top right' },
           displayTime: 500,
         });
-        // this.resetForm();
         this.formClosed.emit();
       });
     }

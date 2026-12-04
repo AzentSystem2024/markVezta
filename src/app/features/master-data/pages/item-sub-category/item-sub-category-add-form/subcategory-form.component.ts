@@ -1,11 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { DataService } from 'src/app/services/index';
 @Component({
   selector: 'app-subcategory-form',
   templateUrl: './subcategory-form.component.html',
   styleUrls: ['./subcategory-form.component.scss'],
 })
-export class SubcategoryFormComponent {
+export class SubcategoryFormComponent implements OnInit {
   departmetDropdownData: any;
   subcategoryData = {
     CODE: '',
@@ -24,7 +24,7 @@ export class SubcategoryFormComponent {
   getNewSubcategoryData = () => ({ ...this.newSubCategory });
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
 
@@ -35,13 +35,6 @@ export class SubcategoryFormComponent {
     this.getDepartmentData();
   }
 
-  // getCategoryDropdown(){
-
-  //   this.dataService.getCategoryData().subscribe((response:any) => {
-  //     this.categories = response
-  //   })
-  // }
-
   getCategoryDropDown() {
     const dropdownCategory = 'ITEMCATEGORY';
     const payload = {
@@ -49,9 +42,7 @@ export class SubcategoryFormComponent {
       NAME: dropdownCategory,
     };
     this.dataService.getDropdownData(payload).subscribe((data: any) => {
-      // this.categoryList = data;
       this.categories = data;
-      // this.refresh();
     });
   }
 
@@ -67,18 +58,9 @@ export class SubcategoryFormComponent {
   }
 
   getDepartmentData() {
-    let departmentdata = [];
     const payload = {
       COMPANY_ID: this.selected_Company_id,
     };
-    this.dataService.getDepartmentData(payload).subscribe((data: any) => {
-      departmentdata = data;
-      let departmentNames = departmentdata.map((department) => {
-        return {
-          ID: department.ID,
-          DESCRIPTION: department.DEPT_NAME,
-        };
-      });
-    });
+    this.dataService.getDepartmentData(payload).subscribe(() => {});
   }
 }

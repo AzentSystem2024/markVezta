@@ -1,18 +1,17 @@
-import { DataService } from 'src/app/services/index';
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
+    Component,
+    EventEmitter,
+    Input, OnInit, Output
 } from '@angular/core';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-district-form',
   templateUrl: './district-form.component.html',
   styleUrls: ['./district-form.component.scss'],
 })
-export class DistrictFormComponent {
+export class DistrictFormComponent implements OnInit {
   @Input() districtList: any[] = [];
   @Input() isEditing: boolean = false;
   @Input() EditingResponseData: any;
@@ -30,7 +29,6 @@ export class DistrictFormComponent {
   selectedCountry: any;
   constructor(private dataService: DataService) {}
   ngOnInit() {
-    console.log(this.isEditing, 'ISEDITINGGGGGGGGG');
     this.getCountryCode();
   }
   getCountryCode() {

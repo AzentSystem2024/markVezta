@@ -1,34 +1,28 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  Validators,
-} from '@angular/forms';
 import notify from 'devextreme/ui/notify';
 
+import { Router } from '@angular/router';
 import {
-  DxDataGridComponent,
+    DxDataGridComponent
 } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
-import { Router } from '@angular/router';
 @Component({
   selector: 'app-fixed-asstes-list',
   templateUrl: './fixed-asstes-list.component.html',
   styleUrls: ['./fixed-asstes-list.component.scss'],
 })
-export class FixedAsstesListComponent {
+export class FixedAsstesListComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   FixedAssets: any;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -54,12 +48,6 @@ export class FixedAsstesListComponent {
   fixedAssetId: any;
   selected_Company_id: any;
   userId: any;
-
-  //========================Export data ==========================
-  onExporting(event: any) {
-    const fileName = 'fixed_assets';
-    this.dataService.exportDataGrid(event, fileName);
-  }
 
   searchButtonOptions = {
     icon: 'search',
@@ -140,6 +128,28 @@ export class FixedAsstesListComponent {
 
     this.sesstion_Details();
     this.list_fixed_assets();
+  }
+
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} - ${to}`;
+    }
+
+    return item.label;
+  };
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+
+  //========================Export data ==========================
+  onExporting(event: any) {
+    const fileName = 'fixed_assets';
+    this.dataService.exportDataGrid(event, fileName);
   }
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
@@ -296,18 +306,6 @@ export class FixedAsstesListComponent {
     });
   }
 
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} - ${to}`;
-    }
-
-    return item.label;
-  };
-
   attachItemClickHandler(e: any) {
     setTimeout(() => {
       const popup = e.component?._popup;
@@ -366,10 +364,6 @@ export class FixedAsstesListComponent {
       this.list_fixed_assets();
     }
   }
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
 
   onCustomDateApplied(e: any) {
     this.customStartDate = e.start;

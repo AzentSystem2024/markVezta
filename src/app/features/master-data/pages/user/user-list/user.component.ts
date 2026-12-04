@@ -1,25 +1,24 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 
+import { FormBuilder } from '@angular/forms';
+import { Router } from '@angular/router';
+import DataSource from 'devextreme/data/data_source';
+import { DataService } from 'src/app/services/index';
 import { UserNewFormComponent } from '../user-add-form/user-new-form.component';
 import { UserEditFormComponent } from '../user-edit-form/user-edit-form.component';
-import DataSource from 'devextreme/data/data_source';
-import { Router } from '@angular/router';
-import { DataService } from 'src/app/services/index';
-import { FormBuilder } from '@angular/forms';
 
 @Component({
   selector: 'app-user',
   templateUrl: './user.component.html',
   styleUrls: ['./user.component.scss'],
 })
-export class UserComponent {
+export class UserComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
 
@@ -84,6 +83,27 @@ export class UserComponent {
   currentPathName!: string;
   initialized!: boolean;
 
+  datasource = new DataSource<any>({
+    load: () =>
+      new Promise((resolve, reject) => {
+        this.dataservice.get_User_data().subscribe({
+          next: (data: any) => {
+            this.user_list = data.Data;
+            // add serial number before resolving
+            const dataWithSlNo = data.Data.map((item: any, index: number) => ({
+              ...item,
+              SlNo: index + 1,
+
+              // serial number
+            }));
+
+            resolve(dataWithSlNo);
+          },
+          error: (error) => reject(error.message),
+        });
+      }),
+  });
+
   constructor(
     private fb: FormBuilder,
     private dataservice: DataService,
@@ -91,6 +111,38 @@ export class UserComponent {
     private ngZone: NgZone,
     private router: Router,
   ) {}
+
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+
+  //=================== Page refreshing==========================
+  refresh = () => {
+    this.dataGrid.instance.refresh();
+  };
+
+  statusCellTemplate = (cellElement: any, cellInfo: any) => {
+    const status = cellInfo.value; // Get the value from `calculateCellValue`
+
+    // Determine background color and display text based on the status
+    const color = status === 'Inactive' ? 'red' : 'green';
+    const text = status; // Use the calculated value ("Inactive" or "Active")
+
+    // Apply the dynamic styles and content
+    cellElement.innerHTML = `
+      <span style="
+        background-color: ${color};
+        color: white;
+        padding: 2px 3px;
+        border-radius: 5px;
+        display: inline-block;
+        text-align: center;
+        min-width: 60px;"
+      >
+        ${text}
+      </span>`;
+  };
 
   ngOnInit() {
     const currentUrl = this.router.url;
@@ -114,11 +166,6 @@ export class UserComponent {
       this.canApprove = packingRights.CanApprove;
     }
   }
-
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
 
@@ -130,33 +177,6 @@ export class UserComponent {
       grid.option('filterPanel.visible', this.isFilterOpened);
     }
   }
-
-  //=================== Page refreshing==========================
-  refresh = () => {
-    this.dataGrid.instance.refresh();
-  };
-
-  datasource = new DataSource<any>({
-    load: () =>
-      new Promise((resolve, reject) => {
-        this.dataservice.get_User_data().subscribe({
-          next: (data: any) => {
-            this.user_list = data.Data;
-            // add serial number before resolving
-            const dataWithSlNo = data.Data.map((item: any, index: number) => ({
-              ...item,
-              SlNo: index + 1,
-
-              // serial number
-            }));
-
-            resolve(dataWithSlNo);
-            // resolve(data.Data);
-          },
-          error: (error) => reject(error.message),
-        });
-      }),
-  });
 
   isDeleteIconVisible({ row }: { row: any }): boolean {
     return row.data.UserRoleName !== 'Administrator';
@@ -291,28 +311,6 @@ export class UserComponent {
       this.dataGrid.instance.refresh();
     });
   }
-
-  statusCellTemplate = (cellElement: any, cellInfo: any) => {
-    const status = cellInfo.value; // Get the value from `calculateCellValue`
-
-    // Determine background color and display text based on the status
-    const color = status === 'Inactive' ? 'red' : 'green';
-    const text = status; // Use the calculated value ("Inactive" or "Active")
-
-    // Apply the dynamic styles and content
-    cellElement.innerHTML = `
-      <span style="
-        background-color: ${color};
-        color: white;
-        padding: 2px 3px;
-        border-radius: 5px;
-        display: inline-block;
-        text-align: center;
-        min-width: 60px;"
-      >
-        ${text}
-      </span>`;
-  };
 
   getStatusFlagClass(IS_INACTIVE: boolean): string {
     return IS_INACTIVE ? 'flag-red' : 'flag-green';

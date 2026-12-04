@@ -1,21 +1,20 @@
 import {
-  Component,
-  NgZone,
-  ViewChild,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
+import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
 import { AddSupplierPaymentComponent } from '../add-supplier-payment/add-supplier-payment.component';
-import notify from 'devextreme/ui/notify';
-import { Router } from '@angular/router';
-import { confirm } from 'devextreme/ui/dialog';
 
 @Component({
   selector: 'app-supplier-payment-list',
   templateUrl: './supplier-payment-list.component.html',
   styleUrls: ['./supplier-payment-list.component.scss'],
 })
-export class SupplierPaymentListComponent {
+export class SupplierPaymentListComponent implements OnInit {
   @ViewChild(AddSupplierPaymentComponent)
   addSupplierPaymentComponent!: AddSupplierPaymentComponent;
   @ViewChild(DxDataGridComponent, { static: true })
@@ -105,6 +104,17 @@ export class SupplierPaymentListComponent {
   canVerify: any;
   userId: any;
 
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'Approved',
+    },
+    {
+      text: 'Open',
+      value: 'Open',
+    },
+  ];
+
   constructor(
     private dataService: DataService,
     private ngZone: NgZone,
@@ -112,6 +122,18 @@ export class SupplierPaymentListComponent {
   ) {
     this.sessionData_tax();
   }
+
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} to ${to}`;
+    }
+
+    return item.label;
+  };
 
   ngOnInit() {
     const currentUrl = this.router.url;
@@ -315,17 +337,6 @@ export class SupplierPaymentListComponent {
     }
   }
 
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 'Approved',
-    },
-    {
-      text: 'Open',
-      value: 'Open',
-    },
-  ];
-
   onDateRangeChanged(e: any) {
     this.selectedDateRange = e.value;
 
@@ -345,8 +356,6 @@ export class SupplierPaymentListComponent {
   }
 
   applyDateFilter() {
-    console.log('Applying filter for:', this.selectedDateRange);
-    console.log('Sample PAY_DATE:', this.supplierPaymentList?.[0]?.PAY_DATE);
 
     if (!this.selectedDateRange || !this.supplierPaymentList) {
       this.filteredSupplierPaymentList = this.supplierPaymentList;
@@ -395,10 +404,6 @@ export class SupplierPaymentListComponent {
       },
     );
 
-    console.log(
-      'Filtered list count:',
-      this.filteredSupplierPaymentList.length,
-    );
   }
 
   applyCustomDateFilter() {
@@ -424,24 +429,6 @@ export class SupplierPaymentListComponent {
     this.getSupplierPayments();
   }
 
-  private parseDateString(dateStr: string): Date {
-    const [day, month, year] = dateStr
-      .split('-')
-      .map((part) => parseInt(part, 10));
-    return new Date(year, month - 1, day);
-  }
-
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} to ${to}`;
-    }
-
-    return item.label;
-  };
 
   openCustomDatePopup() {
     this.customStartDate = null;
@@ -523,8 +510,6 @@ export class SupplierPaymentListComponent {
 
   onVerifyPayment(event: any) {
     const rowData = event.row.data;
-    console.log(event, 'ROWDATAAAAAAAAAAAAA');
-    console.log(rowData, 'ROWDATAAAAAAAAAAAAA');
     const invoiceId = rowData.TRANS_ID;
     const transStatus = rowData.TRANS_STATUS;
 
@@ -549,8 +534,6 @@ export class SupplierPaymentListComponent {
       .selectSupplierPayment(invoiceId)
       .subscribe((response: any) => {
         this.selectedReceipt = response.Data;
-        console.log(this.selectedReceipt, '-------------');
-        console.log(typeof this.selectedReceipt[0].TRANS_STATUS);
         this.isReadOnlyReceipt = transStatus === 5;
         // APPROVED -> OPEN VIEW PAGE
         if (transStatus === 5) {

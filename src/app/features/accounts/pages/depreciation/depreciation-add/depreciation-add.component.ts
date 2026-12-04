@@ -1,21 +1,13 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnInit, Output,
+    ViewChild
 } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  Validators,
-} from '@angular/forms';
 import notify from 'devextreme/ui/notify';
 
 import {
-  DxDataGridComponent,
-  DxValidationGroupComponent,
+    DxValidationGroupComponent
 } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 @Component({
@@ -23,13 +15,13 @@ import { DataService } from 'src/app/services';
   templateUrl: './depreciation-add.component.html',
   styleUrls: ['./depreciation-add.component.scss'],
 })
-export class DepreciationAddComponent {
+export class DepreciationAddComponent implements OnInit {
   @Output() popupClosed = new EventEmitter<void>();
   @ViewChild('formValidationGroup', { static: false })
-  formValidationGroup: DxValidationGroupComponent;
-  depreciationDate: any;
+  formValidationGroup!: DxValidationGroupComponent;
 
   @Input() canApprove: boolean = false;
+  depreciationDate: any;
 
   DepreciationPayload: any = {
     DEPR_DATE: new Date(), // format: YYYY-MM-DD
@@ -59,7 +51,6 @@ export class DepreciationAddComponent {
   ngOnInit() {
     // If API returns a string date:
     // example
-    // this.Date = new Date(); // convert string → Date
 
     this.Date = new Date(this.DepreciationPayload.DEPR_DATE);
     this.sesstion_Details();
@@ -118,10 +109,7 @@ export class DepreciationAddComponent {
   }
   onEditorPreparing(event: any) { }
   calculateDepreciationDays() {
-    const currentDate = this.depreciationDate;
 
-    const lastDeprDateStr = this.selectedData_in_Fixed_asset.LAST_DEPR_DATE;
-    const purchaseDateStr = this.selectedData_in_Fixed_asset.PURCH_DATE;
   }
   parseDateString(dateStr: string): Date | null {
     if (!dateStr) return null;
@@ -148,7 +136,6 @@ export class DepreciationAddComponent {
     };
     this.dataService.list_Depreciation_api(payload).subscribe((res: any) => {
       const allData = res.Data;
-      const dateField = 'DEPR_DATE';
       this.Depreciation_List = allData;
       //   // If 'all' is selected, skip filtering
       //   if (this.selectedDateRange === 'all') {
@@ -218,8 +205,8 @@ export class DepreciationAddComponent {
     this.Active_fixed_asset_list = [...this.Active_fixed_asset_list];
 
     this.formattedAssets = this.Active_fixed_asset_list.filter(
-      (item) => item.Days > 0 && item.Depreciation_amount > 0,
-    ).map((item) => ({
+      (item: any) => item.Days > 0 && item.Depreciation_amount > 0,
+    ).map((item: any) => ({
       Asset_ID: item.ID,
       Days: item.Days,
       Depr_Amount: item.Depreciation_amount,
@@ -236,8 +223,6 @@ export class DepreciationAddComponent {
     if (!validationResult?.isValid) {
       return;
     }
-
-    const date = this.DepreciationPayload.DEPR_DATE;
 
     const today = new Date();
     const deprDate =
@@ -360,7 +345,7 @@ export class DepreciationAddComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
 

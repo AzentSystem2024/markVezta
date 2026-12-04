@@ -1,12 +1,12 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  OnInit,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    OnInit,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
-import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import DataSource from 'devextreme/data/data_source';
 
 import { DataService } from 'src/app/services';
 
@@ -26,7 +26,6 @@ export class AgeWisePendingReportComponent implements OnInit {
   isSummaryVisible = false;
   auto: string = 'auto';
 
-  // Date Filter Properties (Same as Order Report / CashBook)
   years: number[] = [];
   selectedYear: number | null = null;
   monthDataSource: { name: string; value: any }[] = [];
@@ -152,7 +151,6 @@ export class AgeWisePendingReportComponent implements OnInit {
     ],
   };
 
-  // Toolbar Buttons Options (Identical to Order Report)
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
@@ -234,7 +232,6 @@ export class AgeWisePendingReportComponent implements OnInit {
           console.error('Error fetching STATE dropdown:', err),
       });
 
-    // 2. Unit from common dropdown "COMPANY_CODE" (with fallback to "UNIT")
     this.dataService
       .getDropdownData({ NAME: 'COMPANY_CODE', name: 'COMPANY_CODE' })
       .subscribe({
@@ -289,7 +286,6 @@ export class AgeWisePendingReportComponent implements OnInit {
           console.error('Error fetching ORDER_FILTER dropdown:', err),
       });
 
-    // 5. Dealers & SubDealers (Cascading method as in order new screen)
     this.dataService.getNewOrderDealerList({}).subscribe({
       next: (res: any) => {
         const raw = res?.Data || (Array.isArray(res) ? res : []);

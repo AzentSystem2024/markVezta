@@ -1,16 +1,17 @@
 import {
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnInit,
-  Output,
-  SimpleChanges,
-  ViewChild } from '@angular/core';
+    Component,
+    ElementRef,
+    EventEmitter,
+    Input,
+    OnChanges,
+    OnInit,
+    Output,
+    SimpleChanges,
+    ViewChild
+} from '@angular/core';
 import { DxValidationGroupComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-employee-add-form',
@@ -481,7 +482,6 @@ export class EmployeeAddFormComponent implements OnInit, OnChanges {
   }
 
   onCountrycodeChange(e: any) {
-    console.log(e, '========event==============');
     const payload = {
       COUNTRY_CODE: e.value };
     this.dataservice.get_mobile_no_length(payload).subscribe((res: any) => {
@@ -498,8 +498,5 @@ export class EmployeeAddFormComponent implements OnInit, OnChanges {
 
   onCountrySelectionChanged(event: any) {
     this.CountryId = event.value;
-    const selectedCountry = this.countries.find(
-      (country: any) => country.ID === this.employeeFormData.COUNTRY_ID,
-    );
   }
 }

@@ -1,32 +1,31 @@
 import {
-  Component,
-  EventEmitter,
-  Output,
-  ViewChild,
+    Component,
+    EventEmitter, OnInit, Output,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services/index';
-import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-article-add',
   templateUrl: './article-add.component.html',
   styleUrls: ['./article-add.component.scss'],
 })
-export class ArticleAddComponent {
+export class ArticleAddComponent implements OnInit {
   @ViewChild('itemsGridRef', { static: false }) itemsGridRef: any;
   @ViewChild('bomGridRef', { static: false }) bomGridRef: any;
   @ViewChild('componentGridRef', { static: false }) componentGridRef: any;
 
   @Output() popupClosed = new EventEmitter<void>();
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   @ViewChild(DxDataGridComponent, { static: true })
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -57,7 +56,6 @@ export class ArticleAddComponent {
   defaultDescription: string = 'PU Footware';
   selectedSizeRows: any[] = [];
   lastOrderNo: any;
-  // items: any;
   articleData: any = {
     ART_NO: '',
     DESCRIPTION: '',
@@ -118,17 +116,13 @@ export class ArticleAddComponent {
     if (this.selectedCategoryId) {
       this.getCategory();
     }
-    // if (this.selectedProductionUnitId) {
     this.getLastOrderNo();
-    // }
     this.getAliasNo();
     this.getPartNo();
     this.getDropdownLists();
     this.getItems();
     this.articleData.NEXT_SERIAL = 1;
-    // this.items = [
     //   { ITEM: null, COLOR: '', CATEGORY_NAME: '', ARTICLE_TYPE_NAME: '' },
-    // ];
     this.items = [
       {
         ITEM: null,
@@ -231,7 +225,6 @@ export class ArticleAddComponent {
     ) {
       e.editorOptions = e.editorOptions || {};
 
-      // Let the editor inherit row height naturally (no fixed height)
       e.editorOptions.elementAttr = {
         style: `
         height: 100%;
@@ -261,7 +254,7 @@ export class ArticleAddComponent {
           const visibleRows = grid.getVisibleRows();
 
           const rowIndex = visibleRows.findIndex(
-            (r) => r?.data === e.row?.data,
+            (r: any) => r?.data === e.row?.data,
           );
           setTimeout(() => {
             grid.focus(grid.getCellElement(rowIndex, 'GST'));
@@ -269,9 +262,6 @@ export class ArticleAddComponent {
         }
       };
     }
-    const grid = e.component;
-    const row = e.row?.data;
-    const rowIndex = e.row?.rowIndex;
     const field = e.dataField;
     if (e.dataField === 'ITEM' && e.editorName === 'dxSelectBox') {
       e.editorOptions.onValueChanged = (args: any) => {
@@ -463,7 +453,6 @@ export class ArticleAddComponent {
 
         // this.attachGridData = this.componentArticles;
 
-        console.log(this.componentArticles, 'FILTERED COMPONENTS');
       }
     });
   }
@@ -504,7 +493,6 @@ export class ArticleAddComponent {
     );
     this.ComponentpopupVisible = false;
 
-    console.log('Selected Components:', this.selectedComponentArticles);
   }
 
   getCategory() {
@@ -712,7 +700,6 @@ export class ArticleAddComponent {
   onSizeSelectionChanged(e: any) {
     this.selectedSizeRows = e.selectedRowKeys;
     this.selectedSizeRowData = e.selectedRowsData || [];
-    console.log(this.selectedSizeRowData, '----selectedSizeRowData----------------')
   }
 
   enforceArtNoLimit(e: any) {
@@ -743,7 +730,7 @@ export class ArticleAddComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.Default_company_Type = sessionData.SELECTED_COMPANY.COMPANY_TYPE;
@@ -819,11 +806,6 @@ export class ArticleAddComponent {
 
     const isHoStore =
       this.Default_company_Type?.toString().trim().toUpperCase() === '0';
-    console.log('Company Type:', this.Default_company_Type);
-    console.log(
-      'Normalized Company Type:',
-      this.Default_company_Type?.toString().trim().toUpperCase()
-    );
 
     const unitsPayload =
       Array.isArray(this.selectedProductionUnitId)
@@ -976,9 +958,9 @@ export class ArticleAddComponent {
     const bomGridData =
       this.itemsGridRef?.instance
         .getVisibleRows()
-        .map((r) => r.data)
-        .filter((row) => row.ITEM_ID && row.QUANTITY > 0)
-        .map((row) => ({
+        .map((r: any) => r.data)
+        .filter((row: any) => row.ITEM_ID && row.QUANTITY > 0)
+        .map((row: any) => ({
           ITEM_CODE: String(row.ITEM_ID),
           QUANTITY: row.QUANTITY,
         })) || [];
@@ -1068,9 +1050,9 @@ export class ArticleAddComponent {
         const bomGridData =
           this.itemsGridRef?.instance
             .getVisibleRows()
-            .map((r) => r.data)
-            .filter((row) => row.ITEM_ID && row.QUANTITY > 0)
-            .map((row) => ({
+            .map((r: any) => r.data)
+            .filter((row: any) => row.ITEM_ID && row.QUANTITY > 0)
+            .map((row: any) => ({
               ITEM_CODE: String(row.ITEM_ID),
               QUANTITY: row.QUANTITY,
             })) || [];
@@ -1097,7 +1079,7 @@ export class ArticleAddComponent {
           SUPPLIER_ID: this.selectedMaterialUnitId,
           DESCRIPTION: this.articleData.DESCRIPTION,
           IMAGE_NAME: this.imagePreview ? this.imagePreview.toString() : null,
-          Sizes: this.selectedSizeRowData.map((row) => ({
+          Sizes: this.selectedSizeRowData.map((row: any) => ({
             SizeValue: row.SIZE,
             OrderNo: String(row.ORDER_NO),
           })),
@@ -1222,7 +1204,7 @@ export class ArticleAddComponent {
     const price = this.articleData.PRICE ?? '';
 
     const categoryName =
-      this.categoryList?.find((c) => c.ID === this.selectedCategoryId)
+      this.categoryList?.find((c: any) => c.ID === this.selectedCategoryId)
         ?.DESCRIPTION || '';
 
     // Build exact format
@@ -1235,11 +1217,6 @@ export class ArticleAddComponent {
 
   addNewRow() {
     this.dataService.getItemsListForArticle().subscribe((res: any) => {
-      console.log(res);
-      console.log(
-        'PrePaymentListDataSource=============================:',
-        res.DataList,
-      );
       this.ItemListDataSource = res.DataList;
       this.ItempopupVisible = true; // Open popup
     });
@@ -1277,8 +1254,6 @@ export class ArticleAddComponent {
 
   onItemSelect(e: any) {
     const selectedItem = e.data;
-
-    console.log('Selected Item:', selectedItem);
 
     // Example: store selected item
     this.selectedItem = selectedItem;
@@ -1377,13 +1352,13 @@ export class ArticleAddComponent {
     const isEmptyRow = (r: any) =>
       !r.ITEM && !r.DESCRIPTION && !r.UOM && !r.QUANTITY;
 
-    currentRows = currentRows.filter(r => !isEmptyRow(r));
+    currentRows = currentRows.filter((r: any) => !isEmptyRow(r));
 
     //  STEP 2: ADD new items (NO removal logic at all)
     selectedRows.forEach((item: any) => {
 
       const exists = currentRows.some(
-        (x) => x.ITEM_ID === item.ID
+        (x: any) => x.ITEM_ID === item.ID
       );
 
       if (!exists) {

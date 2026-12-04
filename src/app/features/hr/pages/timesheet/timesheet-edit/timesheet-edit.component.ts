@@ -1,37 +1,16 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
-  OnInit,
-  OnChanges } from '@angular/core';
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
+} from '@angular/core';
 import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxNumberBoxModule,
-  DxDataGridComponent } from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule } from 'devextreme-angular/ui/nested';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
+    DxDataGridComponent
+} from 'devextreme-angular';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-timesheet-edit',
@@ -126,7 +105,6 @@ export class TimesheetEditComponent implements OnInit, OnChanges {
 
       this.is_verify = this.isVerifyMode;
       this.is_approved = this.isApproveMode;
-      // this.is_approve = this.isReadOnlyMode || this.isVerifyMode;
       this.is_approve = this.isReadOnlyMode;
 
       this.timesheetDetails = (
@@ -180,7 +158,6 @@ export class TimesheetEditComponent implements OnInit, OnChanges {
     });
   }
 
-  // 4. Data Fetching (API Calls)
   // =========================================================================
   fetchTimesheetList() {
     const dateObj = new Date(this.timesheetFormData.TS_MONTH);

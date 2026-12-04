@@ -1,29 +1,27 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  OnChanges,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input,
+    OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import {
-  DxDataGridComponent,
+    DxDataGridComponent
 } from 'devextreme-angular';
-import { AddAccountComponent } from '../add-account/add-account.component';
-import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-edit-account',
   templateUrl: './edit-account.component.html',
   styleUrls: ['./edit-account.component.scss'],
 })
-export class EditAccountComponent implements OnChanges {
+export class EditAccountComponent implements OnChanges, OnInit {
   @Output() popupClosed = new EventEmitter<void>();
   @Input() accountHeadData: any;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   popupVisible = false;
   groupingList: any;
   mainGroupList: any;
@@ -32,8 +30,9 @@ export class EditAccountComponent implements OnChanges {
   selectedSubGroupId: any;
   categoryList: any;
   selectedCategoryId: any;
-  subGroupPopup: boolean;
-  categoryPopup: boolean;
+  subGroupPopup: boolean=false;
+  categoryPopup: boolean=false;
+
   accountGroupData: any = {
     GROUP_ID: '',
     GROUP_NAME: '',
@@ -44,8 +43,8 @@ export class EditAccountComponent implements OnChanges {
     GROUP_ORDER: '',
     GROUP_LEVEL: 0,
   };
-  mainGroupId: 1;
-  subGroupId: 5;
+  mainGroupId!: 1;
+  subGroupId!: 5;
   selectedSubGroup: number | null = null;
   category: any;
   selectedCategory: any;
@@ -77,14 +76,14 @@ export class EditAccountComponent implements OnChanges {
 
         // Find the Sub Group and Main Group
         const categoryItem = this.groupingList.find(
-          (item) => item.GROUP_ID === this.selectedCategory,
+          (item: any) => item.GROUP_ID === this.selectedCategory,
         );
 
         if (categoryItem) {
           this.subGroupId = categoryItem.GROUP_SUPER_ID;
 
           const subGroupItem = this.groupingList.find(
-            (item) => item.GROUP_ID === this.subGroupId,
+            (item: any) => item.GROUP_ID === this.subGroupId,
           );
 
           if (subGroupItem) {
@@ -95,15 +94,15 @@ export class EditAccountComponent implements OnChanges {
 
         // Populate all lists
         this.mainGroupList = this.groupingList.filter(
-          (item) => item.GROUP_SUPER_ID === 0,
+          (item: any) => item.GROUP_SUPER_ID === 0,
         );
 
         this.subGroupList = this.groupingList.filter(
-          (item) => item.GROUP_SUPER_ID === this.mainGroupId,
+          (item: any) => item.GROUP_SUPER_ID === this.mainGroupId,
         );
         this.accountHeadData.SubGroupId = this.subGroupId;
         this.categoryList = this.groupingList.filter(
-          (item) => item.GROUP_SUPER_ID === this.subGroupId,
+          (item: any) => item.GROUP_SUPER_ID === this.subGroupId,
         );
       }
     });
@@ -112,20 +111,20 @@ export class EditAccountComponent implements OnChanges {
   onMainGroupChange(event: any) {
     this.selectedMainGroupId = event.value;
     this.subGroupList = this.groupingList.filter(
-      (item) => item.GROUP_SUPER_ID === this.selectedMainGroupId,
+      (item: any) => item.GROUP_SUPER_ID === this.selectedMainGroupId,
     );
   }
 
   get selectedMainGroupName(): string {
     const selectedGroup = this.mainGroupList.find(
-      (item) => item.GROUP_ID === this.selectedMainGroupId,
+      (item: any) => item.GROUP_ID === this.selectedMainGroupId,
     );
     return selectedGroup ? selectedGroup.GROUP_NAME : '';
   }
 
   get selectedSubGroupName(): string {
     const selected = this.subGroupList?.find(
-      (item) => item.GROUP_ID === this.selectedSubGroupId,
+      (item: any) => item.GROUP_ID === this.selectedSubGroupId,
     );
     return selected ? selected.GROUP_NAME : '';
   }
@@ -133,7 +132,7 @@ export class EditAccountComponent implements OnChanges {
   onSubGroupChange(event: any) {
     this.selectedSubGroupId = event.value;
     this.categoryList = this.groupingList.filter(
-      (item) => item.GROUP_SUPER_ID === this.selectedSubGroupId,
+      (item: any) => item.GROUP_SUPER_ID === this.selectedSubGroupId,
     );
   }
 
@@ -273,16 +272,16 @@ export class EditAccountComponent implements OnChanges {
 
           if (isSubGroup) {
             this.subGroupList = this.groupingList.filter(
-              (item) => item.GROUP_SUPER_ID === this.selectedMainGroupId,
+              (item: any) => item.GROUP_SUPER_ID === this.selectedMainGroupId,
             );
 
             const newSubGroup = this.groupingList.find(
-              (item) => item.GROUP_ID === newGroupId,
+              (item: any) => item.GROUP_ID === newGroupId,
             );
 
             if (
               newSubGroup &&
-              !this.subGroupList.some((sg) => sg.GROUP_ID === newGroupId)
+              !this.subGroupList.some((sg: any) => sg.GROUP_ID === newGroupId)
             ) {
               this.subGroupList.push(newSubGroup);
             }
@@ -296,16 +295,16 @@ export class EditAccountComponent implements OnChanges {
 
           if (isCategory) {
             this.categoryList = this.groupingList.filter(
-              (item) => item.GROUP_SUPER_ID === this.selectedSubGroupId,
+              (item: any) => item.GROUP_SUPER_ID === this.selectedSubGroupId,
             );
 
             const newCategory = this.groupingList.find(
-              (item) => item.GROUP_ID === newGroupId,
+              (item: any) => item.GROUP_ID === newGroupId,
             );
 
             if (
               newCategory &&
-              !this.categoryList.some((c) => c.GROUP_ID === newGroupId)
+              !this.categoryList.some((c: any) => c.GROUP_ID === newGroupId)
             ) {
               this.categoryList.push(newCategory);
             }
@@ -316,13 +315,6 @@ export class EditAccountComponent implements OnChanges {
             this.selectedCategoryId = newGroupId;
             this.accountHeadData.GROUP_ID = newGroupId;
           }
-
-          // if (isCategory) {
-          //   this.categoryList = this.groupingList.filter(
-          //     (item) => item.GROUP_SUPER_ID === this.selectedSubGroupId
-          //   );
-          //   this.selectedCategoryId = newGroupId;
-          // }
 
           // Close popups AFTER updating
           setTimeout(() => {

@@ -1,26 +1,25 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { Router, NavigationEnd } from '@angular/router';
-import { filter } from 'rxjs/operators';
+import { NavigationEnd, Router } from '@angular/router';
 import { DxValidationGroupComponent } from 'devextreme-angular';
+import { filter } from 'rxjs/operators';
 
-import { DataService } from 'src/app/services/index';
 import DataSource from 'devextreme/data/data_source';
+import { DataService } from 'src/app/services/index';
 @Component({
   selector: 'app-ledger-statement-dimension',
   templateUrl: './ledger-statement-dimension.component.html',
   styleUrls: ['./ledger-statement-dimension.component.scss']
 })
-export class LedgerStatementDimensionComponent {
+export class LedgerStatementDimensionComponent implements OnInit {
 
   @ViewChild('formValidationGroup', { static: false })
   formValidationGroup!: DxValidationGroupComponent;
 
-  Ledger_statement_datasource: DataSource;
+  Ledger_statement_datasource!: DataSource;
   isEditJournalVoucher: boolean = false;
   isViewJournalVoucher: boolean = false;
   isViewDebitNote: boolean = false;
@@ -86,9 +85,9 @@ export class LedgerStatementDimensionComponent {
   monthDataSource: { name: string; value: any }[];
   selectedmonth: any = '';
   transtypeId: any;
-  isViewBoxProduction: boolean;
+  isViewBoxProduction!: boolean;
   selectedProduction: any;
-  isViewProduction: boolean;
+  isViewProduction!: boolean;
   isMiscViewInvoice: boolean = false;
   selectedPayroll: any;
   Store: any;
@@ -103,10 +102,6 @@ export class LedgerStatementDimensionComponent {
   dimensionPopupVisible: boolean = false;
   dimensionPopupData: any[] = [];
   appType: any;
-
-  toggleFiltersPanel() {
-    this.isFilterVisible = !this.isFilterVisible;
-  }
 
   searchButtonOptions = {
     icon: 'search',
@@ -123,6 +118,132 @@ export class LedgerStatementDimensionComponent {
       this.load_Ledgre_data();
     }
   };
+  summaryColumnsData = {
+    totalItems: [
+      // 1. Total Debitṅ
+      {
+        column: 'PARTICULARS',
+        summaryType: '',
+        displayFormat: ' Total',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'PARTICULARS',
+        alignment: 'right',
+      },
+      {
+        column: 'PARTICULARS',
+        summaryType: '',
+        displayFormat: ' Closing Balance',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'PARTICULARS',
+        alignment: 'right',
+      },
+      {
+        column: 'PARTICULARS',
+        summaryType: '',
+        displayFormat: ' Grand Total',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'PARTICULARS',
+        alignment: 'right',
+      },
+      {
+        name: 'totalDr',
+        column: 'DR_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: ' {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'DR_AMOUNT',
+        alignment: 'right',
+      },
+      // 2. Total Credit
+      {
+        name: 'totalCr',
+        column: 'CR_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: ' {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'CR_AMOUNT',
+        alignment: 'right',
+      },
+      {
+        name: 'closingBalanceDr',
+        summaryType: 'custom',
+        displayFormat: ' {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'DR_AMOUNT',
+        alignment: 'right',
+      },
+      {
+        name: 'closingBalanceCr',
+        summaryType: 'custom',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'CR_AMOUNT',
+        alignment: 'right',
+      },
+      {
+        name: 'grandTotalDr',
+        summaryType: 'custom',
+        displayFormat: ' {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'DR_AMOUNT',
+        alignment: 'right',
+      },
+      {
+        name: 'grandTotalCr',
+        summaryType: 'custom',
+        displayFormat: ' {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'CR_AMOUNT',
+        alignment: 'right',
+      },
+    ],
+
+    calculateCustomSummary: (options: any) => {
+      if (options.summaryProcess === 'finalize') {
+        const items = this.ledgerSummaryData || [];
+
+        const totalDr = items.reduce((sum: any, item: any) => {
+          const val = parseFloat(
+            String(item?.DR_AMOUNT || '0')
+              .replace(/,/g, '')
+              .trim(),
+          );
+          return sum + (isNaN(val) ? 0 : val);
+        }, 0);
+
+        const totalCr = items.reduce((sum: any, item: any) => {
+          const val = parseFloat(
+            String(item?.CR_AMOUNT || '0')
+              .replace(/,/g, '')
+              .trim(),
+          );
+          return sum + (isNaN(val) ? 0 : val);
+        }, 0);
+
+        const closingBalance = totalDr - totalCr;
+
+        // Closing Balance
+        if (options.name === 'closingBalanceCr') {
+          options.totalValue = closingBalance > 0 ? closingBalance : 0;
+        }
+
+        if (options.name === 'closingBalanceDr') {
+          options.totalValue =
+            closingBalance < 0 ? Math.abs(closingBalance) : 0;
+        }
+
+        // Grand Total
+        if (options.name === 'grandTotalCr') {
+          options.totalValue =
+            totalCr + (closingBalance > 0 ? closingBalance : 0);
+        }
+        if (options.name === 'grandTotalDr') {
+          options.totalValue =
+            totalDr + (closingBalance < 0 ? Math.abs(closingBalance) : 0);
+        }
+      }
+    },
+  };
 
   constructor(
     private dataService: DataService,
@@ -130,7 +251,6 @@ export class LedgerStatementDimensionComponent {
     private cdr: ChangeDetectorRef,
     private ngZone: NgZone,
   ) {
-    // this.resetPopups();
 
     // Detect when component is revisited
     this.router.events
@@ -151,8 +271,21 @@ export class LedgerStatementDimensionComponent {
     this.monthDataSource = this.dataService.getMonths();
   }
 
+  formatSelectedDimensions = (selectedItems: any[]) => {
+    if (!selectedItems || !selectedItems.length) {
+      return '';
+    }
+
+    return selectedItems
+      .map((item) => `${item.DESCRIPTION}(${item.SHORT_NAME})`)
+      .join(' - ');
+  };
+
+  toggleFiltersPanel() {
+    this.isFilterVisible = !this.isFilterVisible;
+  }
+
   ngOnInit() {
-    console.log('ledgerstatementttttttttttttttttttttt');
     const today = new Date();
     const SystemDate =
       today.getFullYear() +
@@ -177,8 +310,6 @@ export class LedgerStatementDimensionComponent {
 
       this.selected_Company_id = selectedCompany?.COMPANY_ID;
 
-      console.log(this.selected_Company_id, 'SELECTED COMPANY ID');
-
       //  CALL API HERE AFTER VALUE IS SET
       this.loadHeadList();
     }
@@ -196,7 +327,6 @@ export class LedgerStatementDimensionComponent {
     this.dataService
       .HeadId_Dropdown_api(this.selected_Company_id)
       .subscribe((res: any) => {
-        console.log('HEAD API RESPONSE', res);
 
         this.HEAD_ID_LIST = res?.LEDGER_HEADS || [];
       });
@@ -244,7 +374,6 @@ export class LedgerStatementDimensionComponent {
   }
 
   createLedgerDataSource(payload: any) {
-    console.log('testingssssssss+++++++++++++++++++++++++');
     this.Ledger_statement_datasource = new DataSource({
       load: () =>
         new Promise((resolve, reject) => {
@@ -284,8 +413,6 @@ export class LedgerStatementDimensionComponent {
         : ''
     };
 
-    console.log(payload, '=========payload=========');
-
     this.selectedCompanyId = payload.COMPANY_ID;
     this.selected_Head_Id = payload.HEAD_ID;
     this.selected_from_date = payload.DATE_FROM;
@@ -322,7 +449,6 @@ export class LedgerStatementDimensionComponent {
       .HeadId_Dropdown_api(this.selected_Company_id)
       .subscribe((res: any) => {
         this.HEAD_ID_LIST = res;
-        console.log('===============ledger=========', res);
       });
   }
 
@@ -348,7 +474,7 @@ export class LedgerStatementDimensionComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
 
@@ -377,7 +503,6 @@ export class LedgerStatementDimensionComponent {
         ? this.selectedDiamensions.join(',')
         : ''
     };
-    console.log(payload)
     this.createLedgerDataSource(payload);
     this.isFilterVisible = false;
   }
@@ -405,7 +530,6 @@ export class LedgerStatementDimensionComponent {
   }
 
   onViewClick(e: any) {
-    console.log(e);
     const TRANS_TYPE_ID = e.row.data.TRANS_TYPE_ID;
 
     const trans_id = e.row.data.TRANS_ID;
@@ -428,7 +552,6 @@ export class LedgerStatementDimensionComponent {
         this.selectedDebitNote = response.Data;
         this.isViewDebitNote = true;
         this.cdr.detectChanges();
-        console.log(this.selectedDebitNote, 'selected debit note');
       });
     } else if (TRANS_TYPE_ID === 37) {
       this.dataService.selectCreditNote(trans_id).subscribe((response: any) => {
@@ -464,21 +587,15 @@ export class LedgerStatementDimensionComponent {
           this.isEditPurchaseReturn = true;
 
           this.cdr.detectChanges();
-          console.log(
-            this.selectedPurchaseReturn,
-            'SELECTEDJOURNALVOUCHERRRRRRRRRRRR',
-          );
         });
     } else if (TRANS_TYPE_ID === 14) {
       this.dataService
         .selectTransferOutForInventory(trans_id)
         .subscribe((response: any) => {
           this.selectedTrOut = response;
-          console.log(this.selectedTrOut);
           this.isEditTransferOut = true;
 
           this.cdr.detectChanges();
-          console.log(this.selectedTrOut, 'SELECTEDJOURNALVOUCHERRRRRRRRRRRR');
         });
     } else if (TRANS_TYPE_ID === 15) {
       this.dataService
@@ -489,7 +606,6 @@ export class LedgerStatementDimensionComponent {
 
           this.isEditTransferIn = true;
           this.cdr.detectChanges();
-          console.log(this.selectedTrIn, 'SELECTEDJOURNALVOUCHERRRRRRRRRRRR');
         });
     } else if (TRANS_TYPE_ID === 27) {
       this.dataService
@@ -500,7 +616,6 @@ export class LedgerStatementDimensionComponent {
           this.cdr.detectChanges();
         });
     } else if (TRANS_TYPE_ID === 3) {
-      console.log('=====navigate to 2 mis payament=====');
       this.dataService
         .selectMiscPayment(trans_id)
         .subscribe((response: any) => {
@@ -509,30 +624,20 @@ export class LedgerStatementDimensionComponent {
           this.cdr.detectChanges();
         });
     } else if (TRANS_TYPE_ID === 9) {
-      console.log('=====navigate to 2 mis payament=====');
       this.dataService
         .select_Depreciation_Asset(trans_id)
         .subscribe((response: any) => {
           this.Selected_Depreciation_data = response.Data;
           this.EditDepreciationPopupVisible = true;
           this.cdr.detectChanges();
-          console.log(
-            this.Selected_Depreciation_data,
-            'Selected_Depreciation_data=====',
-          );
         });
     } else if (TRANS_TYPE_ID === 38) {
-      console.log('=====navigate to 2 mis payament=====');
       this.dataService
         .Select_PrePayment(trans_id)
         .subscribe((response: any) => {
           this.selectedPrePayment = response.Data;
           this.editPrePaymentPopupOpened = true;
           this.cdr.detectChanges();
-          console.log(
-            this.Selected_Depreciation_data,
-            'Selected_Depreciation_data=====',
-          );
         });
     } else if (TRANS_TYPE_ID === 30) {
       this.dataService
@@ -541,10 +646,6 @@ export class LedgerStatementDimensionComponent {
           this.selectedSalaryData = response.Data;
           this.editSalaryPopup = true;
           this.cdr.detectChanges();
-          console.log(
-            this.selectedSalaryData,
-            'Selected_Depreciation_data=====',
-          );
         });
     } else if (TRANS_TYPE_ID === 21) {
       this.isEditReceipt = true;
@@ -553,7 +654,6 @@ export class LedgerStatementDimensionComponent {
         .selectSupplierPayment(trans_id)
         .subscribe((response: any) => {
           this.selectedReceipt = response.Data;
-          console.log(this.selectedReceipt, 'Selected data');
 
           this.cdr.detectChanges();
         });
@@ -564,10 +664,6 @@ export class LedgerStatementDimensionComponent {
           this.selectedmiscellaneousData = response.Data;
           this.editMiscPopup = true;
           this.cdr.detectChanges();
-          console.log(
-            this.selectedmiscellaneousData,
-            'SELECTEDJOURNALVOUCHERRRRRRRRRRRR',
-          );
         });
     } else if (TRANS_TYPE_ID === 28) {
       this.dataService.select_Advance(trans_id).subscribe((response: any) => {
@@ -588,14 +684,12 @@ export class LedgerStatementDimensionComponent {
         this.selected_Data = response;
         this.isEditPopUp = true;
         this.cdr.detectChanges();
-        console.log(this.selectedReceipt, 'Selected_Depreciation_data=====');
       });
     } else if (TRANS_TYPE_ID === 26) {
       this.dataService.selectSaleReturn(trans_id).subscribe((response: any) => {
         this.selectedSaleReturn = response;
         this.isEditSaleReturn = true;
         this.cdr.detectChanges();
-        console.log(this.selectedReceipt, 'Selected_Depreciation_data=====');
       });
     } else if (TRANS_TYPE_ID === 104) {
       this.dataService
@@ -610,7 +704,6 @@ export class LedgerStatementDimensionComponent {
         this.selectedProduction = response;
         this.isViewProduction = true;
         this.cdr.detectChanges();
-        console.log(this.selectedReceipt, 'Selected_Depreciation_data=====');
       });
     }
     else if (TRANS_TYPE_ID === 105) {
@@ -618,7 +711,6 @@ export class LedgerStatementDimensionComponent {
         this.selectedInvoice = response;
         this.isMiscViewInvoice = true;
         this.cdr.detectChanges();
-        console.log(this.selectedReceipt, 'Selected_Depreciation_data=====');
       });
     }
     else if (TRANS_TYPE_ID === 29) {
@@ -626,14 +718,12 @@ export class LedgerStatementDimensionComponent {
         this.selectedPayroll = response;
         this.viewPayrollPopupOpened = true;
         this.cdr.detectChanges();
-        console.log(this.selectedReceipt, 'Selected_Depreciation_data=====');
       });
     } else {
     }
   }
 
   isViewVisible(e: any): boolean {
-    console.log(e.row.data, 'event');
     this.transtypeId = e.row.data.TRANS_TYPE_ID;
     return this.transtypeId !== 0 && this.transtypeId !== 1;
   }
@@ -645,8 +735,8 @@ export class LedgerStatementDimensionComponent {
     }
 
     const selectedNames = this.Store
-      .filter(x => this.selectedStoreid.includes(x.ID))
-      .map(x => x.DESCRIPTION);
+      .filter((x: any) => this.selectedStoreid.includes(x.ID))
+      .map((x: any) => x.DESCRIPTION);
 
     this.storeHint = selectedNames.join(', ');
   }
@@ -727,8 +817,6 @@ export class LedgerStatementDimensionComponent {
       )
       .filter(Boolean);
 
-    console.log(this.dimensionPopupData);
-
     this.dimensionPopupVisible = true;
   }
 
@@ -763,149 +851,11 @@ export class LedgerStatementDimensionComponent {
     return selectedItems[selectedItems.length - 1]?.ID === item.ID;
   }
 
-  formatSelectedDimensions = (selectedItems: any[]) => {
-    if (!selectedItems || !selectedItems.length) {
-      return '';
-    }
-
-    return selectedItems
-      .map((item) => `${item.DESCRIPTION}(${item.SHORT_NAME})`)
-      .join(' - ');
-  };
-
   // POPUP shown → allow child to render
   onPopupShown() {
     this.popupReady = true;
     this.cdr.detectChanges();
   }
-  summaryColumnsData = {
-    totalItems: [
-      // 1. Total Debitṅ
-      {
-        column: 'PARTICULARS',
-        summaryType: '',
-        displayFormat: ' Total',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'PARTICULARS',
-        alignment: 'right',
-      },
-      {
-        column: 'PARTICULARS',
-        summaryType: '',
-        displayFormat: ' Closing Balance',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'PARTICULARS',
-        alignment: 'right',
-      },
-      {
-        column: 'PARTICULARS',
-        summaryType: '',
-        displayFormat: ' Grand Total',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'PARTICULARS',
-        alignment: 'right',
-      },
-      {
-        name: 'totalDr',
-        column: 'DR_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: ' {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'DR_AMOUNT',
-        alignment: 'right',
-      },
-      // 2. Total Credit
-      {
-        name: 'totalCr',
-        column: 'CR_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: ' {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'CR_AMOUNT',
-        alignment: 'right',
-      },
-      // 3. Closing Balance (shows in Debit or Credit column based on value)
-      {
-        name: 'closingBalanceDr',
-        summaryType: 'custom',
-        displayFormat: ' {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'DR_AMOUNT',
-        alignment: 'right',
-      },
-      {
-        name: 'closingBalanceCr',
-        summaryType: 'custom',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'CR_AMOUNT',
-        alignment: 'right',
-      },
-      // 4. Grand Total (sum of totals + closing balance)
-      {
-        name: 'grandTotalDr',
-        summaryType: 'custom',
-        displayFormat: ' {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'DR_AMOUNT',
-        alignment: 'right',
-      },
-      {
-        name: 'grandTotalCr',
-        summaryType: 'custom',
-        displayFormat: ' {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'CR_AMOUNT',
-        alignment: 'right',
-      },
-    ],
-
-    calculateCustomSummary: (options: any) => {
-      if (options.summaryProcess === 'finalize') {
-        const items = this.ledgerSummaryData || [];
-
-        const totalDr = items.reduce((sum, item) => {
-          const val = parseFloat(
-            String(item?.DR_AMOUNT || '0')
-              .replace(/,/g, '')
-              .trim(),
-          );
-          return sum + (isNaN(val) ? 0 : val);
-        }, 0);
-
-        const totalCr = items.reduce((sum, item) => {
-          const val = parseFloat(
-            String(item?.CR_AMOUNT || '0')
-              .replace(/,/g, '')
-              .trim(),
-          );
-          return sum + (isNaN(val) ? 0 : val);
-        }, 0);
-
-        const closingBalance = totalDr - totalCr;
-
-        // Closing Balance
-        if (options.name === 'closingBalanceCr') {
-          options.totalValue = closingBalance > 0 ? closingBalance : 0;
-        }
-
-        if (options.name === 'closingBalanceDr') {
-          options.totalValue =
-            closingBalance < 0 ? Math.abs(closingBalance) : 0;
-        }
-
-        // Grand Total
-        if (options.name === 'grandTotalCr') {
-          options.totalValue =
-            totalCr + (closingBalance > 0 ? closingBalance : 0);
-        }
-        if (options.name === 'grandTotalDr') {
-          options.totalValue =
-            totalDr + (closingBalance < 0 ? Math.abs(closingBalance) : 0);
-        }
-      }
-    },
-  };
 
   onExporting(event: any) {
     const fileName = 'Ledger Statement Report';

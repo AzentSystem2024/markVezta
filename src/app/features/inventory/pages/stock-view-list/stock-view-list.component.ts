@@ -1,11 +1,9 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  ViewChild,
+    ChangeDetectorRef,
+    Component, OnInit, ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
-// import { DxiDataGridColumn } from 'devextreme-angular/ui/nested/base/data-grid-column-dxi';
 import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-stock-view-list',
@@ -13,9 +11,9 @@ import { DataService } from 'src/app/services';
   styleUrls: ['./stock-view-list.component.scss'],
 
 })
-export class StockViewListComponent {
+export class StockViewListComponent implements OnInit {
     @ViewChild(DxDataGridComponent, { static: true })
-    dataGrid: DxDataGridComponent;
+    dataGrid!: DxDataGridComponent;
   isLoading: boolean = false;
   itemsList: any;
   readonly allowedPageSizes: any = [5, 10, 'all'];
@@ -29,7 +27,7 @@ export class StockViewListComponent {
   stockView: any;
   selectedRows: any;
   selectedRowKeys: any;
-  selectedRowIndex: number;
+  selectedRowIndex!: number;
   editorOptions = { placeholder: 'Search column' };
   searchEnabled = true;
   allowSelectAll = true;
@@ -47,7 +45,6 @@ export class StockViewListComponent {
   isFilterInProgress = false;
   summaryVisible = false;
   ColumnNames: any;
-  // highlightedColumnIndex: any;
   highlightedColumnIndex: number | null = null;
   highlightTimeout: any;
   constructor(private dataservice: DataService,
@@ -70,8 +67,6 @@ export class StockViewListComponent {
     this.dataservice.getStockView(payload).subscribe((response: any) => {
       this.stockView = response
       this.stockData = this.stockView.Data
-      // console.log(this.stockData,"stockdata")
-      console.log(this.stockView,"stockview")
       this.columns = this.stockView.Columns.map((col: any) => ({
         dataField: col.Name,
         caption: col.Title, 
@@ -86,10 +81,8 @@ export class StockViewListComponent {
         value: col.dataField, // Value used to identify the column
       }));
   
-      console.log(this.columns, 'Mapped Column Names for Dropdown');
 
     })
-    console.log(this.columns, "Mapped Columns");
   }
 
   mapColumnType(type: string): string {
@@ -111,17 +104,15 @@ export class StockViewListComponent {
   }
 
   onSelectionChanged(event: any) {
-    console.log('Selected Row Keys:', event.selectedRowKeys);  // Log selected row keys
+  // Log selected row keys
     this.selectedRowKeys = event.selectedRowKeys;  // Bind selected row keys
   }
 
-  onRowClick(event) {
+  onRowClick(event: any) {
     this.selectedRowIndex = event.rowIndex;
-    // console.log('Selected Row:', event.data);
   }
 
   filterClick = () => {
-    console.log('Filter Clicked');
     if (this.stockData) {
       this.isFilterOpened = !this.isFilterOpened;
   
@@ -129,12 +120,10 @@ export class StockViewListComponent {
       gridInstance.option('filterRow.visible', this.isFilterOpened);
       gridInstance.refresh(); // Refresh the grid after any changes
   
-      // setTimeout(() => {
         const focusedCellElement = document.querySelector('.dx-focused input');
         if (focusedCellElement) {
           (focusedCellElement as HTMLInputElement).blur();
         }
-      // }, 0);
     }
   };
   
@@ -150,11 +139,6 @@ export class StockViewListComponent {
   applyFilter() {
     this.GridSource.filter();
   }
-
-  // SummaryClick = () => {
-  //   console.log("summary");
-  //   this.summaryVisible = !this.summaryVisible;  // Toggle the visibility
-  // };
 
   // Dynamically return the summary configuration
   getSummaryConfig() {
@@ -188,7 +172,6 @@ export class StockViewListComponent {
 
   // Function to toggle summary visibility
   SummaryClick = () => {
-    console.log('summary button clicked');
     this.summaryVisible = !this.summaryVisible; // Toggle visibility
     const dataGridInstance = this.dataGrid?.instance; // Get the data grid instance
     if (dataGridInstance) {
@@ -208,23 +191,10 @@ export class StockViewListComponent {
   };
 
 // Method to handle column selection and find the column's location
-// findColumnLocation = (e: any) => {
-//   console.log('Selected column:', e.itemData);
-//   const columnName = e.itemData.value; // The selected column's dataField value
 
 //   // Find the column index using dataField
-//   const columnIndex = this.columns.findIndex((col: any) => col.dataField === columnName);
-
-//   if (columnIndex !== -1) {
-//     console.log('Column found at index:', columnIndex);
-//     this.highlightColumn(columnIndex);  // Call the method to highlight the column
-//   } else {
-//     console.log('Column not found');
-//   }
-// };
 
 findColumnLocation = (e: any) => {
-  console.log('Selected column:', e.itemData);
 
   const columnName = e.itemData.value; // The selected column's dataField value
 
@@ -232,7 +202,6 @@ findColumnLocation = (e: any) => {
   const columnIndex = this.columns.findIndex((col: any) => col.dataField === columnName);
 
   if (columnIndex !== -1) {
-    console.log('Column found at index:', columnIndex);
 
     // Store the column index for highlighting
     this.highlightedColumnIndex = columnIndex;
@@ -245,7 +214,6 @@ findColumnLocation = (e: any) => {
       this.dataGrid?.instance.repaint(); // Repaint the grid to remove the highlight
     }, 3000); 
   } else {
-    console.log('Column not found');
     this.highlightedColumnIndex = null; // Clear the highlight if column not found
   }
 };

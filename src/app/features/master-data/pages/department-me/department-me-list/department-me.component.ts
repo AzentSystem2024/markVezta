@@ -1,15 +1,12 @@
 import {
-  Component,
-  OnInit,
-  ViewChild,
-  NgZone,
-  ChangeDetectorRef,
+    ChangeDetectorRef, Component, NgZone, OnInit,
+    ViewChild
 } from '@angular/core';
-import { DataService } from 'src/app/services';
+import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 import { ExportService } from 'src/app/services/export.service';
-import { Router } from '@angular/router';
 import { DepartmentMeAddFormComponent } from '../department-me-add-form/department-me-add-form.component';
 @Component({
   selector: 'app-department-me',
@@ -75,6 +72,32 @@ export class DepartmentMeComponent implements OnInit {
     onClick: () => this.toggleFilters(),
   };
 
+  refreshButtonOptions = {
+    icon: 'refresh',
+    hint: 'Refresh',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => {
+      this.ngZone.run(() => this.refreshGrid());
+    },
+    text: '',
+  };
+
+  constructor(
+    private dataservice: DataService,
+    private exportService: ExportService,
+    private ngZone: NgZone,
+    private cdr: ChangeDetectorRef,
+    private router: Router,
+  ) {
+    this.sesstion_Details();
+    this.showDepartment();
+  }
+
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+
   toggleFilters() {
     this.isFilterRowVisible = !this.isFilterRowVisible;
 
@@ -86,31 +109,10 @@ export class DepartmentMeComponent implements OnInit {
     }
   }
 
-  refreshButtonOptions = {
-    icon: 'refresh',
-    hint: 'Refresh',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => {
-      this.ngZone.run(() => this.refreshGrid());
-    },
-    text: '',
-  };
-
   refreshGrid() {
     if (this.dataGrid?.instance) {
       this.dataGrid.instance.refresh(); // Or reload data from API if needed
     }
-    this.showDepartment();
-  }
-
-  constructor(
-    private dataservice: DataService,
-    private exportService: ExportService,
-    private ngZone: NgZone,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-  ) {
-    this.sesstion_Details();
     this.showDepartment();
   }
 
@@ -136,11 +138,6 @@ export class DepartmentMeComponent implements OnInit {
       this.selectedDepartment_data = res.data;
     });
   }
-
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
 
   showDepartment() {
     const payload = {
@@ -189,27 +186,16 @@ export class DepartmentMeComponent implements OnInit {
       );
       return;
     }
-    // else if (isCodeDuplicate) {
-    //   notify(
-    //     {
     //       message: 'This Code already exists',
     //       position: { at: 'top right', my: 'top right' },
     //       displayTime: 1000,
     //     },
     //     'error',
-    //   );
-    //   return;
-    // } else if (isDescriptionDuplicate) {
-    //   notify(
-    //     {
     //       message: 'This Description already exists',
     //       position: { at: 'top right', my: 'top right' },
     //       displayTime: 1000,
     //     },
     //     'error',
-    //   );
-    //   return;
-    // }
 
     this.dataservice
       .Insert_Department_Me_Api(CODE, DEPT_NAME, COMPANY_ID, COST_BUCKET_ID)
@@ -264,7 +250,6 @@ export class DepartmentMeComponent implements OnInit {
         }
       },
       (error) => {
-        // API error (network/server)
         notify(
           {
             message: 'Something went wrong while deleting',

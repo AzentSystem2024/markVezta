@@ -1,20 +1,20 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Input,
-  NgZone,
-  OnInit,
-  Output,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    EventEmitter,
+    Input,
+    NgZone,
+    OnInit,
+    Output,
+    ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
+import { confirm } from 'devextreme/ui/dialog';
 import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
 import { AddInvoiceComponent } from 'src/app/features/operations/pages/invoice/add-invoice/add-invoice.component';
 import { DataService } from 'src/app/services';
-import { confirm } from 'devextreme/ui/dialog';
 
 @Component({
   selector: 'app-delivery-note-form-finance',
@@ -31,7 +31,7 @@ export class DeliveryNoteFormFinanceComponent implements OnInit {
   @Input() canApprove: boolean = false;
   @ViewChild(AddInvoiceComponent) addInvoiceComp!: AddInvoiceComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   @ViewChild('quotationGrid', { static: false }) quotationGrid: any;
   @ViewChild('popupGridRef', { static: false })
   popupGridRef!: DxDataGridComponent;
@@ -41,7 +41,7 @@ export class DeliveryNoteFormFinanceComponent implements OnInit {
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -54,12 +54,11 @@ export class DeliveryNoteFormFinanceComponent implements OnInit {
   canDelete: any;
   canPrint: any;
   canView: any;
-  // canApprove: any;
   matrix: any;
   storeFromSession: any;
   stores: any;
   reasons: any;
-  logoBase64: string;
+  logoBase64!: string;
   deliveryFormData: any = {
     COMPANY_ID: 0,
     STORE_ID: 0,
@@ -89,7 +88,7 @@ export class DeliveryNoteFormFinanceComponent implements OnInit {
   selected_vat_id: any;
   matrixCode: any;
   salesOrderList: any;
-  salesOrderPopupOpened: boolean;
+  salesOrderPopupOpened!: boolean;
   addButtonOptions = {
     text: 'Select',
     icon: 'bi bi-box-arrow-in-up',
@@ -108,7 +107,7 @@ export class DeliveryNoteFormFinanceComponent implements OnInit {
   insideCustomers: any;
   outsideCustomers: any;
   customerList: any;
-  showActualStockQty: boolean;
+  showActualStockQty!: boolean;
 
   constructor(
     private dataService: DataService,
@@ -118,23 +117,17 @@ export class DeliveryNoteFormFinanceComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    console.log(this.isApproveMode, 'isapprovemodeeeeeeeeeeee');
-    const currentUrl = this.router.url;
-    console.log('Current URL:', currentUrl);
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
-    console.log('Parsed ObjectData==================:', menuResponse);
-    console.log(menuResponse.GeneralSettings.ENABLE_MATRIX_CODE);
     this.userID = menuResponse.USER_ID;
     this.finID = menuResponse.FINANCIAL_YEARS[0].FIN_ID;
     this.companyID = menuResponse.SELECTED_COMPANY.COMPANY_ID;
     const menuGroups = menuResponse.MenuGroups || [];
-    console.log('MenuGroups:', menuResponse.Configuration[0].STORE_ID);
     this.storeFromSession = menuResponse.Configuration[0].STORE_ID;
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === '/transfer-out-inventory');
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === '/transfer-out-inventory');
     this.matrixCode = menuResponse.GeneralSettings.ENABLE_MATRIX_CODE;
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
@@ -145,11 +138,8 @@ export class DeliveryNoteFormFinanceComponent implements OnInit {
       this.canApprove = packingRights.CanApprove;
     }
     if (menuResponse.GeneralSettings.ENABLE_MATRIX_CODE == true) {
-      // this.getItemsList();
     } else {
-      // this.getItemsList();
     }
-    // this.getDocNo();
     this.sessionData_tax();
     this.getSalesmanDropdown();
     this.getCustomerDropdown();
@@ -159,7 +149,6 @@ export class DeliveryNoteFormFinanceComponent implements OnInit {
     this.getSalesmanDropdown();
     this.getCustomerDropdown();
     this.getDeliveryNo();
-    // this.isEditDataAvailable();
     if (this.isEditing && this.EditingResponseData) {
       // ✅ EDIT / VIEW MODE
       this.isEditDataAvailable(); // load existing data
@@ -168,23 +157,12 @@ export class DeliveryNoteFormFinanceComponent implements OnInit {
       this.getDocNo(); // ONLY here
     }
 
-    console.log('EditingResponseData', this.EditingResponseData);
-    console.log('Status', this.EditingResponseData?.STATUS);
-    console.log('Approve Mode', this.isApproveMode);
-    console.log('Verify Mode', this.isVerifyMode);
-
-    // this.getCustomerOrUnitLst();
     this.getStoreDropdown();
-    console.log('packingRights', packingRights);
-    console.log(this.canAdd, this.canEdit, this.canDelete);
 
     const imagePath = 'assets/markLogo.jpg';
     this.convertToBase64(imagePath).then((base64) => {
       this.logoBase64 = base64;
-      console.log('Logo Base64 Loaded');
     });
-    // this.items = [];
-    // this.addEmptyRow();
   }
 
   private async convertToBase64(path: string): Promise<string> {
@@ -199,8 +177,7 @@ export class DeliveryNoteFormFinanceComponent implements OnInit {
   }
 
   sessionData_tax() {
-    // [caption]="(selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2) ? ' VAT Amount' : ' GST Amount'"
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
   }
 
@@ -209,7 +186,6 @@ export class DeliveryNoteFormFinanceComponent implements OnInit {
 
     // ✅ EditingResponseData IS ALREADY DATA
     const data = this.EditingResponseData;
-    console.log(data, 'DATA IN DELIVERY EDIT');
     this.showActualStockQty = data.STATUS === 'APPROVED';
     this.deliveryFormData = {
       ID: data.ID,
@@ -248,7 +224,6 @@ export class DeliveryNoteFormFinanceComponent implements OnInit {
 
     this.updateTotalQty();
 
-    console.log('Edit Mode: deliveryFormData loaded:', this.deliveryFormData);
   }
 
   reindexDetails() {}
@@ -341,12 +316,6 @@ export class DeliveryNoteFormFinanceComponent implements OnInit {
     this.getSalesOrderList();
   }
 
-  // customerChanged(event: any) {
-  //   this.selectedCustomerId = event.value;
-  //   this.getCustomerDetails();
-  //   this.getSalesOrderList();
-  // }
-
   getCustomerDetails() {
     if (!this.selectedCustomerId) return;
     const payload = { CUST_ID: this.selectedCustomerId };
@@ -363,11 +332,6 @@ export class DeliveryNoteFormFinanceComponent implements OnInit {
           this.deliveryFormData.CONTACT_MOBILE = details.CONTACT_MOBILE ?? '';
           this.deliveryFormData.CONTACT_EMAIL = details.CONTACT_EMAIL ?? '';
           this.deliveryFormData.SALESMAN_NAME = details.SALESMAN_NAME ?? '';
-          // this.deliveryFormData.CONTACT_NAME = details.CONTACT_NAME;
-          // this.deliveryFormData.CONTACT_FAX = details.CONTACT_FAX;
-          // this.deliveryFormData.CONTACT_PHONE = details.CONTACT_PHONE;
-          // this.deliveryFormData.CONTACT_MOBILE = details.CONTACT_MOBILE;
-          // this.deliveryFormData.CONTACT_EMAIL = details.CONTACT_EMAIL;
         }
       },
       error: (err) => console.error('API error:', err),
@@ -391,7 +355,6 @@ export class DeliveryNoteFormFinanceComponent implements OnInit {
       next: (res: any) => {
         if (res && res.TRANSFER_NO) {
           this.deliveryFormData.TRANSFER_NO = res.TRANSFER_NO;
-          console.log('New Transfer No:', res.TRANSFER_NO);
         }
       },
       error: (err) => {
@@ -404,16 +367,7 @@ export class DeliveryNoteFormFinanceComponent implements OnInit {
     this.salesOrderPopupOpened = true;
   }
 
-  // selectSalesOrder() {
-  //   const selectedRows = this.quotationGrid.instance.getSelectedRowsData();
-
-  //   if (selectedRows.length === 0) {
-  //     alert('Please select at least one sales order.');
-  //     return;
-  //   }
-
   //   // Map each selected row into the DETAILS format
-  //   this.deliveryFormData.Details = selectedRows.map((row: any) => ({
   //     ID: row.ID,
   //     DESCRIPTION: row.DESCRIPTION || '',
   //     UOM: row.UOM || '',
@@ -423,22 +377,14 @@ export class DeliveryNoteFormFinanceComponent implements OnInit {
   //     ITEM_ID: row.ITEM_ID,
   //     ITEM_CODE: row.ITEM_CODE,
   //     REMARKS: row.REMARKS,
-  //   }));
 
   //   // Optionally store all SO_DETAIL_IDs as an array
   //   // this.deliveryFormData.SO_DETAIL_IDs = selectedRows.map(
   //   //   (r: any) => r.SO_DETAIL_ID
-  //   // );
 
   //   // Refresh main grid after update
-  //   this.itemsGridRef.instance.refresh();
 
   //   // Close popup
-  //   this.salesOrderPopupOpened = false;
-
-  //   console.log('Selected SO_DETAIL_IDs:', this.deliveryFormData.SO_DETAIL_IDs);
-  //   console.log('Updated DETAILS:', this.deliveryFormData.Details);
-  // }
 
   selectSalesOrder() {
     const selectedRows = this.quotationGrid.instance.getSelectedRowsData();
@@ -497,13 +443,11 @@ export class DeliveryNoteFormFinanceComponent implements OnInit {
       .getItemDetailsForTrInInventory(payload)
       .subscribe((response: any) => {
         this.items = response.data;
-        console.log(response, 'RESPONSEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE');
       });
   }
 
   onStoreChange(e: any) {
     this.selectedStoreId = e.value;
-    console.log('Selected Store ID:', this.selectedStoreId);
     this.getItemsList();
   }
 
@@ -511,7 +455,6 @@ export class DeliveryNoteFormFinanceComponent implements OnInit {
     if (e.dataField === 'DELIVERED_QUANTITY') {
       e.editorOptions = e.editorOptions || {};
 
-      // Let the editor inherit row height naturally (no fixed height)
       e.editorOptions.elementAttr = {
         style: `
         height: 100%;
@@ -544,7 +487,7 @@ export class DeliveryNoteFormFinanceComponent implements OnInit {
             (r) => r?.data === e.row?.data,
           );
           setTimeout(() => {
-            grid.focus(grid.getCellElement(rowIndex, 'GST'));
+            const cellEl = grid.getCellElement(rowIndex, 'GST'); if (cellEl) { grid.focus(cellEl); }
           }, 50);
         }
       };
@@ -559,7 +502,6 @@ export class DeliveryNoteFormFinanceComponent implements OnInit {
     return received <= issued;
   };
   onRowUpdated(e: any) {
-    console.log('Row updated', e);
     this.updateTotalQty();
   }
 
@@ -589,7 +531,6 @@ export class DeliveryNoteFormFinanceComponent implements OnInit {
       (sum: number, item: any) => sum + (Number(item.DELIVERED_QUANTITY) || 0),
       0,
     );
-    console.log('Updated TOTAL_QTY:', this.deliveryFormData.TOTAL_QTY);
   }
 
   handleClose() {}
@@ -673,7 +614,6 @@ export class DeliveryNoteFormFinanceComponent implements OnInit {
         })),
       };
 
-      console.log('Final Payload:', payload);
       if (this.isEditing && this.deliveryFormData.ID) {
         payload.ID = this.deliveryFormData.ID;
       }
@@ -872,11 +812,8 @@ export class DeliveryNoteFormFinanceComponent implements OnInit {
 
   openPDF() {
     // Call your PDF API or open a URL
-    console.log('Open PDF clicked');
     const returnId = this.EditingResponseData.ID;
-    console.log(returnId);
     this.dataService.selectDeliveryNote(returnId).subscribe((res: any) => {
-      console.log(res, 'res-----');
       this.generatePDF(res.Data);
     });
   }
@@ -884,7 +821,6 @@ export class DeliveryNoteFormFinanceComponent implements OnInit {
   generatePDF(data: any) {
     const doc = new jsPDF('p', 'mm', 'a4');
     const pageWidth = doc.internal.pageSize.width;
-    const pageHeight = doc.internal.pageSize.height;
     let y = 10;
 
     // ======================================================

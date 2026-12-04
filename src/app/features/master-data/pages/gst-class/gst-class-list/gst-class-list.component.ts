@@ -1,25 +1,20 @@
 import {
-  Component,
-  ViewChild,
-  ChangeDetectorRef,
-  NgZone,
-  EventEmitter,
-  Output,
+    ChangeDetectorRef, Component, EventEmitter, NgZone, OnInit, Output, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { DataService } from 'src/app/services';
-import { GstClassFormComponent } from 'src/app/features/master-data/pages/gst-class/gst-class-add-form/gst-class-form.component';
-import notify from 'devextreme/ui/notify';
-import { ExportService } from 'src/app/services/export.service';
-import DataSource from 'devextreme/data/data_source';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
+import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
+import { GstClassFormComponent } from 'src/app/features/master-data/pages/gst-class/gst-class-add-form/gst-class-form.component';
+import { DataService } from 'src/app/services';
+import { ExportService } from 'src/app/services/export.service';
 
 @Component({
   selector: 'app-gst-class-list',
   templateUrl: './gst-class-list.component.html',
   styleUrls: ['./gst-class-list.component.scss'],
 })
-export class GstClassListComponent {
+export class GstClassListComponent implements OnInit {
   @ViewChild(GstClassFormComponent) vatclassComponent:
     | GstClassFormComponent
     | undefined;
@@ -74,7 +69,6 @@ export class GstClassListComponent {
     icon: 'refresh',
     hint: 'Refresh',
     elementAttr: { class: 'toolbar-icon-btn' },
-    // onClick: () => this.refreshGrid(),
     onClick: () => {
       this.ngZone.run(() => this.refreshGrid());
     },
@@ -87,7 +81,6 @@ export class GstClassListComponent {
     elementAttr: { class: 'toolbar-icon-btn' }, // 🔑 global style
     onClick: () => this.toggleFilters(),
   };
-  // router: any;
   canAdd: any;
   canEdit: any;
   canDelete: any;
@@ -109,9 +102,6 @@ export class GstClassListComponent {
   onExporting(event: any) {
     this.exportService.onExporting(event, 'VAT_class-list');
   }
-  // addVatclass() {
-  //   this.isAddVatclassPopupOpened = true;
-  // }
 
   addVatclass() {
     if (this.vatclassComponent) {
@@ -160,7 +150,6 @@ export class GstClassListComponent {
       if (selectedCompany?.COMPANY_ID) {
         this.selectedCompanyId = selectedCompany.COMPANY_ID;
 
-        // this.companyList = [selectedCompany]; // Show only selected company
       }
       this.showVatclass();
     }
@@ -171,10 +160,6 @@ export class GstClassListComponent {
   getCreditNotes() {
     throw new Error('Method not implemented.');
   }
-  // ngOnInit(): void {
-  //   this.sessionDetails();
-  //   this.showVatclass();
-  // }
 
   sessionDetails() {
     const sessionData = JSON.parse(

@@ -1,21 +1,20 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    AfterViewInit, ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { DxDataGridComponent } from 'devextreme-angular';
+import notify from 'devextreme/ui/notify';
+import { Subscription } from 'rxjs';
 import { DataService } from 'src/app/services';
 import { ExportService } from 'src/app/services/export.service';
-import { Subscription } from 'rxjs';
-import notify from 'devextreme/ui/notify';
 @Component({
   selector: 'app-stock-movement-report',
   templateUrl: './stock-movement-report.component.html',
   styleUrls: ['./stock-movement-report.component.scss'],
 })
-export class StockMovementReportComponent {
+export class StockMovementReportComponent implements OnInit, AfterViewInit {
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
 
@@ -47,45 +46,6 @@ export class StockMovementReportComponent {
     { dataField: 'ADJUSTED', caption: 'Adjusted' },
     { dataField: 'BALANCE_STOCK', caption: 'Closing' },
   ];
-
-  openColumnChooser(): void {
-    const grid = this.dataGrid?.instance;
-    if (!grid) return;
-
-    this.tempColumns = this.chooserColumns.map((column) => ({
-      ...column,
-      visible:
-        grid.columnOption(column.dataField, 'visible') !== false,
-    }));
-
-    this.isColumnChooserVisible = true;
-  }
-
-  applyColumnChooser(): void {
-    const grid = this.dataGrid?.instance;
-    if (!grid) return;
-
-    this.tempColumns.forEach((column) => {
-      grid.columnOption(
-        column.dataField,
-        'visible',
-        column.visible
-      );
-    });
-
-    this.isColumnChooserVisible = false;
-  }
-  cancelColumnChooser(): void {
-    this.tempColumns = [];
-    this.isColumnChooserVisible = false;
-  }
-
-  resetColumnSelection(): void {
-    this.tempColumns = this.tempColumns.map((column) => ({
-      ...column,
-      visible: true,
-    }));
-  }
 
   summaryColumnsData: any = {
     totalItems: [],
@@ -133,16 +93,11 @@ export class StockMovementReportComponent {
     icon: 'refresh',
     hint: 'Refresh',
     elementAttr: { class: 'toolbar-icon-btn' },
-    // onClick: () => this.refreshGrid(),
     onClick: () => {
       this.zone.run(() => this.refreshGrid());
     },
     text: '',
   };
-
-  toggleParameters(): void {
-    this.showParameters = !this.showParameters;
-  }
 
   columnChooserButtonOptions = {
     icon: 'columnchooser',
@@ -157,20 +112,6 @@ export class StockMovementReportComponent {
     stylingMode: 'outlined',
     onClick: () => this.toggleSummary(),
   };
-
-  toggleSummary(): void {
-    this.isSummaryVisible = !this.isSummaryVisible;
-
-    this.updateSummaryColumnsData();
-
-    this.summaryButtonOptions = {
-      ...this.summaryButtonOptions,
-      icon: this.isSummaryVisible ? 'chevrondown' : 'chevronup',
-      hint: this.isSummaryVisible ? 'Hide Summary' : 'Show Summary',
-    };
-
-    this.cdr.detectChanges();
-  }
 
   fromDate!: Date | string | number;
   toDate!: Date | string | number;
@@ -232,14 +173,6 @@ export class StockMovementReportComponent {
   isSummaryVisible = false;
   ColumnNames:any;
 
-  toggleFiltersPanel(): void {
-    this.isFilterVisible = !this.isFilterVisible;
-  }
-
-  onExporting(event: any) {
-    this.exportService.onExporting(event, 'stock-movement-report');
-  }
-
   constructor(
     private dataService: DataService,
     private sanitizer: DomSanitizer,
@@ -263,14 +196,84 @@ export class StockMovementReportComponent {
     this.selectedmonth = currentMonth;
   }
 
+   findColumnLocation = (e: any) => {
+    const columnName = e.itemData;
+    if (columnName != '' && columnName != null) {
+      this.dataService.makeColumnVisible(this.dataGrid, columnName);
+    }
+  };
+
+  openColumnChooser(): void {
+    const grid = this.dataGrid?.instance;
+    if (!grid) return;
+
+    this.tempColumns = this.chooserColumns.map((column) => ({
+      ...column,
+      visible:
+        grid.columnOption(column.dataField, 'visible') !== false,
+    }));
+
+    this.isColumnChooserVisible = true;
+  }
+
+  applyColumnChooser(): void {
+    const grid = this.dataGrid?.instance;
+    if (!grid) return;
+
+    this.tempColumns.forEach((column) => {
+      grid.columnOption(
+        column.dataField,
+        'visible',
+        column.visible
+      );
+    });
+
+    this.isColumnChooserVisible = false;
+  }
+  cancelColumnChooser(): void {
+    this.tempColumns = [];
+    this.isColumnChooserVisible = false;
+  }
+
+  resetColumnSelection(): void {
+    this.tempColumns = this.tempColumns.map((column) => ({
+      ...column,
+      visible: true,
+    }));
+  }
+
+  toggleParameters(): void {
+    this.showParameters = !this.showParameters;
+  }
+
+  toggleSummary(): void {
+    this.isSummaryVisible = !this.isSummaryVisible;
+
+    this.updateSummaryColumnsData();
+
+    this.summaryButtonOptions = {
+      ...this.summaryButtonOptions,
+      icon: this.isSummaryVisible ? 'chevrondown' : 'chevronup',
+      hint: this.isSummaryVisible ? 'Hide Summary' : 'Show Summary',
+    };
+
+    this.cdr.detectChanges();
+  }
+
+  toggleFiltersPanel(): void {
+    this.isFilterVisible = !this.isFilterVisible;
+  }
+
+  onExporting(event: any) {
+    this.exportService.onExporting(event, 'stock-movement-report');
+  }
+
   ngOnInit() {
     this.updateSummaryColumnsData();
     const userDataString = localStorage.getItem('userData');
-    console.log('userData', userDataString);
     if (!userDataString) return;
 
     const userData = JSON.parse(userDataString);
-    console.log(userData.Configuration[0].APP_TYPE, 'CONFIGURATION');
     this.appType = userData.Configuration[0].APP_TYPE;
     this.sesstion_Details();
     this.get_Item_Dropdown();
@@ -288,7 +291,6 @@ export class StockMovementReportComponent {
     this.selected_To_date = SystemDate;
     this.getStockMovement();
 
-    // this.formatted_To_date = this.formatDate(today);
   }
 
   ngAfterViewInit() {
@@ -381,13 +383,6 @@ export class StockMovementReportComponent {
     grid.endUpdate();
   }
 
-   findColumnLocation = (e: any) => {
-    const columnName = e.itemData;
-    if (columnName != '' && columnName != null) {
-      this.dataService.makeColumnVisible(this.dataGrid, columnName);
-    }
-  };
-
   updateVisibleColumnNames() {
   if (this.dataGrid?.instance) {
     const columns = this.dataGrid.instance.getVisibleColumns();
@@ -423,21 +418,18 @@ onGridOptionChanged(e: any) {
       return;
     }
 
-    const selectedNames = this.Store.filter((x) =>
+    const selectedNames = this.Store.filter((x: any) =>
       this.selectedStoreid.includes(x.ID),
-    ).map((x) => x.DESCRIPTION);
+    ).map((x: any) => x.DESCRIPTION);
 
     this.storeHint = selectedNames.join(', ');
     this.getStockMovement();
   }
 
-  //   refreshButtonOptions = {
   //   icon: 'refresh',
   //   hint: 'Refresh',
   //   elementAttr: { class: 'toolbar-icon-btn' },
-  //   onClick: () => this.refreshGrid(),
   //   text: '',
-  // }
 
   onItemIdChange(event: any) {
     this.selected_item_Id = event.value;
@@ -829,7 +821,7 @@ onGridOptionChanged(e: any) {
 
       case 'purchReturn': {
         const returnId = row.TRANS_ID; // Purchase Return uses TRANS_ID
-        const status = row.TRANS_STATUS; // same as your original logic
+         // same as your original logic
 
         if (!returnId) return;
 
@@ -895,7 +887,6 @@ onGridOptionChanged(e: any) {
       // }
       case 'saleReturn': {
         const returnId = row.TRANS_ID; // Sale Return uses TRANS_ID
-        const status = row.TRANS_STATUS;
 
         if (!returnId) return;
 
@@ -916,7 +907,6 @@ onGridOptionChanged(e: any) {
       }
       case 'salesInvoice': {
         const returnId = row.TRANS_ID; //  Sale Return uses TRANS_ID
-        const status = row.TRANS_STATUS;
 
         if (!returnId) return;
 

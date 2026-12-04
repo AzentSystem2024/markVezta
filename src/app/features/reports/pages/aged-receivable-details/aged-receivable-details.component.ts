@@ -1,6 +1,5 @@
-// import { Component } from '@angular/core';
 
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 
 import { filter } from 'rxjs';
@@ -10,7 +9,7 @@ import { DataService } from 'src/app/services/index';
   templateUrl: './aged-receivable-details.component.html',
   styleUrls: ['./aged-receivable-details.component.scss'],
 })
-export class AgedReceivableDetailsComponent {
+export class AgedReceivableDetailsComponent implements OnInit {
   CustomerListDataSource: any[] = [];
   isEditJournalVoucher: boolean = false;
   isViewJournalVoucher: boolean = false;
@@ -27,8 +26,8 @@ export class AgedReceivableDetailsComponent {
   selected_Head_Id: any;
   selected_fin_id: any;
   selectedJournalVoucher: any;
-  formatted_from_date: string;
-  formatted_To_date: string;
+  formatted_from_date!: string;
+  formatted_To_date!: string;
   editLedgerPopup: boolean = false;
   selectedDebitNote: any;
   isViewCreditNote: boolean = false;
@@ -47,6 +46,136 @@ export class AgedReceivableDetailsComponent {
   years: number[] = [];
   monthDataSource: { name: string; value: any }[];
   selectedmonth: any = '';
+
+  summaryColumnsData = {
+    totalItems: [
+      // 1. Total Debitṅ
+      {
+        column: 'NARRATION',
+        summaryType: '',
+        displayFormat: ' Total',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'NARRATION',
+        alignment: 'right',
+      },
+      {
+        column: 'NARRATION',
+        summaryType: '',
+        displayFormat: ' Closing Balance',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'NARRATION',
+        alignment: 'right',
+      },
+      {
+        column: 'NARRATION',
+        summaryType: '',
+        displayFormat: ' Grand Total',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'NARRATION',
+        alignment: 'right',
+      },
+      {
+        name: 'totalDr',
+        column: 'DR_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: ' {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'DR_AMOUNT',
+        alignment: 'right',
+      },
+      // 2. Total Credit
+      {
+        name: 'totalCr',
+        column: 'CR_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: ' {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'CR_AMOUNT',
+        alignment: 'right',
+      },
+      {
+        name: 'closingBalanceDr',
+        summaryType: 'custom',
+        displayFormat: ' {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'DR_AMOUNT',
+        alignment: 'right',
+      },
+      {
+        name: 'closingBalanceCr',
+        summaryType: 'custom',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'CR_AMOUNT',
+        alignment: 'right',
+      },
+      {
+        name: 'grandTotalDr',
+        summaryType: 'custom',
+        displayFormat: ' {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'DR_AMOUNT',
+        alignment: 'right',
+      },
+      {
+        name: 'grandTotalCr',
+        summaryType: 'custom',
+        displayFormat: ' {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'CR_AMOUNT',
+        alignment: 'right',
+      },
+    ],
+
+    calculateCustomSummary: (options: any) => {
+      if (options.summaryProcess === 'finalize') {
+        const items = this.customerSummaryData || [];
+
+        const totalDr = items.reduce((sum: any, item: any) => {
+          const val = parseFloat(
+            String(item?.DR_AMOUNT || '0')
+              .replace(/,/g, '')
+              .trim(),
+          );
+          return sum + (isNaN(val) ? 0 : val);
+        }, 0);
+
+        const totalCr = items.reduce((sum: any, item: any) => {
+          const val = parseFloat(
+            String(item?.CR_AMOUNT || '0')
+              .replace(/,/g, '')
+              .trim(),
+          );
+          return sum + (isNaN(val) ? 0 : val);
+        }, 0);
+
+        const closingBalance = totalDr - totalCr;
+
+        // Closing Balance Cr
+        if (options.name === 'closingBalanceCr') {
+          options.totalValue = closingBalance > 0 ? closingBalance : 0;
+        }
+
+        // Closing Balance Dr
+        if (options.name === 'closingBalanceDr') {
+          options.totalValue =
+            closingBalance < 0 ? Math.abs(closingBalance) : 0;
+        }
+
+        // Grand Total Cr
+        if (options.name === 'grandTotalCr') {
+          options.totalValue =
+            totalCr + (closingBalance > 0 ? closingBalance : 0);
+        }
+
+        // Grand Total Dr
+        if (options.name === 'grandTotalDr') {
+          options.totalValue =
+            totalDr + (closingBalance < 0 ? Math.abs(closingBalance) : 0);
+        }
+      }
+    },
+  };
   constructor(
     private dataService: DataService,
     private router: Router,
@@ -136,16 +265,9 @@ export class AgedReceivableDetailsComponent {
       );
     }
   }
-  // getSessionData(key: string) {
-  //   const data = sessionStorage.getItem(key);
-  //   return data ? JSON.parse(data) : null;
-  // }
 
   async loadLedgerData() {
-    // this.customerSummaryData=this.Ledger_statement_datasource
-    // const sessiondata = this.getSessionData('customerDetails');
-    // const headid = this.getSessionData('HEADID');
-    const session = JSON.parse(sessionStorage.getItem('customerDetails'));
+    const session = JSON.parse(sessionStorage.getItem('customerDetails') || '{}');
 
     this.select_customer_id = session.CUSTOMER_ID;
     this.selected_from_date = session.DATE_FROM;
@@ -221,7 +343,7 @@ export class AgedReceivableDetailsComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
 
@@ -299,138 +421,6 @@ export class AgedReceivableDetailsComponent {
     } else {
     }
   }
-
-  summaryColumnsData = {
-    totalItems: [
-      // 1. Total Debitṅ
-      {
-        column: 'NARRATION',
-        summaryType: '',
-        displayFormat: ' Total',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'NARRATION',
-        alignment: 'right',
-      },
-      {
-        column: 'NARRATION',
-        summaryType: '',
-        displayFormat: ' Closing Balance',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'NARRATION',
-        alignment: 'right',
-      },
-      {
-        column: 'NARRATION',
-        summaryType: '',
-        displayFormat: ' Grand Total',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'NARRATION',
-        alignment: 'right',
-      },
-      {
-        name: 'totalDr',
-        column: 'DR_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: ' {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'DR_AMOUNT',
-        alignment: 'right',
-      },
-      // 2. Total Credit
-      {
-        name: 'totalCr',
-        column: 'CR_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: ' {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'CR_AMOUNT',
-        alignment: 'right',
-      },
-      // 3. Closing Balance (shows in Debit or Credit column based on value)
-      {
-        name: 'closingBalanceDr',
-        summaryType: 'custom',
-        displayFormat: ' {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'DR_AMOUNT',
-        alignment: 'right',
-      },
-      {
-        name: 'closingBalanceCr',
-        summaryType: 'custom',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'CR_AMOUNT',
-        alignment: 'right',
-      },
-      // 4. Grand Total (sum of totals + closing balance)
-      {
-        name: 'grandTotalDr',
-        summaryType: 'custom',
-        displayFormat: ' {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'DR_AMOUNT',
-        alignment: 'right',
-      },
-      {
-        name: 'grandTotalCr',
-        summaryType: 'custom',
-        displayFormat: ' {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'CR_AMOUNT',
-        alignment: 'right',
-      },
-    ],
-
-    calculateCustomSummary: (options: any) => {
-      if (options.summaryProcess === 'finalize') {
-        const items = this.customerSummaryData || [];
-
-        const totalDr = items.reduce((sum, item) => {
-          const val = parseFloat(
-            String(item?.DR_AMOUNT || '0')
-              .replace(/,/g, '')
-              .trim(),
-          );
-          return sum + (isNaN(val) ? 0 : val);
-        }, 0);
-
-        const totalCr = items.reduce((sum, item) => {
-          const val = parseFloat(
-            String(item?.CR_AMOUNT || '0')
-              .replace(/,/g, '')
-              .trim(),
-          );
-          return sum + (isNaN(val) ? 0 : val);
-        }, 0);
-
-        const closingBalance = totalDr - totalCr;
-
-        // Closing Balance Cr
-        if (options.name === 'closingBalanceCr') {
-          options.totalValue = closingBalance > 0 ? closingBalance : 0;
-        }
-
-        // Closing Balance Dr
-        if (options.name === 'closingBalanceDr') {
-          options.totalValue =
-            closingBalance < 0 ? Math.abs(closingBalance) : 0;
-        }
-
-        // Grand Total Cr
-        if (options.name === 'grandTotalCr') {
-          options.totalValue =
-            totalCr + (closingBalance > 0 ? closingBalance : 0);
-        }
-
-        // Grand Total Dr
-        if (options.name === 'grandTotalDr') {
-          options.totalValue =
-            totalDr + (closingBalance < 0 ? Math.abs(closingBalance) : 0);
-        }
-      }
-    },
-  };
 
   onExporting(event: any) {
     const fileName = 'Ledger Statement Report';

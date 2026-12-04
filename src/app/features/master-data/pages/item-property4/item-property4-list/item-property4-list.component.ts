@@ -1,26 +1,25 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
+import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
 import { ItemProperty4FormComponent } from 'src/app/features/master-data/pages/item-property4/item-property4-add-form/item-property4-form.component';
 import { AuthService, DataService } from 'src/app/services/index';
-import DataSource from 'devextreme/data/data_source';
 
 @Component({
   selector: 'app-item-property4-list',
   templateUrl: './item-property4-list.component.html',
   styleUrls: ['./item-property4-list.component.scss'],
 })
-export class ItemProperty4ListComponent {
+export class ItemProperty4ListComponent implements OnInit {
   @ViewChild(ItemProperty4FormComponent)
-  ItemProperty4FormComponent: ItemProperty4FormComponent;
+  ItemProperty4FormComponent!: ItemProperty4FormComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
-  ItemProperty4DataSource: DataSource;
+  dataGrid!: DxDataGridComponent;
+  ItemProperty4DataSource!: DataSource;
   itemProperty4Array: any[] = [];
   itemProperty4Count = 0;
   isItemProperty4PopupOpened = false;
@@ -38,36 +37,6 @@ export class ItemProperty4ListComponent {
   GST_PERC: any;
   selected_Company_id: any;
   poData: any;
-  constructor(
-    private dataservice: DataService,
-    authservice: AuthService,
-    private ngZone: NgZone,
-    private cdr: ChangeDetectorRef,
-  ) {
-    this.itemlabel = authservice.getsettingsData().ITEM_PROPERTY4;
-  }
-
-  ngOnInit() {
-    this.sessionDetails();
-    this.listItemProperty4();
-  }
-
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
-  toggleFilters() {
-    this.isFilterOpened = !this.isFilterOpened;
-
-    const grid = this.dataGrid?.instance; // Assuming you have @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
-
-    if (grid) {
-      grid.option('filterRow.visible', this.isFilterOpened);
-      grid.option('headerFilter.visible', this.isFilterOpened);
-      grid.option('filterPanel.visible', this.isFilterOpened);
-
-    }
-  }
 
   addButtonOptions = {
     type: 'default',
@@ -108,9 +77,39 @@ export class ItemProperty4ListComponent {
     elementAttr: { class: 'toolbar-icon-btn' },
     onClick: () => this.toggleFilters(),
   };
+  constructor(
+    private dataservice: DataService,
+    authservice: AuthService,
+    private ngZone: NgZone,
+    private cdr: ChangeDetectorRef,
+  ) {
+    this.itemlabel = authservice.getsettingsData().ITEM_PROPERTY4;
+  }
+
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+
+  ngOnInit() {
+    this.sessionDetails();
+    this.listItemProperty4();
+  }
+  toggleFilters() {
+    this.isFilterOpened = !this.isFilterOpened;
+
+    const grid = this.dataGrid?.instance; // Assuming you have @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
+
+    if (grid) {
+      grid.option('filterRow.visible', this.isFilterOpened);
+      grid.option('headerFilter.visible', this.isFilterOpened);
+      grid.option('filterPanel.visible', this.isFilterOpened);
+
+    }
+  }
 
   sessionDetails() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.HSN_CODE = sessionData.GeneralSettings.HSN_CODE;
     this.companyID = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.companyStateID = sessionData.SELECTED_COMPANY.STATE_ID;
@@ -239,7 +238,7 @@ export class ItemProperty4ListComponent {
       this.selected_data = response;
     });
   }
-  onRowRemoving(event) {
+  onRowRemoving(event: any) {
     const selectedRow = event.data;
     const { ID, CODE, DESCRIPTION, COMPANY_ID } = selectedRow;
 

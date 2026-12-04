@@ -16,8 +16,8 @@ export class StateFormComponent implements OnInit {
   };
   appType: any;
   sessionData: any;
-  constructor(private service: DataService) { }
   newState = this.formStateData;
+  constructor(private service: DataService) { }
 
   getNewStateData = () => ({ ...this.newState });
 
@@ -32,7 +32,6 @@ export class StateFormComponent implements OnInit {
   }
 
   sessionData_tax() {
-    // [caption]="(selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2) ? ' VAT Amount' : ' GST Amount'"
     this.sessionData = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );

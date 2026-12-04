@@ -1,16 +1,16 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  OnInit,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    OnInit,
+    ViewChild
 } from '@angular/core';
-import {
-  DxDataGridComponent,
-} from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
+import {
+    DxDataGridComponent
+} from 'devextreme-angular';
+import notify from 'devextreme/ui/notify'; // ⬅️ add this import
 import { Subscription } from 'rxjs';
-import notify from 'devextreme/ui/notify';  // ⬅️ add this import
+import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-depreciation-report',
   templateUrl: './depreciation-report.component.html',
@@ -44,6 +44,118 @@ export class DepreciationReportComponent implements OnInit {
     { dataField: 'CLOSING_DEPR', caption: 'Closing' },
     { dataField: 'CURRENT_VALUE', caption: 'Net Asset Value' },
   ];
+  ColumnNames:any;
+  isFilterOpened=false;
+  DepreciationReport: any[] = [];
+  isFilterRowVisible = false;
+  isViewInvoice = false;
+  BalanceSheetReport: any = [];
+  auto = 'auto';
+  isEmptyDatagrid = true;
+  expandedOnce = false;
+  readonly allowedPageSizes: any = [5, 10, 'all'];
+  displayMode: any = 'full';
+  company_list: any = [];
+  savedUserData: any;
+  fin_id: any;
+  company_id: any;
+  from_Date: any;
+  To_Date: any;
+  TrialBalance_datasource: any;
+  selected_Company_id: any;
+  finID: any;
+  fromDate: any;
+  ToDate: any;
+  formatted_from_date: any;
+  formatted_To_date: any;
+  HeadId: any;
+  selected_fin_id: any;
+  customer_list: any[] = [];
+  select_customer_id: any;
+  selectedInvoice: any;
+  defaultDate: Date = new Date();
+  financialYeaDate!: string;
+  selectedYear: number | null = null;
+  years: number[] = [];
+  monthDataSource: { name: string; value: any }[];
+  selectedmonth: any = '';
+  isSummaryVisible = true;
+  customer_details: any = {
+    CUSTOMER_ID: 0,
+    SALE_ID: 0,
+    DATE_FROM: '',
+    DATE_TO: '',
+    COMPANY_ID: 0,
+  };
+  Department: any;
+  select_department_id!: number;
+  private reportSubscription: Subscription | null = null;
+  isLoading = false;   // ⬅️ controls Cancel button visibility
+
+  summaryColumnsData: any = {
+    totalItems: [],
+    groupItems: [],
+  };
+
+  refreshButtonOptions = {
+    icon: 'refresh',
+    hint: 'Refresh',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.refreshGrid(),
+    text: '',
+  };
+
+  searchButtonOptions = {
+    icon: 'search',
+    hint: 'Show / Hide Filters',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.toggleFilters(),
+  };
+
+  columnChooserButtonOptions = {
+    icon: 'columnchooser',
+    hint: 'Choose Columns',
+    stylingMode: 'outlined',
+    onClick: () => this.openColumnChooser(),
+  };
+
+  summaryButtonOptions = {
+    icon: 'chevrondown',
+    hint: 'Hide Summary',
+    stylingMode: 'outlined',
+    onClick: () => this.toggleSummary(),
+  };
+
+  constructor(
+    private dataservice: DataService,
+    private cdr: ChangeDetectorRef,
+    private router: Router,
+  ) {
+    this.sesstion_Details();
+
+    // Year field data source.
+    const currentYear = new Date().getFullYear();
+    for (let year = currentYear; year >= 2015; year--) {
+      this.years.push(year);
+    }
+    this.selectedYear = currentYear;
+
+    // Month field data source.
+    this.monthDataSource = this.dataservice.getMonths();
+    const currentMonth = new Date().getMonth();
+    this.selectedmonth = currentMonth;
+  }
+   findColumnLocation = (e: any) => {
+    const columnName = e.itemData;
+    if (columnName != '' && columnName != null) {
+      this.dataservice.makeColumnVisible(this.dataGrid, columnName);
+    }
+  };
+
+  toggleFilterRow = (): void => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
 
   openColumnChooser(): void {
     const grid = this.dataGrid?.instance;
@@ -85,58 +197,6 @@ export class DepreciationReportComponent implements OnInit {
       viopenColumnsible: true,
     }));
   }
-  ColumnNames:any;
-  isFilterOpened=false;
-  DepreciationReport: any[] = [];
-  isFilterRowVisible = false;
-  isViewInvoice = false;
-  BalanceSheetReport: any = [];
-  auto = 'auto';
-  isEmptyDatagrid = true;
-  expandedOnce = false;
-  readonly allowedPageSizes: any = [5, 10, 'all'];
-  displayMode: any = 'full';
-  company_list: any = [];
-  savedUserData: any;
-  fin_id: any;
-  company_id: any;
-  from_Date: any;
-  To_Date: any;
-  TrialBalance_datasource: any;
-  selected_Company_id: any;
-  finID: any;
-  fromDate: any;
-  ToDate: any;
-  formatted_from_date: any;
-  formatted_To_date: any;
-  HeadId: any;
-  selected_fin_id: any;
-  customer_list: any[] = [];
-  select_customer_id: any;
-  selectedInvoice: any;
-  defaultDate: Date = new Date();
-  financialYeaDate: string;
-  selectedYear: number | null = null;
-  years: number[] = [];
-  monthDataSource: { name: string; value: any }[];
-  selectedmonth: any = '';
-  isSummaryVisible = true;
-  customer_details: any = {
-    CUSTOMER_ID: 0,
-    SALE_ID: 0,
-    DATE_FROM: '',
-    DATE_TO: '',
-    COMPANY_ID: 0,
-  };
-  Department: any;
-  select_department_id: number;
-  private reportSubscription: Subscription | null = null;
-  isLoading = false;   // ⬅️ controls Cancel button visibility
-
-  summaryColumnsData: any = {
-    totalItems: [],
-    groupItems: [],
-  };
 
   updateSummaryColumnsData(): void {
     const moneyFormat = {
@@ -179,26 +239,6 @@ export class DepreciationReportComponent implements OnInit {
     this.cdr.detectChanges();
   }
 
-  constructor(
-    private dataservice: DataService,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-  ) {
-    this.sesstion_Details();
-
-    // Year field data source.
-    const currentYear = new Date().getFullYear();
-    for (let year = currentYear; year >= 2015; year--) {
-      this.years.push(year);
-    }
-    this.selectedYear = currentYear;
-
-    // Month field data source.
-    this.monthDataSource = this.dataservice.getMonths();
-    const currentMonth = new Date().getMonth();
-    this.selectedmonth = currentMonth;
-  }
-
   ngOnInit(): void {
     this.updateSummaryColumnsData();
     const today = new Date();
@@ -225,21 +265,6 @@ export class DepreciationReportComponent implements OnInit {
     this.showParameters = !this.showParameters;
   }
 
-  refreshButtonOptions = {
-    icon: 'refresh',
-    hint: 'Refresh',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.refreshGrid(),
-    text: '',
-  };
-
-  searchButtonOptions = {
-    icon: 'search',
-    hint: 'Show / Hide Filters',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleFilters(),
-  };
-
   refreshGrid() {
     if (this.dataGrid?.instance) {
       this.dataGrid.instance.refresh();
@@ -247,20 +272,6 @@ export class DepreciationReportComponent implements OnInit {
       this.Depreciation_Report();
     }
   }
-
-  columnChooserButtonOptions = {
-    icon: 'columnchooser',
-    hint: 'Choose Columns',
-    stylingMode: 'outlined',
-    onClick: () => this.openColumnChooser(),
-  };
-
-  summaryButtonOptions = {
-    icon: 'chevrondown',
-    hint: 'Hide Summary',
-    stylingMode: 'outlined',
-    onClick: () => this.toggleSummary(),
-  };
 
   toggleSummary(): void {
     this.isSummaryVisible = !this.isSummaryVisible;
@@ -275,12 +286,6 @@ export class DepreciationReportComponent implements OnInit {
 
     this.cdr.detectChanges();
   }
-   findColumnLocation = (e: any) => {
-    const columnName = e.itemData;
-    if (columnName != '' && columnName != null) {
-      this.dataservice.makeColumnVisible(this.dataGrid, columnName);
-    }
-  };
 
   updateVisibleColumnNames() {
   if (this.dataGrid?.instance) {
@@ -351,11 +356,6 @@ onGridOptionChanged(e: any) {
     this.financialYeaDate = sessionYear[0].DATE_FROM;
     this.formatted_from_date = this.financialYeaDate;
   }
-
-  toggleFilterRow = (): void => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
 

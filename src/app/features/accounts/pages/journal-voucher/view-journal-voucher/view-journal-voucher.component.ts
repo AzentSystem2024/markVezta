@@ -1,27 +1,25 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import {
-  DomSanitizer,
-  SafeResourceUrl,
+    DomSanitizer,
+    SafeResourceUrl
 } from '@angular/platform-browser';
 import { DxDataGridComponent } from 'devextreme-angular';
-import notify from 'devextreme/ui/notify';
-import { DataService } from 'src/app/services';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-view-journal-voucher',
   templateUrl: './view-journal-voucher.component.html',
   styleUrls: ['./view-journal-voucher.component.scss'],
 })
-export class ViewJournalVoucherComponent {
+export class ViewJournalVoucherComponent implements OnInit, OnChanges {
   @Output() popupClosed = new EventEmitter<void>();
   @Input() journalVoucherFormData: any = {
     TRANS_ID: 0,
@@ -93,10 +91,6 @@ export class ViewJournalVoucherComponent {
 
   Deparment_Drop_down() {
     this.dataService.Department_Dropdown().subscribe((res: any) => {
-      console.log(
-        res,
-        '========================department data=========================',
-      );
 
       this.Company_list = res;
     });
@@ -108,7 +102,6 @@ export class ViewJournalVoucherComponent {
       changes['journalVoucherFormData'].currentValue
     ) {
       const incomingData = changes['journalVoucherFormData'].currentValue;
-      console.log(this.journalVoucherFormData.DEPT_ID, 'INCOMINGDATA');
       this.journalVoucherFormData.DEPT_ID = incomingData.DEPT_ID;
       const transformedDetails = (incomingData.DETAILS || []).map(
         (item: any) => {

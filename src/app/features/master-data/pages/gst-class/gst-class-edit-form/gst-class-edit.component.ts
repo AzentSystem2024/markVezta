@@ -1,10 +1,9 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DxValidationGroupComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
@@ -14,7 +13,7 @@ import { DataService } from 'src/app/services';
   templateUrl: './gst-class-edit.component.html',
   styleUrls: ['./gst-class-edit.component.scss'],
 })
-export class GstClassEditComponent {
+export class GstClassEditComponent implements OnInit, OnChanges {
   @ViewChild('departmentValidationGroup', { static: false })
   validationGroup!: DxValidationGroupComponent;
 
@@ -53,18 +52,12 @@ export class GstClassEditComponent {
 
   ngOnInit() {
     const userDataString = localStorage.getItem('userData');
-    const userData = JSON.parse(
-      sessionStorage.getItem('savedUserData') || '{}',
-    );
 
     if (userDataString) {
       const userData = JSON.parse(userDataString);
-      console.log(userData.Configuration, 'CONFIGURATIONNNNNNNNNNN');
       const selectedCompany = userData?.SELECTED_COMPANY;
-      console.log(userData, selectedCompany, 'USERDATAAAAAAAAAAAAAAAAA');
       this.companyState = selectedCompany.STATE_NAME;
       this.companyStateID = selectedCompany.STATE_ID;
-      console.log(this.companyStateID, 'COMPANYSTATE');
       this.HSNCODE = userData.GeneralSettings.HSN_CODE;
       this.GST = userData.GeneralSettings.GST_PERC;
       this.formVatclassData.COMPANY_ID = selectedCompany.COMPANY_ID;
@@ -74,12 +67,10 @@ export class GstClassEditComponent {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['selectedData'] && changes['selectedData'].currentValue) {
       const data = changes['selectedData'].currentValue;
-      console.log(data, 'dataaaaaaaaaaaaaaaaaaaaaaaaaa');
       this.formVatclassData = data;
       if (data.CGST_PERC && data.SGST_PERC) {
         this.formVatclassData.GST_PERC = data.CGST_PERC + data.SGST_PERC;
       }
-      console.log(this.formVatclassData);
     }
   }
 
@@ -99,7 +90,6 @@ export class GstClassEditComponent {
   keyPressCode(event: any) {
     const charCode = event.which ? event.which : event.keyCode;
 
-    // Allow alphanumeric characters (A-Z, a-z, 0-9)
     if (
       (charCode >= 65 && charCode <= 90) || // A-Z
       (charCode >= 97 && charCode <= 122) || // a-z
@@ -113,7 +103,6 @@ export class GstClassEditComponent {
     }
   }
   keyPressVatname(event: any) {
-    console.log('key pressed');
     var charCode = event.which ? event.which : event.keyCode;
     var inputValue = event.target.value;
 
@@ -144,12 +133,9 @@ export class GstClassEditComponent {
     this.dataservice
       .updateVatclass(this.formVatclassData)
       .subscribe((response) => {
-        console.log('Update Response:', response);
         this.formClosed.emit();
       });
   }
-
-  // this.updateVatclass()
 
   closePopup() {
     this.formClosed.emit();

@@ -1,20 +1,19 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-refund',
   templateUrl: './refund.component.html',
   styleUrls: ['./refund.component.scss']
 })
-export class RefundComponent {
+export class RefundComponent implements OnInit {
 
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
@@ -125,12 +124,35 @@ export class RefundComponent {
   sessionData: any;
   selectedCompanyId: any;
 
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'Approved',
+    },
+    {
+      text: 'Open',
+      value: 'Open',
+    },
+  ];
+
   constructor(
     private dataService: DataService,
     private cdr: ChangeDetectorRef,
     private router: Router,
     private ngZone: NgZone,
   ) { }
+
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} to ${to}`;
+    }
+
+    return item.label;
+  };
 
   sessionData_tax() {
     this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
@@ -316,17 +338,6 @@ export class RefundComponent {
     }
   }
 
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 'Approved',
-    },
-    {
-      text: 'Open',
-      value: 'Open',
-    },
-  ];
-
   addCustomerReceipt() {
     this.isAddCustomerReceipt = true;
     this.cdr.detectChanges();
@@ -416,24 +427,6 @@ export class RefundComponent {
     this.showCustomDatePopup = false;
   }
 
-  private parseDateString(dateStr: string): Date {
-    const [day, month, year] = dateStr
-      .split('-')
-      .map((part) => parseInt(part, 10));
-    return new Date(year, month - 1, day);
-  }
-
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} to ${to}`;
-    }
-
-    return item.label;
-  };
 
   openCustomDatePopup() {
     this.customStartDate = null;

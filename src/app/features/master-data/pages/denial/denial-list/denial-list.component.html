@@ -180,6 +180,7 @@
   <form-popup
     class="formPopupClass"
     [(visible)]="isAddDenialPopupOpened"
+    [showApprove]=false
     (save)="onClickSaveNewDenial()"
     titleText="New Denial"
     height="auto"

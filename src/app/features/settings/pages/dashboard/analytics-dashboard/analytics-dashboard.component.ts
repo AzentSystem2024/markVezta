@@ -1,15 +1,15 @@
 import { Component, OnInit } from '@angular/core';
-import { map, share } from 'rxjs/operators';
-import { Observable, forkJoin } from 'rxjs';
-import { DataService } from 'src/app/services';
-import { analyticsPanelItems, Dates } from 'src/app/types/resource';
-import {
-  Sales,
-  SalesByState,
-  SalesByStateAndCity,
-  SalesOrOpportunitiesByCategory,
-} from 'src/app/types/analytics';
 import notify from 'devextreme/ui/notify';
+import { forkJoin, Observable } from 'rxjs';
+import { map, share } from 'rxjs/operators';
+import { DataService } from 'src/app/services';
+import {
+    Sales,
+    SalesByState,
+    SalesByStateAndCity,
+    SalesOrOpportunitiesByCategory
+} from 'src/app/types/analytics';
+import { analyticsPanelItems, Dates } from 'src/app/types/resource';
 type DashboardData =
   | SalesOrOpportunitiesByCategory
   | Sales
@@ -104,7 +104,6 @@ export class AnalyticsDashboardComponent implements OnInit {
   toDate: any;
   fromDate: any;
 
-  // opportunities: SalesOrOpportunitiesByCategory = null;
   sales: Sales | null = null;
   salesByState: SalesByState | null = null;
   salesByCategory: SalesByStateAndCity | null = null;
@@ -234,7 +233,6 @@ export class AnalyticsDashboardComponent implements OnInit {
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.selected_fin_id = sessionData.FINANCIAL_YEARS[0].FIN_ID;
     this.startDate_of_Financial_year = sessionData.FINANCIAL_YEARS[0].DATE_FROM;
-    const sessionYear = sessionData.FINANCIAL_YEARS;
   }
   //--------------------date range selection----------------------------
 
@@ -338,7 +336,6 @@ export class AnalyticsDashboardComponent implements OnInit {
           obj.TOTAL = obj.Total;
           return obj;
         });
-        const RevenuExpe = res?.data?.ProfitLoss;
         const revenue = res?.data?.ProfitLoss?.Revenue || [];
         const expense = res?.data?.ProfitLoss?.Expense || [];
         const chartMap = new Map<string, any>();

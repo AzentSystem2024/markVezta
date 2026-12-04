@@ -1,8 +1,8 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  OnInit,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    OnInit,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 
@@ -126,7 +126,6 @@ export class ArticleStockReportComponent implements OnInit {
 
   // ================= LOAD FILTER DROPDOWNS =================
   loadDropdowns(): void {
-    // Unit from common dropdown "COMPANY_CODE" (with fallback to "UNIT")
     this.dataService
       .getDropdownData({ NAME: 'COMPANY_CODE', name: 'COMPANY_CODE' })
       .subscribe({

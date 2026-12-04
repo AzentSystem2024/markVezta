@@ -1,8 +1,8 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone,
+    ViewChild
 } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -20,7 +20,6 @@ export class ProfitAndLossBranchComponent {
     icon: 'refresh',
     hint: 'Refresh',
     elementAttr: { class: 'toolbar-icon-btn' },
-    // onClick: () => this.refreshGrid(),
     onClick: () => {
       this.zone.run(() => this.refreshGrid());
     },
@@ -65,6 +64,14 @@ export class ProfitAndLossBranchComponent {
   appType: any;
   isFilterOpened=false;
   ColumnNames:any;
+   searchButtonOptions = {
+    icon: 'search',
+    hint: 'Show / Hide Filters',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.toggleFilters(),
+  };
+
+  storeHint: string = '';
 
   constructor(
     private dataservice: DataService,
@@ -100,6 +107,27 @@ export class ProfitAndLossBranchComponent {
     this.get_DataSource();
   }
 
+  findColumnLocation = (e: any) => {
+    const columnName = e.itemData;
+    if (columnName != '' && columnName != null) {
+      this.dataservice.makeColumnVisible(this.dataGrid, columnName);
+    }
+  };
+
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+  typeSorting = (a: string, b: string) => {
+    const order = {
+      REVENUE: 1,
+      EXPENSES: 2,
+    };
+
+    return (order[a] || 99) - (order[b] || 99);
+
+  };
+
   refreshGrid() {
     if (this.dataGrid?.instance) {
       this.dataGrid.instance.refresh(); // Or reload data from API if needed
@@ -108,20 +136,13 @@ export class ProfitAndLossBranchComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     //
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.appType = sessionData?.Configuration[0]?.APP_TYPE || '';
 
   }
-
-  findColumnLocation = (e: any) => {
-    const columnName = e.itemData;
-    if (columnName != '' && columnName != null) {
-      this.dataservice.makeColumnVisible(this.dataGrid, columnName);
-    }
-  };
 
   updateVisibleColumnNames() {
   if (this.dataGrid?.instance) {
@@ -177,17 +198,6 @@ onGridOptionChanged(e: any) {
       );
     }
   }
-   searchButtonOptions = {
-    icon: 'search',
-    hint: 'Show / Hide Filters',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleFilters(),
-  };
-
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
 
@@ -206,7 +216,7 @@ onGridOptionChanged(e: any) {
   }
 
   get_sessionstorage_data() {
-    this.savedUserData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.savedUserData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     //   ;
     this.company_list = this.savedUserData.Companies;
   }
@@ -216,12 +226,10 @@ onGridOptionChanged(e: any) {
     if (this.fin_id.length) {
       this.finID = this.fin_id[0].FIN_ID;
     }
-    // console.log(this.fin_id, '========financial year');
   }
 
   onCompanyChange(event: any) {
     this.company_id = event.value;
-    // console.log(this.company_id, '=====company id');
   }
 
   onFromDateChange(event: any) {
@@ -243,8 +251,6 @@ onGridOptionChanged(e: any) {
     return `${year}-${month}-${day}`;
   }
 
-  storeHint: string = '';
-
   updateStoreHint() {
     if (!this.selectedStoreid || this.selectedStoreid.length === 0) {
       this.storeHint = 'No store selected';
@@ -252,8 +258,8 @@ onGridOptionChanged(e: any) {
     }
 
     const selectedNames = this.Store
-      .filter(x => this.selectedStoreid.includes(x.ID))
-      .map(x => x.DESCRIPTION);
+      .filter((x: any) => this.selectedStoreid.includes(x.ID))
+      .map((x: any) => x.DESCRIPTION);
 
     this.storeHint = selectedNames.join(', ');
   }
@@ -276,7 +282,7 @@ onGridOptionChanged(e: any) {
 
     if (this.selectedStoreid?.length) {
       this.selectedStoreid.forEach((storeId) => {
-        const storeObj = this.Store.find(s => s.ID === storeId);
+        const storeObj = this.Store.find((s: any) => s.ID === storeId);
 
         if (storeObj) {
           this.dynamicColumns.push({
@@ -334,8 +340,8 @@ onGridOptionChanged(e: any) {
 
         if (this.selectedStoreid.length) {
           const selectedNames = this.Store
-            .filter(s => this.selectedStoreid.includes(s.ID))
-            .map(s => s.DESCRIPTION);
+            .filter((s: any) => this.selectedStoreid.includes(s.ID))
+            .map((s: any) => s.DESCRIPTION);
 
           this.dynamicColumns = this.dynamicColumns.filter(col =>
             selectedNames.includes(col.caption)
@@ -354,15 +360,6 @@ onGridOptionChanged(e: any) {
     });
 
   }
-  typeSorting = (a: string, b: string) => {
-    const order = {
-      REVENUE: 1,
-      EXPENSES: 2,
-    };
-
-    return (order[a] || 99) - (order[b] || 99);
-
-  };
 
   onViewClick(e: any) {
     //
@@ -377,7 +374,7 @@ onGridOptionChanged(e: any) {
     this.router.navigate(['/ledger-statement']);
   }
 
-  onRowPrepared(e) {
+  onRowPrepared(e: any) {
     if (e.rowType === 'data' && e.data.isSummary) {
       e.rowElement.style.fontWeight = 'bold';
       // e.rowElement.style.backgroundColor = '#f0f0f0';
@@ -388,11 +385,11 @@ onGridOptionChanged(e: any) {
     let revenue = 0,
       expense = 0;
 
-    this.ProfitLossReport.forEach((row) => {
+    this.ProfitLossReport.forEach((row: any) => {
       const type = (row.TYPE_NAME || '').trim().toUpperCase();
       const amount = Number(row.StoreAmounts?.TOTAL || 0);
 
-      console.log(type, amount); // debug
+ // debug
 
       if (type === 'REVENUE') revenue += amount;   //  FIXED
       else if (type === 'EXPENSES') expense += amount;
@@ -400,9 +397,6 @@ onGridOptionChanged(e: any) {
 
     this.netProfit = Number((revenue - expense).toFixed(2));
 
-    console.log('Revenue:', revenue);
-    console.log('Expense:', expense);
-    console.log('Net Profit:', this.netProfit);
   }
 
   onCellPrepared(e: any) {

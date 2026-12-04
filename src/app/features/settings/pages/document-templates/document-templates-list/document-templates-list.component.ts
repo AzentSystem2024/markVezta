@@ -1,17 +1,16 @@
+import { HttpClient } from '@angular/common/http';
 import {
-  Component,
-  ElementRef,
-  OnInit,
-  ViewChild,
-  ViewEncapsulation,
+    ChangeDetectorRef, Component,
+    ElementRef,
+    OnInit,
+    ViewChild,
+    ViewEncapsulation
 } from '@angular/core';
 import { DxReportDesignerComponent } from 'devexpress-reporting-angular';
 import { ActionId } from 'devexpress-reporting/dx-reportdesigner';
+import notify from 'devextreme/ui/notify';
 import * as ko from 'knockout';
 import { DataService } from 'src/app/services';
-import { ChangeDetectorRef } from '@angular/core';
-import notify from 'devextreme/ui/notify';
-import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-document-templates-list',
@@ -77,7 +76,7 @@ export class DocumentTemplatesListComponent implements OnInit {
     {
       name: 'edit',
       visible: true,
-      onClick: (e) => this.onViewClick(e),
+      onClick: (e: any) => this.onViewClick(e),
     },
     {
       name: 'delete',
@@ -107,10 +106,9 @@ export class DocumentTemplatesListComponent implements OnInit {
     this.selectedDocument = null;
     this.flag = false;
     this.selectedDocument = event.value; // Update the selected document
-    console.log(this.selectedDocument, 'selectedDocument');
     if (this.selectedDocument) {
       this.filteredDataSource = this.DataSource.filter(
-        (item) => item.DOC_TYPE_ID === this.selectedDocument,
+        (item: any) => item.DOC_TYPE_ID === this.selectedDocument,
       );
       this.getDesignerModelAction = `ReportDesigner/GetReportDesignerModel?companyId=${this.companyId}&doc_type_id=${this.selectedDocument}&user_id=${this.user_id}`;
       setTimeout(() => {
@@ -139,7 +137,6 @@ export class DocumentTemplatesListComponent implements OnInit {
 
   applyDocument() {
     if (this.selectedDocument) {
-      console.log('Selected Document:', this.selectedDocument);
       this.showDocumentDropdown = false; // Close the popup after applying
       this.showReportDesigner = true;
     } else {
@@ -148,14 +145,11 @@ export class DocumentTemplatesListComponent implements OnInit {
   }
 
   onDesignerContentReady(event: any): void {
-    console.log(event, 'content ready');
 
     const data = event.sender?._designerModel?.().tabPanel.collapsed;
-    console.log(data, 'data');
   }
 
-  ReportSaving(event) {
-    console.log(event, 'saving');
+  ReportSaving(event: any) {
 
     // // Retrieve the doc_type_id value
     // const doc_type_id = this.doc_type_id; // Replace with your actual source of doc_type_id
@@ -183,8 +177,7 @@ export class DocumentTemplatesListComponent implements OnInit {
     this.getDocumentTemplateList();
   }
 
-  CustomizeMenuActions(event) {
-    console.log(event, 'event menu');
+  CustomizeMenuActions(event: any) {
     // event.args.Actions.push({
     //   text: "Custom dropdown toolbar item",
     //   disabled: false,
@@ -206,30 +199,27 @@ export class DocumentTemplatesListComponent implements OnInit {
     if (openAction) openAction.visible = false;
   }
 
-  CustomizeSaveDialog(event) {
-    console.log(event, 'customize save dialog');
+  CustomizeSaveDialog(event: any) {
   }
 
-  CustomizeElements(event) {
-    console.log(event, 'event customize element');
+  CustomizeElements(event: any) {
     // var rightPanel = event.args.GetById(PreviewElements.RightPanel);
     //     var index = event.args.Elements.indexOf(rightPanel);
     //     event.args.Elements.splice(index, 1);
   }
-  OnCustomizeSaveDialog(event) {
-    console.log(event, 'save event');
+  OnCustomizeSaveDialog(event: any) {
     event.args.Popup.width('500px');
     event.args.Popup.height('200px');
     event.args.Popup.title = 'Save';
     var koUrl = ko.observable('');
     var model = {
-      setUrl: function (url) {
+      setUrl: function (url: any) {
         koUrl(url);
       },
       getUrl: function () {
         return koUrl();
       },
-      onShow: function (tab) {},
+      onShow: function (tab: any) {},
       popupButtons: [
         {
           toolbar: 'bottom',
@@ -261,23 +251,19 @@ export class DocumentTemplatesListComponent implements OnInit {
   getFullDocumentTemplateList() {
     this.service.geDocumentTemplateList().subscribe((res: any) => {
       this.filteredDataSource = res.data;
-      console.log(this.DataSource, 'Document log list');
     });
   }
 
   getDocumentTemplateList() {
     this.service.geDocumentTemplateList().subscribe((res: any) => {
       this.DataSource = res.data;
-      console.log(this.DataSource, 'Document log list');
       this.filteredDataSource = this.DataSource.filter(
-        (item) => item.DOC_TYPE_ID === this.selectedDocument,
+        (item: any) => item.DOC_TYPE_ID === this.selectedDocument,
       );
     });
   }
-  onCellValueChanged(event) {
-    const newData = event.newData as any;
+  onCellValueChanged(event: any) {
 
-    console.log(newData);
     if (event.newData.IS_DEFAULT == true) {
       this.doc_id = event.key.DOC_TYPE_ID;
       this.list_id = event.key.ID;
@@ -285,7 +271,6 @@ export class DocumentTemplatesListComponent implements OnInit {
       this.isDefaultPopupVisible = true; // Show the popup
     } else {
       this.isDefaultPopupVisible = false;
-      console.log('false');
     }
   }
 
@@ -339,13 +324,12 @@ export class DocumentTemplatesListComponent implements OnInit {
     return `${formattedDate} ${formattedTime}`; // Combine time and date
   }
 
-  onViewClick = (e) => {
+  onViewClick = (e: any) => {
     this.getEditDesignerModelAction = '';
     this.editflag = false;
 
     // Extract row data
     const id = e.row.key.ID;
-    console.log(id, 'id');
     const DOC_TYPE_ID = e.row.key.DOC_TYPE_ID;
     const IS_DEFAULT = e.row.key.IS_DEFAULT;
 
@@ -357,7 +341,6 @@ export class DocumentTemplatesListComponent implements OnInit {
     const timestamp = new Date().getTime();
     this.getEditDesignerModelAction = `ReportDesigner/GetEditReportDesignerModel?id=${id}&companyId=${this.companyId}&doc_type_id=${DOC_TYPE_ID}&user_id=${this.user_id}&is_default=${IS_DEFAULT}&_=${timestamp}`;
 
-    console.log('Updated Action:', this.getEditDesignerModelAction);
 
     // Forcefully close the popup if it's open
     this.editPopupTemplate = false;
@@ -370,7 +353,6 @@ export class DocumentTemplatesListComponent implements OnInit {
   };
 
   handlePopupClose() {
-    console.log('popupclosed');
     //   this.http.post<any>('http://localhost:49834/ReportDesigner/DeleteId' , {
     //     headers: new HttpHeaders({
     //         'Content-Type': 'application/json',
@@ -386,8 +368,6 @@ export class DocumentTemplatesListComponent implements OnInit {
     //     }
     //   );
     this.editflag = false;
-    console.log(this.selectedDocument, 'selectedDocument');
     this.getDocumentTemplateList();
-    console.log(this.DataSource, 'datasource');
   }
 }

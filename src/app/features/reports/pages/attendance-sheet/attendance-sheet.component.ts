@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -9,15 +9,15 @@ import { DataService } from 'src/app/services/index';
   templateUrl: './attendance-sheet.component.html',
   styleUrls: ['./attendance-sheet.component.scss'],
 })
-export class AttendanceSheetComponent {
+export class AttendanceSheetComponent implements OnInit {
   gridData: any;
   months: any[] = [];
-  selectedMonth: string;
-  payloadDate: string;
+  selectedMonth!: string;
+  payloadDate!: string;
   pdfData: any;
 
-  formatted_To_date: string;
-  formatted_from_date: string;
+  formatted_To_date!: string;
+  formatted_from_date!: string;
   defaultDate: Date = new Date();
   selected_Company_id: any;
   selected_Company_name: any;
@@ -26,19 +26,19 @@ export class AttendanceSheetComponent {
 
   pdfSrc: SafeResourceUrl | null = null;
 
+  constructor(
+    private dataService: DataService,
+    private sanitizer: DomSanitizer,
+  ) {
+    this.sesstion_Details();
+  }
+
   ngOnInit() {
     const currentYear = new Date().getFullYear();
     this.generateMonths(currentYear);
     this.onMonthChange({
       value: this.selectedMonth
     });
-  }
-
-  constructor(
-    private dataService: DataService,
-    private sanitizer: DomSanitizer,
-  ) {
-    this.sesstion_Details();
   }
 
   onMonthChange(e: any) {
@@ -129,7 +129,6 @@ export class AttendanceSheetComponent {
           !response?.AttendanceDetails ||
           response.AttendanceDetails.length === 0
         ) {
-          console.log('No attendance data available');
           this.pdfSrc = null;
           return;
         }
@@ -237,7 +236,7 @@ export class AttendanceSheetComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.selected_Company_name = sessionData.SELECTED_COMPANY.COMPANY_NAME;
     const sessionYear = sessionData.FINANCIAL_YEARS;

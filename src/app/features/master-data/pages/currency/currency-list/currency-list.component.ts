@@ -1,15 +1,13 @@
 import {
-  Component,
-  OnInit,
-  ViewChild,
-  NgZone,
+    Component, NgZone, OnInit,
+    ViewChild
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
 import { CurrencyFormComponent } from 'src/app/features/master-data/pages/currency/currency-add-form/currency-form.component';
+import { DataService } from 'src/app/services';
 import { ExportService } from 'src/app/services/export.service';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-currency-list',
@@ -40,8 +38,6 @@ export class CurrencyListComponent implements OnInit {
     hint: 'Show / Hide Filters',
     elementAttr: { class: 'toolbar-icon-btn' },
     onClick: () => {
-      // this.showFilterRow = !this.showFilterRow;
-      // this.showHeaderFilter = !this.showHeaderFilter;
       this.toggleFilters();
     },
   };
@@ -95,19 +91,10 @@ export class CurrencyListComponent implements OnInit {
   }
 
   onClickSaveCurrency() {
-    // const exchangeValue = this.currencyComponent.newCurrency.EXCHANGE;
-    // this.currencyComponent.validateExchange(exchangeValue);
 
     // // Mark all controls as touched to show validation errors
-    // this.currencyComponent.stateForm.markAllAsTouched();
 
     // // If the form is invalid or there are errors, keep the popup open
-    // if (
-    //   this.currencyComponent.stateForm.invalid ||
-    //   this.currencyComponent.exchangeError
-    // ) {
-    //   return;
-    // } else {
     const data = this.currencyComponent.getNewCurrencyData();
 
     const payload = {
@@ -141,7 +128,6 @@ export class CurrencyListComponent implements OnInit {
           );
         },
       );
-    // }
   }
 
   onRowRemoving(event: any) {
@@ -271,8 +257,8 @@ export class CurrencyListComponent implements OnInit {
 
     const menuGroups = menuResponse.MenuGroups || [];
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === currentUrl);
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === currentUrl);
 
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;

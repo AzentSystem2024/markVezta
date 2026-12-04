@@ -1,44 +1,17 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule } from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule } from 'devextreme-angular/ui/nested';
-import { DataService } from 'src/app/services';
-import { TimesheetVerifyComponent } from '../timesheet-verify/timesheet-verify.component';
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges
+} from '@angular/core';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-timesheet-view',
   templateUrl: './timesheet-view.component.html',
   styleUrls: ['./timesheet-view.component.scss'] })
-export class TimesheetViewComponent {
+export class TimesheetViewComponent implements OnChanges, OnInit {
 
   @Output() popupClosed = new EventEmitter<void>();
   @Input() timesheet: any;
@@ -79,7 +52,7 @@ export class TimesheetViewComponent {
         AMOUNT: '' },
     ] };
   storeData: any;
-  salaryHeadList: { SALARY_HEAD_ID: any; AMOUNT: any }[];
+  salaryHeadList: { SALARY_HEAD_ID: any; AMOUNT: any }[] = [];
   selected_Company_id: any;
   Departments: any;
   employeeid: any;
@@ -87,7 +60,14 @@ export class TimesheetViewComponent {
   timesheetList: any = [];
   is_approve: boolean = false;
   Stores_List: any = [];
+  ssss;
   constructor(private dataService: DataService) { }
+  validateDays = (e: any) => {
+    const enteredDays = Number(e.value) || 0;
+    const maxDays = Number(this.timesheetFormData.DAYS) || 0;
+
+    return enteredDays <= maxDays;
+  };
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['timesheet'] && changes['timesheet'].currentValue) {
@@ -101,16 +81,14 @@ export class TimesheetViewComponent {
       this.is_approve = this.timesheetFormData.STATUS === 'Approved';
       this.timesheetDetails = (
         this.timesheetFormData.TIMESHEET_DETAIL || []
-      ).map((detail) => ({
+      ).map((detail: any) => ({
         ...detail,
         STORE: String(detail.STORE_ID), // Ensure STORE_ID is treated as a string
       }));
-      this.stores = this.stores.map((store) => ({
+      this.stores = this.stores.map((store: any) => ({
         ...store,
         ID: String(store.ID), // Convert store ID to string for comparison
       }));
-
-      // this.timesheetFormData.EMP_NAME=
 
       // Ensure storeData is merged after both timesheetDetails and storeData are available
       if (
@@ -121,8 +99,8 @@ export class TimesheetViewComponent {
         this.timesheetDetails = [
           ...this.timesheetDetails,
           ...this.storeData.filter(
-            (storeRow) =>
-              !this.timesheetDetails.some((ts) => ts.STORE === storeRow.STORE),
+            (storeRow: any) =>
+              !this.timesheetDetails.some((ts: any) => ts.STORE === storeRow.STORE),
           ),
         ];
       }
@@ -169,17 +147,7 @@ export class TimesheetViewComponent {
       NAME: 'EMPLOYEE' };
     this.dataService.getDropdownData(payload).subscribe((response: any) => {
       this.employee = response;
-      console.log(this.employee);
-      console.log(this.timesheetList);
 
-      // if (employee_res) {
-      //   this.employee = employee_res.filter(
-      //     (emp) =>
-      //       !this.timesheetList?.some((ts) => Number(ts.EMP_ID) === emp.ID),
-      //   );
-      // }
-
-      console.log(this.employee, 'empployeeeeeeeeeee');
       this.setEmployeeName(); // <-- MOVE setEmployeeName here
     });
   }
@@ -187,7 +155,7 @@ export class TimesheetViewComponent {
   setEmployeeName() {
     if (this.timesheetFormData.EMP_ID && this.employee?.length) {
       const matchedEmployee = this.employee.find(
-        (emp) => emp.ID == this.timesheetFormData.EMP_ID,
+        (emp: any) => emp.ID == this.timesheetFormData.EMP_ID,
       );
       if (matchedEmployee) {
         this.timesheetFormData.EMP_NAME = matchedEmployee.ID; // For value binding
@@ -198,7 +166,7 @@ export class TimesheetViewComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
 
@@ -224,7 +192,6 @@ export class TimesheetViewComponent {
       }
     });
   }
-  ssss;
 
   getSalaryHead(existingData = []) {
     const payload = {
@@ -272,18 +239,18 @@ export class TimesheetViewComponent {
   calculateTotalWorkedDays() {
     if (this.timesheetFormData && this.timesheetFormData.TIMESHEET_DETAIL) {
       const totalDays = this.timesheetFormData.TIMESHEET_DETAIL.map(
-        (detail) => Number(detail.DAYS) || 0,
-      ).reduce((sum, val) => sum + val, 0);
+        (detail: any) => Number(detail.DAYS) || 0,
+      ).reduce((sum: any, val: any) => sum + val, 0);
       this.timesheetFormData.WORKED_DAYS = totalDays;
 
       const totalOTHours = this.timesheetFormData.TIMESHEET_DETAIL.map(
-        (detail) => Number(detail.NORMAL_OT) || 0,
-      ).reduce((sum, val) => sum + val, 0);
+        (detail: any) => Number(detail.NORMAL_OT) || 0,
+      ).reduce((sum: any, val: any) => sum + val, 0);
       this.timesheetFormData.NORMAL_OT = totalOTHours;
 
       const totalHolidayOT = this.timesheetFormData.TIMESHEET_DETAIL.map(
-        (detail) => Number(detail.HOLIDAY_OT) || 0,
-      ).reduce((sum, val) => sum + val, 0);
+        (detail: any) => Number(detail.HOLIDAY_OT) || 0,
+      ).reduce((sum: any, val: any) => sum + val, 0);
       this.timesheetFormData.HOLIDAY_OT = totalHolidayOT;
 
       // Manually trigger change detection to update the view
@@ -309,7 +276,7 @@ export class TimesheetViewComponent {
     // Clean up empty entries
     this.timesheetFormData.TIMESHEET_SALARY =
       this.timesheetFormData.TIMESHEET_SALARY.filter(
-        (item) => item.SALARY_HEAD_ID !== '' && item.AMOUNT !== '',
+        (item: any) => item.SALARY_HEAD_ID !== '' && item.AMOUNT !== '',
       );
   }
   updateTimesheet() {
@@ -323,28 +290,25 @@ export class TimesheetViewComponent {
     } else {
       // Force conversion to number (in case bound as strings in UI)
       this.timesheetFormData.TIMESHEET_SALARY =
-        this.timesheetFormData.TIMESHEET_SALARY.map((salary) => ({
+        this.timesheetFormData.TIMESHEET_SALARY.map((salary: any) => ({
           SALARY_HEAD_ID: Number(salary.SALARY_HEAD_ID) || 0,
           AMOUNT: Number(salary.AMOUNT) || 0 }));
     }
     const rawDatefrom = this.timesheetFormData.LEAVE_FROM;
     const dateOnlyfrom = rawDatefrom.split(' ')[0];
 
-    console.log(dateOnlyfrom);
     const rawDateTo = this.timesheetFormData.LEAVE_TO;
     const dateOnlyto = rawDateTo.split(' ')[0];
 
-    console.log(dateOnlyto);
     const payload = {
       ...this.timesheetFormData,
       LEAVE_FROM: this.formatDateDDMMYYYY(dateOnlyfrom),
       LEAVE_TO: this.formatDateDDMMYYYY(dateOnlyto) };
 
     const totalworkdays = this.timesheetDetails.reduce(
-      (sum, item) => sum + (Number(item.DAYS) || 0),
+      (sum: any, item: any) => sum + (Number(item.DAYS) || 0),
       0,
     );
-    console.log(totalworkdays, '=======totalworkdays===========');
 
     if (Number(this.timesheetFormData.DAYS) == totalworkdays) {
       const payload = {
@@ -354,11 +318,9 @@ export class TimesheetViewComponent {
         COMPANY_ID: this.selected_Company_id,
         EMP_ID: this.employeeid,
         EMP_NAME: '' };
-      console.log(this.timesheetList, '=======timesheetList===========');
-      console.log(this.employeeid, '=======employeeid===========');
 
       const isEmployeeExists = this.timesheetList?.some(
-        (item) =>
+        (item: any) =>
           Number(item.EMP_ID) === Number(this.employeeid) &&
           item.ID !== this.timesheetFormData.ID, // exclude current editing row
       );
@@ -374,7 +336,7 @@ export class TimesheetViewComponent {
       }
 
       const invalidStore = this.timesheetDetails.some(
-        (item) => !item.STORE_ID || Number(item.STORE_ID) === 0,
+        (item: any) => !item.STORE_ID || Number(item.STORE_ID) === 0,
       );
 
       if (invalidStore) {
@@ -418,12 +380,6 @@ export class TimesheetViewComponent {
   handleClose() {
     this.popupClosed.emit();
   }
-  validateDays = (e: any) => {
-    const enteredDays = Number(e.value) || 0;
-    const maxDays = Number(this.timesheetFormData.DAYS) || 0;
-
-    return enteredDays <= maxDays;
-  };
   onEditorPreparingTImesheetdetails(e: any) {
     if (e.parentType === 'dataRow') {
       e.editorOptions.onKeyDown = (event: any) => {
@@ -443,10 +399,6 @@ export class TimesheetViewComponent {
 
     // refresh grid if needed
     this.timesheetDetails = [...this.timesheetDetails];
-    console.log(
-      this.timesheetDetails,
-      '============time sheet details=========',
-    );
   }
 
   formatDateDDMMYYYY(date: any) {
@@ -466,7 +418,7 @@ export class TimesheetViewComponent {
     this.timesheetFormData.EMP_NAME = e.value;
     this.timesheetFormData.DAYS = '30';
     const selectedEmployee = this.employee.find(
-      (emp) => emp.ID === this.timesheetFormData.EMP_NAME,
+      (emp: any) => emp.ID === this.timesheetFormData.EMP_NAME,
     );
     if (selectedEmployee) {
       this.timesheetFormData.EMP_NO = selectedEmployee.EMP_NO; // If you need EMP_NO also
@@ -499,10 +451,6 @@ export class TimesheetViewComponent {
   Employee_leaveperiod() {
     this.dataService.Employee_leave_period().subscribe((res: any) => {
       this.employee_leaveperiopd_Data = res.data[0];
-      console.log(
-        this.employee_leaveperiopd_Data,
-        '=======leve================',
-      );
       this.timesheetFormData.LEAVE_FROM =
         this.employee_leaveperiopd_Data.LEAVE_FROM || '';
       this.timesheetFormData.LEAVE_TO =
@@ -526,7 +474,6 @@ export class TimesheetViewComponent {
 
     this.dataService.Timesheet_List_Api(payload).subscribe((response: any) => {
       this.timesheetList = response.data;
-      console.log(this.timesheetList, 'time sheeet list');
     });
   }
 }

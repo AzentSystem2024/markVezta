@@ -1,20 +1,19 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    AfterViewInit, ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services/index';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services/index';
 @Component({
   selector: 'app-discount-wise-sales',
   templateUrl: './discount-wise-sales.component.html',
   styleUrls: ['./discount-wise-sales.component.scss']
 })
-export class DiscountWiseSalesComponent {
+export class DiscountWiseSalesComponent implements OnInit, AfterViewInit {
 
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
@@ -35,8 +34,8 @@ export class DiscountWiseSalesComponent {
   selected_fin_id: any;
   isEditReadOnly: boolean = true;
   isViewJournalVoucher: boolean = false;
-  formatted_from_date: string;
-  formatted_To_date: string;
+  formatted_from_date!: string;
+  formatted_To_date!: string;
   editLedgerPopup: boolean = false;
   isViewDebitNote: boolean = false;
   isViewCreditNote: boolean = false;
@@ -70,7 +69,6 @@ export class DiscountWiseSalesComponent {
   editMiscPopupOpened: boolean = false;
   isReadOnlyPurchaseReturn: boolean = true;
   isEditPurchaseReturn: boolean = false;
-  // @Input() MiscReceiptId : any;
   isFilterOpened = false;
   defaultDate: Date = new Date();
   selectedmiscellaneousData: any;
@@ -99,7 +97,7 @@ export class DiscountWiseSalesComponent {
     text: '',
   };
   selectedProduction: any;
-  isViewProduction: boolean;
+  isViewProduction!: boolean;
   selectedPayroll: any;
   Store: any;
   selectedStoreid: any;
@@ -143,19 +141,97 @@ export class DiscountWiseSalesComponent {
   Reason: any;
   ColumnNames : any;
 
-  //  Toggle function
-  toggleFiltersPanel() {
-    this.isFilterVisible = !this.isFilterVisible;
-  }
+  searchButtonOptions = {
+    icon: 'search',
+    hint: 'Show / Hide Filters',
+    elementAttr: { class: 'toolbar-icon-btn' }, // 🔑 global style
+    onClick: () => this.toggleFilters(),
+  };
+
+  summaryColumnsData = {
+    totalItems: [
+      // 1. Total Debitṅ
+      {
+        name: 'totalDr',
+        column: 'PRICE',
+        summaryType: 'sum',
+        displayFormat: 'Total {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'PRICE',
+        alignment: 'right',
+      },
+      {
+        name: 'totalDr',
+        column: 'GROSS_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: 'Total {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'GROSS_AMOUNT',
+        alignment: 'right',
+      },
+      {
+        name: 'totalDr',
+        column: 'VAT_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: 'Total {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'VAT_AMOUNT',
+        alignment: 'right',
+      },
+      {
+        name: 'totalDr',
+        column: 'NET_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: 'Total {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'NET_AMOUNT',
+        alignment: 'right',
+      },
+    ],
+    groupItems: [
+      {
+        column: 'PRICE',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true,
+      },
+      {
+        column: 'GROSS_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true,
+      },
+      {
+        column: 'VAT_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true,
+      },
+      {
+        column: 'NET_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true,
+      },
+    ],
+    calculateCustomSummary: (options: any) => {
+      if (options.name === 'summaryRow') {
+        // Custom logic if needed
+      }
+    },
+  };
+
+  storeHint: string = '';
   constructor(
     private dataService: DataService,
     private router: Router,
     private zone: NgZone,
     private cdr: ChangeDetectorRef,
   ) {
-    // this.get_sessionstorage_data();
-    // this.get_fin_id();
-    // this.sesstion_Details();
 
     //============Year field dataSource===============
     const currentYear = new Date().getFullYear();
@@ -166,20 +242,25 @@ export class DiscountWiseSalesComponent {
     //============Month field dataSource===============
     this.monthDataSource = this.dataService.getMonths();
   }
+  findColumnLocation = (e: any) => {
+    const columnName = e.itemData;
+    if (columnName != '' && columnName != null) {
+      this.dataService.makeColumnVisible(this.dataGrid, columnName);
+    }
+  };
+
+  //  Toggle function
+  toggleFiltersPanel() {
+    this.isFilterVisible = !this.isFilterVisible;
+  }
 
   ngOnInit() {
     this.resetPopups();
     const raw = sessionStorage.getItem('savedUserData');
 
-    // if (!raw) {
     //   // delay navigation until routing is ready
-    //   setTimeout(() => {
-    //     this.router.navigate(['/login']);
-    //   });
-    //   return;
-    // }
 
-    this.savedUserData = JSON.parse(raw);
+    this.savedUserData = JSON.parse(raw || '{}');
 
     this.company_list = this.savedUserData?.Companies ?? [];
     this.fin_id = this.savedUserData?.FINANCIAL_YEARS ?? [];
@@ -192,9 +273,6 @@ export class DiscountWiseSalesComponent {
 
     if (!this.selected_Company_id || !this.selected_fin_id) return;
 
-    // this.onFromDateChange({ value: this.defaultDate });
-    // this.onToDateChange({ value: this.defaultDate });
-
     const today = new Date();
     const SystemDate =
       today.getFullYear() +
@@ -206,7 +284,6 @@ export class DiscountWiseSalesComponent {
     this.selected_from_date = SystemDate;
     this.selected_To_date = SystemDate;
 
-    // this.load_JournalBook_data();
     this.store_dropdown();
     this.item_dropdown();
     this.getCustomerOrUnitLst();
@@ -243,7 +320,6 @@ export class DiscountWiseSalesComponent {
       this.selected_from_date = new Date(this.selectedYear, 0, 1); // January 1
       this.selected_To_date = new Date(this.selectedYear, 11, 31); // December 31
     }
-    // this.reloadJournalBook();
   }
 
   //================Month value change ===================
@@ -264,15 +340,7 @@ export class DiscountWiseSalesComponent {
         0,
       );
     }
-    // this.reloadJournalBook();
   }
-
-  searchButtonOptions = {
-    icon: 'search',
-    hint: 'Show / Hide Filters',
-    elementAttr: { class: 'toolbar-icon-btn' }, // 🔑 global style
-    onClick: () => this.toggleFilters(),
-  };
 
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
@@ -284,12 +352,6 @@ export class DiscountWiseSalesComponent {
       grid.option('headerFilter.visible', this.isFilterOpened);
     }
   }
-  findColumnLocation = (e: any) => {
-    const columnName = e.itemData;
-    if (columnName != '' && columnName != null) {
-      this.dataService.makeColumnVisible(this.dataGrid, columnName);
-    }
-  };
 
   updateVisibleColumnNames() {
   if (this.dataGrid?.instance) {
@@ -340,7 +402,7 @@ onGridOptionChanged(e: any) {
   sesstion_Details() {
     const sessionDataRaw = sessionStorage.getItem('savedUserData');
 
-    const sessionData = JSON.parse(sessionDataRaw);
+    const sessionData = JSON.parse(sessionDataRaw || '{}');
 
     this.selected_Company_id =
       sessionData?.SELECTED_COMPANY?.COMPANY_ID ?? null;
@@ -360,7 +422,6 @@ onGridOptionChanged(e: any) {
     if (this.fin_id.length) {
       this.selected_fin_id = this.fin_id[0].FIN_ID;
     }
-    console.log(this.selected_fin_id, '========financial year');
   }
 
   onCompanyChange(event: any) {
@@ -383,7 +444,6 @@ onGridOptionChanged(e: any) {
       return;
     }
     this.formatted_from_date = this.formatDate(rawDate);
-    // this.reloadJournalBook();
   }
 
   onToDateChange(event: any) {
@@ -396,7 +456,6 @@ onGridOptionChanged(e: any) {
       return;
     }
     this.formatted_To_date = this.formatDate(rawDate);
-    // this.reloadJournalBook();
   }
 
   formatDate(date: Date): string {
@@ -478,7 +537,6 @@ onGridOptionChanged(e: any) {
   }
 
   onViewClick(e: any) {
-    console.log(e)
     const trans_id = e.row.data.TRANS_ID;
 
     this.dataService
@@ -489,83 +547,6 @@ onGridOptionChanged(e: any) {
         this.isViewInvoice = true;
       });
   }
-
-  summaryColumnsData = {
-    totalItems: [
-      // 1. Total Debitṅ
-      {
-        name: 'totalDr',
-        column: 'PRICE',
-        summaryType: 'sum',
-        displayFormat: 'Total {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'PRICE',
-        alignment: 'right',
-      },
-      {
-        name: 'totalDr',
-        column: 'GROSS_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: 'Total {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'GROSS_AMOUNT',
-        alignment: 'right',
-      },
-      {
-        name: 'totalDr',
-        column: 'VAT_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: 'Total {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'VAT_AMOUNT',
-        alignment: 'right',
-      },
-      {
-        name: 'totalDr',
-        column: 'NET_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: 'Total {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'NET_AMOUNT',
-        alignment: 'right',
-      },
-    ],
-    groupItems: [
-      {
-        column: 'PRICE',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true,
-      },
-      {
-        column: 'GROSS_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true,
-      },
-      {
-        column: 'VAT_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true,
-      },
-      {
-        column: 'NET_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true,
-      },
-    ],
-    calculateCustomSummary: (options) => {
-      if (options.name === 'summaryRow') {
-        // Custom logic if needed
-      }
-    },
-  };
 
   handleClose() {
     this.editLedgerPopup = false;
@@ -580,8 +561,6 @@ onGridOptionChanged(e: any) {
     this.viewPayrollPopupOpened = false;
   }
 
-  storeHint: string = '';
-
   updateStoreHint() {
     if (!this.selectedStoreid || this.selectedStoreid.length === 0) {
       this.storeHint = 'No store selected';
@@ -589,8 +568,8 @@ onGridOptionChanged(e: any) {
     }
 
     const selectedNames = this.Store
-      .filter(x => this.selectedStoreid.includes(x.ID))
-      .map(x => x.DESCRIPTION);
+      .filter((x: any) => this.selectedStoreid.includes(x.ID))
+      .map((x: any) => x.DESCRIPTION);
 
     this.storeHint = selectedNames.join(', ');
   }
@@ -701,8 +680,8 @@ onGridOptionChanged(e: any) {
     }
 
     const selectedNames = this.items
-      .filter(x => this.selectedItem.includes(x.ID))
-      .map(x => x.DESCRIPTION);
+      .filter((x: any) => this.selectedItem.includes(x.ID))
+      .map((x: any) => x.DESCRIPTION);
 
     this.itemHint = selectedNames.join(', ');
   }

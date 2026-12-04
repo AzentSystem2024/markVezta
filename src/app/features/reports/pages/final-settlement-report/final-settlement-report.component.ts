@@ -1,19 +1,19 @@
-import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-} from '@angular/core';
-import { DataService } from 'src/app/services/index';
-import { Router } from '@angular/router';
 import { formatDate } from '@angular/common';
+import {
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit
+} from '@angular/core';
+import { Router } from '@angular/router';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-final-settlement-report',
   templateUrl: './final-settlement-report.component.html',
   styleUrls: ['./final-settlement-report.component.scss'],
 })
-export class FinalSettlementReportComponent {
+export class FinalSettlementReportComponent implements OnInit {
   FinalSettlementReport: any[] = [];
   company_list: any[] = [];
   selectedCompanyId: any;
@@ -26,8 +26,10 @@ export class FinalSettlementReportComponent {
   popupReady = false;
   vat_title: any;
   EmployeeDropdown: any;
-  selectedEmployeeId: number;
+  selectedEmployeeId!: number;
   headerCaption = 'Value';
+
+  reportData: any[] = [];
 
   constructor(
     private dataService: DataService,
@@ -76,7 +78,7 @@ export class FinalSettlementReportComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
 
@@ -93,8 +95,6 @@ export class FinalSettlementReportComponent {
       this.EmployeeDropdown = response;
     });
   }
-
-  reportData: any[] = [];
 
   FinalSettlement_Report() {
     if (!this.selectedEmployeeId) {

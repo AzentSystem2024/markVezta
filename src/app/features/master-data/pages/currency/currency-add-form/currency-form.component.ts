@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { DataService } from 'src/app/services';
 
@@ -7,7 +7,7 @@ import { DataService } from 'src/app/services';
   templateUrl: './currency-form.component.html',
   styleUrls: ['./currency-form.component.scss']
 })
-export class CurrencyFormComponent {
+export class CurrencyFormComponent implements OnInit {
   currency: any;
   stateForm!: FormGroup;
   formCurrencyData: any = {
@@ -18,36 +18,13 @@ export class CurrencyFormComponent {
     EXCHANGE: ''
   };
   numericPattern: string = '^-?\\d*\\.?\\d+$';
-  exchangeError: string;
-
-  constructor(private fb: FormBuilder, private service: DataService) { }
+  exchangeError!: string;
 
   newCurrency = this.formCurrencyData;
 
+  constructor(private fb: FormBuilder, private service: DataService) { }
+
   getNewCurrencyData = () => ({ ...this.newCurrency });
-
-  ngOnInit(): void {
-    this.showCurrency();
-  }
-
-  showCurrency() {
-    this.service.getCurrencyData().subscribe((response: any) => {
-      this.currency = response;
-    });
-  }
-
-  get f() {
-    return this.stateForm.controls;
-  }
-
-  validateExchange(value: string) {
-    const numericPattern = /^\d+$/;
-    if (!numericPattern.test(value)) {
-      this.exchangeError = 'Exchange must be a number.';
-    } else {
-      this.exchangeError = '';
-    }
-  }
 
   validateCodeExists = (e: any) => {
     if (!e.value) return true;
@@ -72,6 +49,29 @@ export class CurrencyFormComponent {
 
     return !exists; // return false → validation error
   };
+
+  get f() {
+    return this.stateForm.controls;
+  }
+
+  ngOnInit(): void {
+    this.showCurrency();
+  }
+
+  showCurrency() {
+    this.service.getCurrencyData().subscribe((response: any) => {
+      this.currency = response;
+    });
+  }
+
+  validateExchange(value: string) {
+    const numericPattern = /^\d+$/;
+    if (!numericPattern.test(value)) {
+      this.exchangeError = 'Exchange must be a number.';
+    } else {
+      this.exchangeError = '';
+    }
+  }
 
   get exchangeControl() {
     return this.stateForm.get('EXCHANGE');

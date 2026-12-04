@@ -1,34 +1,33 @@
 import {
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    AfterViewInit, Component,
+    ElementRef,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import {
-  DxButtonComponent,
-  DxDataGridComponent,
-  DxNumberBoxComponent,
-  DxSelectBoxComponent,
-  DxTextBoxComponent,
-  DxValidationGroupComponent,
+    DxButtonComponent,
+    DxDataGridComponent,
+    DxNumberBoxComponent,
+    DxSelectBoxComponent,
+    DxTextBoxComponent,
+    DxValidationGroupComponent
 } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-misc-payment-gst-edit',
   templateUrl: './misc-payment-gst-edit.component.html',
   styleUrls: ['./misc-payment-gst-edit.component.scss'],
 })
-export class MiscPaymentGstEditComponent {
+export class MiscPaymentGstEditComponent implements OnInit, OnChanges, AfterViewInit {
   @Output() popupClosed = new EventEmitter<void>();
   @Input() miscellaneousData: any;
   @Input() isReadOnlyMode: boolean = false;
-  @ViewChild('miscFormGroup') miscFormGroup: DxValidationGroupComponent;
-  @ViewChild('creditNoteGroup') invoiceFormGroup: DxValidationGroupComponent;
+  @ViewChild('miscFormGroup') miscFormGroup!: DxValidationGroupComponent;
+  @ViewChild('creditNoteGroup') invoiceFormGroup!: DxValidationGroupComponent;
   @ViewChild('invoiceBoxRef', { static: false })
   invoiceBoxRef!: DxTextBoxComponent;
   @ViewChild('customerRef', { static: false })
@@ -47,12 +46,12 @@ export class MiscPaymentGstEditComponent {
   beneficiaryNameRef!: DxTextBoxComponent;
   @ViewChild('taxRegnRef', { static: false })
   taxRegnRef!: DxTextBoxComponent;
-  @ViewChild('itemsGridRef') itemsGridRef: DxDataGridComponent;
-  dataGrid: DxDataGridComponent;
+  @ViewChild('itemsGridRef') itemsGridRef!: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -75,7 +74,6 @@ export class MiscPaymentGstEditComponent {
 
   constructor(private dataService: DataService) {
     this.getLedgerCodeDropdown();
-    // this.get_Department_dropdown();
   }
 
   ngOnInit() {
@@ -98,7 +96,6 @@ export class MiscPaymentGstEditComponent {
       }
     }
     this.getLedgerCodeDropdown();
-    // this.get_Department_dropdown();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -139,8 +136,6 @@ export class MiscPaymentGstEditComponent {
           this.miscFormData.LEDGER_CODE,
         );
       }
-      const lastRow =
-        this.miscFormData.MISC_DETAIL[this.miscFormData.MISC_DETAIL.length - 1];
       this.pendingInvoicelist = (data.DetailList || []).map((item: any) => {
         const ledger = this.ledgerList.find(
           (l: any) => l.HEAD_CODE === item.HEAD_ID,
@@ -168,7 +163,6 @@ export class MiscPaymentGstEditComponent {
         });
       }
 
-      // this.receiptMode = this.getReceiptModeFromPayTypeId(data.PAY_TYPE_ID);
     }
   }
 
@@ -192,8 +186,7 @@ export class MiscPaymentGstEditComponent {
   }
 
   sessionData_tax() {
-    // [caption]="(selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2) ? ' VAT Amount' : ' GST Amount'"
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
   }
   ngAfterViewInit() {
@@ -297,9 +290,6 @@ export class MiscPaymentGstEditComponent {
       e.editorOptions.onKeyDown = (event: any) => {
         if (event.event.key === 'Enter') {
           event.event.preventDefault();
-          // setTimeout(() => {
-          //   this.itemsGridRef?.instance?.editCell(rowIndex, 'particulars');
-          // }, 50);
         }
       };
 
@@ -591,12 +581,6 @@ export class MiscPaymentGstEditComponent {
       },
     });
   }
-
-  //     get_Department_dropdown(){
-  //   this.dataService.Department_Dropdown().subscribe((res: any) => {
-  //     this.Department = res;
-  //   });
-  // }
 
   handleClose() {
     this.popupClosed.emit();

@@ -1,15 +1,15 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { AuthGuardService } from 'src/app/services';
-import { AnalyticsDashboardComponent } from './pages/dashboard/analytics-dashboard/analytics-dashboard.component';
-import { AnalyticsDashboardVeztaMedicalComponent } from './pages/dashboard/analytics-dashboard-vezta-medical/analytics-dashboard-vezta-medical.component';
-import { ChangePasswordComponent } from './pages/change-password/change-password.component';
-import { SecurityPolicyComponent } from './pages/security-policy/security-policy-list/security-policy.component';
 import { AppResetPasswordComponent } from './pages/auth/reset-password-form/reset-password-form.component';
-import { SettingsListComponent } from './pages/prefix-settings/settings-list/settings-list.component';
+import { ChangePasswordComponent } from './pages/change-password/change-password.component';
+import { AnalyticsDashboardVeztaMedicalComponent } from './pages/dashboard/analytics-dashboard-vezta-medical/analytics-dashboard-vezta-medical.component';
+import { AnalyticsDashboardComponent } from './pages/dashboard/analytics-dashboard/analytics-dashboard.component';
 import { DashboardMarkComponent } from './pages/dashboard/dashboard-mark/dashboard-mark.component';
-import { ReportDesignerComponent } from './pages/report-designer/report-designer.component';
 import { EmailSettingComponent } from './pages/email-settings/email-setting/email-setting.component';
+import { SettingsListComponent } from './pages/prefix-settings/settings-list/settings-list.component';
+import { ReportDesignerComponent } from './pages/report-designer/report-designer.component';
+import { SecurityPolicyComponent } from './pages/security-policy/security-policy-list/security-policy.component';
 
 const routes: Routes = [
   {

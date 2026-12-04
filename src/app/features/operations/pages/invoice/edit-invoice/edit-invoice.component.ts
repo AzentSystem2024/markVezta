@@ -1,23 +1,22 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-edit-invoice',
   templateUrl: './edit-invoice.component.html',
   styleUrls: ['./edit-invoice.component.scss'],
 })
-export class EditInvoiceComponent {
+export class EditInvoiceComponent implements OnInit, OnChanges {
   @ViewChild('itemsGridRef', { static: false }) itemsGridRef: any;
   @ViewChild('popupGridRef', { static: false })
   popupGridRef!: DxDataGridComponent;
@@ -30,7 +29,7 @@ export class EditInvoiceComponent {
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -58,10 +57,10 @@ export class EditInvoiceComponent {
   selectedSupplierName: any;
   HSNCODE: any;
   GST: any;
-  hsnLoaded: boolean;
-  showGST: boolean;
-  showCGST: boolean;
-  showSGST: boolean;
+  hsnLoaded!: boolean;
+  showGST!: boolean;
+  showCGST!: boolean;
+  showSGST!: boolean;
   selectedCustomer: any;
   selectedCompany: any;
   companyState: any;
@@ -80,7 +79,6 @@ export class EditInvoiceComponent {
     if (userDataString) {
       const userData = JSON.parse(userDataString);
       this.selectedCompanyId = userData.SELECTED_COMPANY.COMPANY_ID;
-      // this.HSNCODE = userData.GeneralSettings.HSN_CODE;
       this.GST = userData.GeneralSettings.GST_PERC;
       this.hsnLoaded = true; // ADD THIS
     }
@@ -118,7 +116,6 @@ export class EditInvoiceComponent {
       this.invoiceFormData.PARTY_NAME = firstInvoice.PARTY_NAME;
       console.table(this.mainInvoiceGridList);
 
-      // Convert SALE_DATE (do NOT change)
       if (
         firstInvoice.SALE_DATE &&
         typeof firstInvoice.SALE_DATE === 'string'
@@ -128,9 +125,6 @@ export class EditInvoiceComponent {
         date.setHours(12, 0, 0);
         firstInvoice.SALE_DATE = date;
       }
-
-      // ORIGINAL LINE (replaced below)
-      // this.mainInvoiceGridList = firstInvoice.SALE_DETAILS || [];
 
       // ----------  ONLY THIS BLOCK IS MODIFIED ----------
       // Load saved GST from the API for edit mode
@@ -169,7 +163,6 @@ export class EditInvoiceComponent {
         this.populateCompanyFromSession();
       }
 
-      // this.getCompanyListDropdown();
       this.getCustomerOrUnitLst();
     }
 
@@ -199,7 +192,6 @@ export class EditInvoiceComponent {
     const company = this.companyState?.trim().toLowerCase();
     const customer = selectedCustomer.STATE_NAME?.trim().toLowerCase();
 
-    // ✅ GST MODE ONLY (NO % CHANGE)
     if (company === customer) {
       this.showCGST = true;
       this.showSGST = true;
@@ -233,7 +225,6 @@ export class EditInvoiceComponent {
         ? response[0].EMP_NAME
         : '';
 
-      console.log(this.salesmanName);
     },
     (error) => {
       console.error(error);
@@ -310,7 +301,7 @@ export class EditInvoiceComponent {
   }
 
   sessionData_tax() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
   }
 
@@ -318,17 +309,10 @@ export class EditInvoiceComponent {
     return (parseFloat(row.PRICE) || 0) * (parseFloat(row.TOTAL_PAIR_QTY) || 0);
   };
 
-  // calculateGstAmount = (row: any) => {
-  //   const amt = this.calculateAmount(row);
-  //   return amt * (parseFloat(row.GST) || 0);
-  // };
-
   calculateGstAmount = (row: any) => {
     const amt = this.calculateAmount(row);
 
     // In your mapping:
-    // - GST = IGST (for different state)
-    // - CGST + SGST (for same state)
     const igst = parseFloat(row.GST) || 0; // IGST stored in GST column
     const cgst = parseFloat(row.CGST) || 0;
     const sgst = parseFloat(row.SGST) || 0;
@@ -352,10 +336,6 @@ export class EditInvoiceComponent {
     return amt + gst;
   };
 
-  // calculateTotal = (row: any) => {
-  //   return this.calculateAmount(row) + this.calculateGstAmount(row);
-  // };
-
   openTrOutSelector() {
     if (!this.staticTransfers || this.staticTransfers.length === 0) {
       notify({
@@ -372,7 +352,7 @@ export class EditInvoiceComponent {
     }
 
     const selectedTransferNos =
-      this.mainInvoiceGridList?.map((t) => t.DN_DETAIL_ID) || [];
+      this.mainInvoiceGridList?.map((t: any) => t.DN_DETAIL_ID) || [];
 
     // Filter the full list before showing in popup
     this.invoiceGridList = this.staticTransfers.filter(
@@ -381,41 +361,17 @@ export class EditInvoiceComponent {
     this.isTrOutPopupVisible = true;
   }
 
-  // onTransferSelectClick() {
-  //   const selectedRows = this.popupGridRef.instance.getSelectedRowsData();
-
-  //   if (!selectedRows || selectedRows.length === 0) {
-  //     return;
-  //   }
-
   //   // Initialize mainInvoiceGridList if null
-  //   if (!this.mainInvoiceGridList) {
-  //     this.mainInvoiceGridList = [];
-  //   }
 
   //   // Get existing IDs to avoid duplicates
-  //   const existingTransferIds = this.mainInvoiceGridList.map(
   //     (item: any) => item.DN_DETAIL_ID
-  //   );
 
   //   // Only add new unique rows
-  //   const newRows = selectedRows.filter(
-  //     (row: any) => !existingTransferIds.includes(row.DN_DETAIL_ID)
-  //   );
-  //   newRows.forEach((row: any) => {
-  //     row.HSN_CODE = this.HSNCODE;
-  //     row.GST = this.GST;
   //     // or whatever your login session variable is
-  //   });
-  //   // ✅ Mutate the existing array (DON'T reassign!)
-  //   this.mainInvoiceGridList.push(...newRows);
 
   //   // ✅ Close popup
-  //   this.isTrOutPopupVisible = false;
 
   //   // Optional: Trigger manual change detection if needed
-  //   this.cdr.detectChanges();
-  // }
 
   onTransferSelectClick() {
     const selectedRows = this.popupGridRef.instance.getSelectedRowsData();
@@ -435,7 +391,6 @@ export class EditInvoiceComponent {
     selectedRows.forEach((row: any) => {
       if (existingIds.includes(row.DN_DETAIL_ID)) return;
 
-      // ✅ GST MUST COME FROM ROW (NOT SESSION)
       const rowGst = Number(row.GST_PERC || row.GST || 0);
       const half = rowGst / 2;
 
@@ -518,7 +473,6 @@ export class EditInvoiceComponent {
     if (e.dataField === 'PRICE' || e.dataField === 'GST') {
       e.editorOptions = e.editorOptions || {};
 
-      // Let the editor inherit row height naturally (no fixed height)
       e.editorOptions.elementAttr = {
         style: `
         height: 100%;
@@ -548,7 +502,7 @@ export class EditInvoiceComponent {
           const visibleRows = grid.getVisibleRows();
 
           const rowIndex = visibleRows.findIndex(
-            (r) => r?.data === e.row?.data,
+            (r: any) => r?.data === e.row?.data,
           );
           setTimeout(() => {
             grid.focus(grid.getCellElement(rowIndex, 'GST'));

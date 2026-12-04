@@ -1,39 +1,35 @@
-// import { Component } from '@angular/core';
 import {
-  Component,
-  SimpleChanges,
-  Input,
-  Output,
-  ViewChild,
-  EventEmitter,
+    Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild
 } from '@angular/core';
 import { DxDataGridComponent, DxValidationGroupComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services/index';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services/index';
 @Component({
   selector: 'app-packing-edit',
   templateUrl: './packing-edit.component.html',
   styleUrls: ['./packing-edit.component.scss'],
 })
-export class PackingEditComponent {
+export class PackingEditComponent implements OnInit, OnChanges {
   @ViewChild('formValidationGroup', { static: false })
-  formValidationGroup: DxValidationGroupComponent;
+  formValidationGroup!: DxValidationGroupComponent;
   @ViewChild('ArtnoValidationGroup')
-  ArtnoValidationGroup: DxValidationGroupComponent;
+  ArtnoValidationGroup!: DxValidationGroupComponent;
 
   @ViewChild('ColorValidationGroup')
-  ColorValidationGroup: DxValidationGroupComponent;
+  ColorValidationGroup!: DxValidationGroupComponent;
 
   @ViewChild('CategoryValidationGroup')
-  CategoryValidationGroup: DxValidationGroupComponent;
+  CategoryValidationGroup!: DxValidationGroupComponent;
 
   @ViewChild('UnitValidationGroup')
-  UnitValidationGroup: DxValidationGroupComponent;
+  UnitValidationGroup!: DxValidationGroupComponent;
   @ViewChild('itemsGridRef', { static: false }) itemsGridRef: any;
 
   @ViewChild('sizeGrid', { static: false })
   sizeGrid!: DxDataGridComponent;
   @ViewChild('bomGridRef', { static: false }) bomGridRef: any;
+  @Input() PackingData: any = {};
+  @Output() popupClosed = new EventEmitter<void>();
 
   selectedTabIndex = 0;
   readonly allowedPageSizes: any = [5, 10, 'all'];
@@ -51,15 +47,13 @@ export class PackingEditComponent {
   materialUnits: any;
   articleSizeData: any;
   shouldShowGrid: boolean = false;
-  @Input() PackingData: any = {};
-  @Output() popupClosed = new EventEmitter<void>();
   totalQuantity: any;
   selectedRows: any;
   isArticleFieldsDisabled: boolean = false;
   selectedProductionUnitId: any;
   packing_list: any;
   selectedSizeRows: any[] = [];
-  combinationString: string;
+  combinationString!: string;
   combination_value: any[] = [];
   PackingEntriesData: any;
   selected_Company_id: any;
@@ -77,7 +71,7 @@ export class PackingEditComponent {
   selectedItems: any[] = [];
   ItemListDataSource: any[] = [];
   Default_company_Type: any;
-  isHoStore: boolean;
+  isHoStore!: boolean;
   Unit: any;
 
   constructor(private dataService: DataService) {
@@ -93,25 +87,23 @@ export class PackingEditComponent {
     });
   }
 
+  deleteButtonVisible = (e: any) => {
+    return !this.isSameArticle(e.row.data);
+  };
+
   ngOnInit() {
     this.getDropdownLists();
     this.getItems();
   }
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
-    console.log(
-      this.selected_Company_id,
-      '============selected_Company_id==============',
-    );
 
     this.company_code = sessionData.SELECTED_COMPANY.COMPANY_CODE;
     this.Default_company_Type = sessionData.SELECTED_COMPANY.COMPANY_TYPE;
 
-    console.log(this.company_code, '============company code==============');
     this.user_id = sessionData.USER_ID;
-    console.log(this.user_id, '============user id==================');
   }
 
   closePopup() {
@@ -153,7 +145,6 @@ export class PackingEditComponent {
       COMPANY_ID: this.selected_Company_id,
     };
     this.dataService.getDropdownData(payload).subscribe((response: any) => {
-      console.log(response);
       this.itemsList = response;
     });
   }
@@ -207,7 +198,6 @@ export class PackingEditComponent {
     const rowData = e.row?.data;
 
     if (this.isSameArticle(rowData)) {
-      console.log('Locked Row:', rowData.DESCRIPTION);
 
       e.editorOptions.readOnly = true; // Disable editing
     }
@@ -219,7 +209,6 @@ export class PackingEditComponent {
     ) {
       e.editorOptions = e.editorOptions || {};
 
-      // Let the editor inherit row height naturally (no fixed height)
       e.editorOptions.elementAttr = {
         style: `
         height: 100%;
@@ -249,7 +238,7 @@ export class PackingEditComponent {
           const visibleRows = grid.getVisibleRows();
 
           const rowIndex = visibleRows.findIndex(
-            (r) => r?.data === e.row?.data,
+            (r: any) => r?.data === e.row?.data,
           );
           setTimeout(() => {
             grid.focus(grid.getCellElement(rowIndex, 'GST'));
@@ -258,8 +247,6 @@ export class PackingEditComponent {
       };
     }
     const grid = e.component;
-    const row = e.row?.data;
-    const rowIndex = e.row?.rowIndex;
     const field = e.dataField;
     if (e.dataField === 'ITEM' && e.editorName === 'dxSelectBox') {
       e.editorOptions.onValueChanged = (args: any) => {
@@ -281,10 +268,6 @@ export class PackingEditComponent {
         }
 
         this.selectedItemId = matchedItem ? matchedItem.ID : null;
-        let itemCode = null;
-        if (selectedDescription) {
-          itemCode = selectedDescription.split('-')[0]; // gets "078257588206"
-        }
         // Prepare payload and call API
         const payload = { ITEM_CODE: String(selectedDescription) };
 
@@ -366,10 +349,8 @@ export class PackingEditComponent {
         ...changes['PackingData'].currentValue,
         ...incomingData,
       };
-      console.log(this.PackingData, 'UPDATED PACKING DATA');
       this.totalQuantity = this.PackingData.PAIR_QTY;
       this.Unit = this.PackingData.UNIT_ID
-      console.log(this.totalQuantity);
       this.isArticleFieldsDisabled = true;
 
       // if (Array.isArray(incomingData.Units) && incomingData.Units.length) {
@@ -392,9 +373,6 @@ export class PackingEditComponent {
         this.PackingData.UNIT_ID = [];
       }
 
-      console.log(this.PackingData.UNIT_ID);
-      console.log('UNIT_ID after bind:', this.PackingData.UNIT_ID);
-
       if (
         this.PackingData.ART_NO &&
         this.PackingData.COLOR &&
@@ -402,11 +380,11 @@ export class PackingEditComponent {
         this.PackingData.UNIT_ID
       ) {
         this.articleSizeData = this.PackingData.COMBINATION.split(',')
-          .map((item) => {
+          .map((item: any) => {
             const [size, qty] = item.split('x').map(Number);
 
             const articleEntry = this.PackingData.PackingEntries.find(
-              (entry) => Number(entry.SIZE) === size,
+              (entry: any) => Number(entry.SIZE) === size,
             );
 
             return {
@@ -416,12 +394,9 @@ export class PackingEditComponent {
             };
           })
           //  SORT SIZE ASCENDING (NUMERIC)
-          .sort((a, b) => a.Size - b.Size);
+          .sort((a: any, b: any) => a.Size - b.Size);
       }
 
-      console.log(this.articleSizeData);
-
-      console.log(this.articleSizeData);
       // this.totalQuantity = this.articleSizeData.reduce(
       //   (sum: number, item: any) => {
       //     const qty = parseInt(item.Qty, 10);
@@ -505,13 +480,7 @@ export class PackingEditComponent {
       this.sizeGrid?.instance?.selectRows(keysToSelect, false);
       this.selectedRowKeys = keysToSelect;
 
-      console.log('Auto-selected:', keysToSelect);
     });
-
-    console.log(
-      this.PackingEntriesData,
-      '========packing entries data=========',
-    );
 
   }
 
@@ -641,7 +610,7 @@ export class PackingEditComponent {
       (u) => u.ID === payload.UNIT_ID,
     )?.DESCRIPTION;
     const CategoryId = this.categoryList.find(
-      (u) => u.ID === payload.CATEGORY_ID,
+      (u: any) => u.ID === payload.CATEGORY_ID,
     )?.DESCRIPTION;
 
     const artno = payload.ART_NO;
@@ -651,14 +620,6 @@ export class PackingEditComponent {
     const packname = payload.DESCRIPTION;
     const packqty = payload.PAIR_QTY;
     const id = payload.ID;
-    console.log(
-      artno,
-      color,
-      categoryID,
-      unitID,
-      packname,
-      '=====================',
-    );
 
     //   Check for duplicate entry based on employee ID
     const duplicate = this.packing_list.find(
@@ -768,7 +729,6 @@ export class PackingEditComponent {
   // }
 
   onQuantityChanged() {
-    console.log('Row updated:', this.PackingEntriesData);
 
     this.totalQuantity = (this.PackingEntriesData || []).reduce(
       (sum: number, item: any) => {
@@ -778,7 +738,6 @@ export class PackingEditComponent {
       0,
     );
 
-    console.log('Total Quantity:', this.totalQuantity);
   }
 
   loadArticle() {
@@ -913,6 +872,17 @@ export class PackingEditComponent {
     this.selectedRowKeys = e.selectedRowKeys;
   }
 
+  get selectedUnitsHint(): string {
+    if (!this.PackingData.UNIT_ID?.length) {
+      return 'No unit selected';
+    }
+
+    return this.produCtionUnits
+      .filter((u) => this.PackingData.UNIT_ID.includes(u.ID))
+      .map((u) => u.DESCRIPTION)
+      .join(', ');
+  }
+
   // onEditorPreparing(e: any) {
   //   if (e.dataField === 'QUANTITY' && e.row?.data) {
   //     e.editorOptions.onValueChanged = (args: any) => {
@@ -993,19 +963,7 @@ export class PackingEditComponent {
         (i: any) => `${i.SIZE}x${i.QUANTITY}`,
       ).join(', ');
 
-      console.log('Updated PackingEntriesData:', this.combinationString);
     };
-  }
-
-  get selectedUnitsHint(): string {
-    if (!this.PackingData.UNIT_ID?.length) {
-      return 'No unit selected';
-    }
-
-    return this.produCtionUnits
-      .filter((u) => this.PackingData.UNIT_ID.includes(u.ID))
-      .map((u) => u.DESCRIPTION)
-      .join(', ');
   }
 
   updateItemDescription() {
@@ -1047,7 +1005,6 @@ export class PackingEditComponent {
     };
     this.dataService.View_PackingPrice_Change_Api(payload).subscribe({
       next: (res: any) => {
-        console.log(res, 'responseeeeeeeeeee');
         this.priceHistoryList = res.Data;
       },
     });
@@ -1077,12 +1034,9 @@ export class PackingEditComponent {
       CHANGE_USER_ID: Number(this.user_id), // from session
     };
 
-    console.log('Price Change Payload:', payload);
-
     //  Call API
     this.dataService.Insert_PackingPrice_Change_Api(payload).subscribe({
       next: (res: any) => {
-        console.log('Price change saved:', res);
 
         notify(
           {
@@ -1113,17 +1067,8 @@ export class PackingEditComponent {
       desc.includes(artNo) && desc.includes(color) && desc.includes(category)
     );
   }
-
-  deleteButtonVisible = (e: any) => {
-    return !this.isSameArticle(e.row.data);
-  };
   addNewRow() {
     this.dataService.getItemsListForPacking().subscribe((res: any) => {
-      console.log(res);
-      console.log(
-        'PrePaymentListDataSource=============================:',
-        res.DataList,
-      );
       this.ItemListDataSource = res.DataList;
       this.ItempopupVisible = true; // Open popup
     });
@@ -1131,8 +1076,6 @@ export class PackingEditComponent {
 
   onItemSelect(e: any) {
     const selectedItem = e.data;
-
-    console.log('Selected Item:', selectedItem);
 
     // Example: store selected item
     this.selectedItem = selectedItem;

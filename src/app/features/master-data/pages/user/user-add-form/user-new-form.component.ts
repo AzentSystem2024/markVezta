@@ -1,31 +1,27 @@
-import { FormBuilder, FormGroup } from '@angular/forms';
 import {
-  ChangeDetectorRef,
-  Component,
-  ElementRef,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    ElementRef, OnInit, ViewChild
 } from '@angular/core';
-import {
-  DxTextBoxComponent,
-  DxValidatorComponent,
-  DxFileUploaderComponent,
-  DxValidationGroupComponent,
-} from 'devextreme-angular';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import CountryList from 'country-list-with-dial-code-and-flag';
-import { DataService } from 'src/app/services/index';
+import {
+    DxFileUploaderComponent, DxTextBoxComponent, DxValidationGroupComponent, DxValidatorComponent
+} from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 import { isValidPhoneNumber } from 'libphonenumber-js';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-user-new-form',
   templateUrl: './user-new-form.component.html',
   styleUrls: ['./user-new-form.component.scss'],
 })
-export class UserNewFormComponent {
+export class UserNewFormComponent implements OnInit {
   @ViewChild('fileUploader', { static: false })
   fileUploader!: DxFileUploaderComponent; // Update the type here
   @ViewChild('fileInput', { static: false }) fileInput!: ElementRef;
-  @ViewChild('currencySelectBox') currencySelectBox: ElementRef;
+  @ViewChild('currencySelectBox') currencySelectBox!: ElementRef;
   @ViewChild('mobileValidator', { static: false })
   mobileValidator!: DxValidatorComponent;
   @ViewChild('whatsappValidator', { static: false })
@@ -64,9 +60,8 @@ export class UserNewFormComponent {
   };
   newUserData = this.userData;
 
-  // newUserData :any;
   selectedRows: any[] = [];
-  userForm: FormGroup;
+  userForm!: FormGroup;
   images: string[] = [];
   stylingMode: any = 'primary';
   iconPosition: any = 'left';
@@ -76,26 +71,13 @@ export class UserNewFormComponent {
   isPasswordVisible = false;
   securityPolicyData: any;
   // facilityList;
-  CompanyList: any[];
-  isAddFormPopupOpened: boolean;
+  CompanyList: any[] = [];
+  isAddFormPopupOpened!: boolean;
   clearData: any;
   mobile_limit: any;
   sessionData: any;
   storeid: any;
   appType: any;
-
-  constructor(
-    private fb: FormBuilder,
-    private dataservice: DataService,
-    private cdr: ChangeDetectorRef,
-  ) {
-    const codes = CountryList.getAll();
-    this.countryCodes = codes.map((country: any) => ({
-      ...country,
-      flagUrl: `https://flagcdn.com/w20/${country.code.toLowerCase()}.png`,
-      display: `${country.dial_code}`,
-    }));
-  }
 
   countryCodes: any[] = [];
 
@@ -129,16 +111,12 @@ export class UserNewFormComponent {
   selectedUserType: string = this.userTypes[0]; // Default to 'Normal User'
 
   passwordMode: 'password' | 'text' = 'password';
-  togglePasswordVisibility = () => {
-    this.passwordMode = this.passwordMode === 'password' ? 'text' : 'password';
-    this.cdr.detectChanges(); // Ensure the UI reflects the change immediately
-  };
   //dateformat options
 
-  selectedDropdownOption: string;
+  selectedDropdownOption!: string;
   //thousandseparator
-  thousandSeparatorValue: number;
-  decimal: number;
+  thousandSeparatorValue!: number;
+  decimal!: number;
 
   public isDropdownOpen: boolean = false;
   dateFormat: any;
@@ -148,6 +126,173 @@ export class UserNewFormComponent {
   exampleTimeFormat: any;
   CompanyList_data: any;
   CompanyData: any;
+  constructor(
+    private fb: FormBuilder,
+    private dataservice: DataService,
+    private cdr: ChangeDetectorRef,
+  ) {
+    const codes = CountryList.getAll();
+    this.countryCodes = codes.map((country: any) => ({
+      ...country,
+      flagUrl: `https://flagcdn.com/w20/${country.code.toLowerCase()}.png`,
+      display: `${country.dial_code}`,
+    }));
+  }
+  togglePasswordVisibility = () => {
+    this.passwordMode = this.passwordMode === 'password' ? 'text' : 'password';
+    this.cdr.detectChanges(); // Ensure the UI reflects the change immediately
+  };
+
+  // This function checks if the email already exists in the user list
+  checkEmailExists = (e: any): boolean => {
+    const email = e.value;
+
+    // Check if the email already exists in the user list
+    const exists = this.userList.some(
+      (user: any) => user.Email.toLowerCase() === email.toLowerCase(),
+    );
+
+    // Return true if it does NOT exist, false if it DOES exist
+    e.valid = !exists;
+    return e.valid;
+  };
+
+  // Email format validation using custom regex (only alphanumerics before @)
+  customEmailValidation = (e: any): boolean => {
+    const email = e.value;
+
+    // Custom regex: only alphanumeric before @, at least one alphabet, followed by valid domain
+    const emailPattern =
+      /^[a-zA-Z0-9]+[a-zA-Z]+[a-zA-Z0-9]*@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+    // Validate email against the custom pattern
+    const isValid = emailPattern.test(email);
+
+    e.valid = isValid;
+    return e.valid;
+  };
+
+  checkLoginNameExists = (e: any): boolean => {
+    const loginName = (e.value || '').trim().toLowerCase();
+    if (!loginName) return true;
+
+    const list = this.user_list || this.userList || [];
+
+    const exists = list.some(
+      (user: any) =>
+        (user.LOGIN_NAME || user.LoginName || '').trim().toLowerCase() ===
+        loginName,
+    );
+
+    return !exists;
+  };
+
+  MobileValidate = (e: any): boolean => {
+    const dialCode = (this.countryCode || '').trim();
+    const mobileValue = e.value ? e.value.toString().trim() : '';
+    const mobileNumber = mobileValue.replace(/\D/g, '');
+    if (!mobileNumber) return true;
+
+    if (dialCode === '+971' || dialCode === '971') {
+      return mobileNumber.length === 9;
+    }
+
+    try {
+      return isValidPhoneNumber(dialCode + mobileNumber);
+    } catch {
+      return false;
+    }
+  };
+
+  WhatsappValidate = (e: any): boolean => {
+    const dialCode = (this.whatsappCountryCode || '').trim();
+    const mobileValue = e.value ? e.value.toString().trim() : '';
+    const mobileNumber = mobileValue.replace(/\D/g, '');
+    if (!mobileNumber) return true;
+
+    if (dialCode === '+971' || dialCode === '971') {
+      return mobileNumber.length === 9;
+    }
+
+    try {
+      return isValidPhoneNumber(dialCode + mobileNumber);
+    } catch {
+      return false;
+    }
+  };
+
+  validateMobileLength = (e: any): boolean => {
+    const value = e.value || '';
+
+    // Allow only digits
+    const digitsOnly = value.replace(/\D/g, '');
+
+    return digitsOnly.length === this.mobile_limit;
+  };
+
+  // getNewUserData = () => ({
+  //   ...this.newUserData,
+  //   COMPANY_ID: this.selectedRows,
+  //   STORE_ID: this.storeid,
+  //   Mobile: this.newUserData.countryCode + '-' + this.newUserData.Mobile,
+  // });
+
+  getNewUserData = () => {
+    let isValid = true;
+    if (this.validationGroup?.instance) {
+      const res = this.validationGroup.instance.validate();
+      isValid = res.isValid;
+    }
+
+    const isMobileValid = this.MobileValidate({
+      value: this.newUserData.Mobile || this.newUserData.MOBILE,
+    });
+    const isWhatsappValid = this.WhatsappValidate({
+      value: this.newUserData.Whatsapp || this.newUserData.WHATSAPP_NO,
+    });
+
+    if (!isMobileValid) {
+      this.revalidateMobile();
+      isValid = false;
+    }
+    if (!isWhatsappValid) {
+      this.revalidateWhatsapp();
+      isValid = false;
+    }
+
+    if (!isValid) {
+      notify(
+        {
+          message: 'Please resolve all validation errors before saving.',
+          position: { at: 'top center', my: 'top center' },
+        },
+        'error',
+      );
+      return null;
+    }
+
+    const mobileVal = this.newUserData.Mobile || this.newUserData.MOBILE || '';
+    const whatsappVal =
+      this.newUserData.Whatsapp || this.newUserData.WHATSAPP_NO || '';
+    const mobileCode = this.countryCode || '+971';
+    const whatsappCode = this.whatsappCountryCode || this.countryCode || '+971';
+
+    return {
+      ...this.newUserData,
+      UserName: this.newUserData.UserName || this.newUserData.USER_NAME,
+      LoginName: this.newUserData.LoginName || this.newUserData.LOGIN_NAME,
+      LOGIN_NAME: this.newUserData.LOGIN_NAME || this.newUserData.LoginName,
+      IS_COMPANY_SWITCH: this.newUserData.IS_COMPANY_SWITCH,
+      COMPANY_ID: this.selectedRows,
+      STORE_ID: this.storeid,
+      Mobile: mobileCode + '-' + mobileVal,
+      MOBILE: mobileCode + '-' + mobileVal,
+      Whatsapp: whatsappCode + '-' + whatsappVal,
+      WHATSAPP_NO: whatsappCode + '-' + whatsappVal,
+      WHATSAPP: whatsappCode + '-' + whatsappVal,
+      countryCode: mobileCode,
+    };
+  };
 
   // Use this function to display based on dropdown state
   countryDisplay(item: any) {
@@ -167,9 +312,8 @@ export class UserNewFormComponent {
   }
 
   sesstion_Details() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.storeid = this.sessionData.Configuration[0].STORE_ID;
-    console.log(this.storeid);
     this.appType = this.sessionData.Configuration[0].APP_TYPE;
   }
 
@@ -194,7 +338,7 @@ export class UserNewFormComponent {
       this.CompanyList_data = res.Data;
 
       const company_id = this.newUserData.COMPANY_ID;
-      this.CompanyData = this.CompanyList_data.filter((item) =>
+      this.CompanyData = this.CompanyList_data.filter((item: any) =>
         company_id.includes(item.ID),
       );
 
@@ -234,7 +378,7 @@ export class UserNewFormComponent {
   onDateFormatChange(event: any): void {
     // Directly set the value from the event
     const selectedFormat = this.dateFormat.find(
-      (format) => format.DESCRIPTION === event.value,
+      (format: any) => format.DESCRIPTION === event.value,
     )?.DESCRIPTION;
     if (selectedFormat) {
       this.newUserData.Date_Format = event.value; // Ensure the correct value is set
@@ -270,7 +414,6 @@ export class UserNewFormComponent {
   }
 
   handleFileInputChange(event: Event) {
-    const input = event.target as HTMLInputElement;
     // if (input.files && input.files[0]) {
     //   const file = input.files[0];
     //   this.readFile(file);
@@ -296,53 +439,9 @@ export class UserNewFormComponent {
     e.stopPropagation();
   }
 
-  // This function checks if the email already exists in the user list
-  checkEmailExists = (e: any): boolean => {
-    const email = e.value;
-
-    // Check if the email already exists in the user list
-    const exists = this.userList.some(
-      (user) => user.Email.toLowerCase() === email.toLowerCase(),
-    );
-
-    // Return true if it does NOT exist, false if it DOES exist
-    e.valid = !exists;
-    return e.valid;
-  };
-
-  // Email format validation using custom regex (only alphanumerics before @)
-  customEmailValidation = (e: any): boolean => {
-    const email = e.value;
-
-    // Custom regex: only alphanumeric before @, at least one alphabet, followed by valid domain
-    const emailPattern =
-      /^[a-zA-Z0-9]+[a-zA-Z]+[a-zA-Z0-9]*@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-
-    // Validate email against the custom pattern
-    const isValid = emailPattern.test(email);
-
-    e.valid = isValid;
-    return e.valid;
-  };
-
   onDateOfBirthChange(event: any) {
     this.newUserData.DateofBirth = event.value; // Update the model with the selected date
   }
-
-  checkLoginNameExists = (e: any): boolean => {
-    const loginName = (e.value || '').trim().toLowerCase();
-    if (!loginName) return true;
-
-    const list = this.user_list || this.userList || [];
-
-    const exists = list.some(
-      (user: any) =>
-        (user.LOGIN_NAME || user.LoginName || '').trim().toLowerCase() ===
-        loginName,
-    );
-
-    return !exists;
-  };
 
   onLoginNameInput(event: Event): void {
     const target = event.target as HTMLInputElement;
@@ -513,40 +612,6 @@ export class UserNewFormComponent {
     }, 0);
   }
 
-  MobileValidate = (e: any): boolean => {
-    const dialCode = (this.countryCode || '').trim();
-    const mobileValue = e.value ? e.value.toString().trim() : '';
-    const mobileNumber = mobileValue.replace(/\D/g, '');
-    if (!mobileNumber) return true;
-
-    if (dialCode === '+971' || dialCode === '971') {
-      return mobileNumber.length === 9;
-    }
-
-    try {
-      return isValidPhoneNumber(dialCode + mobileNumber);
-    } catch {
-      return false;
-    }
-  };
-
-  WhatsappValidate = (e: any): boolean => {
-    const dialCode = (this.whatsappCountryCode || '').trim();
-    const mobileValue = e.value ? e.value.toString().trim() : '';
-    const mobileNumber = mobileValue.replace(/\D/g, '');
-    if (!mobileNumber) return true;
-
-    if (dialCode === '+971' || dialCode === '971') {
-      return mobileNumber.length === 9;
-    }
-
-    try {
-      return isValidPhoneNumber(dialCode + mobileNumber);
-    } catch {
-      return false;
-    }
-  };
-
   autoBindWhatsapp() {
     setTimeout(() => {
       if (!this.newUserData.Whatsapp && this.newUserData.Mobile) {
@@ -711,15 +776,6 @@ export class UserNewFormComponent {
       this.mobile_limit = Number(res.Data[0].MOBILE_DIGITS);
     });
   }
-
-  validateMobileLength = (e: any): boolean => {
-    const value = e.value || '';
-
-    // Allow only digits
-    const digitsOnly = value.replace(/\D/g, '');
-
-    return digitsOnly.length === this.mobile_limit;
-  };
   getOnlyMobileNumber(fullPhoneNumber: string): string {
     // Extract mobile number by removing the dial code part
     const selectedCountry = this.countryCodes.find((code) =>
@@ -760,67 +816,4 @@ export class UserNewFormComponent {
     });
   }
 
-  // getNewUserData = () => ({
-  //   ...this.newUserData,
-  //   COMPANY_ID: this.selectedRows,
-  //   STORE_ID: this.storeid,
-  //   Mobile: this.newUserData.countryCode + '-' + this.newUserData.Mobile,
-  // });
-
-  getNewUserData = () => {
-    let isValid = true;
-    if (this.validationGroup?.instance) {
-      const res = this.validationGroup.instance.validate();
-      isValid = res.isValid;
-    }
-
-    const isMobileValid = this.MobileValidate({
-      value: this.newUserData.Mobile || this.newUserData.MOBILE,
-    });
-    const isWhatsappValid = this.WhatsappValidate({
-      value: this.newUserData.Whatsapp || this.newUserData.WHATSAPP_NO,
-    });
-
-    if (!isMobileValid) {
-      this.revalidateMobile();
-      isValid = false;
-    }
-    if (!isWhatsappValid) {
-      this.revalidateWhatsapp();
-      isValid = false;
-    }
-
-    if (!isValid) {
-      notify(
-        {
-          message: 'Please resolve all validation errors before saving.',
-          position: { at: 'top center', my: 'top center' },
-        },
-        'error',
-      );
-      return null;
-    }
-
-    const mobileVal = this.newUserData.Mobile || this.newUserData.MOBILE || '';
-    const whatsappVal =
-      this.newUserData.Whatsapp || this.newUserData.WHATSAPP_NO || '';
-    const mobileCode = this.countryCode || '+971';
-    const whatsappCode = this.whatsappCountryCode || this.countryCode || '+971';
-
-    return {
-      ...this.newUserData,
-      UserName: this.newUserData.UserName || this.newUserData.USER_NAME,
-      LoginName: this.newUserData.LoginName || this.newUserData.LOGIN_NAME,
-      LOGIN_NAME: this.newUserData.LOGIN_NAME || this.newUserData.LoginName,
-      IS_COMPANY_SWITCH: this.newUserData.IS_COMPANY_SWITCH,
-      COMPANY_ID: this.selectedRows,
-      STORE_ID: this.storeid,
-      Mobile: mobileCode + '-' + mobileVal,
-      MOBILE: mobileCode + '-' + mobileVal,
-      Whatsapp: whatsappCode + '-' + whatsappVal,
-      WHATSAPP_NO: whatsappCode + '-' + whatsappVal,
-      WHATSAPP: whatsappCode + '-' + whatsappVal,
-      countryCode: mobileCode,
-    };
-  };
 }

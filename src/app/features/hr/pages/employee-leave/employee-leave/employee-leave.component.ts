@@ -1,35 +1,20 @@
-import { CommonModule } from '@angular/common';
-import { Component, NgZone, ViewChild } from '@angular/core';
+import { Component, NgZone, OnInit, ViewChild } from '@angular/core';
 import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxValidatorModule } from 'devextreme-angular';
-import {
-  FormBuilder,
-  ReactiveFormsModule,
-  FormGroup,
-  Validators,
-  AbstractControl,
-  ValidationErrors } from '@angular/forms';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
+    AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators
+} from '@angular/forms';
 import { Router } from '@angular/router';
+import {
+    DxDataGridComponent
+} from 'devextreme-angular';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-employee-leave',
   templateUrl: './employee-leave.component.html',
   styleUrls: ['./employee-leave.component.scss'] })
-export class EmployeeLeaveComponent {
+export class EmployeeLeaveComponent implements OnInit {
   // VIEW CHILD & UI COMPONENTS
   // ==========================================
   @ViewChild(DxDataGridComponent, { static: true })
@@ -249,7 +234,6 @@ export class EmployeeLeaveComponent {
   // LIFECYCLE HOOKS
   // ==========================================
   ngOnInit(): void {
-    const today = new Date();
     this.selectedDateRange = 'today';
 
     this.COMPANY_ID = JSON.parse(
@@ -336,7 +320,6 @@ export class EmployeeLeaveComponent {
     return rowIndex + 1;
   };
 
-  // EVENT HANDLERS (POPUP ACTIONS)
   // ==========================================
   onVerifyClick(e: any): void {
     e.cancel = true;
@@ -408,8 +391,6 @@ export class EmployeeLeaveComponent {
         this.ViewPopup = true;
       }
     });
-    // this.selectedStatusType = event.data.StatusType;
-    // this.Select_EmployeeLeave(ID);
   }
 
   closePopup() {
@@ -548,7 +529,6 @@ export class EmployeeLeaveComponent {
     this.get_Employee_Details();
     this.get_ExistingLeaveByEmployee();
   }
-
 
   onStatusBadgeClick(data: any) {
     switch (data.STATUS) {
@@ -1070,7 +1050,6 @@ export class EmployeeLeaveComponent {
       );
       return;
     }
-
 
     // Travelled date should not be after rejoin date
     if (this.selectedData.REJOIN_DATE && travelledDate > rejoinDate) {

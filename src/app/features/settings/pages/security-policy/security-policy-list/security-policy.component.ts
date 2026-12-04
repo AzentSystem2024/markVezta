@@ -1,7 +1,6 @@
-import { Component } from '@angular/core';
-import notify from 'devextreme/ui/notify';
-// import { SystemServicesService } from '../system-services.service';
+import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services/index';
 
 @Component({
@@ -9,7 +8,7 @@ import { DataService } from 'src/app/services/index';
   templateUrl: './security-policy.component.html',
   styleUrls: ['./security-policy.component.scss'],
 })
-export class SecurityPolicyComponent {
+export class SecurityPolicyComponent implements OnInit {
   validationRequired: boolean = false;
   readOnlyValue: boolean = true;
 
@@ -51,7 +50,6 @@ export class SecurityPolicyComponent {
   customEmail: boolean = false;
   customWhatsapp: boolean = false;
   customSingleToken: any = true;
-  // customMultipleToken: boolean = false;
 
   tokenOptions = [
     { label: 'Single Token', value: true },
@@ -67,7 +65,6 @@ export class SecurityPolicyComponent {
   UserID: any;
 
   constructor(
-    // private systemService: SystemServicesService,
     private router: Router,
     private dataService: DataService,
     private dataservice: DataService,
@@ -80,9 +77,6 @@ export class SecurityPolicyComponent {
     this.sesstion_Details();
 
     this.route.url.subscribe((segments) => {
-      const fullUrl = segments.map((s) => s.path).join('/');
-      console.log(fullUrl);
-      // this.menuPrevilage = this.dataservice.getMenuPrevilages(fullUrl);
     });
   }
 
@@ -92,7 +86,6 @@ export class SecurityPolicyComponent {
     );
 
     this.UserID = sessionData.USER_ID;
-    console.log(this.UserID, 'UserID');
   }
 
   //========== only allow select one check box under the MFA ========
@@ -173,7 +166,6 @@ export class SecurityPolicyComponent {
     this.dataService.get_securityPolicy_List().subscribe((response: any) => {
       if (response) {
         this.presentSecurityData = response.data[0];
-        console.log(this.presentSecurityData);
         this.tooltipData = response.Tooltip;
         this.validationRequired =
           this.presentSecurityData.PasswordValidationRequired;

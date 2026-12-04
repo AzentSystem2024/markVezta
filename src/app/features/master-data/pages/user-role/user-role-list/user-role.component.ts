@@ -1,19 +1,16 @@
 import {
-  Component,
-  OnInit,
-  ViewChild,
-  ChangeDetectorRef,
-  NgZone,
+    ChangeDetectorRef, Component, NgZone, OnInit,
+    ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import notify from 'devextreme/ui/notify';
-import DataSource from 'devextreme/data/data_source';
+import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
+import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
+import { finalize, timeout } from 'rxjs/operators';
 import { DataService } from 'src/app/services';
 import { UserLevelNewFormComponent } from '../user-role-add-form/user-level-new-form.component';
 import { UserLevelEditFormComponent } from '../user-role-edit-form/user-level-edit-form.component';
-import { FormBuilder } from '@angular/forms';
-import { finalize, timeout } from 'rxjs/operators';
 
 @Component({
   selector: 'app-user-role',
@@ -22,11 +19,11 @@ import { finalize, timeout } from 'rxjs/operators';
 })
 export class UserRoleComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   @ViewChild(UserLevelNewFormComponent, { static: false })
-  userlevelNewForm: UserLevelNewFormComponent;
+  userlevelNewForm!: UserLevelNewFormComponent;
   @ViewChild(UserLevelEditFormComponent, { static: false })
-  userlevelEditForm: UserLevelEditFormComponent;
+  userlevelEditForm!: UserLevelEditFormComponent;
   selectedData: any;
   popupGrid: any;
 
@@ -108,7 +105,6 @@ export class UserRoleComponent implements OnInit {
             );
 
             resolve(dataWithSlNo);
-            // resolve(response.data);
           },
           error: (error) => reject(error.message),
         });
@@ -124,8 +120,6 @@ export class UserRoleComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    console.log('usernew form');
-    const currentUrl = this.router.url;
 
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -146,7 +140,6 @@ export class UserRoleComponent implements OnInit {
       this.HideCost = packingRights.HideCost;
       this.canApprove = packingRights.CanApprove;
     }
-    console.log(this.dataSource, 'DATASOURCEEEEEEEEEEEEE');
   }
 
   //========================Export data ==========================
@@ -226,7 +219,6 @@ export class UserRoleComponent implements OnInit {
 
   onEditPopupClose() {
     this.iseditFormVisible = false;
-    // this.userlevelEditForm.resetUserChanges();
   }
 
   //=================OnClick save new data=======================
@@ -235,7 +227,6 @@ export class UserRoleComponent implements OnInit {
     const menuData = this.userlevelNewForm.getNewUSerLevelData();
     const userlevelvalues = this.userlevelNewForm.UserLevelValue;
     const userlistdata = this.userlevelNewForm.UserListdataSource;
-    console.log(menuData);
     const isDuplicate = userlistdata?.some((data: any) => {
       const existingName = data.UserRoles?.toString().trim().toLowerCase();
       return existingName === userlevelvalues;

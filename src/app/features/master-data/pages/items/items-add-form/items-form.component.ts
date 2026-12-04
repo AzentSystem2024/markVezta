@@ -1,17 +1,14 @@
 import {
-  AfterViewInit,
-  Component,
-  ElementRef,
-  OnInit,
-  ViewChild,
+    AfterViewInit, ChangeDetectorRef, Component,
+    ElementRef,
+    OnInit,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent, DxFormComponent } from 'devextreme-angular';
-import { ChangeDetectorRef } from '@angular/core';
-import { AuthService, DataService } from 'src/app/services/index';
 import { CountryServiceService } from 'src/app/services/country-service.service';
 import { ImageService } from 'src/app/services/image.service';
+import { AuthService, DataService } from 'src/app/services/index';
 
-import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
 @Component({
   selector: 'app-items-form',
@@ -20,8 +17,8 @@ import { Router } from '@angular/router';
 })
 export class ItemsFormComponent implements OnInit, AfterViewInit {
   @ViewChild(DxDataGridComponent, { static: false })
-  dataGrid: DxDataGridComponent;
-  @ViewChild(DxFormComponent, { static: false }) form: DxFormComponent;
+  dataGrid!: DxDataGridComponent;
+  @ViewChild(DxFormComponent, { static: false }) form!: DxFormComponent;
   @ViewChild('fileUploader', { static: false }) fileUploader!: ElementRef;
   @ViewChild('fileInput', { static: false }) fileInput!: ElementRef;
   @ViewChild('supplierGridRef')
@@ -135,7 +132,7 @@ export class ItemsFormComponent implements OnInit, AfterViewInit {
   POSDescription: any = '';
   COSTING_METHOD: any = '';
   countryFlag: any[] = [];
-  countries: any[];
+  countries: any[] = [];
   public costingMethodOptions: any[] = [];
   packing: any[] = [];
   country1: any;
@@ -178,8 +175,8 @@ export class ItemsFormComponent implements OnInit, AfterViewInit {
   REFERENCE1: any;
   REFERENCE2: any;
   REFERENCE3: any;
-  ENABLE_Matrix_Code: boolean;
-  isParentItemDropdownOpen: boolean;
+  ENABLE_Matrix_Code!: boolean;
+  isParentItemDropdownOpen!: boolean;
   selectedStoresMap: any;
   selected_Company_id: any;
   companyId: any;
@@ -301,8 +298,6 @@ export class ItemsFormComponent implements OnInit, AfterViewInit {
 
   newItems = this.formItemsData;
 
-  // getNewItems = () => ({
-
   //   ...this.newItems,
 
   //   // ✅ Force UOM_PURCH as string before API call
@@ -311,17 +306,10 @@ export class ItemsFormComponent implements OnInit, AfterViewInit {
 
   //   // COMPANY_ID: this.selected_Company_id,
 
-  //   //  SUPPLIER MAPPING (KEY FIX)
-  // ITEM_SUPPLIERS: (this.datasource || [])
-  //   .filter(s => s.SUPP_ID) // remove empty rows
-  //   .map(s => ({
-  //     SUPP_ID: Number(s.SUPP_ID),
   //     REORDER_NO: String(s.REORDER_NO) || '',
   //     COST: Number(s.COST) || 0,
   //     IS_PRIMARY: !!s.IS_PRIMARY,
   //     IS_CONSIGNMENT: !!s.IS_CONSIGNMENT,
-  //   })),
-  // });
 
   constructor(
     private dataservice: DataService,
@@ -333,11 +321,7 @@ export class ItemsFormComponent implements OnInit, AfterViewInit {
   ) {
     this.sesstion_Details();
     this.selectedPriority = 1;
-    // this.onDropZoneEnter = this.onDropZoneEnter.bind(this);
-    // this.onDropZoneLeave = this.onDropZoneLeave.bind(this);
     this.onUploaded = this.onUploaded.bind(this);
-    // this.onProgress = this.onProgress.bind(this);
-    // this.onUploadStarted = this.onUploadStarted.bind(this);
 
     this.itemlabel1 = authservice.getsettingsData().ITEM_PROPERTY1;
     this.itemlabel2 = authservice.getsettingsData().ITEM_PROPERTY2;
@@ -425,12 +409,7 @@ export class ItemsFormComponent implements OnInit, AfterViewInit {
     dataservice.getDepartmentData(department).subscribe((data) => {
       this.department = data;
     });
-    // const subcategory = {
     //   COMPANY_ID: this.selected_Company_id,
-    // };
-    // dataservice.getSubCategoryData(subcategory).subscribe((data) => {
-    //   this.subcatagory = data;
-    // });
     const vatClassPayload = {
       COMPANY_ID: this.selected_Company_id,
     };
@@ -450,7 +429,7 @@ export class ItemsFormComponent implements OnInit, AfterViewInit {
       this.filterDropdownOptions();
     });
 
-    dataservice.getItemsData().subscribe((data) => {
+    dataservice.getItemsData().subscribe((data: any) => {
       this.items = data;
     });
     const costingMethodPayload = {
@@ -553,10 +532,9 @@ export class ItemsFormComponent implements OnInit, AfterViewInit {
 
       ITEM_STORES: mappedStores,
 
-      //  SUPPLIER PAYLOAD (NOW WILL WORK)
       ITEM_SUPPLIERS: (this.datasource || [])
-        .filter((s) => s.SUPP_ID)
-        .map((s) => ({
+        .filter((s: any) => s.SUPP_ID)
+        .map((s: any) => ({
           SUPP_ID: Number(s.SUPP_ID),
           REORDER_NO: String(s.REORDER_NO || ''),
           COST: Number(s.COST) || 0,
@@ -607,7 +585,6 @@ export class ItemsFormComponent implements OnInit, AfterViewInit {
       this.canApprove = packingRights.CanApprove;
       this.hideCost = packingRights.HideCost;
     }
-    // this.loadImageFromLocalStorage();
   }
 
   ngAfterViewInit() {
@@ -717,7 +694,7 @@ export class ItemsFormComponent implements OnInit, AfterViewInit {
     // 🔥 wait for rendering
     setTimeout(() => {
       setTimeout(() => {
-        grid.focus(grid.getCellElement(0, 'SUPP_ID'));
+        const cellEl = grid.getCellElement(0, 'SUPP_ID'); if (cellEl) { grid.focus(cellEl); }
         grid.editCell(0, 'SUPP_ID');
       }, 100);
     }, 0);
@@ -728,8 +705,6 @@ export class ItemsFormComponent implements OnInit, AfterViewInit {
       sessionStorage.getItem('savedUserData') || '{}',
     );
     this.company_list = this.sessionData?.Companies || [];
-
-    const defaultCompId = this.sessionData?.SELECTED_COMPANY?.COMPANY_ID;
 
     if (!this.company_list || this.company_list.length === 0) {
       this.dataservice.get_CompanyList_Api().subscribe((res: any) => {
@@ -771,7 +746,7 @@ export class ItemsFormComponent implements OnInit, AfterViewInit {
 
   filterDropdownOptions() {
     this.filteredDropdownOptions = this.uom.filter(
-      (option) => option.ID !== this.selectedUom,
+      (option: any) => option.ID !== this.selectedUom,
     );
   }
 
@@ -844,7 +819,7 @@ export class ItemsFormComponent implements OnInit, AfterViewInit {
     }
   }
 
-  onFileChanged(e) {
+  onFileChanged(e: any) {
     let reader = new FileReader();
     if (e.target.files && e.target.files.length > 0) {
       let file = e.target.files[0];
@@ -870,7 +845,6 @@ export class ItemsFormComponent implements OnInit, AfterViewInit {
     }
   }
 
-  // Save the image in localStorage (if needed)
   saveImageToLocalStorage() {
     if (this.imageBase64) {
       localStorage.setItem('uploadedImage', this.imageBase64);
@@ -886,7 +860,7 @@ export class ItemsFormComponent implements OnInit, AfterViewInit {
     }
   }
 
-  onValueChangedConsignmnent(e) {
+  onValueChangedConsignmnent(e: any) {
     if (e.value) {
       this.consignment = e.value;
       this.showSupplier = this.consignment;
@@ -940,8 +914,6 @@ export class ItemsFormComponent implements OnInit, AfterViewInit {
   }
 
   onRowUpdated(e: any) {
-    console.log('Row updated:', e.data);
-    const storeId = e.data.ID;
 
     const createDummyItemStore = (storeData: any) => {
       return {
@@ -1004,7 +976,7 @@ export class ItemsFormComponent implements OnInit, AfterViewInit {
       event.editorOptions.onValueChanged = (e: any) => {
         const selectedSupplierId = e.value;
         const selectedSupplier = this.supplier.find(
-          (supplier) => supplier.ID === selectedSupplierId,
+          (supplier: any) => supplier.ID === selectedSupplierId,
         );
         if (selectedSupplier) {
           // Update currency value based on selected supplier
@@ -1046,7 +1018,6 @@ export class ItemsFormComponent implements OnInit, AfterViewInit {
             setTimeout(() => {
               const visibleRows = grid.getVisibleRows();
 
-              // New row is added at the end (position 'last')
               const newRow = visibleRows[visibleRows.length - 1];
 
               if (!newRow) return;
@@ -1081,21 +1052,15 @@ export class ItemsFormComponent implements OnInit, AfterViewInit {
   }
 
   onRowInserted(event: any) {
-    // const newRecordIsPrimary = event.data.IS_PRIMARY === true;
 
     // // If the inserted record is primary, set other records' IS_PRIMARY to false
-    // if (newRecordIsPrimary) {
-    //   this.formItemsData.ITEM_SUPPLIERS.forEach((record) => {
-    //     record.IS_PRIMARY = false;
-    //   });
-    // }
 
     this.formItemsData.ITEM_SUPPLIERS =
       this.formItemsData.ITEM_SUPPLIERS.filter(
-        (supplier) => supplier.REORDER_NO.trim() !== '',
-        (supplier) => supplier.COST.trim() !== '',
-        (supplier) => supplier.IS_PRIMARY.trim() !== '',
-        (supplier) => supplier.IS_CONSIGNMENT.trim() !== '',
+        (supplier: any) => supplier.REORDER_NO.trim() !== '',
+        (supplier: any) => supplier.COST.trim() !== '',
+        (supplier: any) => supplier.IS_PRIMARY.trim() !== '',
+        (supplier: any) => supplier.IS_CONSIGNMENT.trim() !== '',
       );
 
     this.formItemsData.ITEM_SUPPLIERS.push({
@@ -1113,7 +1078,7 @@ export class ItemsFormComponent implements OnInit, AfterViewInit {
   onRowUpdatedAlias(event: any) {
     // Find the index of the alias being updated
     const index = this.formItemsData.ITEM_ALIAS.findIndex(
-      (alias) => alias.ALIAS === event.oldData.ALIAS,
+      (alias: any) => alias.ALIAS === event.oldData.ALIAS,
     );
     if (index !== -1) {
       // Update the alias value
@@ -1124,7 +1089,6 @@ export class ItemsFormComponent implements OnInit, AfterViewInit {
   onParentItemChanged(event: any) {
     const selectedParentItem = event.selectedRowsData[0]; // Access the first selected item
     if (selectedParentItem) {
-      // this.selectedParentItemId = selectedParentItem.ID;
       this.newItems.PARENT_ITEM_ID = selectedParentItem.ID;
       this.selectedParentItemDescription = selectedParentItem.DESCRIPTION;
       this.isParentItemSelected = !!this.newItems.PARENT_ITEM_ID;
@@ -1135,12 +1099,11 @@ export class ItemsFormComponent implements OnInit, AfterViewInit {
   showItems() {
     this.isLoading = true;
     this.cdr.detectChanges();
-    const payload = {};
     this.dataservice.getItemsData().subscribe(
       (response: any) => {
         // Sort items by 'createdAt' in descending order
         this.itemsList = response.data.reverse();
-        this.newItemList = this.itemsList.map((item) => {
+        this.newItemList = this.itemsList.map((item: any) => {
           return {
             ID: item.ID,
             ITEM_CODE: item.ITEM_CODE,
@@ -1153,7 +1116,7 @@ export class ItemsFormComponent implements OnInit, AfterViewInit {
         this.isLoading = false;
         this.cdr.detectChanges();
       },
-      (error) => {
+      (error: any) => {
         console.error('Error fetching items:', error);
         this.isLoading = false;
       },
@@ -1170,9 +1133,9 @@ export class ItemsFormComponent implements OnInit, AfterViewInit {
       this.selectedItemCode = selectedItem.ITEM_CODE; // Optionally capture the ITEM_CODE
       // Optionally, bind them to your form data or use them in your application
       const selectedItemDetails = this.newItemList.find(
-        (item) => item.ID === this.selectedItemId,
+        (item: any) => item.ID === this.selectedItemId,
       );
-      this.newItemList.forEach((item) => {
+      this.newItemList.forEach((item: any) => {
         item.displayValue = `${item.ITEM_CODE} - ${item.DESCRIPTION}`;
       });
       this.formData.ITEM_CODE = selectedItemDetails.ITEM_CODE;
@@ -1192,9 +1155,6 @@ export class ItemsFormComponent implements OnInit, AfterViewInit {
     }
 
     // Get the description for the selected item
-    const selectedItem = this.newItemList.find(
-      (item) => item.ID === this.selectedItemId,
-    );
     // const selectedUom = this.newItemList.find(item => === this.)
     const newComponent = {
       COMPONENT_ITEM_ID: this.selectedItemId,

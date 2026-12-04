@@ -1,14 +1,14 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  OnInit,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone,
+    OnInit,
+    ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-delivery-return',
@@ -17,7 +17,7 @@ import notify from 'devextreme/ui/notify';
 })
 export class DeliveryReturnComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   DeliveryReturnDatasource: any[] = [];
   DeliveryReturnData: any;
   readonly allowedPageSizes: any = [5, 10, 'all'];
@@ -73,8 +73,7 @@ export class DeliveryReturnComponent implements OnInit {
       sessionStorage.getItem('savedUserData') || '{}',
     );
     const userDataString = localStorage.getItem('userData');
-    const userData = JSON.parse(userDataString);
-    const selectedCompany = userData.SELECTED_COMPANY;
+    const userData = JSON.parse(userDataString || '{}');
     this.vatTitle = userData.GeneralSettings.VAT_TITLE;
     this.companyID = menuResponse.SELECTED_COMPANY.COMPANY_ID;
 
@@ -115,7 +114,6 @@ export class DeliveryReturnComponent implements OnInit {
   };
 
   getStatusFlagClass(Status: string): any {
-    // return Status == 'OPEN' ? 'flag-oranged' : 'flag-green';
   }
 
   onCellPrepared(e: any) {

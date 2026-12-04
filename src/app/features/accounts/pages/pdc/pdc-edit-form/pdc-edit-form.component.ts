@@ -1,25 +1,24 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges
 } from '@angular/core';
 import {
-  DomSanitizer,
-  SafeResourceUrl,
+    DomSanitizer,
+    SafeResourceUrl
 } from '@angular/platform-browser';
-import { DataService } from 'src/app/services';
+import { confirm } from 'devextreme/ui/dialog';
 import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
-import { confirm } from 'devextreme/ui/dialog';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-pdc-edit-form',
   templateUrl: './pdc-edit-form.component.html',
   styleUrls: ['./pdc-edit-form.component.scss'],
 })
-export class PdcEditFormComponent {
+export class PdcEditFormComponent implements OnChanges, OnInit {
   @Output() formClosed = new EventEmitter<void>();
   @Input() selectedPDC: any;
   @Input() isEditReadOnly: boolean = false;
@@ -27,12 +26,11 @@ export class PdcEditFormComponent {
   @Input() canApprove: boolean = false;
   @Input() isVerifyMode: boolean = false;
   @Input() isApproveMode: boolean = false;
-  // @Input() popupMode: string = 'new';
   @Input() VerifyPDCPopupOpened: boolean = false;
-  isPdfPopupVisible: boolean = false;
-  pdfSrc: SafeResourceUrl | null = null;
   @Input() popupMode: string = '';
   @Input() isReadOnly = false;
+  isPdfPopupVisible: boolean = false;
+  pdfSrc: SafeResourceUrl | null = null;
 
   Supplier: any;
   selectedBeneficiaryTypeID: any;
@@ -85,13 +83,21 @@ export class PdcEditFormComponent {
     return 'Update';
   }
 
+  constructor(
+    private dataservice: DataService,
+    private sanitizer: DomSanitizer,
+  ) {
+    this.sesstion_Details();
+    this.get_Supplier_dropdown();
+    this.get_Bank_dropdown();
+    this.get_Customer_dropdown();
+  }
+  isBeneficiaryTypeDisabled = (data: any) => data.disabled;
+
   ngOnChanges(changes: SimpleChanges): void {
-    console.log(this.isVerifyMode, ":geyueuryuirirg")
     if (changes['selectedPDC'] && changes['selectedPDC'].currentValue) {
       const data = changes['selectedPDC'].currentValue;
-      console.log(data, '==========data')
       this.entryStatus = data.ENTRY_STATUS
-      console.log(this.entryStatus)
       this.PDCFormData = {
         ID: data.ID,
         BANK_HEAD_ID: data.BANK_HEAD_ID,
@@ -111,7 +117,6 @@ export class PdcEditFormComponent {
         ENTRY_STATUS: data.ENTRY_STATUS,
         AC_TRANS_ID: data.AC_TRANS_ID,
       };
-      console.log(this.isApproveMode, ":-------------fhytyu")
       this.selectedType = this.PDCFormData.IS_PAYMENT;
       this.selectedBeneficiaryType = this.BeneficiaryType.find(
         (b) => b.id === data.BENEFICIARY_TYPE,
@@ -119,9 +124,6 @@ export class PdcEditFormComponent {
       this.selectedBeneficiaryTypeID = this.selectedBeneficiaryType.id;
 
       // ✅ Map numeric type to object for radio group
-      // this.selectedBeneficiaryType = this.BeneficiaryType.find(
-      //   (p) => p.id === data.BENEFICIARY_TYPE
-      // );
       if (data.BENEFICIARY_TYPE) {
         this.selectedBeneficiaryType = this.BeneficiaryType.find(
           (b) => b.id === data.BENEFICIARY_TYPE,
@@ -132,13 +134,7 @@ export class PdcEditFormComponent {
       this.get_Supplier_dropdown();
     }
 
-    // if (!this.selectedPDC) {
     //   // Initialize default values for Add mode
-    //   this.selectedType = this.priorities[0];
-    //   this.selectedBeneficiaryType = this.BeneficiaryType[0];
-    //   this.selectedBeneficiaryTypeID = this.selectedBeneficiaryType.id;
-
-    // }
 
     if (!this.selectedPDC) {
       setTimeout(() => {
@@ -154,7 +150,6 @@ export class PdcEditFormComponent {
   }
 
   onBeneficiaryTypeChanged(e: any) {
-    //  this.selectedBeneficiaryType = e.value
 
     const selectedId = e.value;
     this.selectedBeneficiaryTypeID = selectedId;
@@ -192,17 +187,6 @@ export class PdcEditFormComponent {
       );
       this.selectedBeneficiaryTypeID = this.selectedBeneficiaryType.id;
     }
-  }
-  isBeneficiaryTypeDisabled = (data: any) => data.disabled;
-
-  constructor(
-    private dataservice: DataService,
-    private sanitizer: DomSanitizer,
-  ) {
-    this.sesstion_Details();
-    this.get_Supplier_dropdown();
-    this.get_Bank_dropdown();
-    this.get_Customer_dropdown();
   }
 
   onSupplierChanged(event: any) {
@@ -250,7 +234,6 @@ export class PdcEditFormComponent {
   }
 
   savePDC() {
-    console.log(this.entryStatus, '=====entryvstatus')
     if (
       !this.PDCFormData.BANK_HEAD_ID ||
       !this.PDCFormData.CHEQUE_NO ||
@@ -394,8 +377,6 @@ export class PdcEditFormComponent {
     this.get_Customer_dropdown();
   }
 
-
-
   parseDate(dateStr: string): Date {
     if (!dateStr) return null;
     const parts = dateStr.split('/');
@@ -414,9 +395,6 @@ export class PdcEditFormComponent {
 
   get_pdf(data: any): SafeResourceUrl {
     const doc = new jsPDF('p', 'mm', 'a4');
-    const pageWidth = doc.internal.pageSize.width;
-    const margin = 12;
-    let y = 12;
 
     // ===========================
     //  RETURN PDF

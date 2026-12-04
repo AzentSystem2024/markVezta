@@ -1,26 +1,25 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
+import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
 import { ItemProperty5FormComponent } from 'src/app/features/master-data/pages/item-property5/item-property5-add-form/item-property5-form.component';
 import { AuthService, DataService } from 'src/app/services/index';
-import DataSource from 'devextreme/data/data_source';
 
 @Component({
   selector: 'app-item-property5-list',
   templateUrl: './item-property5-list.component.html',
   styleUrls: ['./item-property5-list.component.scss'],
 })
-export class ItemProperty5ListComponent {
+export class ItemProperty5ListComponent implements OnInit {
   @ViewChild(ItemProperty5FormComponent)
-  ItemProperty5FormComponent: ItemProperty5FormComponent;
+  ItemProperty5FormComponent!: ItemProperty5FormComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
-  ItemProperty5DataSource: DataSource;
+  dataGrid!: DxDataGridComponent;
+  ItemProperty5DataSource!: DataSource;
   itemProperty5Array: any[] = [];
   itemProperty5Count = 0;
   isItemProperty5PopupOpened = false;
@@ -37,35 +36,6 @@ export class ItemProperty5ListComponent {
   GST_PERC: any;
   selected_Company_id: any;
   poData: any;
-  constructor(
-    private dataservice: DataService,
-    authservice: AuthService,
-    private ngZone: NgZone,
-    private cdr: ChangeDetectorRef,
-  ) {
-    this.itemlabel = authservice.getsettingsData().ITEM_PROPERTY5;
-  }
-
-  ngOnInit() {
-    this.sessionDetails();
-    this.listItemProperty5();
-  }
-  OnEditingStartItem(e: any) {
-    e.cancel = true;
-    this.isEditItemProperty5PopupOpened = true;
-    const id = e.data.ID;
-    this.dataservice.select_item_property5(id).subscribe((response: any) => {
-      this.selected_data = response;
-    });
-  }
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
-  handleClose() {
-    this.isEditItemProperty5PopupOpened = false;
-    this.listItemProperty5();
-  }
   refreshButtonOptions = {
     icon: 'refresh',
     hint: 'Refresh',
@@ -79,7 +49,6 @@ export class ItemProperty5ListComponent {
     icon: 'search',
     hint: 'Show / Hide Filters',
     elementAttr: { class: 'toolbar-icon-btn' },
-    // onClick: () => this.toggleFilters(),
   };
   addButtonOptions = {
     type: 'default',
@@ -105,9 +74,38 @@ export class ItemProperty5ListComponent {
     `;
     },
   };
+  constructor(
+    private dataservice: DataService,
+    authservice: AuthService,
+    private ngZone: NgZone,
+    private cdr: ChangeDetectorRef,
+  ) {
+    this.itemlabel = authservice.getsettingsData().ITEM_PROPERTY5;
+  }
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+
+  ngOnInit() {
+    this.sessionDetails();
+    this.listItemProperty5();
+  }
+  OnEditingStartItem(e: any) {
+    e.cancel = true;
+    this.isEditItemProperty5PopupOpened = true;
+    const id = e.data.ID;
+    this.dataservice.select_item_property5(id).subscribe((response: any) => {
+      this.selected_data = response;
+    });
+  }
+  handleClose() {
+    this.isEditItemProperty5PopupOpened = false;
+    this.listItemProperty5();
+  }
 
   sessionDetails() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.HSN_CODE = sessionData.GeneralSettings.HSN_CODE;
     this.companyID = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.companyStateID = sessionData.SELECTED_COMPANY.STATE_ID;
@@ -225,7 +223,7 @@ export class ItemProperty5ListComponent {
     this.listItemProperty5();
   }
 
-  onRowRemoving(event) {
+  onRowRemoving(event: any) {
     const selectedRow = event.data;
     const { ID, CODE, DESCRIPTION, COMPANY_ID } = selectedRow;
 

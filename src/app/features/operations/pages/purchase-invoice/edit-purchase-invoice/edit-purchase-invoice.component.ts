@@ -1,42 +1,42 @@
+import { HttpClient } from '@angular/common/http';
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { HttpClient } from '@angular/common/http';
-import { environment } from 'src/environments/environment';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { DataService } from 'src/app/services';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-edit-purchase-invoice',
   templateUrl: './edit-purchase-invoice.component.html',
   styleUrls: ['./edit-purchase-invoice.component.scss'],
 })
-export class EditPurchaseInvoiceComponent {
+export class EditPurchaseInvoiceComponent implements OnInit, OnChanges {
   @ViewChild('itemsGridRef', { static: false }) itemsGridRef: any;
   @ViewChild('popupGridRef', { static: false })
   popupGridRef!: DxDataGridComponent;
   @Output() popupClosed = new EventEmitter<void>();
   @Input() invoiceFormData: any;
   @Input() canApprove: boolean = false;
-  popupVisible = false;
   @Input() isVerifyInvoice: boolean = false;
   @Input() status: any;
   @Input() isVerifyMode: boolean = false;
   @Input() isApproveMode: boolean = false;
+  @Input() readOnly: boolean = false;
+  popupVisible = false;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -50,7 +50,6 @@ export class EditPurchaseInvoiceComponent {
   purchaseInvoiceFormData: any;
   pendingGRNs: any;
   isApproved: boolean = false;
-  @Input() readOnly: boolean = false;
   purchaseNo: any;
   selectedSupplierId: any;
   sessionData: any;
@@ -67,9 +66,9 @@ export class EditPurchaseInvoiceComponent {
   taxAmount: any;
   grandTotal: any;
   totalAmount: any;
-  netAmount: string;
+  netAmount!: string;
   summaryValues: any;
-  logoBase64: string;
+  logoBase64!: string;
   fin_id: any;
   user_id: any;
   store_id: any;
@@ -79,7 +78,7 @@ export class EditPurchaseInvoiceComponent {
   departmentList: any;
   totalDiscAmount: any;
   isHQApp: any;
-  filteredStoreList: { ID: any; DESCRIPTION: any }[];
+  filteredStoreList: { ID: any; DESCRIPTION: any }[] = [];
   selectSupplierDetails: any;
   is_default: any;
   Currency_Code: any;
@@ -103,35 +102,84 @@ export class EditPurchaseInvoiceComponent {
   
   constructor(private dataService: DataService, private http: HttpClient, private sanitizer: DomSanitizer) {
     const userDataString = localStorage.getItem('userData');
-    // if (userDataString) {
-    const userData = JSON.parse(userDataString);
-    const selectedCompany = userData?.SELECTED_COMPANY;
+    const userData = JSON.parse(userDataString || '{}');
     this.HSNCODE = userData.GeneralSettings.HSN_CODE;
     this.GST = userData.GeneralSettings.GST_PERC;
-    console.log(this.HSNCODE, this.GST, 'HSNCODEANDGST');
     this.sessionData_tax();
   }
+  calculateDiscAmt = (rowData: any) => {
+    const qty = Number(rowData?.QUANTITY) || 0;
+
+    const price = Number(rowData?.RATE) || 0;
+
+    const amount = qty * price;
+    const discPerc = Number(rowData?.DISC_PERCENT) || 0;
+
+    return (amount * discPerc) / 100;
+  };
+  calculateDiscountAmount = (rowData: any) => {
+    const qty = Number(rowData?.QUANTITY) || 0;
+    const price = Number(rowData?.RATE) || 0;
+
+    const amount = qty * price;
+
+    const discPerc = Number(rowData?.DISC_PERCENT) || 0;
+    const discAmt = (amount * discPerc) / 100;
+
+    return amount - discAmt;
+  };
+  calculateGstAmount = (row: any) => {
+    const amt = this.calculateDiscountAmount(row);
+    const vatPerc = parseFloat(row.VAT_PERC) || 0;
+    return amt * (vatPerc / 100);
+  };
+
+  //   // GST case
+  //   // CGST + SGST case
+
+  calculateTotal = (row: any) => {
+    const amt = this.calculateDiscountAmount(row);
+    const gst = this.calculateGstAmount(row);
+    return amt + gst;
+  };
+
+  validateQuantity = (e: any) => {
+    const quantity = e.value;
+    const pendingQty = e.data?.PENDING_QTY ?? 0;
+    return quantity <= pendingQty;
+  };
+
+  calculateAmount = (row: any) => {
+    const qty = Number(row?.QUANTITY) || 0;
+
+    // using RATE
+    const rate = Number(row?.RATE) || 0;
+
+    const amount = qty * rate;
+
+    const discPerc = Number(row?.DISC_PERCENT) || 0;
+    const discAmt = (amount * discPerc) / 100;
+
+    return amount - discAmt;
+  };
+  isGRNAlreadySelected = (rowData: any) => {
+    return this.mainGridData?.some(
+      (item) => item.GRN_DET_ID === rowData.GRN_DET_ID,
+    );
+  };
 
   ngOnInit() {
-    console.log(this.isVerifyMode, '[[[[[[[[[[[[');
-    console.log(this.isApproveMode, 'APPROVEEEEEE');
     const userDataString = localStorage.getItem('userData');
     if (!userDataString) return;
 
     const userData = JSON.parse(userDataString);
-    const selectedCompany = userData.SELECTED_COMPANY;
     this.vatTilte = userData.GeneralSettings.VAT_TITLE;
-    console.log(this.vatTilte, 'VATTITLE');
     this.isHQApp = userData.GeneralSettings.IS_HQ_APP;
     const configStore = userData.Configuration?.[0];
-    // this.getSupplierDropdown();
     this.getSupplierOrUnitLst();
-    // this.getPendingGRNList();
-    // this.getPurchNo();
     const imagePath = 'assets/markLogo.jpg';
     this.convertToBase64(imagePath).then((base64) => {
       this.logoBase64 = base64;
-      console.log('Logo Base64 Loaded');
     });
 
     this.sessionData_tax();
@@ -154,35 +202,28 @@ export class EditPurchaseInvoiceComponent {
       this.itemsGridRef?.instance?.refresh();
     }, 100);
 
-    console.log(this.status);
-
     if (this.status === 'Approved') {
       this.readOnly === true;
     }
   }
 
   sessionData_tax() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
     this.selectedCompany = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.fin_id = this.sessionData.FINANCIAL_YEARS[0].FIN_ID;
-    console.log(this.fin_id);
     this.store_id = this.sessionData.Configuration?.[0]?.STORE_ID;
-    console.log(this.store_id);
     this.user_id = this.sessionData.USER_ID;
-    console.log(this.user_id);
     this.companyState = this.sessionData.SELECTED_COMPANY.STATE_NAME;
     this.GST = this.sessionData.GeneralSettings.GST_PERC;
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['invoiceFormData']) {
-      console.log('Changed invoiceFormData:', this.invoiceFormData);
 
       this.purchaseInvoiceFormData = this.invoiceFormData;
 
       // Load grid data
-      // this.mainGridData = this.purchaseInvoiceFormData.PurchDetails;
       this.mainGridData = (this.purchaseInvoiceFormData.PurchDetails || []).map(
         (row: any) => ({
           ...row,
@@ -193,11 +234,6 @@ export class EditPurchaseInvoiceComponent {
       );
 
       // Get company and supplier state names
-      const companyState = this.companyState?.trim().toLowerCase();
-      const supplierState =
-        this.purchaseInvoiceFormData?.SUPP_STATE_NAME?.trim().toLowerCase();
-
-      console.log('Company:', companyState, 'Supplier:', supplierState);
 
       // GST Percentage from session
       const gstPerc = parseFloat(this.GST) || 0;
@@ -218,7 +254,6 @@ export class EditPurchaseInvoiceComponent {
         this.getPendingGRNList();
       }
 
-      console.log('SUPP_ID:', this.purchaseInvoiceFormData.SUPP_ID);
     }
   }
 
@@ -250,15 +285,8 @@ export class EditPurchaseInvoiceComponent {
     });
   }
 
-  // getStoreData() {
-  //   const payload = {
   //     NAME: 'STORE',
   //     COMPANY_ID: this.selectedCompany,
-  //   };
-  //   this.dataService.getDropdownData(payload).subscribe((res) => {
-  //     this.storeList = res;
-  //   });
-  // }
 
   getDepartments() {
     const payload = {
@@ -278,10 +306,6 @@ export class EditPurchaseInvoiceComponent {
     };
     this.dataService.getDropdownData(payload).subscribe((response: any) => {
       this.supplierList = response;
-      console.log(
-        this.supplierList,
-        'distributorList==============================',
-      );
     });
   }
 
@@ -294,7 +318,6 @@ export class EditPurchaseInvoiceComponent {
       .getSupplierWithState(payload)
       .subscribe((response: any) => {
         this.distributorList = response;
-        console.log(this.distributorList, 'DISTLISTPOPUP');
       });
   }
 
@@ -306,20 +329,15 @@ export class EditPurchaseInvoiceComponent {
     };
     this.dataService.getPendingGRN(payload).subscribe((response: any) => {
       this.pendingGRNs = response.Data;
-      console.log(this.pendingGRNs, 'PENDINGGRNSSSSSSSSSSSSSSSSSSSSSSSSS');
     });
 
     this.dataService
       .selectSupplier(this.selectedSupplierId)
       .subscribe((res: any) => {
-        console.log(res);
         this.selectSupplierDetails = res;
 
         this.is_default = this.selectSupplierDetails.IS_DEFAULT_CURRENCY;
         if (this.is_default) {
-          const sessiondata = JSON.parse(
-            sessionStorage.getItem('savedUserData') || '',
-          );
           this.Currency_Code = null;
         } else {
           const currency_id = this.selectSupplierDetails.CURRENCY_ID;
@@ -333,7 +351,6 @@ export class EditPurchaseInvoiceComponent {
             if (selectedCurrencyDetails) {
               this.Currency_Code = selectedCurrencyDetails.SYMBOL;
             }
-            console.log(this.Currency_Code);
           });
         }
       });
@@ -344,14 +361,10 @@ export class EditPurchaseInvoiceComponent {
     this.dataService
       .selectSupplier(this.selectedSupplierId)
       .subscribe((res: any) => {
-        console.log(res);
         this.selectSupplierDetails = res;
 
         this.is_default = this.selectSupplierDetails.IS_DEFAULT_CURRENCY;
         if (this.is_default) {
-          const sessiondata = JSON.parse(
-            sessionStorage.getItem('savedUserData') || '',
-          );
           this.Currency_Code = null;
         } else {
           const currency_id = this.selectSupplierDetails.CURRENCY_ID;
@@ -365,7 +378,6 @@ export class EditPurchaseInvoiceComponent {
             if (selectedCurrencyDetails) {
               this.Currency_Code = selectedCurrencyDetails.SYMBOL;
             }
-            console.log(this.Currency_Code);
           });
         }
       });
@@ -374,14 +386,10 @@ export class EditPurchaseInvoiceComponent {
     );
 
     const company = this.companyState?.trim().toLowerCase();
-    console.log(company);
     const supplier = selectedSupplier.STATE_NAME?.trim().toLowerCase();
-    console.log(supplier);
     const sessionGst = parseFloat(this.GST) || 0; // main GST%
-    console.log(sessionGst);
 
     if (company === supplier) {
-      console.log('Both states SAME → CGST + SGST apply');
 
       this.showCGST = true;
       this.showSGST = true;
@@ -398,7 +406,6 @@ export class EditPurchaseInvoiceComponent {
         // row.VAT_PERC = 0; // GST becomes zero in same-state case
       });
     } else {
-      console.log('States DIFFERENT → GST applies');
 
       this.showGST = true;
       this.showCGST = false;
@@ -420,70 +427,10 @@ export class EditPurchaseInvoiceComponent {
       this.purchaseInvoiceFormData.SUPPPLIER_NAME = '';
     }
 
-    console.log('Selected Supplier:', selectedSupplier);
   }
   CurrencyCode(CurrencyCode: any) {
     throw new Error('Method not implemented.');
   }
-  calculateDiscAmt = (rowData: any) => {
-    const qty = Number(rowData?.QUANTITY) || 0;
-
-    // ✅ FIX: use RATE (same as your amount function)
-    const price = Number(rowData?.RATE) || 0;
-
-    const amount = qty * price;
-    const discPerc = Number(rowData?.DISC_PERCENT) || 0;
-
-    return (amount * discPerc) / 100;
-  };
-  calculateDiscountAmount = (rowData: any) => {
-    const qty = Number(rowData?.QUANTITY) || 0;
-    const price = Number(rowData?.RATE) || 0;
-
-    const amount = qty * price;
-
-    const discPerc = Number(rowData?.DISC_PERCENT) || 0;
-    const discAmt = (amount * discPerc) / 100;
-
-    return amount - discAmt;
-  };
-  calculateGstAmount = (row: any) => {
-    const amt = this.calculateDiscountAmount(row);
-    const vatPerc = parseFloat(row.VAT_PERC) || 0;
-    return amt * (vatPerc / 100);
-  };
-  // calculateGstAmount = (row: any) => {
-  //   const amt = this.calculateAmount(row);
-
-  //   const igst = parseFloat(row.VAT_PERC) || 0; // GST column = GST
-  //   const cgst = parseFloat(row.CGST) || 0;
-  //   const sgst = parseFloat(row.SGST) || 0;
-
-  //   let totalGstPercent = 0;
-
-  //   // GST case
-  //   if (igst > 0) {
-  //     totalGstPercent = igst;
-  //   }
-  //   // CGST + SGST case
-  //   else {
-  //     totalGstPercent = cgst + sgst;
-  //   }
-
-  //   return amt * (totalGstPercent / 100);
-  // };
-
-  calculateTotal = (row: any) => {
-    const amt = this.calculateDiscountAmount(row);
-    const gst = this.calculateGstAmount(row);
-    return amt + gst;
-  };
-
-  validateQuantity = (e: any) => {
-    const quantity = e.value;
-    const pendingQty = e.data?.PENDING_QTY ?? 0;
-    return quantity <= pendingQty;
-  };
 
   onEditorPreparing(e: any) {
     if (
@@ -494,7 +441,6 @@ export class EditPurchaseInvoiceComponent {
     ) {
       e.editorOptions = e.editorOptions || {};
 
-      // Let the editor inherit row height naturally (no fixed height)
       e.editorOptions.elementAttr = {
         style: `
             height: 100%;
@@ -560,24 +506,6 @@ export class EditPurchaseInvoiceComponent {
     this.isTrOutPopupVisible = true;
   }
 
-  // calculateAmount = (row: any) => {
-  //   return (parseFloat(row.RATE) || 0) * (parseFloat(row.QUANTITY) || 0);
-  // };
-
-  calculateAmount = (row: any) => {
-    const qty = Number(row?.QUANTITY) || 0;
-
-    // using RATE
-    const rate = Number(row?.RATE) || 0;
-
-    const amount = qty * rate;
-
-    const discPerc = Number(row?.DISC_PERCENT) || 0;
-    const discAmt = (amount * discPerc) / 100;
-
-    return amount - discAmt;
-  };
-
   applyGstLogic(row: any) {
     const company = this.companyState?.trim().toLowerCase();
     const supplier =
@@ -603,11 +531,6 @@ export class EditPurchaseInvoiceComponent {
 
     return row;
   }
-  isGRNAlreadySelected = (rowData: any) => {
-    return this.mainGridData?.some(
-      (item) => item.GRN_DET_ID === rowData.GRN_DET_ID,
-    );
-  };
 
   onPopupSelectionChanged(e: any) {
     const selectedRows = e.selectedRowsData;
@@ -643,7 +566,6 @@ export class EditPurchaseInvoiceComponent {
   }
   onTransferSelectClick() {
     const selectedRows = this.popupGridRef.instance.getSelectedRowsData();
-    const rowsToAdd = [];
     selectedRows.forEach((row) => {
       const exists = this.mainGridData.some(
         (item) => item.GRN_DET_ID === row.GRN_DET_ID,
@@ -651,21 +573,6 @@ export class EditPurchaseInvoiceComponent {
       if (exists) return;
 
       const gstPerc = Number(row.GST_PERC) || 0;
-
-      const companyState = this.companyState?.trim().toLowerCase();
-      const supplierState =
-        this.purchaseInvoiceFormData?.SUPP_STATE_NAME?.trim().toLowerCase();
-
-      // let igst = 0,
-      //   cgst = 0,
-      //   sgst = 0;
-
-      // if (companyState === supplierState) {
-      //   cgst = gstPerc / 2;
-      //   sgst = gstPerc / 2;
-      // } else {
-      //   igst = gstPerc;
-      // }
 
       const newRow: any = {
         GRN_ID: row.GRN_ID,
@@ -704,7 +611,6 @@ export class EditPurchaseInvoiceComponent {
 
   getPurchNo() {
     this.dataService.getPurchaseNo().subscribe((response: any) => {
-      console.log(response.PURCHASE_NO, 'PURCHASENOOOOOOOOOOOOOOOOOOOO');
       this.purchaseNo = response.PURCHASE_NO;
     });
   }
@@ -803,9 +709,7 @@ export class EditPurchaseInvoiceComponent {
     // get selected values from grid
     this.itemsGridRef.instance.saveEditData();
 
-    // const selectedStoreId = this.mainGridData[0]?.STORE_ID || null;
     const selectedDeptId = this.mainGridData[0]?.DEPT_ID || null;
-    // this.purchaseInvoiceFormData.STORE_ID = selectedStoreId;
     this.purchaseInvoiceFormData.STORE_ID =
       this.purchaseInvoiceFormData.STORE_ID || this.store_id;
     this.purchaseInvoiceFormData.DEPT_ID = selectedDeptId;
@@ -817,7 +721,6 @@ export class EditPurchaseInvoiceComponent {
         const net = this.calculateTotal(item);
         grossAmount += amount;
         vatAmount += vat;
-        // netAmount += amount + vat;
         totalDiscountAmount += discamt;
         netAmount += net;
 
@@ -889,7 +792,6 @@ export class EditPurchaseInvoiceComponent {
     this.purchaseInvoiceFormData.PURCH_DATE = invoiceDate;
     this.purchaseInvoiceFormData.COMPANY_ID = this.selectedCompany;
     this.purchaseInvoiceFormData.USER_ID = this.user_id;
-    // this.purchaseInvoiceFormData.STORE_ID = this.store_id;
     this.purchaseInvoiceFormData.FIN_ID = this.fin_id;
 
     if (this.purchaseInvoiceFormData.IS_APPROVED == true) {
@@ -914,7 +816,6 @@ export class EditPurchaseInvoiceComponent {
 
   // Separated logic to keep code clean
   submitInvoice() {
-    console.log(this.status);
 
     let apiCall;
 
@@ -1001,9 +902,6 @@ export class EditPurchaseInvoiceComponent {
         this.itemsGridRef?.instance?.getTotalSummaryValue('TOTAL_AMOUNT') || 0;
       this.netAmount = Number(this.grandTotal).toFixed(2);
       this.onRoundOffChange();
-      console.log('GROSS AMOUNT Summary:', this.totalAmount);
-      console.log('VAT_AMOUNT Summary:', this.taxAmount);
-      console.log('NET AMOUNT Summary:', this.grandTotal);
     } else {
       console.warn('Summary values not ready yet.');
     }
@@ -1065,7 +963,6 @@ export class EditPurchaseInvoiceComponent {
   openPDF() {
     this.isSaving = true;
 
-    console.log('Open PDF clicked');
     const invId = this.purchaseInvoiceFormData.TRANS_ID;
 
     this.dataService.selectPurchaseInvoice(invId).subscribe({
@@ -1203,8 +1100,8 @@ export class EditPurchaseInvoiceComponent {
     // 3) DISPATCHED FROM (LEFT SIDE)
     // ============================================================
 
-    let dispX = compBoxX; // same left alignment
-    let dispY = compBoxY + compBoxH + 10; // positioned below company box
+     // same left alignment
+     // positioned below company box
 
     let startX = 15;
     let startY = compBoxY + compBoxH + 25;
@@ -1227,9 +1124,6 @@ export class EditPurchaseInvoiceComponent {
       startY + gap * 2,
     );
     doc.text('Mode of Transport:', startX, startY + gap * 3);
-
-    // doc.text('Dispatched From:', startX, startY + gap * 4);
-    dispY += 6;
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(10);
 
@@ -1695,7 +1589,6 @@ export class EditPurchaseInvoiceComponent {
     this.isLoadingPdf = true;
     
     // For Purchase Invoice we use doc no or ID
-    const invNo = this.purchaseInvoiceFormData?.DOC_NO || '';
     const invId = this.purchaseInvoiceFormData?.ID || 0;
     
     if (!invId || invId === 0) {

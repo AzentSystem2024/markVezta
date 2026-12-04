@@ -1,12 +1,11 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
-import { Router } from '@angular/router';
 
 import notify from 'devextreme/ui/notify';
 import { ExportService } from 'src/app/services/export.service';
@@ -15,13 +14,13 @@ import { ExportService } from 'src/app/services/export.service';
   templateUrl: './transfer-out-inventory-mark.component.html',
   styleUrls: ['./transfer-out-inventory-mark.component.scss']
 })
-export class TransferOutInventoryMarkComponent {
+export class TransferOutInventoryMarkComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -44,17 +43,6 @@ export class TransferOutInventoryMarkComponent {
     onClick: () => this.toggleFilters(),
   };
 
-  toggleFilters() {
-    this.isFilterOpened = !this.isFilterOpened;
-
-    const grid = this.dataGrid?.instance; // Assuming you have @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
-
-    if (grid) {
-      grid.option('filterRow.visible', this.isFilterOpened);
-      grid.option('headerFilter.visible', this.isFilterOpened);
-    }
-  }
-
   refreshButtonOptions = {
     icon: 'refresh',
     hint: 'Refresh',
@@ -65,7 +53,6 @@ export class TransferOutInventoryMarkComponent {
     type: 'default',
     stylingMode: 'contained',
     hint: 'Add new entry',
-    // onClick: () => this.addCreditNote(),
     onClick: () => {
       this.zone.run(() => {
         this.addTransferOut();
@@ -174,7 +161,18 @@ export class TransferOutInventoryMarkComponent {
   dateFilteredList: any = [];
   StatusType: any;
   selected_Data_Status: any;
-  buttonText: string;
+  buttonText!: string;
+
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'APPROVED',
+    },
+    {
+      text: 'Open',
+      value: 'OPEN',
+    },
+  ];
 
   constructor(
     private dataService: DataService,
@@ -183,6 +181,29 @@ export class TransferOutInventoryMarkComponent {
     private exportService: ExportService,
     private cdr: ChangeDetectorRef
   ) { }
+
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} to ${to}`;
+    }
+
+    return item.label;
+  };
+
+  toggleFilters() {
+    this.isFilterOpened = !this.isFilterOpened;
+
+    const grid = this.dataGrid?.instance; // Assuming you have @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
+
+    if (grid) {
+      grid.option('filterRow.visible', this.isFilterOpened);
+      grid.option('headerFilter.visible', this.isFilterOpened);
+    }
+  }
 
   ngOnInit() {
     const currentUrl = this.router.url;
@@ -194,13 +215,10 @@ export class TransferOutInventoryMarkComponent {
     const menuGroups = menuResponse.MenuGroups || [];
 
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === currentUrl);
-    console.log(packingRights, 'PACKINGRIGHTSSSSSSSSSSSSSSSSSSSSSSS');
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === currentUrl);
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
-      console.log('packingRights.CanAdd:', packingRights.CanAdd);
-      console.log('this.canAdd after assign:', this.canAdd);
       this.canEdit = packingRights.CanEdit;
       this.canDelete = packingRights.CanDelete;
       this.canPrint = packingRights.CanPrint;
@@ -249,7 +267,6 @@ export class TransferOutInventoryMarkComponent {
           return numB - numA; // descending order
         });
 
-        console.log('TransferOutList after mapping:', this.transferOutList);
         this.applyDateFilter();
       });
   }
@@ -257,17 +274,6 @@ export class TransferOutInventoryMarkComponent {
   onExporting(event: any) {
     this.exportService.onExporting(event, 'TransferOutInventory');
   }
-
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 'APPROVED',
-    },
-    {
-      text: 'Open',
-      value: 'OPEN',
-    },
-  ];
 
   onDateRangeChanged(e: any) {
     this.selectedDateRange = e.value;
@@ -429,18 +435,6 @@ export class TransferOutInventoryMarkComponent {
     return new Date(year, month - 1, day);
   }
 
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} to ${to}`;
-    }
-
-    return item.label;
-  };
-
   openCustomDatePopup() {
     this.customStartDate = null;
     this.customEndDate = null;
@@ -514,7 +508,6 @@ export class TransferOutInventoryMarkComponent {
     }
   }
   onEditTransferOut(event: any) {
-    console.log('Edit button clicked for row:', event);
     event.cancel = true;
     const trOutId = event.data.TRANS_ID;
     this.selected_Data_Status = event.data.STATUS;
@@ -550,7 +543,6 @@ export class TransferOutInventoryMarkComponent {
 
   onDeleteTrOuT(event: any) {
     const trOutId = event.row.data.ID;
-    const status = event.row.data.STATUS;
     if (event.row.data.STATUS === 'APPROVED') {
       event.cancel = true;
       notify('This cannot be deleted.', 'error', 2000);
@@ -623,15 +615,12 @@ export class TransferOutInventoryMarkComponent {
   }
 
   onStoreChanged(e: any) {
-    console.log('Selected store IDs:', this.selectedStoreid);
     this.applyStoreFilter(); // âœ… ONLY store filter
   }
 
   onViewClick(e: any) {
-    console.log('Edit button clicked for row:', e.row.data);
     e.cancel = true;
     const trOutId = e.row.data.TRANS_ID;
-    const status = e.row.data.STATUS;
 
     this.dataService
       .selectTransferOutForInventoryMark(trOutId)
@@ -652,10 +641,8 @@ export class TransferOutInventoryMarkComponent {
       });
   }
   onApproveClick(e: any) {
-    console.log('Edit button clicked for row:', e.row.data);
     e.cancel = true;
     const trOutId = e.row.data.TRANS_ID;
-    const status = e.row.data.STATUS;
     this.dataService
       .selectTransferOutForInventoryMark(trOutId)
       .subscribe((response: any) => {
@@ -666,7 +653,6 @@ export class TransferOutInventoryMarkComponent {
       });
   }
   onVerifyClick(e: any) {
-    console.log('Edit button clicked for row:', e.row.data);
     e.cancel = true;
     const trOutId = e.row.data.TRANS_ID;
     this.selected_Data_Status = e.row.data.STATUS;
@@ -687,7 +673,6 @@ export class TransferOutInventoryMarkComponent {
     }
     if (e.row.data.STATUS == 'APPROVED') {
       this.isReadOnlyTrOut = true;
-      console.log(this.isReadOnlyTrOut, '================this.isReadOnlyTrOut===================')
     }
     else {
       this.isReadOnlyTrOut = false;
@@ -698,7 +683,6 @@ export class TransferOutInventoryMarkComponent {
       .subscribe((response: any) => {
         this.selectedTrOut = response;
         this.isEditTransferOut = true;
-        console.log(this.selected_Data_Status, "STSSSSSSUSSS")
         if (this.selected_Data_Status === 'OPEN') {
           this.StatusType = 'VerifyScreen'
           this.buttonText = 'Verify Transfer Out';

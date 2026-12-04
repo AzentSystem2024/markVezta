@@ -1,25 +1,23 @@
-// import { Component } from '@angular/core';
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
+import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
 import { PrepaymentPostingAddComponent } from '../prepayment-posting-add/prepayment-posting-add.component';
-import notify from 'devextreme/ui/notify';
-import { Router } from '@angular/router';
 @Component({
   selector: 'app-prepayment-posting-list',
   templateUrl: './prepayment-posting-list.component.html',
   styleUrls: ['./prepayment-posting-list.component.scss'],
 })
-export class PrepaymentPostingListComponent {
+export class PrepaymentPostingListComponent implements OnInit {
   @ViewChild(PrepaymentPostingAddComponent)
-  PrepaymentPostingAddComponent: PrepaymentPostingAddComponent;
+  PrepaymentPostingAddComponent!: PrepaymentPostingAddComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   selectedRows: any[] = [];
 
   // Paging
@@ -114,6 +112,20 @@ export class PrepaymentPostingListComponent {
   isFilterOpened: boolean = false;
   companyID: any;
   canVerify: any;
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'Approved',
+    },
+    {
+      text: 'Open',
+      value: 'Open',
+    },
+    {
+      text: 'Verified',
+      value: 'Verified',
+    },
+  ];
   constructor(
     private ngZone: NgZone,
     private dataservice: DataService,
@@ -132,8 +144,8 @@ export class PrepaymentPostingListComponent {
     const menuGroups = menuResponse.MenuGroups || [];
 
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === currentUrl);
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === currentUrl);
 
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
@@ -145,10 +157,8 @@ export class PrepaymentPostingListComponent {
       this.canVerify = packingRights.CanVerify
     }
 
-    // this.getAccountsGroupList();
   }
   statusCellRender(cellElement: any, cellInfo: any) {
-    console.log(cellInfo, '==========cellInfo==============')
     const status = cellInfo.data.TRANS_STATUS;
 
     const icon = document.createElement('i');
@@ -168,20 +178,6 @@ export class PrepaymentPostingListComponent {
 
     cellElement.appendChild(icon);
   }
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 'Approved',
-    },
-    {
-      text: 'Open',
-      value: 'Open',
-    },
-    {
-      text: 'Verified',
-      value: 'Verified',
-    },
-  ];
   sesstion_Details() {
     const sessionData = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -229,21 +225,13 @@ export class PrepaymentPostingListComponent {
     }
   }
 
-  // get_prepayment_posting_list(){
-  //   this.dataservice.Prepayment_posting_list().subscribe((res:any)=>{
   //
   //     // this.prepaymentList=res.Data
   //         // Add serial number
-  //   this.prepaymentList = res.Data.map((item: any, index: number) => ({
   //     ...item,
   //     SNO: index + 1   // serial number starts from 1
-  //   }));
-
-  //   })
-  // }
 
   getStatusFlagClass(Status: string): string {
-    // console.log('Status:', Status);
 
     return Status == 'Open' ? 'flag-oranged' : 'flag-green';
   }
@@ -272,7 +260,6 @@ export class PrepaymentPostingListComponent {
         // Verified & Approved -> View mode
         this.isEditReadOnly = true;
 
-        // this.isViewQuotation = true;
       }
     });
   }
@@ -287,7 +274,6 @@ export class PrepaymentPostingListComponent {
   }
   onDeletePrepayment(event: any) {
     event.cancel = true;
-    console.log(event, '=============')
 
     if (event.data.TRANS_STATUS === 'Approved') {
       event.cancel = true;
@@ -325,13 +311,7 @@ export class PrepaymentPostingListComponent {
     const currentDate = new Date(this.selectedMonth); // Ensure it's a Date object
     currentDate.setMonth(currentDate.getMonth() - 1);
     this.selectedMonth = currentDate;
-    // this.getTimesheet();
 
-    console.log(
-      this.selectedMonth,
-      '=========== this.selectedMonth====================',
-    );
-    console.log(this.formatToQuarterEnd(this.selectedMonth));
     this.get_prepayment_posting_list();
   }
   formatToQuarterEnd(dateInput: Date | string): string {
@@ -386,7 +366,6 @@ export class PrepaymentPostingListComponent {
   }
   onSelectionChanged(e: any) {
     this.selectedRows = e.selectedRowKeys;
-    console.log('User selected:', this.selectedRows);
   }
 
   toggleYearSelector() {
@@ -400,11 +379,6 @@ export class PrepaymentPostingListComponent {
     currentDate.setMonth(currentDate.getMonth() + 1);
     this.selectedMonth = currentDate;
 
-    console.log(
-      this.selectedMonth,
-      '=========== this.selectedMonth====================',
-    );
-    console.log(this.formatToQuarterEnd(this.selectedMonth));
     this.get_prepayment_posting_list();
   }
   refreshGrid() {

@@ -1,15 +1,15 @@
 import {
-  Component,
-  Input,
-  OnChanges,
-  OnInit,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    Input,
+    OnChanges,
+    OnInit,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent, DxDropDownBoxComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import { firstValueFrom } from 'rxjs';
 import notify from 'devextreme/ui/notify';
+import { firstValueFrom } from 'rxjs';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-cpt-master-edit-form',
@@ -111,9 +111,6 @@ export class CptMasterEditFormComponent implements OnChanges, OnInit {
       return;
     }
 
-    /* ===============================
-     1. Load Sub-Departments (COMMON)
-     =============================== */
     if (this.formData.DepartmentID) {
       this.dataService
         .getSubDepartmentDropDownData(this.formData.DepartmentID)
@@ -159,9 +156,6 @@ export class CptMasterEditFormComponent implements OnChanges, OnInit {
       data: mergedData,
     };
 
-    /* ===============================
-     4. Determine MODE (ONCE)
-     =============================== */
     this.departmentMode = this.formData.IsDifferentCPTDepartment ? 1 : 0;
 
     if (
@@ -394,14 +388,12 @@ export class CptMasterEditFormComponent implements OnChanges, OnInit {
   }
 
   onSubRowInserting(e: any, parentRow: any) {
-    // Ensure the array exists (optional safeguard)
     if (!parentRow.Clinicians) {
       parentRow.Clinicians = [];
     }
   }
 
   async get_Facility_dataList(): Promise<void> {
-    // this.loadingVisible = true;
     try {
       const res: any = await firstValueFrom(
         this.dataService.Get_User_Facility_List_Data(),
@@ -412,7 +404,6 @@ export class CptMasterEditFormComponent implements OnChanges, OnInit {
     } catch (error) {
       console.error('Error fetching facility data:', error);
     } finally {
-      // this.loadingVisible = false;
     }
   }
 
@@ -494,14 +485,12 @@ export class CptMasterEditFormComponent implements OnChanges, OnInit {
 
   onCostCenterChanged(e: any) {
     // Reset radio selection
-    // this.departmentMode = 0;
 
     // Clear COMMON selections
 
     // Clear SEPARATE grid selections
     if (Array.isArray(this.newCptMasterData.CPTEncounterDepartments)) {
       this.newCptMasterData.CPTEncounterDepartments.forEach((row: any) => {
-        // row.DepartmentID = null;
       });
     }
   }
@@ -510,11 +499,9 @@ export class CptMasterEditFormComponent implements OnChanges, OnInit {
     const selectedMode = e.value;
 
     if (selectedMode == 1) {
-      // Clear SEPARATE values (grid)
       this.newCptMasterData.IsDifferentCPTDepartment = 1;
       if (Array.isArray(this.newCptMasterData.CPTEncounterDepartments)) {
         this.newCptMasterData.CPTEncounterDepartments.forEach((row: any) => {
-          // row.DepartmentID = null;
         });
       }
     }
@@ -579,7 +566,6 @@ export class CptMasterEditFormComponent implements OnChanges, OnInit {
     const selectedMode = e.value;
 
     if (selectedMode == 1) {
-      // Clear SEPARATE values (grid)
       this.newCptMasterData.IsDifferentLedger = 1;
     }
 

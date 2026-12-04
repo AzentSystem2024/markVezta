@@ -1,24 +1,19 @@
 import {
-  Component,
-  OnInit,
-  Input,
-  Output,
-  EventEmitter,
-  SimpleChanges,
-  ViewChild,
+    Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DxValidatorComponent } from 'devextreme-angular';
 
 import { DxTextBoxComponent } from 'devextreme-angular/ui/text-box';
-import { DataService } from 'src/app/services/index';
 import { CountryServiceService } from 'src/app/services/country-service.service';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-stores-form',
   templateUrl: './stores-form.component.html',
   styleUrls: ['./stores-form.component.scss'],
 })
-export class StoresFormComponent implements OnInit {
+export class StoresFormComponent implements OnInit, OnChanges {
   @Input() storeData: any = {}; // for edit mode
   @Input() companyId!: number;
   @ViewChild('dxFormRef', { static: false }) dxForm: any;
@@ -74,7 +69,7 @@ export class StoresFormComponent implements OnInit {
   storesArray: any[] = [];
   sessionData: any;
   appType: any;
-
+  newStores = this.formStoresData;
   constructor(
     private service: DataService,
     private countryService: CountryServiceService,
@@ -83,12 +78,49 @@ export class StoresFormComponent implements OnInit {
       this.countryCodes = data;
     });
   }
-  newStores = this.formStoresData;
 
   getNewStoresData = () => ({
     ...this.newStores,
     PHONE: this.countryCodePhone + '-' + this.newStores.PHONE,
   });
+  validatePhoneLength = (e: any): boolean => {
+    const value = String(e.value ?? '').replace(/\D/g, ''); // strip non-digits
+
+    // Skip custom validation until country code is selected and API responds
+    if (this.Phone_limit == null) {
+      return true;
+    }
+
+    return value.length === this.Phone_limit;
+  };
+
+  validateStoreCode = (e: any): boolean => {
+    const value = (e.value || '').trim().toLowerCase();
+
+    if (!value || !this.storesArray?.length) return true;
+
+    const currentId = this.newStores?.ID || 0;
+
+    return !this.storesArray.some((item: any) => {
+      const code = (item.CODE || '').trim().toLowerCase();
+
+      return code === value && item.ID !== currentId;
+    });
+  };
+
+  validateStoreName = (e: any): boolean => {
+    const value = (e.value || '').trim().toLowerCase();
+
+    if (!value || !this.storesArray?.length) return true;
+
+    const currentId = this.newStores?.ID || 0;
+
+    return !this.storesArray.some((item: any) => {
+      const code = (item.STORE_NAME || '').trim().toLowerCase();
+
+      return code === value && item.ID !== currentId;
+    });
+  };
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['storeData'] && this.storeData) {
@@ -113,12 +145,10 @@ export class StoresFormComponent implements OnInit {
           PHONE: phonenumber,
         };
       }
-      //  ADD MODE (important fix)
       else {
         this.resetForm();
       }
     }
-    console.log(this.newStores, 'NEWSTOREASSSSSSS');
     // ADD MODE → ALWAYS set companyId when received
     if (changes['companyId'] && this.companyId) {
       this.newStores.COMPANY_ID = this.companyId;
@@ -155,9 +185,6 @@ export class StoresFormComponent implements OnInit {
     this.showCountryList();
     this.sessionData_tax();
     const userDataString = localStorage.getItem('userData');
-    const userData = JSON.parse(
-      sessionStorage.getItem('savedUserData') || '{}',
-    );
     if (userDataString) {
       const userData = JSON.parse(userDataString);
       const selectedCompany = userData?.SELECTED_COMPANY;
@@ -185,13 +212,11 @@ export class StoresFormComponent implements OnInit {
   }
 
   sessionData_tax() {
-    // [caption]="(selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2) ? ' VAT Amount' : ' GST Amount'"
     this.sessionData = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
     ;
     this.appType = this.sessionData.Configuration[0].APP_TYPE;
-    console.log(this.appType, 'appType');
   }
   showCountryList() {
     this.service.getCountryDataAPi().subscribe((response) => {
@@ -241,7 +266,6 @@ export class StoresFormComponent implements OnInit {
   onCountrySelected(e: any) {
     this.newStores.COUNTRY_ID = e.value;
 
-    // find selected country from countryCodes (with CODE like +91, +971)
     const selectedCountry = this.countryCodes.find(
       (c: any) => c.ID === e.value,
     );
@@ -260,7 +284,6 @@ export class StoresFormComponent implements OnInit {
 
   onSelectionChanged(event: any): void {
     // Extract selected rows from the event
-    const selectedRows = event.selectedRowsData;
 
     // Debug log to verify the binding
   }
@@ -268,7 +291,6 @@ export class StoresFormComponent implements OnInit {
   onStateValue(event: any) {
     this.selectedStateId = event.value;
     this.StateId = event.value;
-    // this.getStateDropDown();
   }
 
   getStateDropDown() {
@@ -316,14 +338,7 @@ export class StoresFormComponent implements OnInit {
     }
   }
 
-  // onCountrycodeChangePhone(e: any) {
-  //   const payload = {
   //     COUNTRY_CODE: e.value,
-  //   };
-  //   this.service.get_mobile_no_length(payload).subscribe((res: any) => {
-  //     this.Phone_limit = Number(res.Data[0].MOBILE_DIGITS);
-  //   });
-  // }
 
   onCountrycodeChangePhone(e: any) {
     const payload = {
@@ -339,8 +354,6 @@ export class StoresFormComponent implements OnInit {
         this.Phone_limit =
           Number.isFinite(digits) && digits > 0 ? digits : undefined;
 
-        console.log('Phone limit:', this.Phone_limit);
-
         // ✅ KEY FIX: re-trigger phone validator after limit is fetched
         setTimeout(() => {
           this.phoneValidator?.instance?.validate();
@@ -352,27 +365,8 @@ export class StoresFormComponent implements OnInit {
       },
     });
   }
-  validatePhoneLength = (e: any): boolean => {
-    const value = String(e.value ?? '').replace(/\D/g, ''); // strip non-digits
-
-    // Skip custom validation until country code is selected and API responds
-    if (this.Phone_limit == null) {
-      return true;
-    }
-
-    return value.length === this.Phone_limit;
-  };
-
-  // validatePhoneLength = (e: any): boolean => {
-  //   const value = String(e.value ?? '').trim();
 
   //   // Wait until the phone limit is available
-  //   if (this.Phone_limit == null) {
-  //     return true;
-  //   }
-
-  //   return value.length === this.Phone_limit;
-  // };
 
   onPhoneInputChange(event: any): void {
     const target = (event.target || event.event?.target) as HTMLInputElement;
@@ -388,14 +382,6 @@ export class StoresFormComponent implements OnInit {
     // ✅ re-validate phone each time the user types
     this.phoneValidator?.instance?.validate();
   }
-
-  // validatePhoneLength = (e: any): boolean => {
-  //   const value = (e.value || '').trim();
-
-  //   if (!this.Phone_limit) return false;
-
-  //   return value.length === this.Phone_limit;
-  // };
 
   countryDisplay(item: any) {
     if (!item) return '';
@@ -415,7 +401,6 @@ export class StoresFormComponent implements OnInit {
     this.service.getStoresData(payload).subscribe({
       next: (response: any[]) => {
         this.storesArray = response || [];
-        console.log(this.storesArray, 'this.storesArray');
       },
       error: () => {
         this.storesArray = [];
@@ -423,31 +408,4 @@ export class StoresFormComponent implements OnInit {
     });
   }
 
-  validateStoreCode = (e: any): boolean => {
-    const value = (e.value || '').trim().toLowerCase();
-
-    if (!value || !this.storesArray?.length) return true;
-
-    const currentId = this.newStores?.ID || 0;
-
-    return !this.storesArray.some((item: any) => {
-      const code = (item.CODE || '').trim().toLowerCase();
-
-      return code === value && item.ID !== currentId;
-    });
-  };
-
-  validateStoreName = (e: any): boolean => {
-    const value = (e.value || '').trim().toLowerCase();
-
-    if (!value || !this.storesArray?.length) return true;
-
-    const currentId = this.newStores?.ID || 0;
-
-    return !this.storesArray.some((item: any) => {
-      const code = (item.STORE_NAME || '').trim().toLowerCase();
-
-      return code === value && item.ID !== currentId;
-    });
-  };
 }

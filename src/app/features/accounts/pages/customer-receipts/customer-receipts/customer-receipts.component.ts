@@ -1,21 +1,20 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
+import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
 import { AddCutomerReceiptComponent } from '../add-cutomer-receipt/add-cutomer-receipt.component';
-import notify from 'devextreme/ui/notify';
-import { Router } from '@angular/router';
-import DataSource from 'devextreme/data/data_source';
 @Component({
   selector: 'app-customer-receipts',
   templateUrl: './customer-receipts.component.html',
   styleUrls: ['./customer-receipts.component.scss'],
 })
-export class CustomerReceiptsComponent {
+export class CustomerReceiptsComponent implements OnInit {
   @ViewChild(AddCutomerReceiptComponent)
   addReceiptFormRef!: AddCutomerReceiptComponent;
 
@@ -121,12 +120,35 @@ export class CustomerReceiptsComponent {
   selectedCompanyId: any;
   userID: any;
 
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'Approved',
+    },
+    {
+      text: 'Open',
+      value: 'Open',
+    },
+  ];
+
   constructor(
     private dataService: DataService,
     private cdr: ChangeDetectorRef,
     private router: Router,
     private ngZone: NgZone,
   ) { }
+
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} to ${to}`;
+    }
+
+    return item.label;
+  };
 
   sessionData_tax() {
     this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
@@ -314,17 +336,6 @@ export class CustomerReceiptsComponent {
     }
   }
 
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 'Approved',
-    },
-    {
-      text: 'Open',
-      value: 'Open',
-    },
-  ];
-
   addCustomerReceipt() {
     this.isAddCustomerReceipt = true;
     this.cdr.detectChanges();
@@ -414,24 +425,6 @@ export class CustomerReceiptsComponent {
     this.showCustomDatePopup = false;
   }
 
-  private parseDateString(dateStr: string): Date {
-    const [day, month, year] = dateStr
-      .split('-')
-      .map((part) => parseInt(part, 10));
-    return new Date(year, month - 1, day);
-  }
-
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} to ${to}`;
-    }
-
-    return item.label;
-  };
 
   openCustomDatePopup() {
     this.customStartDate = null;

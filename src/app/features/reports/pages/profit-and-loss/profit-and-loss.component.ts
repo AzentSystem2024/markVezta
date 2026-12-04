@@ -1,15 +1,15 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone,
+    ViewChild
 } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services/index';
-import notify from 'devextreme/ui/notify';
 import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-profit-and-loss',
@@ -41,52 +41,10 @@ export class ProfitAndLossComponent {
     { dataField: 'AMOUNT', caption: 'Amount' },
   ];
 
-  openColumnChooser(): void {
-    const grid = this.dataGrid?.instance;
-
-    if (!grid) {
-      return;
-    }
-
-    this.tempColumns = this.chooserColumns.map((column) => ({
-      ...column,
-      visible: grid.columnOption(column.dataField, 'visible') !== false,
-    }));
-
-    this.isColumnChooserVisible = true;
-  }
-
-  applyColumnChooser(): void {
-    const grid = this.dataGrid?.instance;
-
-    if (!grid) {
-      return;
-    }
-
-    this.tempColumns.forEach((column) => {
-      grid.columnOption(column.dataField, 'visible', column.visible);
-    });
-
-    this.isColumnChooserVisible = false;
-  }
-
-  cancelColumnChooser(): void {
-    this.tempColumns = [];
-    this.isColumnChooserVisible = false;
-  }
-
-  resetColumnSelection(): void {
-    this.tempColumns = this.tempColumns.map((column) => ({
-      ...column,
-      viopenColumnsible: true,
-    }));
-  }
-
   refreshButtonOptions = {
     icon: 'refresh',
     hint: 'Refresh',
     elementAttr: { class: 'toolbar-icon-btn' },
-    // onClick: () => this.refreshGrid(),
     onClick: () => {
       this.zone.run(() => this.refreshGrid());
     },
@@ -137,6 +95,27 @@ export class ProfitAndLossComponent {
   selectedmonth: any = '';
   isSummaryVisible = true;
 
+  searchButtonOptions = {
+    icon: 'search',
+    hint: 'Show / Hide Filters',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.toggleFilterRow(),
+  };
+
+  columnChooserButtonOptions = {
+    icon: 'columnchooser',
+    hint: 'Choose Columns',
+    stylingMode: 'outlined',
+    onClick: () => this.openColumnChooser(),
+  };
+
+  summaryButtonOptions = {
+    icon: 'chevrondown',
+    hint: 'Hide Summary',
+    stylingMode: 'outlined',
+    onClick: () => this.toggleSummary(),
+  };
+
   constructor(
     private dataservice: DataService,
     private fb: FormBuilder,
@@ -170,20 +149,62 @@ export class ProfitAndLossComponent {
 
     this.formatted_from_date = SystemDate;
     this.formatted_To_date = SystemDate;
-    // this.get_DataSource();
   }
-
-  searchButtonOptions = {
-    icon: 'search',
-    hint: 'Show / Hide Filters',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleFilterRow(),
-  };
 
   toggleFilterRow = () => {
     this.isFilterRowVisible = !this.isFilterRowVisible;
     this.cdr.detectChanges();
   };
+
+  typeSorting = (a: string, b: string) => {
+    const order = {
+      REVENUES: 1,
+      EXPENSES: 2,
+    };
+
+    return (order[a] || 99) - (order[b] || 99);
+  };
+
+  openColumnChooser(): void {
+    const grid = this.dataGrid?.instance;
+
+    if (!grid) {
+      return;
+    }
+
+    this.tempColumns = this.chooserColumns.map((column) => ({
+      ...column,
+      visible: grid.columnOption(column.dataField, 'visible') !== false,
+    }));
+
+    this.isColumnChooserVisible = true;
+  }
+
+  applyColumnChooser(): void {
+    const grid = this.dataGrid?.instance;
+
+    if (!grid) {
+      return;
+    }
+
+    this.tempColumns.forEach((column) => {
+      grid.columnOption(column.dataField, 'visible', column.visible);
+    });
+
+    this.isColumnChooserVisible = false;
+  }
+
+  cancelColumnChooser(): void {
+    this.tempColumns = [];
+    this.isColumnChooserVisible = false;
+  }
+
+  resetColumnSelection(): void {
+    this.tempColumns = this.tempColumns.map((column) => ({
+      ...column,
+      viopenColumnsible: true,
+    }));
+  }
 
   refreshGrid() {
     if (this.dataGrid?.instance) {
@@ -191,20 +212,6 @@ export class ProfitAndLossComponent {
     }
     this.get_DataSource();
   }
-
-  columnChooserButtonOptions = {
-    icon: 'columnchooser',
-    hint: 'Choose Columns',
-    stylingMode: 'outlined',
-    onClick: () => this.openColumnChooser(),
-  };
-
-  summaryButtonOptions = {
-    icon: 'chevrondown',
-    hint: 'Hide Summary',
-    stylingMode: 'outlined',
-    onClick: () => this.toggleSummary(),
-  };
 
   toggleSummary(): void {
     this.isSummaryVisible = !this.isSummaryVisible;
@@ -219,14 +226,11 @@ export class ProfitAndLossComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     //
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
-    // console.log(
-    //   this.selected_Company_id,
     //   '============selected_Company_id==============',
-    // );
   }
 
   //================ Year value change ===================
@@ -271,7 +275,7 @@ export class ProfitAndLossComponent {
   }
 
   get_sessionstorage_data() {
-    this.savedUserData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.savedUserData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     //   ;
     this.company_list = this.savedUserData.Companies;
   }
@@ -281,12 +285,10 @@ export class ProfitAndLossComponent {
     if (this.fin_id.length) {
       this.finID = this.fin_id[0].FIN_ID;
     }
-    // console.log(this.fin_id, '========financial year');
   }
 
   onCompanyChange(event: any) {
     this.company_id = event.value;
-    // console.log(this.company_id, '=====company id');
   }
 
   onFromDateChange(event: any) {
@@ -401,15 +403,6 @@ export class ProfitAndLossComponent {
     });
   }
 
-  typeSorting = (a: string, b: string) => {
-    const order = {
-      REVENUES: 1,
-      EXPENSES: 2,
-    };
-
-    return (order[a] || 99) - (order[b] || 99);
-  };
-
   onViewClick(e: any) {
     //
     this.HeadId = e.row.data.HEAD_ID;
@@ -423,7 +416,7 @@ export class ProfitAndLossComponent {
     this.router.navigate(['/ledger-statement']);
   }
 
-  onRowPrepared(e) {
+  onRowPrepared(e: any) {
     if (e.rowType === 'data' && e.data.isSummary) {
       e.rowElement.style.fontWeight = 'bold';
       // e.rowElement.style.backgroundColor = '#f0f0f0';

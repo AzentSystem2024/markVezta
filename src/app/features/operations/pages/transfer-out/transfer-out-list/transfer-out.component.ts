@@ -1,21 +1,33 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  OnInit,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    OnInit,
+    ViewChild
 } from '@angular/core';
-import { TransferOutNewFormComponent } from 'src/app/features/operations/pages/transfer-out/transfer-out-new-form/transfer-out-new-form.component';
-import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
-import { TransferOutEditFormComponent } from 'src/app/features/operations/pages/transfer-out/transfer-out-edit-form/transfer-out-edit-form.component';
-import { TransferOutVerifyFormComponent } from 'src/app/features/operations/pages/transfer-out/transfer-out-verify-form/transfer-out-verify-form.component';
 import { TransferOutApproveFormComponent } from 'src/app/features/operations/pages/transfer-out/transfer-out-approve-form/transfer-out-approve-form.component';
+import { TransferOutEditFormComponent } from 'src/app/features/operations/pages/transfer-out/transfer-out-edit-form/transfer-out-edit-form.component';
+import { TransferOutNewFormComponent } from 'src/app/features/operations/pages/transfer-out/transfer-out-new-form/transfer-out-new-form.component';
+import { TransferOutVerifyFormComponent } from 'src/app/features/operations/pages/transfer-out/transfer-out-verify-form/transfer-out-verify-form.component';
+import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-transfer-out',
   templateUrl: './transfer-out.component.html',
   styleUrls: ['./transfer-out.component.scss'],
 })
 export class TransferOutComponent implements OnInit {
+  @ViewChild(TransferOutNewFormComponent, { static: false })
+  transferOutNewForm!: TransferOutNewFormComponent;
+
+  @ViewChild(TransferOutEditFormComponent, { static: false })
+  transferOutEditForm!: TransferOutEditFormComponent;
+
+  @ViewChild(TransferOutVerifyFormComponent, { static: false })
+  transferOutVerifyForm!: TransferOutVerifyFormComponent;
+
+  @ViewChild(TransferOutApproveFormComponent, { static: false })
+  transferOutApproveForm!: TransferOutApproveFormComponent;
+
   width: any = '100vw';
   height: any = '100vh';
   isTransferOutNewPopUpVisible: boolean = false;
@@ -26,52 +38,40 @@ export class TransferOutComponent implements OnInit {
   TransferOutDataGrid: any;
   selectedRowData: any;
 
-  @ViewChild(TransferOutNewFormComponent, { static: false })
-  transferOutNewForm: TransferOutNewFormComponent;
-
-  @ViewChild(TransferOutEditFormComponent, { static: false })
-  transferOutEditForm: TransferOutEditFormComponent;
-
-  @ViewChild(TransferOutVerifyFormComponent, { static: false })
-  transferOutVerifyForm: TransferOutVerifyFormComponent;
-
-  @ViewChild(TransferOutApproveFormComponent, { static: false })
-  transferOutApproveForm: TransferOutApproveFormComponent;
-
   customButtons = [
     {
       hint: 'Verify',
       icon: 'check',
       text: 'Verify',
-      onClick: (e) => this.onVerifyClick(e),
-      visible: (e) =>
+      onClick: (e: any) => this.onVerifyClick(e),
+      visible: (e: any) =>
         e.row.data.STATUS !== 'Verified' && e.row.data.STATUS !== 'Approved',
     },
     {
       hint: 'Approve',
       icon: 'check',
       text: 'Approve',
-      onClick: (e) => this.onApproveClick(e),
-      visible: (e) =>
+      onClick: (e: any) => this.onApproveClick(e),
+      visible: (e: any) =>
         e.row.data.STATUS == 'Verified' && e.row.data.STATUS !== 'Approved',
     },
     {
       hint: 'View',
       icon: 'detailslayout', // You can change this to an appropriate icon
       text: 'View',
-      onClick: (e) => this.onViewClick(e),
-      visible: (e) => e.row.data.STATUS === 'Approved',
+      onClick: (e: any) => this.onViewClick(e),
+      visible: (e: any) => e.row.data.STATUS === 'Approved',
     },
   ];
 
   allButtonsEditDelete = [
     {
       name: 'edit',
-      visible: (e) => e.row.data.STATUS !== 'Approved',
+      visible: (e: any) => e.row.data.STATUS !== 'Approved',
     },
     {
       name: 'delete',
-      visible: (e) =>
+      visible: (e: any) =>
         e.row.data.STATUS !== 'Approved' && e.row.data.STATUS !== 'Verified',
     },
   ];
@@ -81,13 +81,42 @@ export class TransferOutComponent implements OnInit {
     private change: ChangeDetectorRef,
   ) {}
 
+  onVerifyClick = (e: any) => {
+    e.cancel = true;
+    const id = e.row.data.ID;
+    this.isTransferOutVerifyPopUpVisible = true;
+    this.change.detectChanges();
+    this.service.selectTransferOutData(id).subscribe((res) => {
+      this.selectedRowData = res;
+    });
+  };
+
+  onApproveClick = (e: any) => {
+    e.cancel = true;
+    const id = e.row.data.ID;
+    this.isTransferOutApprovePopUpVisible = true;
+    this.change.detectChanges();
+    this.service.selectTransferOutData(id).subscribe((res) => {
+      this.selectedRowData = res;
+    });
+  };
+
+  onViewClick = (e: any) => {
+    e.cancel = true;
+    const id = e.row.data.ID;
+    this.isTransferOutViewPopUpVisible = true;
+    this.change.detectChanges();
+    this.service.selectTransferOutData(id).subscribe((res) => {
+      this.selectedRowData = res;
+    });
+  };
+
   openTransferOutForm() {
     this.isTransferOutNewPopUpVisible = true;
   }
 
   saveTransferOutData() {
     const data = this.transferOutNewForm.getNewTransferOutData();
-    console.log(data, 'saved data');
     this.service.saveTransferOutData(data).subscribe((res) => {
       if ((res.Message = 'Success')) {
         notify(
@@ -114,7 +143,6 @@ export class TransferOutComponent implements OnInit {
     const data = this.transferOutEditForm.getNewTransferOutData();
 
     this.service.updateTransferOutData(data).subscribe((res) => {
-      console.log('data updated', res);
       if ((res.Message = 'Success')) {
         notify(
           {
@@ -141,7 +169,6 @@ export class TransferOutComponent implements OnInit {
     const data = this.transferOutVerifyForm.getNewTransferOutData();
 
     this.service.verifyTransferOutData(data).subscribe((res) => {
-      console.log('data verified', res);
       if ((res.Message = 'Success')) {
         notify(
           {
@@ -168,7 +195,6 @@ export class TransferOutComponent implements OnInit {
     const data = this.transferOutApproveForm.getNewTransferOutData();
 
     this.service.approveTransferOutData(data).subscribe((res) => {
-      console.log('data appproved', res);
       if ((res.Message = 'Success')) {
         notify(
           {
@@ -191,50 +217,14 @@ export class TransferOutComponent implements OnInit {
     });
   }
 
-  onEditingRow(event): void {
+  onEditingRow(event: any): void {
     event.cancel = true;
-    // this.grnId = event.data.ID;
     const Id = event.data.ID;
-    console.log(Id, 'id');
     this.isTransferOutEditPopUpVisible = true;
     this.service.selectTransferOutData(Id).subscribe((res) => {
       this.selectedRowData = res;
-      console.log(this.selectedRowData, 'select row data');
     });
   }
-
-  onVerifyClick = (e) => {
-    e.cancel = true;
-    const id = e.row.data.ID;
-    this.isTransferOutVerifyPopUpVisible = true;
-    this.change.detectChanges();
-    this.service.selectTransferOutData(id).subscribe((res) => {
-      this.selectedRowData = res;
-      console.log(this.selectedRowData, 'select row data');
-    });
-  };
-
-  onApproveClick = (e) => {
-    e.cancel = true;
-    const id = e.row.data.ID;
-    this.isTransferOutApprovePopUpVisible = true;
-    this.change.detectChanges();
-    this.service.selectTransferOutData(id).subscribe((res) => {
-      this.selectedRowData = res;
-      console.log(this.selectedRowData, 'select row data');
-    });
-  };
-
-  onViewClick = (e) => {
-    e.cancel = true;
-    const id = e.row.data.ID;
-    this.isTransferOutViewPopUpVisible = true;
-    this.change.detectChanges();
-    this.service.selectTransferOutData(id).subscribe((res) => {
-      this.selectedRowData = res;
-      console.log(this.selectedRowData, 'select row data');
-    });
-  };
 
   getTransferOutLogList() {
     this.service.getTransferOutLogData().subscribe((res) => {

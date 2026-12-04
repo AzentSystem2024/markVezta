@@ -1,23 +1,22 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  NgZone,
-  Output,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input,
+    NgZone, OnInit, Output,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-add-cutomer-receipt',
   templateUrl: './add-cutomer-receipt.component.html',
   styleUrls: ['./add-cutomer-receipt.component.scss'],
 })
-export class AddCutomerReceiptComponent {
-  @ViewChild('itemsGridRef') itemsGridRef: DxDataGridComponent;
+export class AddCutomerReceiptComponent implements OnInit {
+  @ViewChild('itemsGridRef') itemsGridRef!: DxDataGridComponent;
   @Output() popupClosed = new EventEmitter<void>();
   @Input() canApprove: boolean = false;
   receiptNo = '';
@@ -79,11 +78,11 @@ export class AddCutomerReceiptComponent {
   totalPending: any;
   selectedCustomerId: any;
   pdcList: any;
-  pdcPopupVisible: boolean;
+  pdcPopupVisible!: boolean;
   selectedstoreId: any;
   partyName: any;
   selectedCustomer: any;
-  isFillAmountValid: boolean;
+  isFillAmountValid!: boolean;
   isSaving = false;
   CashID: any;
   BankID: any;
@@ -130,12 +129,9 @@ export class AddCutomerReceiptComponent {
       CompanyID: this.selectedCompanyId,
     };
     this.dataService.AC_Default_Settings_Api(payload).subscribe((res: any) => {
-      console.log(res);
       this.settings = res.Data;
       this.CashID = this.settings.GP_CASH_ID;
-      console.log(this.CashID, 'CASHIDDDDDDDDDDDDDDDDD');
       this.BankID = this.settings.GP_BANK_ID;
-      console.log(this.BankID, 'BANKIDDDDDDDDDDDDDDDDDDDD');
     });
   }
 
@@ -211,38 +207,14 @@ export class AddCutomerReceiptComponent {
     }
   }
 
-  // onEditorPreparing(e: any) {
-  //   if (e.parentType !== 'dataRow') return;
-
-  //   if (e.dataField === 'RECEIVED_AMOUNT') {
-  //     e.editorOptions = e.editorOptions || {};
-
-  //     // Let the editor inherit row height naturally (no fixed height)
-  //     e.editorOptions.elementAttr = {
   //       style: `
-  //       height: 100%;
-  //       margin: 0;
-  //       padding: 0;
-  //       display: flex;
-  //       align-items: center;
   //     `,
-  //     };
 
   //     // Make sure the input fits snugly inside
-  //     e.editorOptions.inputAttr = {
   //       style: `
-  //       height: 100%;
-  //       padding: 0 4px;
-  //       box-sizing: border-box;
   //     `,
-  //     };
 
   //     // Remove spin buttons to prevent layout changes
-  //     if (e.editorName === 'dxNumberBox') {
-  //       e.editorOptions.showSpinButtons = false;
-  //     }
-  //   }
-  // }
 
   onGridContentReady(e: any) {
     if (e.component) {
@@ -719,7 +691,7 @@ export class AddCutomerReceiptComponent {
     this.narration = '';
     // this.selectedCompanyId = '';
     this.selectedDistributorId = '';
-    this.pendingInvoiceList?.forEach((row) => (row.RECEIVED_AMOUNT = 0));
+    this.pendingInvoiceList?.forEach((row: any) => (row.RECEIVED_AMOUNT = 0));
     this.pendingInvoiceList = [];
     // this.getReceiptNo();
   }

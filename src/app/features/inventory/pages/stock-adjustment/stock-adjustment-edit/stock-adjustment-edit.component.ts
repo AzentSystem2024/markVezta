@@ -1,24 +1,21 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { confirm } from 'devextreme/ui/dialog';
-import { DataService } from 'src/app/services';
-import { Router } from '@angular/router';
-import CustomStore from 'devextreme/data/custom_store';
-import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-stock-adjustment-edit',
   templateUrl: './stock-adjustment-edit.component.html',
   styleUrls: ['./stock-adjustment-edit.component.scss'],
 })
-export class StockAdjustmentEditComponent {
+export class StockAdjustmentEditComponent implements OnInit, OnChanges {
   @ViewChild('popupGridRef', { static: false })
   popupGridRef!: DxDataGridComponent;
   @ViewChild('itemsGridRef', { static: false })
@@ -30,7 +27,7 @@ export class StockAdjustmentEditComponent {
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -41,49 +38,7 @@ export class StockAdjustmentEditComponent {
   isSaving: boolean = false;
   items: any[] = [];
   selectedItemKeys: number[] = [];
-
-  deleteRow = (e: any) => {
-    const rowData = e.row.data;
-    const targetId = rowData.ITEM_ID || rowData.ID;
-    const index = this.adjustmentFormData.Details.findIndex(
-      (item: any) =>
-        (item.ITEM_ID || item.ID) === targetId || item.ITEM_CODE === rowData.ITEM_CODE,
-    );
-    if (index !== -1) {
-      this.adjustmentFormData.Details.splice(index, 1);
-      this.adjustmentFormData.Details.forEach((row: any, i: number) => {
-        row.SL_NO = i + 1;
-      });
-      this.adjustmentFormData.Details = [...this.adjustmentFormData.Details];
-      this.selectedItemKeys = this.adjustmentFormData.Details.map(
-        (item: any) => item.ITEM_ID || item.ID,
-      );
-    }
-  };
   appType: any;
-
-  getSaveButtonText(): string {
-    if (this.status === 'verifyscreen') {
-      return this.isSaving ? 'Verifying...' : 'Verify';
-    }
-
-    if (this.status === 'ApproveScreen' || this.status === 'Approve') {
-      return this.isSaving ? 'Approving...' : 'Approve';
-    }
-
-    if (this.isSaving) {
-      if (this.selectedStatus === 2 || this.approveValue) {
-        return 'Committing...';
-      }
-      return 'Updating...';
-    }
-
-    if (this.selectedStatus === 2 || this.approveValue) {
-      return 'Update & Commit';
-    }
-    return 'Update';
-  }
-  // itemsForInventory: any[] = [];
   readOnlyTrue: boolean = false;
   barcodeList: any;
   canAdd: any;
@@ -130,7 +85,7 @@ export class StockAdjustmentEditComponent {
       },
     ],
 
-    calculateCustomSummary: (options) => {
+    calculateCustomSummary: (options: any) => {
       if (options.name === 'summaryRow') {
         // Custom logic if needed
       }
@@ -142,37 +97,72 @@ export class StockAdjustmentEditComponent {
   selectedStatus: any;
   StoreIDData: any;
   Department: any;
+
+  private storeItemsCache: { [key: string]: any[] } = {};
   constructor(
     private dataService: DataService,
     private router: Router,
   ) { }
 
+  deleteRow = (e: any) => {
+    const rowData = e.row.data;
+    const targetId = rowData.ITEM_ID || rowData.ID;
+    const index = this.adjustmentFormData.Details.findIndex(
+      (item: any) =>
+        (item.ITEM_ID || item.ID) === targetId || item.ITEM_CODE === rowData.ITEM_CODE,
+    );
+    if (index !== -1) {
+      this.adjustmentFormData.Details.splice(index, 1);
+      this.adjustmentFormData.Details.forEach((row: any, i: number) => {
+        row.SL_NO = i + 1;
+      });
+      this.adjustmentFormData.Details = [...this.adjustmentFormData.Details];
+      this.selectedItemKeys = this.adjustmentFormData.Details.map(
+        (item: any) => item.ITEM_ID || item.ID,
+      );
+    }
+  };
+
+  getSaveButtonText(): string {
+    if (this.status === 'verifyscreen') {
+      return this.isSaving ? 'Verifying...' : 'Verify';
+    }
+
+    if (this.status === 'ApproveScreen' || this.status === 'Approve') {
+      return this.isSaving ? 'Approving...' : 'Approve';
+    }
+
+    if (this.isSaving) {
+      if (this.selectedStatus === 2 || this.approveValue) {
+        return 'Committing...';
+      }
+      return 'Updating...';
+    }
+
+    if (this.selectedStatus === 2 || this.approveValue) {
+      return 'Update & Commit';
+    }
+    return 'Update';
+  }
+
   ngOnInit() {
-    // this.isEditDataAvailable();
     this.get_item_list_Data();
 
-    const currentUrl = this.router.url;
-    console.log('Current URL:', currentUrl);
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
     this.IS_HQ_App = menuResponse.GeneralSettings.IS_HQ_APP;
 
-    console.log('Parsed ObjectData==================:', menuResponse);
-    console.log(menuResponse.GeneralSettings.ENABLE_MATRIX_CODE);
     this.userID = menuResponse.USER_ID;
-    console.log(this.userID, 'USERIDINSTOCKADJ');
     this.finID = menuResponse.FINANCIAL_YEARS[0].FIN_ID;
     this.companyID = menuResponse.Companies[0].COMPANY_ID;
     this.appType = menuResponse.Configuration[0]?.APP_TYPE || '';
     const menuGroups = menuResponse.MenuGroups || [];
-    console.log('MenuGroups:', menuResponse.Configuration[0].STORE_ID);
     this.storeFromSession = menuResponse.Configuration[0].STORE_ID;
     this.storename = menuResponse.Configuration[0].STORE_NAME;
-    console.log(this.storeFromSession);
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === '/stock-adjustment');
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === '/stock-adjustment');
 
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
@@ -184,19 +174,12 @@ export class StockAdjustmentEditComponent {
       this.canApprove = packingRights.CanApprove;
     }
     if (menuResponse.GeneralSettings.ENABLE_MATRIX_CODE == true) {
-      // this.getItemsList();
     } else {
-      // this.getItemsList();
     }
     this.getStoreDropdown();
     this.getReasonsDropdown();
     this.department_dropdown();
-    console.log('packingRights', packingRights);
-    console.log(this.canAdd, this.canEdit, this.canDelete);
-    // this.items = [];
-    // this.addEmptyRow();
     this.ENABLE_Matrix_Code = menuResponse.GeneralSettings.ENABLE_MATRIX_CODE;
-    console.log(this.ENABLE_Matrix_Code);
   }
   ngOnChanges(changes: SimpleChanges) {
     if (
@@ -204,8 +187,6 @@ export class StockAdjustmentEditComponent {
       changes['EditingResponseData'].currentValue
     ) {
       this.adjustmentFormData = this.EditingResponseData;
-      console.log(this.EditingResponseData);
-      console.log(this.adjustmentFormData);
 
       if (this.adjustmentFormData.Details && this.adjustmentFormData.Details.length > 0) {
         this.adjustmentFormData.Details.forEach((item: any, i: number) => {
@@ -215,9 +196,7 @@ export class StockAdjustmentEditComponent {
 
       this.selecte_Date_Details = this.adjustmentFormData.Details;
       this.selectedStatus = this.adjustmentFormData.STATUS;
-      const editable = this.adjustmentFormData.STATUS;
       this.selectedStatus = this.adjustmentFormData.STATUS;
-      console.log(editable);
 
       if (this.status === 'viewScreen') {
         this.readOnlyTrue = true;
@@ -231,15 +210,6 @@ export class StockAdjustmentEditComponent {
       );
       this.StoreIDData = this.adjustmentFormData.STORE_ID;
 
-      // this.readOnlyTrue=
-      // if (editable == 5) {
-      //   this.readOnlyTrue = true;
-      //   this.approveValue = true;
-      // } else {
-      //   this.readOnlyTrue = false;
-      //   this.approveValue = false;
-      // }
-      console.log(this.status);
     }
   }
   onSelectItems() {
@@ -348,8 +318,6 @@ export class StockAdjustmentEditComponent {
   cancel() {
     this.popupClosed.emit();
   }
-
-  private storeItemsCache: { [key: string]: any[] } = {};
 
   onAddItems() {
     const storeId = Number(this.adjustmentFormData.STORE_ID);
@@ -469,9 +437,7 @@ export class StockAdjustmentEditComponent {
 
     if (invalidIndex !== -1) {
       const invalidItem = this.adjustmentFormData.Details[invalidIndex];
-      this.itemsGridRef?.instance?.focus(
-        this.itemsGridRef?.instance?.getCellElement(invalidIndex, 'NEW_QTY'),
-      );
+      const cellEl = this.itemsGridRef?.instance?.getCellElement(invalidIndex, 'NEW_QTY'); if (cellEl) { this.itemsGridRef?.instance?.focus(cellEl); }
       this.itemsGridRef?.instance?.editCell(invalidIndex, 'NEW_QTY');
       notify(
         `Please enter New Stock for item: ${invalidItem.DESCRIPTION || invalidItem.ITEM_NAME || invalidItem.ITEM_CODE || ''}`,
@@ -630,23 +596,20 @@ export class StockAdjustmentEditComponent {
     }
     const rowData = event.row.data;
 
-    console.log('Updated row:', rowData);
     if (rowData) {
       rowData.ADJ_QTY = rowData.NEW_QTY - rowData.STOCK_QTY;
       rowData.AMOUNT = rowData.ADJ_QTY * rowData.COST;
       rowData.REASON_ID = this.adjustmentFormData.REASON_ID;
     }
     this.totalAmount = this.adjustmentFormData.Details.reduce(
-      (sum, item) => sum + (item.AMOUNT || 0),
+      (sum: any, item: any) => sum + (item.AMOUNT || 0),
       0,
     );
     // this.adjustmentFormData.AMOUNT=this.totalAmount
-    console.log('Total Amount:', this.totalAmount);
     this.adjustmentFormData.NET_AMOUNT = this.totalAmount;
   }
 
   onCellValueChanged(e: any) {
-    console.log(e, '===============pppppppppp==============  ');
 
     const row = e.row.data;
 

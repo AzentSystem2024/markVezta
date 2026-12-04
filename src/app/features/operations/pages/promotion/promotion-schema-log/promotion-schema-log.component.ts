@@ -1,24 +1,22 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DxValidationGroupComponent } from 'devextreme-angular';
+import { Router } from '@angular/router';
+import { DxDataGridComponent, DxValidationGroupComponent } from 'devextreme-angular';
+import { DxNumberBoxTypes } from 'devextreme-angular/ui/number-box';
+import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
 import { Observable } from 'rxjs';
 import { DataService } from 'src/app/services';
-import { DxNumberBoxTypes } from 'devextreme-angular/ui/number-box';
-import DataSource from 'devextreme/data/data_source';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-promotion-schema-log',
   templateUrl: './promotion-schema-log.component.html',
   styleUrls: ['./promotion-schema-log.component.scss'],
 })
-export class PromotionSchemaLogComponent {
+export class PromotionSchemaLogComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid: DxDataGridComponent | undefined;
   @ViewChild(DxValidationGroupComponent)
@@ -49,8 +47,8 @@ export class PromotionSchemaLogComponent {
   tableData: { qtyToBuy: number; discount: number; description: string }[] = [];
   description: any;
   selectedPromotion: any;
-  id: number;
-  formFields: {
+  id!: number;
+  formFields!: {
     DESCRIPTION: any;
     QTY_BUY: any;
     QTY_GET: any;
@@ -61,13 +59,11 @@ export class PromotionSchemaLogComponent {
     SCHEMA_ON_QUANTITY_MULTIPLE: any;
   };
   dataReady: boolean = false;
-  tableData$: Observable<any[]>;
+  tableData$!: Observable<any[]>;
   selectedSchemaCondition: string = 'multiple';
-  currentSchemaValue: string;
-  // selectedValueInEdit: string = 'regular';
-  isSchemaOnQuantityMultiple: boolean;
-  // selectedRadioValue: any = 'multiple';
-  schemaCondition: string;
+  currentSchemaValue!: string;
+  isSchemaOnQuantityMultiple!: boolean;
+  schemaCondition!: string;
   SCHEMA_ON_QUANTITY_MULTIPLE: any;
   SCHEMA_ON_REGULAR_PRICE: any;
   selectedSchemaType: string = '';
@@ -124,7 +120,6 @@ export class PromotionSchemaLogComponent {
     icon: 'refresh',
     hint: 'Refresh',
     elementAttr: { class: 'toolbar-icon-btn' },
-    // onClick: () => this.refreshGrid(),
     onClick: () => {
       this.zone.run(() => this.refreshGrid());
     },
@@ -142,7 +137,6 @@ export class PromotionSchemaLogComponent {
     };
     this.dataservice.getDropdownData(payload).subscribe((data) => {
       this.promotionSchema = data;
-      console.log(this.promotionSchema, 'dropdown');
     });
   }
 
@@ -304,8 +298,6 @@ export class PromotionSchemaLogComponent {
               //  Store in logList ALSO
               this.logList = data;
 
-              console.log(this.logList, 'Sorted LOGLIST');
-
               resolve({
                 data: data,
                 totalCount: data.length,
@@ -346,7 +338,6 @@ export class PromotionSchemaLogComponent {
               this.selectedSchemaCondition = '';
             }
 
-            console.log(this.promotionData, 'PROMOTION');
             this.adjustPopupSize();
             setTimeout(() => {
               this.cdr.detectChanges();
@@ -367,7 +358,6 @@ export class PromotionSchemaLogComponent {
   }
 
   onSchemaTypeChange(event: any) {
-    console.log(event.value, 'inevent');
     if (event.value === 'multiple') {
       this.promotionData.SCHEMA_ON_QUANTITY_MULTIPLE = true;
       this.promotionData.SCHEMA_ON_REGULAR_PRICE = false;
@@ -379,7 +369,6 @@ export class PromotionSchemaLogComponent {
 
   handleSchemaConditionChange(event: any) {
     const selectedValue = event.value; // Get the selected value
-    console.log(event.value, 'SCHEMA');
     if (!this.promotionData.SCHEMA_ON_QUANTITY_MULTIPLE) {
       this.promotionData.SCHEMA_ON_QUANTITY_MULTIPLE = false; // Default to false
     }
@@ -388,16 +377,11 @@ export class PromotionSchemaLogComponent {
     }
     if (selectedValue === 'multiple') {
       this.promotionData.SCHEMA_ON_QUANTITY_MULTIPLE = true;
-      console.log(
-        this.promotionData.SCHEMA_ON_QUANTITY_MULTIPLE,
-        'PROMOTIONDATA',
-      );
       this.promotionData.SCHEMA_ON_REGULAR_PRICE = false; // Ensure the other is set to false
     } else if (selectedValue === 'more') {
       this.promotionData.SCHEMA_ON_QUANTITY_MULTIPLE = false;
       this.promotionData.SCHEMA_ON_REGULAR_PRICE = true; // Ensure the other is set to false
     }
-    console.log('Schema condition changed:', this.promotionData);
   }
 
   onAddClick() {
@@ -428,10 +412,8 @@ export class PromotionSchemaLogComponent {
 
     this.isSaving = true;
 
-    console.log(this.promotionData, 'PROMOTIONDATA');
-    console.log(this.DISC_PERCENT, 'DISCOUNTTTT');
     const isDuplicate = this.logList.some(
-      (row) => row.DESCRIPTION === this.promotionData.DESCRIPTION,
+      (row: any) => row.DESCRIPTION === this.promotionData.DESCRIPTION,
     );
 
     if (isDuplicate) {
@@ -447,14 +429,7 @@ export class PromotionSchemaLogComponent {
       return; // Exit the function if there's a duplicate
     }
 
-    // if (this.selectedSchemaType == 'multiple' || this.selectedSchemaType == 'regular' && this.selectedPromotionSchema==1) {
-    //   console.log(this.selectedSchemaType, this.selectedPromotionSchema )
-    //   notify({
     //     message: 'Please select schema condition',
-    //     position: { at: 'top right', my: 'top right' }
-    //   }, 'error');
-    //   return;
-    // }
 
     //  MIX & MATCH VALIDATION
     if (this.selectedPromotionSchema === 3) {

@@ -5,14 +5,11 @@ import { Component } from '@angular/core';
   styleUrls: ['./pack-production-view.component.scss']
 })
 export class PackProductionViewComponent {
-   Datasource: any[];
+   Datasource: any[] = [];
      isFilterRowVisible: boolean = false;
       displayMode: any = 'full';
   showPageSizeSelector = true;
  auto: string = 'auto';
- toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-  };
 
      summaryColumnsData = {
     totalItems: [
@@ -64,10 +61,14 @@ export class PackProductionViewComponent {
       alignByColumn: true,
     },
   ],
-    calculateCustomSummary: (options) => {
+    calculateCustomSummary: (options: any) => {
       if (options.name === 'summaryRow') {
         // Custom logic if needed
       }
     },
   };
+ toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+  };
+
 }

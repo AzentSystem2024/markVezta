@@ -1,12 +1,12 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  OnInit,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    OnInit,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
-import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
 
 import { DataService } from 'src/app/services';
@@ -27,7 +27,6 @@ export class DispatchReportComponent implements OnInit {
   isSummaryVisible = false;
   auto: string = 'auto';
 
-  // Date Filter Properties (Same as OrderReport / OrderDetailsReport)
   years: number[] = [];
   selectedYear: number | null = null;
   monthDataSource: { name: string; value: any }[] = [];
@@ -152,7 +151,6 @@ export class DispatchReportComponent implements OnInit {
     private dataService: DataService,
     private cdr: ChangeDetectorRef,
   ) {
-    // Populate Year dropdown (from current year down to 2015)
     const currentYear = new Date().getFullYear();
     for (let year = currentYear; year >= 2015; year--) {
       this.years.push(year);
@@ -168,7 +166,6 @@ export class DispatchReportComponent implements OnInit {
     const currentYear = today.getFullYear();
     const systemDate = this.formatDate(today);
 
-    // Initial default date: Jan 1 of current year to today (Month: All)
     this.selectedYear = currentYear;
     this.selectedmonth = '';
 
@@ -237,7 +234,6 @@ export class DispatchReportComponent implements OnInit {
           console.error('Error fetching ARTICLEBRAND dropdown:', err),
       });
 
-    // 4. Status from dropdown ("ORDER_STATUS")
     this.dataService
       .getDropdownData({ name: 'ORDER_STATUS', NAME: 'ORDER_STATUS' })
       .subscribe({

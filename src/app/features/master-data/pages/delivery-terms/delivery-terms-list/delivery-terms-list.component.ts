@@ -1,26 +1,23 @@
 import {
-  Component,
-  ViewChild,
-  ChangeDetectorRef,
-  NgZone,
+    ChangeDetectorRef, Component, NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { DataService } from 'src/app/services';
-import { DeliveryTermsFormComponent } from 'src/app/features/master-data/pages/delivery-terms/delivery-terms-add-form/delivery-terms-form.component';
-import notify from 'devextreme/ui/notify';
-import { ExportService } from 'src/app/services/export.service';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
+import notify from 'devextreme/ui/notify';
+import { DeliveryTermsFormComponent } from 'src/app/features/master-data/pages/delivery-terms/delivery-terms-add-form/delivery-terms-form.component';
+import { DataService } from 'src/app/services';
+import { ExportService } from 'src/app/services/export.service';
 
 @Component({
   selector: 'app-delivery-terms-list',
   templateUrl: './delivery-terms-list.component.html',
   styleUrls: ['./delivery-terms-list.component.scss'],
 })
-export class DeliveryTermsListComponent {
+export class DeliveryTermsListComponent implements OnInit {
   @ViewChild(DeliveryTermsFormComponent)
-  deliverytermsComponent: DeliveryTermsFormComponent;
+  deliverytermsComponent!: DeliveryTermsFormComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   delivery_terms: any;
   showFilterRow = true;
   showHeaderFilter = true;
@@ -38,20 +35,6 @@ export class DeliveryTermsListComponent {
   canApprove = false;
   canPrint = false;
 
-  constructor(
-    private dataservice: DataService,
-    private exportService: ExportService,
-    private cdr: ChangeDetectorRef,
-    private ngZone: NgZone,
-    private router: Router
-  ) { }
-  onExporting(event: any) {
-    this.exportService.onExporting(event, 'Delivery_terms-list');
-  }
-  addDeliveryTerms() {
-    this.isAddDeliveryTermsPopupOpened = true;
-  }
-
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
@@ -67,10 +50,6 @@ export class DeliveryTermsListComponent {
     onClick: () => this.refreshGrid(),
     text: '',
   };
-
-  refreshGrid() {
-    this.showDeliveryTerms();
-  }
 
   addButtonOptions = {
     type: 'default',
@@ -93,11 +72,58 @@ export class DeliveryTermsListComponent {
     `;
     },
   };
+  constructor(
+    private dataservice: DataService,
+    private exportService: ExportService,
+    private cdr: ChangeDetectorRef,
+    private ngZone: NgZone,
+    private router: Router
+  ) { }
 
   toggleFilterRow = () => {
     this.isFilterRowVisible = !this.isFilterRowVisible;
     this.cdr.detectChanges();
   };
+
+  validateGridDeliveryCode = (e: any): boolean => {
+    const value = (e.value || '').trim().toLowerCase();
+
+    if (!value || !this.delivery_terms) return true;
+
+    const currentId = e.data?.ID;
+
+    return !this.delivery_terms.some((item: any) => {
+      const sameCode = item.CODE?.toLowerCase() === value;
+      const isSameId = Number(item.ID) === Number(currentId);
+
+      return sameCode && !isSameId;
+    });
+  };
+
+  validateGridDeliveryDescription = (e: any): boolean => {
+    const value = (e.value || '').trim().toLowerCase();
+
+    if (!value || !this.delivery_terms) return true;
+
+    const currentId = e.data?.ID;
+
+    return !this.delivery_terms.some((item: any) => {
+      const sameCode = item.DESCRIPTION?.toLowerCase() === value;
+      const isSameId = Number(item.ID) === Number(currentId);
+
+      return sameCode && !isSameId;
+    });
+  };
+  onExporting(event: any) {
+    this.exportService.onExporting(event, 'Delivery_terms-list');
+  }
+  addDeliveryTerms() {
+    this.isAddDeliveryTermsPopupOpened = true;
+  }
+
+  refreshGrid() {
+    this.showDeliveryTerms();
+  }
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
 
@@ -127,7 +153,7 @@ export class DeliveryTermsListComponent {
         }
       });
   }
-  onRowRemoving(event) {
+  onRowRemoving(event: any) {
     const selectedRow = event.data;
     const { ID, CODE, DESCRIPTION } = selectedRow;
 
@@ -156,7 +182,7 @@ export class DeliveryTermsListComponent {
         }
       });
   }
-  onRowUpdating(event) {
+  onRowUpdating(event: any) {
     const grid = this.dataGrid.instance;
     const updataDate = event.newData;
     const oldData = event.oldData;
@@ -218,35 +244,4 @@ export class DeliveryTermsListComponent {
     this.showDeliveryTerms();
   }
 
-  validateGridDeliveryCode = (e: any): boolean => {
-    const value = (e.value || '').trim().toLowerCase();
-
-    if (!value || !this.delivery_terms) return true;
-
-    // get current row ID (works for edit & add)
-    const currentId = e.data?.ID;
-
-    return !this.delivery_terms.some((item: any) => {
-      const sameCode = item.CODE?.toLowerCase() === value;
-      const isSameId = Number(item.ID) === Number(currentId);
-
-      return sameCode && !isSameId;
-    });
-  };
-
-  validateGridDeliveryDescription = (e: any): boolean => {
-    const value = (e.value || '').trim().toLowerCase();
-
-    if (!value || !this.delivery_terms) return true;
-
-    // get current row ID (works for edit & add)
-    const currentId = e.data?.ID;
-
-    return !this.delivery_terms.some((item: any) => {
-      const sameCode = item.DESCRIPTION?.toLowerCase() === value;
-      const isSameId = Number(item.ID) === Number(currentId);
-
-      return sameCode && !isSameId;
-    });
-  };
 }

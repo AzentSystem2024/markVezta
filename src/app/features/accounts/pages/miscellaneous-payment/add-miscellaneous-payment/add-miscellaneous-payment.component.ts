@@ -1,43 +1,38 @@
 import {
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  NgZone,
-  Output,
-  ViewChild,
+    AfterViewInit, Component,
+    ElementRef,
+    EventEmitter,
+    Input,
+    NgZone, OnInit, Output,
+    ViewChild
 } from '@angular/core';
 import {
-  DomSanitizer,
-  SafeResourceUrl,
+    DomSanitizer,
+    SafeResourceUrl
 } from '@angular/platform-browser';
 import {
-  DxValidationGroupComponent,
-  DxTextBoxComponent,
-  DxSelectBoxComponent,
-  DxNumberBoxComponent,
-  DxButtonComponent,
-  DxDataGridComponent,
+    DxButtonComponent,
+    DxDataGridComponent, DxNumberBoxComponent, DxSelectBoxComponent, DxTextBoxComponent, DxValidationGroupComponent
 } from 'devextreme-angular';
-import notify from 'devextreme/ui/notify';
-import { DataService } from 'src/app/services';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-add-miscellaneous-payment',
   templateUrl: './add-miscellaneous-payment.component.html',
   styleUrls: ['./add-miscellaneous-payment.component.scss'],
 })
-export class AddMiscellaneousPaymentComponent {
+export class AddMiscellaneousPaymentComponent implements OnInit, AfterViewInit {
   @Output() popupClosed = new EventEmitter<void>();
   @Input() isEditing: boolean = false;
   @Input() EditingResponseData: any;
   @Input() isReadOnlyMode: boolean = false;
   @Input() status: any;
   @Input() canApprove: boolean = false;
-  @ViewChild('miscFormGroup') miscFormGroup: DxValidationGroupComponent;
-  @ViewChild('creditNoteGroup') invoiceFormGroup: DxValidationGroupComponent;
+  @ViewChild('miscFormGroup') miscFormGroup!: DxValidationGroupComponent;
+  @ViewChild('creditNoteGroup') invoiceFormGroup!: DxValidationGroupComponent;
   @ViewChild('invoiceBoxRef', { static: false })
   invoiceBoxRef!: DxTextBoxComponent;
   @ViewChild('customerRef', { static: false })
@@ -56,14 +51,15 @@ export class AddMiscellaneousPaymentComponent {
   beneficiaryNameRef!: DxTextBoxComponent;
   @ViewChild('taxRegnRef', { static: false })
   taxRegnRef!: DxTextBoxComponent;
-  @ViewChild('itemsGridRef') itemsGridRef: DxDataGridComponent;
-  dataGrid: DxDataGridComponent;
+  @ViewChild('itemsGridRef') itemsGridRef!: DxDataGridComponent;
   @Input() MiscPaymentId: any;
   @Input() mode: string = 'new';
+  @Input() verifyMiscPopupOpened: boolean = false;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -121,7 +117,7 @@ export class AddMiscellaneousPaymentComponent {
   companyId: any;
   finId: any;
   paymentMode = 'Cash';
-  netAmountDisplay: number;
+  netAmountDisplay!: number;
   isApproved: boolean = false;
   pendingNo: any;
   sessionData: any;
@@ -132,10 +128,9 @@ export class AddMiscellaneousPaymentComponent {
 
   pdfSrc: SafeResourceUrl | null = null;
   isPdfPopupVisible: boolean = false;
-  isSaving: boolean;
+  isSaving!: boolean;
   selected_Company_id: any;
   Store: any;
-  @Input() verifyMiscPopupOpened: boolean = false;
   BankID: any;
   settings: any;
   CashID: any;
@@ -200,6 +195,11 @@ export class AddMiscellaneousPaymentComponent {
         return '';
     }
   }
+  constructor(
+    private dataService: DataService,
+    private ngZone: NgZone,
+    private sanitizer: DomSanitizer,
+  ) { }
 
   onActionClick() {
     switch (this.mode) {
@@ -220,14 +220,9 @@ export class AddMiscellaneousPaymentComponent {
         break;
     }
   }
-  constructor(
-    private dataService: DataService,
-    private ngZone: NgZone,
-    private sanitizer: DomSanitizer,
-  ) { }
 
   sessionDetails() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selectedstoreId = sessionData.Configuration[0].STORE_ID;
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.appType = sessionData.Configuration[0]?.APP_TYPE || '';
@@ -279,12 +274,9 @@ export class AddMiscellaneousPaymentComponent {
       CompanyID: this.selected_Company_id,
     };
     this.dataService.AC_Default_Settings_Api(payload).subscribe((res: any) => {
-      console.log(res);
       this.settings = res.Data;
       this.CashID = this.settings.GP_CASH_ID;
-      console.log(this.CashID);
       this.BankID = this.settings.GP_BANK_ID;
-      console.log(this.BankID);
     });
   }
 
@@ -294,14 +286,12 @@ export class AddMiscellaneousPaymentComponent {
       COMPANY_ID: this.companyId,
     };
     this.dataService.getDocNo(payload).subscribe((response: any) => {
-      // this.pendingNo = response.PAYMENT_NO;
       this.miscFormData.DOC_NO = response.DOC_NO;
     });
   }
 
   sessionData_tax() {
-    // [caption]="(selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2) ? ' VAT Amount' : ' GST Amount'"
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
   }
 
@@ -322,9 +312,6 @@ export class AddMiscellaneousPaymentComponent {
     // Map form fields
     this.miscFormData.PARTY_NAME = data.PARTY_NAME || '';
     this.miscFormData.DOC_NO = data.DOC_NO || '';
-    // this.miscFormData.TRANS_DATE = data.TRANS_DATE
-    //   ? new Date(data.TRANS_DATE)
-    //   : new Date();
     this.miscFormData.TRANS_DATE = new Date();
     this.miscFormData.CHEQUE_NO = data.CHEQUE_NO || '';
     this.miscFormData.CHEQUE_DATE = data.CHEQUE_DATE
@@ -400,7 +387,6 @@ export class AddMiscellaneousPaymentComponent {
     ) {
       e.editorOptions = e.editorOptions || {};
 
-      // Let the editor inherit row height naturally (no fixed height)
       e.editorOptions.elementAttr = {
         style: `
         height: 100%;
@@ -433,7 +419,7 @@ export class AddMiscellaneousPaymentComponent {
             (r) => r?.data === e.row?.data,
           );
           setTimeout(() => {
-            grid.focus(grid.getCellElement(rowIndex, 'GST'));
+            const cellEl = grid.getCellElement(rowIndex, 'GST'); if (cellEl) { grid.focus(cellEl); }
           }, 50);
         }
       };
@@ -520,9 +506,6 @@ export class AddMiscellaneousPaymentComponent {
       e.editorOptions.onKeyDown = (event: any) => {
         if (event.event.key === 'Enter') {
           event.event.preventDefault();
-          // setTimeout(() => {
-          //   this.itemsGridRef?.instance?.editCell(rowIndex, 'particulars');
-          // }, 50);
         }
       };
 
@@ -735,10 +718,8 @@ export class AddMiscellaneousPaymentComponent {
       TAX_AMOUNT: null,
     };
 
-    //  Replace array reference (triggers Angular + DevExtreme change detection)
     this.pendingInvoicelist = [...this.pendingInvoicelist, newRow];
 
-    //  Just refresh grid (no rebind)
     grid.refresh();
 
     //  Focus new row
@@ -825,12 +806,6 @@ export class AddMiscellaneousPaymentComponent {
       },
     });
   }
-
-  // calculateTaxAmount(rowData: any): number {
-  //   const amount = Number(rowData.AMOUNT) || 0;
-  //   const tax = Number(rowData.TAX) || 0;
-  //   return +(amount * tax).toFixed(2); // returns tax amount rounded to 2 decimal places
-  // }
 
   calculateTaxAmount(rowData: any): number {
     const amount = Number(rowData.AMOUNT) || 0;
@@ -940,7 +915,7 @@ export class AddMiscellaneousPaymentComponent {
       return;
     }
     this.miscFormData.MISC_DETAIL = this.miscFormData.MISC_DETAIL.filter(
-      (row) => row.ledgerCode || row.amount != null || row.taxPercent != null,
+      (row: any) => row.ledgerCode || row.amount != null || row.taxPercent != null,
     );
 
     //  Department validation (only when Approve is checked)
@@ -1157,7 +1132,7 @@ export class AddMiscellaneousPaymentComponent {
           }
         },
 
-        error: (err) => {
+        error: (err: any) => {
           this.isSaving = false;
 
           console.error('API Error:', err);
@@ -1318,9 +1293,6 @@ export class AddMiscellaneousPaymentComponent {
 
   get_pdf(data: any): SafeResourceUrl {
     const doc = new jsPDF('p', 'mm', 'a4');
-    const pageWidth = doc.internal.pageSize.width;
-    const margin = 12;
-    let y = 12;
 
     // ===========================
     //  RETURN PDF

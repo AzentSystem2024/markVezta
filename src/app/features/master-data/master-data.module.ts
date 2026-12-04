@@ -1,66 +1,28 @@
-import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MasterDataRoutingModule } from './master-data-routing.module';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
-  DxDataGridModule,
-  DxToolbarModule,
-  DxButtonModule,
-  DxPopupModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxSelectBoxModule,
-  DxCheckBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxDropDownBoxModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxBoxModule,
-  DxTagBoxModule,
-  DxValidationGroupModule,
-  DxDropDownButtonModule,
-  DxLookupModule,
-  DxTreeListModule,
-  DxLoadPanelModule,
-  DxLoadIndicatorModule,
-  DxListModule,
-  DxTooltipModule,
-  DxTemplateModule,
-  DxTreeViewModule,
+    DxBoxModule, DxButtonModule, DxCheckBoxModule, DxDataGridModule, DxDateBoxModule, DxDropDownBoxModule, DxDropDownButtonModule, DxFileUploaderModule, DxFormModule, DxListModule, DxLoadIndicatorModule, DxLoadPanelModule, DxLookupModule, DxNumberBoxModule, DxPopupModule, DxProgressBarModule, DxRadioGroupModule, DxSelectBoxModule, DxTabPanelModule,
+    DxTabsModule, DxTagBoxModule, DxTemplateModule, DxTextAreaModule, DxTextBoxModule, DxToolbarModule, DxTooltipModule, DxTreeListModule, DxTreeViewModule, DxValidationGroupModule, DxValidatorModule
 } from 'devextreme-angular';
 import {
-  FormPopupModule,
-  FormTextboxModule,
-  FormPhotoUploaderModule,
-} from 'src/app/components';
-import { ReactiveFormsModule, FormsModule } from '@angular/forms';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-  DxoSummaryModule,
-  DxoPageSizeModule,
-  DxiValidationRuleModule,
-  DxiButtonModule,
-  DxoRowDraggingModule,
+    DxiButtonModule, DxiGroupModule, DxiItemModule, DxiValidationRuleModule, DxoFormItemModule, DxoItemModule, DxoLookupModule, DxoPageSizeModule, DxoRowDraggingModule, DxoSummaryModule
 } from 'devextreme-angular/ui/nested';
+import {
+    FormPhotoUploaderModule, FormPopupModule,
+    FormTextboxModule
+} from 'src/app/components';
 import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 import { TooltipCellModule } from 'src/app/components/utils/tooltip-cell/tooltip-cell.component';
+import { MasterDataRoutingModule } from './master-data-routing.module';
 import { AdvanceTypesComponent } from './pages/advance-types/advance-types-list/advance-types.component';
-import { ArticleAddComponent } from './pages/article/article-add-form/article-add.component';
-import { ArticleEditComponent } from './pages/article/article-edit-form/article-edit.component';
-import { ArticleListComponent } from './pages/article/article-list/article-list.component';
 import { ArticleBrandComponent } from './pages/article-brand/article-brand-list/article-brand.component';
 import { CategoryComponent } from './pages/article-category/category/category.component';
 import { ArticleColorComponent } from './pages/article-color/article-color-list/article-color.component';
 import { ArticleTypeComponent } from './pages/article-type/article-type-list/article-type.component';
+import { ArticleAddComponent } from './pages/article/article-add-form/article-add.component';
+import { ArticleEditComponent } from './pages/article/article-edit-form/article-edit.component';
+import { ArticleListComponent } from './pages/article/article-list/article-list.component';
 import { CategoryListComponent } from './pages/category/category-list/category-list.component';
 import { ClinicianNewFormComponent } from './pages/clinician-master/clinician-master-add-form/clinician-new-form.component';
 import { ClinicianEditFormComponent } from './pages/clinician-master/clinician-master-edit-form/clinician-edit-form.component';
@@ -73,23 +35,23 @@ import { CptMasterEditFormComponent } from './pages/cpt-master/cpt-master-edit-f
 import { CPTMasterComponent } from './pages/cpt-master/cpt-master-list/cpt-master.component';
 import { CurrencyFormComponent } from './pages/currency/currency-add-form/currency-form.component';
 import { CurrencyListComponent } from './pages/currency/currency-list/currency-list.component';
-import { CustomerFormComponent } from './pages/customer/customer-add-form/customer-form.component';
-import { CustomerEditFormComponent } from './pages/customer/customer-edit-form/customer-edit-form.component';
-import { CustomerListComponent } from './pages/customer/customer-list/customer-list.component';
 import { CustomerFinFormComponent } from './pages/customer-finance/customer-finance-add-form/customer-fin-form.component';
 import { CustomerFinEditFormComponent } from './pages/customer-finance/customer-finance-edit-form/customer-fin-edit-form.component';
 import { CustomerFinListComponent } from './pages/customer-finance/customer-finance-list/customer-fin-list.component';
+import { CustomerFormComponent } from './pages/customer/customer-add-form/customer-form.component';
+import { CustomerEditFormComponent } from './pages/customer/customer-edit-form/customer-edit-form.component';
+import { CustomerListComponent } from './pages/customer/customer-list/customer-list.component';
 import { DealerComponent } from './pages/dealer/dealer-list/dealer.component';
 import { DeliveryAddressComponent } from './pages/delivery-address/delivery-address-list/delivery-address.component';
 import { DeliveryTermsFormComponent } from './pages/delivery-terms/delivery-terms-add-form/delivery-terms-form.component';
 import { DeliveryTermsListComponent } from './pages/delivery-terms/delivery-terms-list/delivery-terms-list.component';
 import { DenialNewFormComponent } from './pages/denial/denial-add-form/denial-new-form.component';
 import { DenialListComponent } from './pages/denial/denial-list/denial-list.component';
-import { DepartmentComponent } from './pages/department/department-list/department.component';
 import { DepartmentGroupComponent } from './pages/department-group/department-group-list/department-group.component';
 import { DepartmentMeAddFormComponent } from './pages/department-me/department-me-add-form/department-me-add-form.component';
 import { DepartmentMeEditFormComponent } from './pages/department-me/department-me-edit-form/department-me-edit-form.component';
 import { DepartmentMeComponent } from './pages/department-me/department-me-list/department-me.component';
+import { DepartmentComponent } from './pages/department/department-list/department.component';
 import { DesignationComponent } from './pages/designation/designation-list/designation.component';
 import { DistrictFormComponent } from './pages/district/district-add-form/district-form.component';
 import { DistrictComponent } from './pages/district/district-list/district.component';
@@ -97,12 +59,12 @@ import { EosPaymentListComponent } from './pages/eos-payment/eos-payment-list/eo
 import { GstClassFormComponent } from './pages/gst-class/gst-class-add-form/gst-class-form.component';
 import { GstClassEditComponent } from './pages/gst-class/gst-class-edit-form/gst-class-edit.component';
 import { GstClassListComponent } from './pages/gst-class/gst-class-list/gst-class-list.component';
-import { ImportItemsDialogComponent } from './pages/import-items/import-items-add-form/import-items-dialog.component';
-import { ImportItemsComponent } from './pages/import-items/import-items-list/import-items.component';
-import { ViewImportedItemsComponent } from './pages/import-items/import-items-view-form/view-imported-items.component';
 import { ImportItemTemplateFormComponent } from './pages/import-items-template/import-items-template-add-form/import-item-template-form.component';
 import { ImportItemTemplateEditFormComponent } from './pages/import-items-template/import-items-template-edit-form/import-item-template-edit-form.component';
 import { ImportItemsTemplateComponent } from './pages/import-items-template/import-items-template-list/import-items-template.component';
+import { ImportItemsDialogComponent } from './pages/import-items/import-items-add-form/import-items-dialog.component';
+import { ImportItemsComponent } from './pages/import-items/import-items-list/import-items.component';
+import { ViewImportedItemsComponent } from './pages/import-items/import-items-view-form/view-imported-items.component';
 import { ItemBrandListComponent } from './pages/item-brand/item-brand-list/item-brand-list.component';
 import { ItmBrandFormComponent } from './pages/item-brand/itm-brand-form/itm-brand-form.component';
 import { CategoryFormComponent } from './pages/item-category/item-category-add-form/category-form.component';
@@ -158,35 +120,35 @@ import { SalesmanListComponent } from './pages/salesman/salesman-list/salesman-l
 import { StateFormComponent } from './pages/state/state-add-form/state-form.component';
 import { StateEditComponent } from './pages/state/state-edit-form/state-edit.component';
 import { StateListComponent } from './pages/state/state-list/state-list.component';
-import { StoreItemsComponent } from './pages/store-items/store-items/store-items.component';
 import { StoreItemsAddFormComponent } from './pages/store-items/store-items-add-form/store-items-add-form.component';
 import { StoreItemsDetailsComponent } from './pages/store-items/store-items-details/store-items-details.component';
 import { StoreItemsListComponent } from './pages/store-items/store-items-list/store-items-list.component';
+import { StoreItemsComponent } from './pages/store-items/store-items/store-items.component';
 import { StoresFormComponent } from './pages/stores/stores-add-form/stores-form.component';
 import { StoresListComponent } from './pages/stores/stores-list/stores-list.component';
 import { SubDepartmentAddFormComponent } from './pages/sub-department/sub-department-add-form/sub-department-add-form.component';
 import { SubDepartmentEditFormComponent } from './pages/sub-department/sub-department-edit-form/sub-department-edit-form.component';
 import { SubDepartmentComponent } from './pages/sub-department/sub-department-list/sub-department.component';
-import { SupplierFormComponent } from './pages/supplier/supplier-add-form/supplier-form.component';
-import { SupplierEditComponent } from './pages/supplier/supplier-edit-form/supplier-edit.component';
-import { SupplierListComponent } from './pages/supplier/supplier-list/supplier-list.component';
 import { SupplierFinFormComponent } from './pages/supplier-finance/supplier-finance-add-form/supplier-fin-form.component';
 import { SupplierFinEditComponent } from './pages/supplier-finance/supplier-finance-edit-form/supplier-fin-edit.component';
 import { SupplierFinListComponent } from './pages/supplier-finance/supplier-finance-list/supplier-fin-list.component';
+import { SupplierFormComponent } from './pages/supplier/supplier-add-form/supplier-form.component';
+import { SupplierEditComponent } from './pages/supplier/supplier-edit-form/supplier-edit.component';
+import { SupplierListComponent } from './pages/supplier/supplier-list/supplier-list.component';
 import { TendersFormComponent } from './pages/tenders/tenders-add-form/tenders-form.component';
 import { TendersListComponent } from './pages/tenders/tenders-list/tenders-list.component';
 import { UomAddFormComponent } from './pages/uom/uom-add-form/uom-add-form.component';
 import { UomEditComponent } from './pages/uom/uom-edit-form/uom-edit.component';
 import { UomListComponent } from './pages/uom/uom-list/uom-list.component';
-import { UserNewFormComponent } from './pages/user/user-add-form/user-new-form.component';
-import { UserEditFormComponent } from './pages/user/user-edit-form/user-edit-form.component';
-import { UserComponent } from './pages/user/user-list/user.component';
 import { UserLevelsFormComponent } from './pages/user-levels/user-levels-add-form/user-levels-form.component';
 import { UserLevelsEditFormComponent } from './pages/user-levels/user-levels-edit-form/user-levels-edit-form.component';
 import { UserLevelsComponent } from './pages/user-levels/user-levels-list/user-levels.component';
 import { UserLevelNewFormComponent } from './pages/user-role/user-role-add-form/user-level-new-form.component';
 import { UserLevelEditFormComponent } from './pages/user-role/user-role-edit-form/user-level-edit-form.component';
 import { UserRoleComponent } from './pages/user-role/user-role-list/user-role.component';
+import { UserNewFormComponent } from './pages/user/user-add-form/user-new-form.component';
+import { UserEditFormComponent } from './pages/user/user-edit-form/user-edit-form.component';
+import { UserComponent } from './pages/user/user-list/user.component';
 import { VatCalssFinanceFormComponent } from './pages/vat-class-finance/vat-class-finance-add-form/vat-calss-finance-form.component';
 import { VatCalssFinanceEditComponent } from './pages/vat-class-finance/vat-class-finance-edit-form/vat-calss-finance-edit.component';
 import { VatClassFinanceComponent } from './pages/vat-class-finance/vat-class-finance-list/vat-class-finance.component';

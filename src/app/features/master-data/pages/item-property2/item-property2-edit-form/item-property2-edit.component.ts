@@ -1,10 +1,9 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnChanges, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DxValidationGroupComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
@@ -15,7 +14,7 @@ import { DataService } from 'src/app/services/index';
   templateUrl: './item-property2-edit.component.html',
   styleUrls: ['./item-property2-edit.component.scss'],
 })
-export class ItemProperty2EditComponent {
+export class ItemProperty2EditComponent implements OnChanges {
   @ViewChild('departmentValidationGroup', { static: false })
   validationGroup!: DxValidationGroupComponent;
   @Input() selectedData: any = {};
@@ -43,7 +42,7 @@ export class ItemProperty2EditComponent {
     this.sessionDetails()
   }
   sessionDetails() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.HSN_CODE = sessionData.GeneralSettings.HSN_CODE;
     this.companyID = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.companyStateID = sessionData.SELECTED_COMPANY.STATE_ID;

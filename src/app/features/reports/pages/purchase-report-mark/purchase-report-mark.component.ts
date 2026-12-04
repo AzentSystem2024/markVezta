@@ -1,19 +1,16 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  ViewChild,
+    ChangeDetectorRef,
+    Component, OnInit, ViewChild
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services/index';
-import { Router } from '@angular/router';
-import DataSource from 'devextreme/data/data_source';
-import notify from 'devextreme/ui/notify';
 @Component({
   selector: 'app-purchase-report-mark',
   templateUrl: './purchase-report-mark.component.html',
   styleUrls: ['./purchase-report-mark.component.scss']
 })
-export class PurchaseReportMarkComponent {
+export class PurchaseReportMarkComponent implements OnInit {
 
   @ViewChild(DxDataGridComponent, { static: false })
   dataGrid!: DxDataGridComponent;
@@ -41,6 +38,111 @@ export class PurchaseReportMarkComponent {
     { dataField: 'SGSTPurchaseInput9', caption: 'SGST' },
     { dataField: 'RoundOff', caption: 'Round Off Amount' },
   ];
+
+  showParameters = true;
+
+  PurchaseReport: any[] = [];
+  isFilterRowVisible: boolean = false;
+  editPDCPopupOpened: boolean = false;
+  BalanceSheetReport: any = [];
+  auto: string = 'auto';
+  isEmptyDatagrid: boolean = true;
+  expandedOnce = false;
+  isEditReadOnly = true;
+  readonly allowedPageSizes: any = [5, 10, 'all'];
+  displayMode: any = 'full';
+  company_list: any = [];
+  savedUserData: any;
+  fin_id: any;
+  company_id: any;
+  from_Date: any;
+  To_Date: any;
+  TrialBalance_datasource: any;
+  selected_Company_id: any;
+  finID: any;
+  fromDate: any;
+  ToDate: any;
+  formatted_from_date: any;
+  formatted_To_date: any;
+  HeadId: any;
+  selected_fin_id: any;
+  customer_list: any[] = [];
+  select_customer_id: any;
+  selectedPDC: any;
+  defaultDate: Date = new Date();
+  financialYeaDate!: string;
+  selectedYear: number | null = null;
+  years: number[] = [];
+  monthDataSource: { name: string; value: any }[];
+  selectedmonth: any = '';
+  canApprove = false;
+  selectedSupplier: any;
+  isSummaryVisible = true;
+
+  customer_details: any = {
+    CUSTOMER_ID: 0,
+    SALE_ID: 0,
+    DATE_FROM: '',
+    DATE_TO: '',
+    COMPANY_ID: 0,
+  };
+  distributorList: any;
+
+  refreshButtonOptions = {
+    icon: 'refresh',
+    hint: 'Refresh',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.refreshGrid(),
+    text: '',
+  };
+
+  searchButtonOptions = {
+    icon: 'search',
+    hint: 'Show / Hide Filters',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.toggleFilterRow(),
+  };
+
+  columnChooserButtonOptions = {
+    icon: 'columnchooser',
+    hint: 'Choose Columns',
+    stylingMode: 'outlined',
+    onClick: () => this.openColumnChooser(),
+  };
+
+  summaryButtonOptions = {
+    icon: 'chevrondown',
+    hint: 'Hide Summary',
+    stylingMode: 'outlined',
+    onClick: () => this.toggleSummary(),
+  };
+  summaryColumnsData: any = {
+    totalItems: [],
+    groupItems: [],
+  };
+  constructor(
+    private dataservice: DataService,
+    private cdr: ChangeDetectorRef,
+    private router: Router,
+  ) {
+    this.sesstion_Details();
+
+    //============Year field dataSource===============
+    const currentYear = new Date().getFullYear();
+    for (let year = currentYear; year >= 2015; year--) {
+      this.years.push(year);
+    }
+    this.selectedYear = currentYear;
+    //============Month field dataSource===============
+    this.monthDataSource = this.dataservice.getMonths();
+    const currentMonth = new Date().getMonth(); // 0 = Jan, 6 = Jul, 11 = Dec
+    this.selectedmonth = currentMonth;
+  }
+
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
 
   openColumnChooser(): void {
     this.tempColumns = this.chooserColumns.map((column) => ({
@@ -79,8 +181,6 @@ export class PurchaseReportMarkComponent {
     }));
   }
 
-  showParameters = true;
-
   toggleParameters(): void {
     this.showParameters = !this.showParameters;
   }
@@ -103,76 +203,8 @@ export class PurchaseReportMarkComponent {
     // Reset the report using the default filters.
     this.get_Purchase_list();
   }
-
-  PurchaseReport: any[] = [];
-  isFilterRowVisible: boolean = false;
-  editPDCPopupOpened: boolean = false;
-  BalanceSheetReport: any = [];
-  auto: string = 'auto';
-  isEmptyDatagrid: boolean = true;
-  expandedOnce = false;
-  isEditReadOnly = true;
-  readonly allowedPageSizes: any = [5, 10, 'all'];
-  displayMode: any = 'full';
-  company_list: any = [];
-  savedUserData: any;
-  fin_id: any;
-  company_id: any;
-  from_Date: any;
-  To_Date: any;
-  TrialBalance_datasource: any;
-  selected_Company_id: any;
-  finID: any;
-  fromDate: any;
-  ToDate: any;
-  formatted_from_date: any;
-  formatted_To_date: any;
-  HeadId: any;
-  selected_fin_id: any;
-  customer_list: any[] = [];
-  select_customer_id: any;
-  selectedPDC: any;
-  // customer_details: {};
-  defaultDate: Date = new Date();
-  financialYeaDate: string;
-  selectedYear: number | null = null;
-  years: number[] = [];
-  monthDataSource: { name: string; value: any }[];
-  selectedmonth: any = '';
-  canApprove = false;
-  selectedSupplier: any;
-  isSummaryVisible = true;
-
-  customer_details: any = {
-    CUSTOMER_ID: 0,
-    SALE_ID: 0,
-    DATE_FROM: '',
-    DATE_TO: '',
-    COMPANY_ID: 0,
-  };
-  distributorList: any;
-  constructor(
-    private dataservice: DataService,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-  ) {
-    this.sesstion_Details();
-
-    //============Year field dataSource===============
-    const currentYear = new Date().getFullYear();
-    for (let year = currentYear; year >= 2015; year--) {
-      this.years.push(year);
-    }
-    this.selectedYear = currentYear;
-    //============Month field dataSource===============
-    this.monthDataSource = this.dataservice.getMonths();
-    const currentMonth = new Date().getMonth(); // 0 = Jan, 6 = Jul, 11 = Dec
-    this.selectedmonth = currentMonth;
-  }
   ngOnInit() {
     // initialize with today's date
-    // this.onToDateChange({ value: this.defaultDate });
-    //   this.onFromDateChange({ value: this.financialYeaDate });
     //get datasource======== function call==========
     this.updateSummaryColumnsData();
     const today = new Date();
@@ -194,32 +226,11 @@ export class PurchaseReportMarkComponent {
 
   onSupplierChanged(event: any) {
     this.selectedSupplier = event.value ?? '';
-    const newSupplierId = event.value;
 
     // // Supplier changed → clear grid
-    // if (this.selectedSupplierId && this.selectedSupplierId !== newSupplierId) {
-    //   this.clearGridAndChangeSupplier(newSupplierId);
-    //   return;
-    // }
 
     // // First-time selection
-    // this.applySupplierChange(newSupplierId);
   }
-
-  refreshButtonOptions = {
-    icon: 'refresh',
-    hint: 'Refresh',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.refreshGrid(),
-    text: '',
-  };
-
-  searchButtonOptions = {
-    icon: 'search',
-    hint: 'Show / Hide Filters',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleFilterRow(),
-  };
 
   refreshGrid() {
     if (this.dataGrid?.instance) {
@@ -228,20 +239,6 @@ export class PurchaseReportMarkComponent {
       this.get_Purchase_list();
     }
   }
-
-  columnChooserButtonOptions = {
-    icon: 'columnchooser',
-    hint: 'Choose Columns',
-    stylingMode: 'outlined',
-    onClick: () => this.openColumnChooser(),
-  };
-
-  summaryButtonOptions = {
-    icon: 'chevrondown',
-    hint: 'Hide Summary',
-    stylingMode: 'outlined',
-    onClick: () => this.toggleSummary(),
-  };
 
   toggleSummary(): void {
     this.isSummaryVisible = !this.isSummaryVisible;
@@ -302,11 +299,6 @@ export class PurchaseReportMarkComponent {
 
     this.formatted_from_date = this.financialYeaDate;
   }
-
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
 
   getSupplierOrUnitLst() {
     const payload = {
@@ -374,8 +366,6 @@ export class PurchaseReportMarkComponent {
     });
   }
   onViewClick(e: any) {
-    console.log(e, 'event')
-    const TRANS_TYPE_ID = e.row.data.TRANS_TYPE;
     const trans_id = e.row.data.ID;
     this.dataservice
       .Select_PDC(trans_id)
@@ -390,10 +380,6 @@ export class PurchaseReportMarkComponent {
   handleClose() {
     this.editPDCPopupOpened = false;
   }
-  summaryColumnsData: any = {
-    totalItems: [],
-    groupItems: [],
-  };
 
   updateSummaryColumnsData(): void {
     if (!this.isSummaryVisible) {

@@ -1,24 +1,23 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
+import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
 import { PrePaymentAddComponent } from '../pre-payment-add/pre-payment-add.component';
-import notify from 'devextreme/ui/notify';
-import { Router } from '@angular/router';
-import { confirm } from 'devextreme/ui/dialog';
 
 @Component({
   selector: 'app-pre-payment-list',
   templateUrl: './pre-payment-list.component.html',
   styleUrls: ['./pre-payment-list.component.scss'],
 })
-export class PrePaymentListComponent {
+export class PrePaymentListComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   @ViewChild('prePaymentAdd')
   prePaymentAdd!: PrePaymentAddComponent;
   @ViewChild('verifyPopup', { static: false })
@@ -64,16 +63,12 @@ export class PrePaymentListComponent {
   customEndDate: any = null;
   showCustomDatePopup = false;
   popupMode: 'new' | 'edit' | 'verify' | 'approve' | 'view' = 'new';
-
-  constructor(
-    private dataservice: DataService,
-    private ngZone: NgZone,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-  ) {
-    this.sesstion_Details();
-    this.get_PrePaymentList();
-  }
+  searchButtonOptions = {
+    icon: 'search',
+    hint: 'Show / Hide Filters',
+    elementAttr: { class: 'toolbar-icon-btn' }, // 🔑 global style
+    onClick: () => this.toggleFilters(),
+  };
 
   get popupTitle(): string {
     switch (this.popupMode) {
@@ -96,12 +91,6 @@ export class PrePaymentListComponent {
         return 'PrePayment Invoice';
     }
   }
-  searchButtonOptions = {
-    icon: 'search',
-    hint: 'Show / Hide Filters',
-    elementAttr: { class: 'toolbar-icon-btn' }, // 🔑 global style
-    onClick: () => this.toggleFilters(),
-  };
   addButtonOptions = {
     type: 'default',
     stylingMode: 'contained',
@@ -123,11 +112,6 @@ export class PrePaymentListComponent {
     `;
     },
   };
-  //========================Export data ==========================
-  onExporting(event: any) {
-    const fileName = 'PrePaymentInvoice';
-    this.dataservice.exportDataGrid(event, fileName);
-  }
 
   //=================================refresh=============================
   refreshButtonOptions = {
@@ -137,6 +121,56 @@ export class PrePaymentListComponent {
     onClick: () => this.refreshGrid(),
     text: '',
   };
+
+  gridButtons = [
+    'edit',
+    {
+      name: 'delete',
+      visible: (e: any) => e.row?.data?.TRANS_STATUS?.trim() === 'Open',
+    },
+  ];
+
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'Approved',
+    },
+    {
+      text: 'Open',
+      value: 'Open',
+    },
+  ];
+  constructor(
+    private dataservice: DataService,
+    private ngZone: NgZone,
+    private cdr: ChangeDetectorRef,
+    private router: Router,
+  ) {
+    this.sesstion_Details();
+    this.get_PrePaymentList();
+  }
+
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} - ${to}`;
+    }
+
+    return item.label;
+  };
+  //========================Export data ==========================
+  onExporting(event: any) {
+    const fileName = 'PrePaymentInvoice';
+    this.dataservice.exportDataGrid(event, fileName);
+  }
 
   refreshGrid() {
     if (this.dataGrid?.instance) {
@@ -152,11 +186,6 @@ export class PrePaymentListComponent {
 
     this.applyCustomDateFilter(); // your existing function
   }
-
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
 
@@ -192,8 +221,8 @@ export class PrePaymentListComponent {
     const menuGroups = menuResponse.MenuGroups || [];
 
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === currentUrl);
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === currentUrl);
 
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
@@ -231,32 +260,9 @@ export class PrePaymentListComponent {
       DATE_TO: datePayload.DATE_TO,
     };
     this.dataservice.get_PrePayment_List(payload).subscribe((res: any) => {
-      console.log(
-        'PrePaymentListDataSource=============================:',
-        res.Data,
-      );
       this.PrePaymentListDataSource = res.Data;
     });
   }
-
-  gridButtons = [
-    'edit',
-    {
-      name: 'delete',
-      visible: (e: any) => e.row?.data?.TRANS_STATUS?.trim() === 'Open',
-    },
-  ];
-
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 'Approved',
-    },
-    {
-      text: 'Open',
-      value: 'Open',
-    },
-  ];
 
   onVerifyInvoice(e: any) {
     e.cancel = true;
@@ -286,7 +292,6 @@ export class PrePaymentListComponent {
 
   onApproveInvoice(e: any) {
     e.cancel = true;
-    console.log(e)
     const status = e.row.data?.TRANS_STATUS?.trim();
     this.isEditReadOnly = status === 'Approved';
     this.verifyPrePaymentPopupOpened = true;
@@ -345,7 +350,6 @@ export class PrePaymentListComponent {
     }
 
     if (!rowData) {
-      console.log('No row data found', event);
       return;
     }
 
@@ -354,14 +358,12 @@ export class PrePaymentListComponent {
     this.PrepaymentId = id;
     this.selectprepayment = id;
 
-    console.log('Calling Select_PrePayment with ID:', id);
 
     this.dataservice.Select_PrePayment(id).subscribe((res: any) => {
       this.selectedPrePayment = {
         ...res.Data,
         // TRANS_STATUS: res.Data.TRANS_STATUS === 'Approved',
       };
-      console.log(this.selectedPrePayment, "eerertrt====")
     });
   }
   selectPrePayment(event: any) {
@@ -369,13 +371,11 @@ export class PrePaymentListComponent {
     this.PrepaymentId = event.data.TRANS_ID;
     this.selectprepayment = id;
     this.dataservice.Select_PrePayment(id).subscribe((res: any) => {
-      console.log(res,)
       // Store original string if needed
       this.selectedPrePayment = {
         ...res.Data,
         TRANS_STATUS: res.Data.TRANS_STATUS === 'Approved', //  boolean for checkbox
       };
-      console.log(this.selectedPrePayment)
     });
   }
 
@@ -566,15 +566,4 @@ export class PrePaymentListComponent {
     this.showCustomDatePopup = true;
   }
 
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} - ${to}`;
-    }
-
-    return item.label;
-  };
 }

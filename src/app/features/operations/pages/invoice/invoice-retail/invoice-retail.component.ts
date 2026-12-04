@@ -1,24 +1,23 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
 import { Router } from '@angular/router';
-import { DataService } from 'src/app/services';
+import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
-import notify from 'devextreme/ui/notify';
-import { confirm } from 'devextreme/ui/dialog';
-import { Workbook } from 'exceljs';
 import { exportDataGrid } from 'devextreme/excel_exporter';
+import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { Workbook } from 'exceljs';
 import saveAs from 'file-saver';
+import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-invoice-retail',
   templateUrl: './invoice-retail.component.html',
   styleUrls: ['./invoice-retail.component.scss'],
 })
-export class InvoiceRetailComponent {
+export class InvoiceRetailComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid: any = DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
@@ -120,11 +119,83 @@ export class InvoiceRetailComponent {
   ];
   isReadOnlyInvoice: boolean = false;
   isHQApp: any;
-  filteredStoreList: { ID: any; DESCRIPTION: any }[];
-  storeList: { ID: any; DESCRIPTION: any }[];
+  filteredStoreList: { ID: any; DESCRIPTION: any }[] = [];
+  storeList: { ID: any; DESCRIPTION: any }[] = [];
   selectedStoreId: any;
   isVerifyInvoice: boolean = false;
   isApproveInvoice: boolean = false;
+
+  summaryColumnsData = {
+    totalItems: [
+      {
+        column: 'GROSS_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'GROSS_AMOUNT',
+        alignment: 'right',
+      },
+      {
+        column: 'DISCOUNT_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'DISCOUNT_AMOUNT',
+        alignment: 'right',
+      },
+      {
+        column: 'GST_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'GST_AMOUNT',
+        alignment: 'right',
+      },
+      {
+        column: 'NET_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'NET_AMOUNT',
+        alignment: 'right',
+      },
+    ],
+    groupItems: [
+      {
+        column: 'GROSS_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true,
+      },
+      {
+        column: 'DISCOUNT_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true,
+      },
+      {
+        column: 'GST_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true,
+      },
+      {
+        column: 'NET_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true,
+      },
+    ],
+    calculateCustomSummary: (options: any) => {
+      if (options.name === 'summaryRow') {
+        // Custom logic if needed
+      }
+    },
+  };
 
   constructor(
     private dataService: DataService,
@@ -133,25 +204,33 @@ export class InvoiceRetailComponent {
     private ngZone: NgZone,
   ) {}
 
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} to ${to}`;
+    }
+
+    return item.label;
+  };
+
   ngOnInit() {
-    console.log('******************');
     const currentUrl = this.router.url;
     //
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
     const userDataString = localStorage.getItem('userData');
-    const userData = JSON.parse(userDataString);
+    const userData = JSON.parse(userDataString || '{}');
     this.vatTitle = userData.GeneralSettings.VAT_TITLE;
     this.companyID = menuResponse.SELECTED_COMPANY.COMPANY_ID;
     this.isHQApp = userData.GeneralSettings.IS_HQ_APP;
-    const configStore = userData.Configuration?.[0];
     const menuGroups = menuResponse.MenuGroups || [];
-    console.log(menuGroups, 'MENUGROUPSSSSSSSSSSS');
     const packingRights = menuGroups
       .flatMap((group: any) => group.Menus)
       .find((menu: any) => menu.Path === currentUrl);
-    console.log(packingRights, 'PACKINGRIGHTSSSSSSSS');
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
       this.canEdit = packingRights.CanEdit;
@@ -223,8 +302,6 @@ export class InvoiceRetailComponent {
     this.dataService.getDropdownData(payload).subscribe((res) => {
       this.storeList = res;
 
-      const userData = JSON.parse(localStorage.getItem('userData') || '{}');
-      const configStore = userData.Configuration?.[0];
 
       // if (this.isHQApp && configStore) {
       //   this.filteredStoreList = [
@@ -458,7 +535,7 @@ export class InvoiceRetailComponent {
   }
 
   sesstion_Details() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
 
@@ -546,30 +623,6 @@ export class InvoiceRetailComponent {
     const year = d.getFullYear();
     return `${day}-${month}-${year}`;
   }
-  private parseDateString(dateStr: string): Date {
-    const [day, month, year] = dateStr
-      .split('-')
-      .map((part) => parseInt(part, 10));
-    return new Date(year, month - 1, day);
-  }
-
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} to ${to}`;
-    }
-
-    return item.label;
-  };
-
-  openCustomDatePopup() {
-    this.customStartDate = null;
-    this.customEndDate = null;
-    this.showCustomDatePopup = true;
-  }
 
   get customStartDateFormatted(): string {
     return this.customStartDate
@@ -581,6 +634,12 @@ export class InvoiceRetailComponent {
     return this.customEndDate
       ? this.formatAsDDMMYYYY(new Date(this.customEndDate))
       : '';
+  }
+
+  openCustomDatePopup() {
+    this.customStartDate = null;
+    this.customEndDate = null;
+    this.showCustomDatePopup = true;
   }
 
   attachItemClickHandler(e: any) {
@@ -611,78 +670,6 @@ export class InvoiceRetailComponent {
       }
     }
   }
-
-  summaryColumnsData = {
-    totalItems: [
-      {
-        column: 'GROSS_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'GROSS_AMOUNT',
-        alignment: 'right',
-      },
-      {
-        column: 'DISCOUNT_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'DISCOUNT_AMOUNT',
-        alignment: 'right',
-      },
-      {
-        column: 'GST_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'GST_AMOUNT',
-        alignment: 'right',
-      },
-      {
-        column: 'NET_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'NET_AMOUNT',
-        alignment: 'right',
-      },
-    ],
-    groupItems: [
-      {
-        column: 'GROSS_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true,
-      },
-      {
-        column: 'DISCOUNT_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true,
-      },
-      {
-        column: 'GST_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true,
-      },
-      {
-        column: 'NET_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true,
-      },
-    ],
-    calculateCustomSummary: (options) => {
-      if (options.name === 'summaryRow') {
-        // Custom logic if needed
-      }
-    },
-  };
 
   onEditInvoice(event: any) {
     event.cancel = true;

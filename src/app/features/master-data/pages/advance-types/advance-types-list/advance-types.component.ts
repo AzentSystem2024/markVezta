@@ -1,12 +1,12 @@
 import { Component, ViewChild } from '@angular/core';
 import {
-  FormBuilder,
-  FormGroup,
-  Validators,
+    FormBuilder,
+    FormGroup,
+    Validators
 } from '@angular/forms';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-advance-types',
@@ -92,7 +92,7 @@ export class AdvanceTypesComponent {
       this.salary_head_res = res.datas;
 
       this.filteredHeads = this.salary_head_res.filter(
-        (item) => item.HEAD_TYPE === 3,
+        (item: any) => item.HEAD_TYPE === 3,
       );
       this.AdvaceSource = this.filteredHeads.map(
         (data: any, index: number) => ({

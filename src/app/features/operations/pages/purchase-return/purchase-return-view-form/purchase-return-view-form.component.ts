@@ -1,9 +1,8 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  Input,
-  OnChanges,
-  SimpleChanges,
+    ChangeDetectorRef,
+    Component,
+    Input,
+    OnChanges, OnInit, SimpleChanges
 } from '@angular/core';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
@@ -13,7 +12,7 @@ import { DataService } from 'src/app/services';
   templateUrl: './purchase-return-view-form.component.html',
   styleUrls: ['./purchase-return-view-form.component.scss']
 })
-export class PurchaseReturnViewFormComponent implements OnChanges {
+export class PurchaseReturnViewFormComponent implements OnChanges, OnInit {
   @Input() formdata: any;
   updatedItems: any[] = [];
   cwidth:any='any';
@@ -46,7 +45,6 @@ export class PurchaseReturnViewFormComponent implements OnChanges {
     }
 
     newReturnData = this.returnData;
-  getNewReturnData = () => ({ ...this.newReturnData });
 
   constructor(private service:DataService,private ref: ChangeDetectorRef){
     this.today = new Date();        
@@ -54,9 +52,9 @@ export class PurchaseReturnViewFormComponent implements OnChanges {
     const data = settingsData ? JSON.parse(settingsData) : null;
     // Access CURRENCY_ID
     this.localCurrencyId = data ? data.CURRENCY_ID : null;
-    console.log(this.localCurrencyId, "CURRENCY_ID");
     this.localCurrencySymbol= data ? data.CURRENCY_SYMBOL : null;
   }
+  getNewReturnData = () => ({ ...this.newReturnData });
 
   highlightEditableColumns(event: any) {
     if (event.rowType === 'data' && event.column.allowEditing) {
@@ -81,13 +79,11 @@ onGridBoxValueChanged(e: any): void {
     this.isGridBoxOpened = false;
     this.ref.detectChanges();
     const selectedGrn = e.value;
-    console.log(selectedGrn,"+")
 
     if (selectedGrn) {
       const grnId = selectedGrn[0].GRN_ID;
       this.newReturnData.GRN_ID = grnId;
       this.newReturnData.GRN_NO = this.selectedGrnNo;
-      console.log(grnId, "grnID");
       this.SupplierCurrencySymbol=selectedGrn[0].CURRENCY_SYMBOL
       this.getGrnDetails(grnId);
     }
@@ -95,14 +91,11 @@ onGridBoxValueChanged(e: any): void {
 }
 
 updateCell(event:any){
-  console.log(event,"event");
     const updatedRow = event.key; // Get the updated row
     const updatedData = event.data; // Get the updated data
-    console.log(updatedData,"updateddata");
     if ('QUANTITY' in updatedData) {
       const price = updatedData.RATE;
       const qty_to_return = updatedData.QUANTITY;
-      const qty_available = updatedData.QTY_STOCK; 
       const supp_price= updatedData.SUPP_PRICE;
       const disc_percentage = updatedData.DISC_PERCENT;
       const vat_percentage = updatedData.VAT_PERC
@@ -144,15 +137,15 @@ updateCell(event:any){
         updatedRow.TOTAL_AMOUNT = (amount- disc_amount) + vat_amount
       }
 
-      this.newReturnData.NET_AMOUNT = this.grnDetails.reduce((sum, item) => {
+      this.newReturnData.NET_AMOUNT = this.grnDetails.reduce((sum: any, item: any) => {
         return sum + Number(item.TOTAL_AMOUNT || 0);
       }, 0).toFixed(2);
 
-      this.newReturnData.VAT_AMOUNT = this.grnDetails.reduce((sum, item) => {
+      this.newReturnData.VAT_AMOUNT = this.grnDetails.reduce((sum: any, item: any) => {
         return sum + Number(item.VAT_AMOUNT || 0);
       }, 0).toFixed(2);
 
-      this.newReturnData.GROSS_AMOUNT = this.grnDetails.reduce((sum, item) => {
+      this.newReturnData.GROSS_AMOUNT = this.grnDetails.reduce((sum: any, item: any) => {
         return sum + Number(item.AMOUNT || 0);
       }, 0).toFixed(2);
 
@@ -168,8 +161,6 @@ updateCell(event:any){
         // Add the new row to the array
         this.updatedItems.push({ ...updatedRow });
       }
-
-      console.log(this.updatedItems, "All Updated Rows");
 
       const bindedData = this.updatedItems.map((item) => ({
         COMPANY_ID: 1, // Static value or dynamically set if needed
@@ -194,8 +185,6 @@ updateCell(event:any){
         UOM: item.UOM,
         UOM_MULTIPLE:Number(item.UOM_MULTPLE)
       }));
-
-      console.log(bindedData,"binded data");
 
       bindedData.forEach((item) => {
         const detailItemIndex = this.newReturnData.PurchDetail.findIndex(
@@ -241,13 +230,10 @@ onContentReady(e: any) {
 
 getGrnDetails(grnId: any) {
   this.service.getReturnGrnData(grnId).subscribe((res: any) => {
-    console.log(res, "res");
 
     // // Populate poDetails with dynamic SL_NO and other calculations
-    // this.grnDetails = res.Grndata.map((item: any, index: number) => ({
     //   ...item,
     //   SL_NO: index + 1, // Add SL_NO property dynamically
-    // }));
     // Populate grnDetails with unique ITEM_ID values and dynamic SL_NO
 this.grnDetails = res.Grndata
 .filter((item: any, index: number, self: any[]) => 
@@ -263,9 +249,7 @@ this.grnDetails = res.Grndata
 }
 
 onGrnSelected(e:any){
-  const selectedRow = e.selectedRowsData[0];
 
-      console.log(selectedRow,"selected row")
     
 
       this.ref.detectChanges();
@@ -283,7 +267,6 @@ onGrnSelected(e:any){
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.formdata && changes.formdata.currentValue) {
-      console.log(this.formdata,"formdata");
 
       this.SupplierCurrencySymbol=this.formdata.CURRENCY_SYMBOL
 
@@ -299,14 +282,13 @@ onGrnSelected(e:any){
 
       this.grnDetails = this.newReturnData.PurchDetail.filter((item: any, index: number, self: any[]) => 
       index === self.findIndex((t) => t.ITEM_ID === item.ITEM_ID) // Keep only the first occurrence of ITEM_ID
-    ).map((item, index) => ({
+    ).map((item: any, index: any) => ({
         ...item,
         SL_NO: index + 1, // Add SL_NO starting from 1
         SUPP_AMOUNT : (item.QUANTITY*item.SUPP_PRICE)-((item.QUANTITY*item.SUPP_PRICE)*item.DISC_PERCENT/100),
         SUPP_TOTAL_AMOUNT : (item.QUANTITY*item.SUPP_PRICE)-((item.QUANTITY*item.SUPP_PRICE)*item.DISC_PERCENT/100)
       }));
 
-      console.log(this.grnDetails,"grndetails")
     }
   
     

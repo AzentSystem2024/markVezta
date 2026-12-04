@@ -1,22 +1,21 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    AfterViewInit, ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services/index';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services/index';
 @Component({
   selector: 'app-itemwisesales',
   templateUrl: './itemwisesales.component.html',
   styleUrls: ['./itemwisesales.component.scss'],
 })
-export class ItemwisesalesComponent {
+export class ItemwisesalesComponent implements OnInit, AfterViewInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
 
   isColumnChooserVisible = false;
 
@@ -55,6 +54,253 @@ export class ItemwisesalesComponent {
     { dataField: 'COMMISSION', caption: 'Commission' },
   ];
   appType: any;
+
+  JournalBookDataSource!: DataSource; // ONLY for dx-data-grid
+  journalBookArray: any[] = []; // ONLY for logic / checks
+  journalBookCount = 0;
+  readonly allowedPageSizes: any = [5, 10, 'all'];
+  displayMode: any = 'full';
+  company_list: any[] = [];
+  company_id: any;
+  HEAD_ID_LIST: any[] = [];
+  fin_id: any[] = [];
+  ledgerSummaryData: any = [];
+  savedUserData: any;
+  selected_from_date: any;
+  selected_To_date: any;
+  selected_Head_Id: any;
+  selected_fin_id: any;
+  isEditReadOnly: boolean = true;
+  isViewJournalVoucher: boolean = false;
+  formatted_from_date!: string;
+  formatted_To_date!: string;
+  editLedgerPopup: boolean = false;
+  isViewDebitNote: boolean = false;
+  isViewCreditNote: boolean = false;
+  isViewInvoice: boolean = false;
+  isViewReceipt: boolean = false;
+  editMiscPopup: boolean = false;
+  selectedJournalVoucher: any;
+  selectedDebitNote: any;
+  selectedCreditNote: any;
+  selectedInvoice: any;
+  selectedReceipt: any;
+  selected_Company_id: any;
+  isEditInvoice: boolean = false;
+  isEditInvoiceReadOnly: boolean = true;
+  editPrePaymentPopupOpened: boolean = false;
+  isReadOnlyPayment: boolean = true;
+  isEditReceipt: boolean = false;
+  isReadOnlyReceipt: boolean = true;
+  loadingInvoice = false;
+  popupReady = false;
+
+  selectedSaleReturn: any;
+  isReadOnlySaleReturn: boolean = true;
+  isEditSaleReturn: boolean = false;
+
+  selectedYear: number | null = null;
+  years: number[] = [];
+  monthDataSource: { name: string; value: any }[];
+  selectedmonth: any = '';
+
+  editMiscPopupOpened: boolean = false;
+  isReadOnlyPurchaseReturn: boolean = true;
+  isEditPurchaseReturn: boolean = false;
+  isFilterOpened = false;
+  defaultDate: Date = new Date();
+  selectedmiscellaneousData: any;
+  selectedPrePayment: any;
+  selectedSupplierPayment: any;
+  selectedPurchaseReturn: any;
+  selectedMiscPayment: any;
+  selecte_prepayment_Data: any;
+  isEditPopupPrepaymentPosting: boolean = false;
+  selectedTrOut: any;
+  isEditTransferOut: boolean = false;
+  isReadOnlyTrOut: boolean = true;
+  selectedTrIn: any;
+  isEditTransferIn: boolean = false;
+  isReadOnlyTrIn: boolean = true;
+  isMiscViewInvoice: boolean = false;
+  isEditCustomerReceipt: boolean = false;
+  viewPayrollPopupOpened: boolean = false;
+  refreshButtonOptions = {
+    icon: 'refresh',
+    hint: 'Refresh',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => {
+      this.zone.run(() => this.refreshGrid());
+    },
+    text: '',
+  };
+  selectedProduction: any;
+  isViewProduction!: boolean;
+  selectedPayroll: any;
+  Store: any;
+  selectedStoreid: any;
+  selectedCustomer: any;
+  selectedBrand: any;
+  selectedDepartment: any;
+  selectedCategory: any;
+  selectedSubcategory: any;
+  selectedSalesman: any;
+
+  items: any;
+  selectedItem: any[] = [];
+  itemHint: string = '';
+
+  // Add this variable
+  isFilterVisible: boolean = true;
+  distributorList: any;
+  Salesman: any;
+  Brand: any;
+  Subcategory: any;
+  Category: any;
+  Department: any;
+  selectedItemProperty1: any;
+  selectedItemProperty2: any;
+  ColumnNames : any;
+
+  Saletype = [
+    { ID: 0, DESCRIPTION: 'All' },
+    { ID: 1, DESCRIPTION: 'Sales & Return' },
+    { ID: 2, DESCRIPTION: 'Sales' },
+    { ID: 3, DESCRIPTION: 'Return' },
+    { ID: 4, DESCRIPTION: 'Void Invoice' },
+    { ID: 5, DESCRIPTION: 'Cash In & Cash Out' },
+    { ID: 6, DESCRIPTION: 'Receipts' },
+  ];
+
+  // Optional default selection
+  selectedSaletype = [0]; // or [] if nothing selected
+  itemProperty2: any;
+  itemProperty1: any;
+  today: Date = new Date();
+  isSummaryVisible = true;
+
+  columnChooserButtonOptions = {
+    icon: 'columnchooser',
+    hint: 'Choose Columns',
+    stylingMode: 'outlined',
+    onClick: () => this.openColumnChooser(),
+  };
+
+  summaryButtonOptions = {
+    icon: 'chevrondown',
+    hint: 'Hide Summary',
+    stylingMode: 'outlined',
+    onClick: () => this.toggleSummary(),
+  };
+
+  searchButtonOptions = {
+    icon: 'search',
+    hint: 'Show / Hide Filters',
+    elementAttr: { class: 'toolbar-icon-btn' }, // 🔑 global style
+    onClick: () => this.toggleFilters(),
+  };
+
+  summaryColumnsData = {
+    totalItems: [
+      {
+        name: 'totalDr',
+        column: 'QUANTITY',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'QUANTITY',
+        alignment: 'right',
+      },
+      {
+        name: 'totalDr',
+        column: 'GROSS_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'GROSS_AMOUNT',
+        alignment: 'right',
+      },
+      {
+        name: 'totalDr',
+        column: 'VAT_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'VAT_AMOUNT',
+        alignment: 'right',
+      },
+      {
+        name: 'totalDr',
+        column: 'NET_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'NET_AMOUNT',
+        alignment: 'right',
+      },
+    ],
+    groupItems: [
+      {
+        column: 'QUANTITY',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true,
+      },
+      {
+        column: 'GROSS_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true,
+      },
+      {
+        column: 'VAT_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true,
+      },
+      {
+        column: 'NET_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true,
+      },
+    ],
+    calculateCustomSummary: (options: any) => {
+      if (options.name === 'summaryRow') {
+        // Custom logic if needed
+      }
+    },
+  };
+
+  storeHint: string = '';
+  constructor(
+    private dataService: DataService,
+    private router: Router,
+    private zone: NgZone,
+    private cdr: ChangeDetectorRef,
+  ) {
+
+    //============Year field dataSource===============
+    const currentYear = new Date().getFullYear();
+    for (let year = currentYear; year >= 2015; year--) {
+      this.years.push(year);
+    }
+    this.selectedYear = currentYear;
+    //============Month field dataSource===============
+    this.monthDataSource = this.dataService.getMonths();
+    const currentMonth = new Date().getMonth(); // 0 = Jan, 6 = Jul, 11 = Dec
+    this.selectedmonth = currentMonth;
+  }
+  findColumnLocation = (e: any) => {
+    const columnName = e.itemData;
+    if (columnName != '' && columnName != null) {
+      this.dataService.makeColumnVisible(this.dataGrid, columnName);
+    }
+  };
 
   openColumnChooser(): void {
     const grid = this.dataGrid?.instance;
@@ -101,170 +347,18 @@ export class ItemwisesalesComponent {
     }));
   }
 
-  JournalBookDataSource: DataSource; // ONLY for dx-data-grid
-  journalBookArray: any[] = []; // ONLY for logic / checks
-  journalBookCount = 0;
-  readonly allowedPageSizes: any = [5, 10, 'all'];
-  displayMode: any = 'full';
-  company_list: any[] = [];
-  company_id: any;
-  HEAD_ID_LIST: any[] = [];
-  fin_id: any[] = [];
-  ledgerSummaryData: any = [];
-  savedUserData: any;
-  selected_from_date: any;
-  selected_To_date: any;
-  selected_Head_Id: any;
-  selected_fin_id: any;
-  isEditReadOnly: boolean = true;
-  isViewJournalVoucher: boolean = false;
-  formatted_from_date: string;
-  formatted_To_date: string;
-  editLedgerPopup: boolean = false;
-  isViewDebitNote: boolean = false;
-  isViewCreditNote: boolean = false;
-  isViewInvoice: boolean = false;
-  isViewReceipt: boolean = false;
-  editMiscPopup: boolean = false;
-  selectedJournalVoucher: any;
-  selectedDebitNote: any;
-  selectedCreditNote: any;
-  selectedInvoice: any;
-  selectedReceipt: any;
-  selected_Company_id: any;
-  isEditInvoice: boolean = false;
-  isEditInvoiceReadOnly: boolean = true;
-  editPrePaymentPopupOpened: boolean = false;
-  isReadOnlyPayment: boolean = true;
-  isEditReceipt: boolean = false;
-  isReadOnlyReceipt: boolean = true;
-  loadingInvoice = false;
-  popupReady = false;
-
-  selectedSaleReturn: any;
-  isReadOnlySaleReturn: boolean = true;
-  isEditSaleReturn: boolean = false;
-
-  selectedYear: number | null = null;
-  years: number[] = [];
-  monthDataSource: { name: string; value: any }[];
-  selectedmonth: any = '';
-
-  editMiscPopupOpened: boolean = false;
-  isReadOnlyPurchaseReturn: boolean = true;
-  isEditPurchaseReturn: boolean = false;
-  // @Input() MiscReceiptId : any;
-  isFilterOpened = false;
-  defaultDate: Date = new Date();
-  selectedmiscellaneousData: any;
-  selectedPrePayment: any;
-  selectedSupplierPayment: any;
-  selectedPurchaseReturn: any;
-  selectedMiscPayment: any;
-  selecte_prepayment_Data: any;
-  isEditPopupPrepaymentPosting: boolean = false;
-  selectedTrOut: any;
-  isEditTransferOut: boolean = false;
-  isReadOnlyTrOut: boolean = true;
-  selectedTrIn: any;
-  isEditTransferIn: boolean = false;
-  isReadOnlyTrIn: boolean = true;
-  isMiscViewInvoice: boolean = false;
-  isEditCustomerReceipt: boolean = false;
-  viewPayrollPopupOpened: boolean = false;
-  refreshButtonOptions = {
-    icon: 'refresh',
-    hint: 'Refresh',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => {
-      this.zone.run(() => this.refreshGrid());
-    },
-    text: '',
-  };
-  selectedProduction: any;
-  isViewProduction: boolean;
-  selectedPayroll: any;
-  Store: any;
-  selectedStoreid: any;
-  selectedCustomer: any;
-  selectedBrand: any;
-  selectedDepartment: any;
-  selectedCategory: any;
-  selectedSubcategory: any;
-  selectedSalesman: any;
-
-  items: any;
-  selectedItem: any[] = [];
-  itemHint: string = '';
-
-  // Add this variable
-  isFilterVisible: boolean = true;
-  distributorList: any;
-  Salesman: any;
-  Brand: any;
-  Subcategory: any;
-  Category: any;
-  Department: any;
-  selectedItemProperty1: any;
-  selectedItemProperty2: any;
-  ColumnNames : any;
-
-  Saletype = [
-    { ID: 0, DESCRIPTION: 'All' },
-    { ID: 1, DESCRIPTION: 'Sales & Return' },
-    { ID: 2, DESCRIPTION: 'Sales' },
-    { ID: 3, DESCRIPTION: 'Return' },
-    { ID: 4, DESCRIPTION: 'Void Invoice' },
-    { ID: 5, DESCRIPTION: 'Cash In & Cash Out' },
-    { ID: 6, DESCRIPTION: 'Receipts' },
-  ];
-
-  // Optional default selection
-  selectedSaletype = [0]; // or [] if nothing selected
-  itemProperty2: any;
-  itemProperty1: any;
-  today: Date = new Date();
-  isSummaryVisible = true;
-
   //  Toggle function
   toggleFiltersPanel() {
     this.isFilterVisible = !this.isFilterVisible;
-  }
-  constructor(
-    private dataService: DataService,
-    private router: Router,
-    private zone: NgZone,
-    private cdr: ChangeDetectorRef,
-  ) {
-    // this.get_sessionstorage_data();
-    // this.get_fin_id();
-    // this.sesstion_Details();
-
-    //============Year field dataSource===============
-    const currentYear = new Date().getFullYear();
-    for (let year = currentYear; year >= 2015; year--) {
-      this.years.push(year);
-    }
-    this.selectedYear = currentYear;
-    //============Month field dataSource===============
-    this.monthDataSource = this.dataService.getMonths();
-    const currentMonth = new Date().getMonth(); // 0 = Jan, 6 = Jul, 11 = Dec
-    this.selectedmonth = currentMonth;
   }
 
   ngOnInit() {
     this.resetPopups();
     const raw = sessionStorage.getItem('savedUserData');
 
-    // if (!raw) {
     //   // delay navigation until routing is ready
-    //   setTimeout(() => {
-    //     this.router.navigate(['/login']);
-    //   });
-    //   return;
-    // }
 
-    this.savedUserData = JSON.parse(raw);
+    this.savedUserData = JSON.parse(raw || '{}');
 
     this.company_list = this.savedUserData?.Companies ?? [];
     this.fin_id = this.savedUserData?.FINANCIAL_YEARS ?? [];
@@ -277,9 +371,6 @@ export class ItemwisesalesComponent {
 
     if (!this.selected_Company_id || !this.selected_fin_id) return;
 
-    // this.onFromDateChange({ value: this.defaultDate });
-    // this.onToDateChange({ value: this.defaultDate });
-
     const today = new Date();
     const SystemDate =
       today.getFullYear() +
@@ -291,7 +382,6 @@ export class ItemwisesalesComponent {
     this.selected_from_date = SystemDate;
     this.selected_To_date = SystemDate;
 
-    // this.load_JournalBook_data();
     this.store_dropdown();
     this.item_dropdown();
     this.getCustomerOrUnitLst();
@@ -303,26 +393,6 @@ export class ItemwisesalesComponent {
     this.ItemProperty1_dropdown();
     this.ItemProperty2_dropdown();
   }
-
-  columnChooserButtonOptions = {
-    icon: 'columnchooser',
-    hint: 'Choose Columns',
-    stylingMode: 'outlined',
-    onClick: () => this.openColumnChooser(),
-  };
-
-  summaryButtonOptions = {
-    icon: 'chevrondown',
-    hint: 'Hide Summary',
-    stylingMode: 'outlined',
-    onClick: () => this.toggleSummary(),
-  };
-  findColumnLocation = (e: any) => {
-    const columnName = e.itemData;
-    if (columnName != '' && columnName != null) {
-      this.dataService.makeColumnVisible(this.dataGrid, columnName);
-    }
-  };
 
   updateVisibleColumnNames() {
   if (this.dataGrid?.instance) {
@@ -385,7 +455,6 @@ onGridOptionChanged(e: any) {
       this.selected_from_date = new Date(this.selectedYear, 0, 1); // January 1
       this.selected_To_date = new Date(this.selectedYear, 11, 31); // December 31
     }
-    // this.reloadJournalBook();
   }
 
   //================Month value change ===================
@@ -406,15 +475,7 @@ onGridOptionChanged(e: any) {
         0,
       );
     }
-    // this.reloadJournalBook();
   }
-
-  searchButtonOptions = {
-    icon: 'search',
-    hint: 'Show / Hide Filters',
-    elementAttr: { class: 'toolbar-icon-btn' }, // 🔑 global style
-    onClick: () => this.toggleFilters(),
-  };
 
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
@@ -457,7 +518,7 @@ onGridOptionChanged(e: any) {
   sesstion_Details() {
     const sessionDataRaw = sessionStorage.getItem('savedUserData');
 
-    const sessionData = JSON.parse(sessionDataRaw);
+    const sessionData = JSON.parse(sessionDataRaw || '{}');
 
     this.selected_Company_id =
       sessionData?.SELECTED_COMPANY?.COMPANY_ID ?? null;
@@ -477,7 +538,6 @@ onGridOptionChanged(e: any) {
     if (this.fin_id.length) {
       this.selected_fin_id = this.fin_id[0].FIN_ID;
     }
-    console.log(this.selected_fin_id, '========financial year');
   }
 
   onCompanyChange(event: any) {
@@ -492,28 +552,14 @@ onGridOptionChanged(e: any) {
 
   onFromDateChange(event: any) {
     const rawDate: Date = new Date(event.value);
-    const today = new Date();
 
-    // if (rawDate > today) {
-    //   notify('To Date cannot be greater than today', 'error', 2000);
-    //   this.selected_To_date = today;
-    //   return;
-    // }
     this.formatted_from_date = this.formatDate(rawDate);
-    // this.reloadJournalBook();
   }
 
   onToDateChange(event: any) {
     const rawDate: Date = new Date(event.value);
-    const today = new Date();
 
-    // if (rawDate > today) {
-    //   notify('To Date cannot be greater than today', 'error', 2000);
-    //   this.selected_To_date = today;
-    //   return;
-    // }
     this.formatted_To_date = this.formatDate(rawDate);
-    // this.reloadJournalBook();
   }
 
   formatDate(date: Date): string {
@@ -604,7 +650,6 @@ onGridOptionChanged(e: any) {
   }
 
   onViewClick(e: any) {
-    console.log(e, 'eventinitemwisesale');
     const trans_id = e.row.data.TRANS_ID;
 
     this.dataService
@@ -615,82 +660,6 @@ onGridOptionChanged(e: any) {
         this.isViewInvoice = true;
       });
   }
-
-  summaryColumnsData = {
-    totalItems: [
-      {
-        name: 'totalDr',
-        column: 'QUANTITY',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'QUANTITY',
-        alignment: 'right',
-      },
-      {
-        name: 'totalDr',
-        column: 'GROSS_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'GROSS_AMOUNT',
-        alignment: 'right',
-      },
-      {
-        name: 'totalDr',
-        column: 'VAT_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'VAT_AMOUNT',
-        alignment: 'right',
-      },
-      {
-        name: 'totalDr',
-        column: 'NET_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'NET_AMOUNT',
-        alignment: 'right',
-      },
-    ],
-    groupItems: [
-      {
-        column: 'QUANTITY',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true,
-      },
-      {
-        column: 'GROSS_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true,
-      },
-      {
-        column: 'VAT_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true,
-      },
-      {
-        column: 'NET_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true,
-      },
-    ],
-    calculateCustomSummary: (options: any) => {
-      if (options.name === 'summaryRow') {
-        // Custom logic if needed
-      }
-    },
-  };
 
   handleClose() {
     this.editLedgerPopup = false;
@@ -705,17 +674,15 @@ onGridOptionChanged(e: any) {
     this.viewPayrollPopupOpened = false;
   }
 
-  storeHint: string = '';
-
   updateStoreHint() {
     if (!this.selectedStoreid || this.selectedStoreid.length === 0) {
       this.storeHint = 'No store selected';
       return;
     }
 
-    const selectedNames = this.Store.filter((x) =>
+    const selectedNames = this.Store.filter((x: any) =>
       this.selectedStoreid.includes(x.ID),
-    ).map((x) => x.DESCRIPTION);
+    ).map((x: any) => x.DESCRIPTION);
 
     this.storeHint = selectedNames.join(', ');
   }
@@ -816,8 +783,8 @@ onGridOptionChanged(e: any) {
     }
 
     const selectedNames = this.items
-      .filter((x) => this.selectedItem.includes(x.ID))
-      .map((x) => x.DESCRIPTION);
+      .filter((x: any) => this.selectedItem.includes(x.ID))
+      .map((x: any) => x.DESCRIPTION);
 
     this.itemHint = selectedNames.join(', ');
   }

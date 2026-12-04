@@ -1,36 +1,17 @@
-// import { Component } from '@angular/core';
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild } from '@angular/core';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxDataGridComponent,
-  DxValidationGroupComponent } from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule } from 'devextreme-angular/ui/nested';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
+    ChangeDetectorRef,
+    Component,
+    NgZone,
+    ViewChild
+} from '@angular/core';
 import { Router } from '@angular/router';
+import {
+    DxDataGridComponent,
+    DxValidationGroupComponent
+} from 'devextreme-angular';
+import notify from 'devextreme/ui/notify';
 import { SalaryHeadAddComponent } from 'src/app/features/hr/pages/salary-head/salary-head-add/salary-head-add.component';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-salary-head-list',

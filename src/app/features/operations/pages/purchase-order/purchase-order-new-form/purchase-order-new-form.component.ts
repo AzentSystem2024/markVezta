@@ -1,38 +1,37 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  OnInit,
-  Output,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit,
+    Output,
+    ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
+import CountryList from 'country-list-with-dial-code-and-flag';
 import { DxFormComponent } from 'devextreme-angular';
 import {
-  DxDataGridComponent,
-  DxDataGridTypes,
+    DxDataGridComponent,
+    DxDataGridTypes
 } from 'devextreme-angular/ui/data-grid';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
-import CountryList from 'country-list-with-dial-code-and-flag';
 
 @Component({
   selector: 'app-purchase-order-new-form',
   templateUrl: './purchase-order-new-form.component.html',
   styleUrls: ['./purchase-order-new-form.component.scss'],
 })
-export class PurchaseOrderNewFormComponent implements OnInit {
-  @ViewChild('supplierItemsGrid') supplierItemsGrid: DxDataGridComponent;
+export class PurchaseOrderNewFormComponent implements OnInit, OnChanges {
+  @ViewChild('supplierItemsGrid') supplierItemsGrid!: DxDataGridComponent;
   @Input() refreshPoNumber = false;
   @Output() netAmountChange = new EventEmitter<any>();
   @Output() netSupplierAmountChange = new EventEmitter<any>();
   @Output() netQuantityChange = new EventEmitter<number>();
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
-  @ViewChild('itemsGridRef') itemsGridRef: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
+  @ViewChild('itemsGridRef') itemsGridRef!: DxDataGridComponent;
   @ViewChild(DxFormComponent) poForm!: DxFormComponent;
 
-  poNo: number;
+  poNo!: number;
   poHistoryList: any;
   sessionData: any;
   selected_vat_id: any;
@@ -69,7 +68,7 @@ export class PurchaseOrderNewFormComponent implements OnInit {
   showNavButtons = true;
   supplierMail: any;
 
-  currentDate: Date;
+  currentDate!: Date;
   showAddItemPopup = false;
   selectedItems = [];
   savedItems = [];
@@ -88,7 +87,6 @@ export class PurchaseOrderNewFormComponent implements OnInit {
   deliveryTermsList: any;
   paymentTermsList: any;
   selectedSupplierId: number | null = null;
-  // isSupplierValid: boolean = true;
   supplierItems: any;
   SupplierCurrency: any;
   SupplierCurrencyCode: any;
@@ -104,7 +102,7 @@ export class PurchaseOrderNewFormComponent implements OnInit {
   allowEditing: boolean = true;
   needSummaryUpdate: boolean = false;
   expandedRowKey: any = null;
-  supplierStateID: number;
+  supplierStateID!: number;
   isInterState: boolean = false;
 
   poData: any = {
@@ -151,14 +149,12 @@ export class PurchaseOrderNewFormComponent implements OnInit {
 
   isCountryDropdownOpen: boolean = false;
   isShipCountryDropdownOpen: boolean = false;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   filterRowVisible: boolean = false;
   isFilterRowVisible: boolean = false;
   auto: string = 'auto';
   isFilterOpened: boolean = false;
-
-  getNewPoData = () => ({ ...this.newPoData });
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
@@ -169,7 +165,7 @@ export class PurchaseOrderNewFormComponent implements OnInit {
   storeID: any;
   storeItems: any;
   isHQApp: any;
-  filteredStoreList: { ID: any; DESCRIPTION: any }[];
+  filteredStoreList: { ID: any; DESCRIPTION: any }[] = [];
   supplierCurrencySymbol: any;
 
   constructor(
@@ -179,6 +175,184 @@ export class PurchaseOrderNewFormComponent implements OnInit {
     const settingsData = sessionStorage.getItem('settings');
     this.settingsData = settingsData ? JSON.parse(settingsData) : null;
   }
+
+  getNewPoData = () => ({ ...this.newPoData });
+
+  getFormattedSupplierPrice = (rowData: any) => {
+    this.SupplierCurrencySymbol = rowData?.CURRENCY_SYMBOL || '';
+    const symbol = rowData?.CURRENCY_SYMBOL || '';
+    const price = Number(rowData?.SUPP_PRICE || 0).toFixed(2);
+
+    return symbol ? `${symbol} ${price}` : price;
+  };
+
+  formatTotalAmount = (data: any) => {
+    const formattedValue = Number(data.value || 0).toLocaleString('en-IN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+
+    return this.SupplierCurrencySymbol ===
+      this.menuResponse?.GeneralSettings?.SYMBOL
+      ? formattedValue
+      : `${this.SupplierCurrencySymbol} ${formattedValue}`;
+  };
+
+  formatDateTime = (rowData: any): string => {
+    const celldate = rowData.TIME; // Must match the actual property name
+    if (!celldate) return '';
+
+    const date = new Date(celldate);
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = date.getFullYear();
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    const seconds = String(date.getSeconds()).padStart(2, '0');
+
+    return `${day}-${month}-${year}, ${hours}:${minutes}:${seconds}`;
+  };
+
+  countryCodeDisplay = (item: any) => {
+    return item
+      ? this.isDropdownOpen
+        ? `${item.data.flag} ${item.data.dial_code} - ${item.data.name}`
+        : `${item.data.flag}`
+      : '';
+  };
+
+  SupplierMobileValidate = (e: any): boolean => {
+    const dialCode = this.supplierCountryCode || '';
+
+    const mobileValue = e.value ? e.value.toString().trim() : '';
+
+    // remove country code and non digits
+    const mobileNumber = mobileValue.replace(/\D/g, '');
+    // const mobileNumber = mobileValue
+    //   .replace(dialCode.replace('+', ''), '')
+    //   .replace(/\D/g, '');
+
+    let requiredLength = 10;
+
+    switch (dialCode) {
+      case '+971': // UAE
+        requiredLength = 9;
+        break;
+
+      case '+91': // India
+        requiredLength = 10;
+        break;
+
+      case '+1': // USA
+        requiredLength = 10;
+        break;
+
+      case '+44': // UK
+        requiredLength = 10;
+        break;
+
+      case '+61': // Australia
+        requiredLength = 9;
+        break;
+
+      case '+86': // China
+        requiredLength = 11;
+        break;
+      case '+965': // Kuwait
+        requiredLength = 8;
+        break;
+
+      default:
+        requiredLength = 10;
+    }
+
+    const isValid =
+      mobileNumber.length === requiredLength &&
+      !/^0/.test(mobileNumber) &&
+      !/^0+$/.test(mobileNumber);
+
+    if (!isValid) {
+      e.rule.message = `Mobile number must be exactly ${requiredLength} digits`;
+    }
+
+    return isValid;
+  };
+
+  // onContactMobileInput(event: any) {
+  //   const target = event.target as HTMLInputElement;
+
+  //   const dialCode = this.shippingCountryCode || '+91';
+
+  //   let digits = target.value.replace(/\D/g, '');
+
+  //   const dialDigits = dialCode.replace('+', '');
+
+  //   if (digits.startsWith(dialDigits)) {
+  //     digits = digits.slice(dialDigits.length);
+  //   }
+
+  //   if (digits.startsWith('0')) {
+  //     digits = digits.substring(1);
+  //   }
+
+  //   const cleanDialCode = dialCode.replace('+', '');
+  //   // this.newPoData.CONTACT_MOBILE = `${cleanDialCode}-${digits}`;
+  //   this.newPoData.CONTACT_MOBILE = digits;
+  // }
+
+  validateContactMobile = (e: any): boolean => {
+    const dialCode = this.shippingCountryCode || '';
+
+    const mobileValue = e.value ? e.value.toString().trim() : '';
+
+    // remove country code and non digits
+    const mobileNumber = mobileValue.replace(/\D/g, '');
+    // const mobileNumber = mobileValue
+    //   .replace(dialCode.replace('+', ''), '')
+    //   .replace(/\D/g, '');
+
+    let requiredLength = 10;
+
+    switch (dialCode) {
+      case '+971': // UAE
+        requiredLength = 9;
+        break;
+
+      case '+91': // India
+        requiredLength = 10;
+        break;
+
+      case '+1': // USA
+        requiredLength = 10;
+        break;
+
+      case '+44': // UK
+        requiredLength = 10;
+        break;
+
+      case '+61': // Australia
+        requiredLength = 9;
+        break;
+
+      case '+86': // China
+        requiredLength = 11;
+        break;
+
+      default:
+        requiredLength = 10;
+    }
+
+    const isValid =
+      mobileNumber.length === requiredLength &&
+      !/^0/.test(mobileNumber) &&
+      !/^0+$/.test(mobileNumber);
+
+    if (!isValid) {
+      e.rule.message = `Mobile number must be exactly ${requiredLength} digits`;
+    }
+
+    return isValid;
+  };
 
   ngOnInit() {
     this.selectedTabIndex = 0;
@@ -194,17 +368,11 @@ export class PurchaseOrderNewFormComponent implements OnInit {
     const userData = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
-    console.log(
-      this.menuResponse.GeneralSettings.SYMBOL,
-      'GENERALSETTINGSSSSSSSSS',
-    );
     this.vatTitle = this.menuResponse.GeneralSettings.VAT_TITLE;
-    console.log(this.vatTitle, 'VATTITLEEEEEEEEEEEEEE');
     this.storeOrLocation = this.menuResponse.GeneralSettings.STORE_TITLE;
     this.storeID = this.menuResponse.Configuration[0].STORE_ID;
     const menuGroups = this.menuResponse.MenuGroups || [];
     this.isHQApp = userData.GeneralSettings.IS_HQ_APP;
-    const configStore = userData.Configuration?.[0];
     const packingRights = menuGroups
       .flatMap((group: any) => group.Menus)
       .find((menu: any) => menu.Path === currentUrl);
@@ -375,8 +543,6 @@ export class PurchaseOrderNewFormComponent implements OnInit {
     // Supplier selected → proceed
     this.showAddItemPopup = true;
 
-    console.log(this.newPoData.SUPP_ID, 'selected supplier id');
-
     this.getSupplierByid();
   }
 
@@ -402,7 +568,6 @@ export class PurchaseOrderNewFormComponent implements OnInit {
       const supplier = res[0];
 
       this.supplierStateID = supplier.STATE_ID;
-      console.log(this.supplierStateID, 'STATEIDDDDDDDDDDDDDDD');
 
       //  Decide GST type
       this.isInterState = this.companyStateID !== this.supplierStateID;
@@ -412,8 +577,6 @@ export class PurchaseOrderNewFormComponent implements OnInit {
       setTimeout(() => {
         this.itemsGridRef?.instance?.refresh();
       }, 0);
-
-      console.log('GST MODE:', this.isInterState ? 'IGST' : 'CGST + SGST');
 
       // KEEPING ALL YOUR EXISTING CODE AS-IS
       this.newPoData.CURRENCY_ID = this.supplierItems[0].CURRENCY_ID;
@@ -436,7 +599,6 @@ export class PurchaseOrderNewFormComponent implements OnInit {
         this.newPoData.CONTACT_MOBILE = this.supplierItems[0].COMPANY_MOBILE;
       }
       const suppMobile = this.supplierItems[0].PHONE;
-      console.log(this.SupplierCurrencySymbol, 'SUPPLIERCURRENCYSYMBOL');
       if (!suppMobile) return;
 
       // Extract country code and number
@@ -458,7 +620,6 @@ export class PurchaseOrderNewFormComponent implements OnInit {
       // this.extractSupplierCountryCode();
       this.extractShippingCountryCode();
 
-      console.log(this.supplierItems, 'supplier items');
     });
   }
 
@@ -466,34 +627,11 @@ export class PurchaseOrderNewFormComponent implements OnInit {
     this.supplierCurrencySymbol = rowData?.CURRENCY_SYMBOL || '';
   }
 
-  getFormattedSupplierPrice = (rowData: any) => {
-    this.SupplierCurrencySymbol = rowData?.CURRENCY_SYMBOL || '';
-    const symbol = rowData?.CURRENCY_SYMBOL || '';
-    const price = Number(rowData?.SUPP_PRICE || 0).toFixed(2);
-
-    return symbol ? `${symbol} ${price}` : price;
-  };
-
-  formatTotalAmount = (data: any) => {
-    const formattedValue = Number(data.value || 0).toLocaleString('en-IN', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
-
-    return this.SupplierCurrencySymbol ===
-      this.menuResponse?.GeneralSettings?.SYMBOL
-      ? formattedValue
-      : `${this.SupplierCurrencySymbol} ${formattedValue}`;
-  };
-
   // formatTotalAmount = (data: any) => {
   //   return `${this.SupplierCurrencySymbol} ${Number(
   //     data.value || 0,
-  //   ).toLocaleString('en-IN', {
   //     minimumFractionDigits: 2,
   //     maximumFractionDigits: 2,
-  //   })}`;
-  // };
   getStoreOrCompanyByid() {
     const payload = {
       // SUPP_ID: this.newPoData.SUPP_ID,
@@ -506,7 +644,6 @@ export class PurchaseOrderNewFormComponent implements OnInit {
       const supplier = res[0];
 
       this.supplierStateID = supplier.STATE_ID;
-      console.log(this.supplierStateID, 'STATEIDDDDDDDDDDDDDDD');
 
       // ✅ Decide GST type
       this.isInterState = this.companyStateID !== this.supplierStateID;
@@ -517,20 +654,7 @@ export class PurchaseOrderNewFormComponent implements OnInit {
         this.itemsGridRef?.instance?.refresh();
       }, 0);
 
-      console.log('GST MODE:', this.isInterState ? 'IGST' : 'CGST + SGST');
-
       // ⬇️ 🔒 KEEPING ALL YOUR EXISTING CODE AS-IS
-      // this.newPoData.CURRENCY_ID = this.supplierItems[0].CURRENCY_ID;
-      // this.newPoData.SUPP_CONTACT = this.supplierItems[0].SUPP_NAME;
-
-      // this.newPoData.SUPP_ADDRESS = this.supplierItems[0].SUPP_ADDRESS;
-      // this.SupplierCurrency = this.supplierItems[0].CURRENCY_NAME;
-      // this.SupplierCurrencyCode = this.supplierItems[0].CURRENCY_CODE;
-      // this.SupplierCurrencySymbol = this.supplierItems[0].CURRENCY_SYMBOL;
-      // this.supplierMail = this.supplierItems[0].SUPPLIER_MAIL;
-
-      // this.newPoData.EXCHANGE_PRICE = this.supplierItems[0].EXCHANGE;
-      // this.vatRule = this.supplierItems[0].VAT_RULE_NAME;
 
       this.showLocalCurrencyColumn =
         this.localCurrencyId !== this.newPoData.CURRENCY_ID;
@@ -557,10 +681,8 @@ export class PurchaseOrderNewFormComponent implements OnInit {
         this.newPoData.CONTACT_MOBILE = number;
       }
 
-      // this.extractSupplierCountryCode();
       this.extractShippingCountryCode();
 
-      console.log(this.supplierItems, 'supplier items');
     });
   }
 
@@ -575,21 +697,6 @@ export class PurchaseOrderNewFormComponent implements OnInit {
     }
   }
 
-  // extractShippingCountryCode() {
-  //   if (!this.newPoData.CONTACT_MOBILE) return;
-
-  //   const parts = this.newPoData.CONTACT_MOBILE.split('-');
-
-  //   if (parts.length === 2) {
-  //     this.shippingCountryCode = '+' + parts[0];
-
-  //     //  ONLY number (same as SUPP_MOBILE)
-  //     this.newPoData.CONTACT_MOBILE = parts[1];
-  //     // this.shippingCountryCode = '+' + parts[0];
-  //     // this.newPoData.CONTACT_MOBILE = parts[0] + '-' + parts[1];
-  //   }
-  // }
-
   extractShippingCountryCode() {
     if (!this.newPoData.CONTACT_MOBILE) return;
 
@@ -600,7 +707,6 @@ export class PurchaseOrderNewFormComponent implements OnInit {
     if (parts.length === 2) {
       let code = parts[0];
 
-      // ensure + exists (but don't duplicate)
       if (!code.startsWith('+')) {
         code = '+' + code;
       }
@@ -676,13 +782,7 @@ export class PurchaseOrderNewFormComponent implements OnInit {
     this.showAddItemPopup = false;
   }
 
-  // saveSelectedData() {
-  //   const newItems = this.selectedItems.map((item, index) => {
   //     // ✅ TAKE GST FROM ITEM
-  //     const itemGst = Number(item.GST_PERC || item.VAT_PERC || 0);
-  //     const halfGst = +(itemGst / 2).toFixed(2);
-  //     const suppPrice = Number(item.PURCH_PRICE || 0);
-  //     return {
   //       ...item,
   //       slNo: this.savedItems.length + index + 1,
   //       SUPP_PRICE: suppPrice,
@@ -703,22 +803,12 @@ export class PurchaseOrderNewFormComponent implements OnInit {
   //       taxable: 0,
   //       vatAmount: 0,
   //       total: 0,
-  //     };
-  //   });
 
-  //   this.savedItems = [
   //     ...this.savedItems,
   //     ...newItems.filter(
-  //       (n) => !this.savedItems.some((s) => s.ITEM_ID === n.ITEM_ID),
-  //     ),
-  //   ];
-
-  //   this.itemsGridRef?.instance?.refresh();
-  //   this.showAddItemPopup = false;
-  // }
 
   sessionDetails() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.HSN_CODE = sessionData.GeneralSettings.HSN_CODE;
     this.companyID = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.companyStateID = sessionData.SELECTED_COMPANY.STATE_ID;
@@ -731,8 +821,7 @@ export class PurchaseOrderNewFormComponent implements OnInit {
   }
 
   sessionData_tax() {
-    // [caption]="(selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2) ? ' VAT Amount' : ' GST Amount'"
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
   }
   calculateTotalQuantity() {
@@ -747,11 +836,7 @@ export class PurchaseOrderNewFormComponent implements OnInit {
     this.newPoData.GROSS_AMOUNT = this.savedItems
       .reduce((sum, item) => sum + Number(item.taxable || 0), 0)
       .toFixed(2);
-    // this.newPoData.SUPP_GROSS_AMOUNT = this.savedItems
-    //   .reduce((sum, item) => sum + Number(item.taxable_Supplier || 0), 0)
-    //   .toFixed(2);
     this.newPoData.SUPP_GROSS_AMOUNT = this.newPoData.GROSS_AMOUNT;
-    console.log('GROSS_AMOUNT:', this.newPoData.GROSS_AMOUNT);
   }
 
   calculateTotalVATAmount() {
@@ -768,7 +853,6 @@ export class PurchaseOrderNewFormComponent implements OnInit {
     ).toFixed(2); // Returns "276.40" as a string
 
     // Set SUPP_NET_AMOUNT equal to SUPP_GROSS_AMOUNT
-    // this.newPoData.SUPP_NET_AMOUNT = this.newPoData.SUPP_GROSS_AMOUNT;
     this.newPoData.SUPP_NET_AMOUNT = this.newPoData.NET_AMOUNT;
 
     // Determine the amount to emit based on currency comparison
@@ -838,7 +922,6 @@ export class PurchaseOrderNewFormComponent implements OnInit {
     /* ---------------- TAXABLE ---------------- */
 
     item.taxable = parseFloat((item.Amount - item.discountAmount).toFixed(2));
-    console.log(item.taxable, 'TAXABLEEEEEEEEEEE');
     /* ---------------- GST / IGST ---------------- */
     item.SUPP_AMOUNT = item.taxable;
     const itemGst = Number(item.GST_PERC || 0);
@@ -971,7 +1054,6 @@ export class PurchaseOrderNewFormComponent implements OnInit {
   }
 
   GetSupplierList() {
-    console.log('supplier list ===== function in purchase order');
     const payload = {
       NAME: 'SUPPLIER',
       COMPANY_ID: this.companyID,
@@ -1064,7 +1146,6 @@ export class PurchaseOrderNewFormComponent implements OnInit {
             // Ensure the PRICE field has 2 decimal places
             PRICE: parseFloat(po.PRICE).toFixed(2),
           }));
-        console.log(this.purchaseOrders, 'last5poorder');
       });
   }
 
@@ -1125,7 +1206,7 @@ export class PurchaseOrderNewFormComponent implements OnInit {
             (r) => r?.data === e.row?.data,
           );
           setTimeout(() => {
-            grid.focus(grid.getCellElement(rowIndex, 'GST'));
+            const cellEl = grid.getCellElement(rowIndex, 'GST'); if (cellEl) { grid.focus(cellEl); }
           }, 50);
         }
       };
@@ -1143,8 +1224,6 @@ export class PurchaseOrderNewFormComponent implements OnInit {
           slNo: index + 1,
         }));
 
-        console.log('poHistoryListtttttttttt:', this.poHistoryList);
-
         // 👇 force refresh after async load
         setTimeout(() => this.dataGrid?.instance.refresh(), 0);
       } else {
@@ -1152,21 +1231,6 @@ export class PurchaseOrderNewFormComponent implements OnInit {
       }
     });
   }
-
-  formatDateTime = (rowData: any): string => {
-    const celldate = rowData.TIME; // Must match the actual property name
-    if (!celldate) return '';
-
-    const date = new Date(celldate);
-    const day = String(date.getDate()).padStart(2, '0');
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const year = date.getFullYear();
-    const hours = String(date.getHours()).padStart(2, '0');
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    const seconds = String(date.getSeconds()).padStart(2, '0');
-
-    return `${day}-${month}-${year}, ${hours}:${minutes}:${seconds}`;
-  };
 
   formatPoDate(rowData: any): string {
     const celldate = rowData.PO_DATE;
@@ -1183,7 +1247,7 @@ export class PurchaseOrderNewFormComponent implements OnInit {
   customSum(
     options: Parameters<DxDataGridTypes.Summary['calculateCustomSummary']>[0],
   ) {
-    console.log('options:', options); // Log the entire options object
+ // Log the entire options object
     // Start each column's calculation
     if (options.summaryProcess === 'start') {
       options.totalValue = 0;
@@ -1193,9 +1257,7 @@ export class PurchaseOrderNewFormComponent implements OnInit {
     if (options.summaryProcess === 'calculate') {
       if (options.name === 'qtySum') {
         options.totalValue += options.value.qtyOrdered || 0;
-        console.log(options.value.qtyOrdered, 'entering qty value');
 
-        console.log(options.totalValue, 'qty total value');
       } else if (options.name === 'taxableSum') {
         options.totalValue += options.value.taxable || 0;
       } else if (options.name === 'vatSum') {
@@ -1208,7 +1270,6 @@ export class PurchaseOrderNewFormComponent implements OnInit {
     // Finalize by rounding the total value for display
     if (options.summaryProcess === 'finalize') {
       options.totalValue = parseFloat(options.totalValue.toFixed(2));
-      console.log(options.totalValue, 'finalize total value');
     }
   }
 
@@ -1217,7 +1278,6 @@ export class PurchaseOrderNewFormComponent implements OnInit {
       this.poNo = response.PURCHASE_NO;
       this.newPoData.PO_NO = String(this.poNo);
 
-      console.log(this.poNo, 'PURCHASEORDERNO');
     });
   }
 
@@ -1259,7 +1319,6 @@ export class PurchaseOrderNewFormComponent implements OnInit {
       ...defaultDates, // Preserve the date values
     };
 
-    console.log('Form data cleared, dates retained:', this.newPoData);
   }
 
   onCancelNewData() {
@@ -1301,7 +1360,6 @@ export class PurchaseOrderNewFormComponent implements OnInit {
 
   // Parent component
   resetForm() {
-    console.log('RESET FORM CALLED');
 
     this.isSupplierTouched = false;
     this.isSupplierValid = true;
@@ -1369,14 +1427,6 @@ export class PurchaseOrderNewFormComponent implements OnInit {
       display: `${country.dial_code}`,
     }));
   }
-
-  countryCodeDisplay = (item: any) => {
-    return item
-      ? this.isDropdownOpen
-        ? `${item.data.flag} ${item.data.dial_code} - ${item.data.name}`
-        : `${item.data.flag}`
-      : '';
-  };
 
   onCountrySelected(e: any) {
     this.supplierCountryCode = e.itemData.data.dial_code;
@@ -1451,63 +1501,6 @@ export class PurchaseOrderNewFormComponent implements OnInit {
     this.newPoData.SUPP_MOBILE = digits;
   }
 
-  SupplierMobileValidate = (e: any): boolean => {
-    const dialCode = this.supplierCountryCode || '';
-
-    const mobileValue = e.value ? e.value.toString().trim() : '';
-
-    // remove country code and non digits
-    const mobileNumber = mobileValue.replace(/\D/g, '');
-    // const mobileNumber = mobileValue
-    //   .replace(dialCode.replace('+', ''), '')
-    //   .replace(/\D/g, '');
-
-    let requiredLength = 10;
-
-    switch (dialCode) {
-      case '+971': // UAE
-        requiredLength = 9;
-        break;
-
-      case '+91': // India
-        requiredLength = 10;
-        break;
-
-      case '+1': // USA
-        requiredLength = 10;
-        break;
-
-      case '+44': // UK
-        requiredLength = 10;
-        break;
-
-      case '+61': // Australia
-        requiredLength = 9;
-        break;
-
-      case '+86': // China
-        requiredLength = 11;
-        break;
-      case '+965': // Kuwait
-        requiredLength = 8;
-        break;
-
-      default:
-        requiredLength = 10;
-    }
-
-    const isValid =
-      mobileNumber.length === requiredLength &&
-      !/^0/.test(mobileNumber) &&
-      !/^0+$/.test(mobileNumber);
-
-    if (!isValid) {
-      e.rule.message = `Mobile number must be exactly ${requiredLength} digits`;
-    }
-
-    return isValid;
-  };
-
   preventDialCodeDelete(event: any) {
     const dialLength = this.supplierCountryCode.replace('+', '').length + 1;
 
@@ -1548,82 +1541,6 @@ export class PurchaseOrderNewFormComponent implements OnInit {
 
     this.newPoData.CONTACT_MOBILE = digits;
   }
-
-  // onContactMobileInput(event: any) {
-  //   const target = event.target as HTMLInputElement;
-
-  //   const dialCode = this.shippingCountryCode || '+91';
-
-  //   let digits = target.value.replace(/\D/g, '');
-
-  //   const dialDigits = dialCode.replace('+', '');
-
-  //   if (digits.startsWith(dialDigits)) {
-  //     digits = digits.slice(dialDigits.length);
-  //   }
-
-  //   if (digits.startsWith('0')) {
-  //     digits = digits.substring(1);
-  //   }
-
-  //   const cleanDialCode = dialCode.replace('+', '');
-  //   // this.newPoData.CONTACT_MOBILE = `${cleanDialCode}-${digits}`;
-  //   this.newPoData.CONTACT_MOBILE = digits;
-  // }
-
-  validateContactMobile = (e: any): boolean => {
-    const dialCode = this.shippingCountryCode || '';
-
-    const mobileValue = e.value ? e.value.toString().trim() : '';
-
-    // remove country code and non digits
-    const mobileNumber = mobileValue.replace(/\D/g, '');
-    // const mobileNumber = mobileValue
-    //   .replace(dialCode.replace('+', ''), '')
-    //   .replace(/\D/g, '');
-
-    let requiredLength = 10;
-
-    switch (dialCode) {
-      case '+971': // UAE
-        requiredLength = 9;
-        break;
-
-      case '+91': // India
-        requiredLength = 10;
-        break;
-
-      case '+1': // USA
-        requiredLength = 10;
-        break;
-
-      case '+44': // UK
-        requiredLength = 10;
-        break;
-
-      case '+61': // Australia
-        requiredLength = 9;
-        break;
-
-      case '+86': // China
-        requiredLength = 11;
-        break;
-
-      default:
-        requiredLength = 10;
-    }
-
-    const isValid =
-      mobileNumber.length === requiredLength &&
-      !/^0/.test(mobileNumber) &&
-      !/^0+$/.test(mobileNumber);
-
-    if (!isValid) {
-      e.rule.message = `Mobile number must be exactly ${requiredLength} digits`;
-    }
-
-    return isValid;
-  };
 
   onRowRemoved(e: any) {
     // Recalculate totals if needed

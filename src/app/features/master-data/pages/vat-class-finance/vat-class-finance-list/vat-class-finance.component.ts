@@ -1,19 +1,13 @@
 import {
-  Component,
-  OnInit,
-  ViewChild,
-  ChangeDetectorRef,
-  NgZone,
-  EventEmitter,
-  Output,
+    ChangeDetectorRef, Component, EventEmitter, NgZone, OnInit, Output, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
-import { ExportService } from 'src/app/services/export.service';
-import DataSource from 'devextreme/data/data_source';
-import { VatCalssFinanceFormComponent } from '../vat-class-finance-add-form/vat-calss-finance-form.component';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
+import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
+import { ExportService } from 'src/app/services/export.service';
+import { VatCalssFinanceFormComponent } from '../vat-class-finance-add-form/vat-calss-finance-form.component';
 
 @Component({
   selector: 'app-vat-class-finance',
@@ -147,7 +141,6 @@ export class VatClassFinanceComponent implements OnInit {
     this.companyStateID = sessionData.SELECTED_COMPANY.STATE_ID;
     this.GST_PERC = sessionData.GeneralSettings.GST_PERC;
     this.selected_Company_id = this.companyID;
-    // this.selected_Company_id = 0;
     this.poData = {
       COMPANY_ID: this.companyID,
       USER_ID: sessionData.USER_ID,

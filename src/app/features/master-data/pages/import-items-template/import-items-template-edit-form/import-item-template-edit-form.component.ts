@@ -1,18 +1,18 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnInit,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input,
+    OnChanges,
+    OnInit,
+    Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DxValidationGroupComponent } from 'devextreme-angular';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
-import { DataService } from 'src/app/services/index';
 import notify from 'devextreme/ui/notify';
 import { ImportItemsTemplateComponent } from 'src/app/features/master-data/pages/import-items-template/import-items-template-list/import-items-template.component';
+import { DataService } from 'src/app/services/index';
 import * as XLSX from 'xlsx';
 
 @Component({
@@ -22,10 +22,10 @@ import * as XLSX from 'xlsx';
 })
 export class ImportItemTemplateEditFormComponent implements OnChanges,OnInit {
   @ViewChild('validationGroup', { static: true })
-  validationGroup: DxValidationGroupComponent;
+  validationGroup!: DxValidationGroupComponent;
   @ViewChild(ImportItemTemplateEditFormComponent)
-  editform: ImportItemTemplateEditFormComponent;
-  @ViewChild(ImportItemsTemplateComponent) list: ImportItemsTemplateComponent;
+  editform!: ImportItemTemplateEditFormComponent;
+  @ViewChild(ImportItemsTemplateComponent) list!: ImportItemsTemplateComponent;
 
   @Input() formdata: any;
   @Output() closeForm = new EventEmitter();
@@ -34,8 +34,6 @@ export class ImportItemTemplateEditFormComponent implements OnChanges,OnInit {
   selectedRows: any[] = [];
   currentEditId: number | null = null;
   itemTemplate:any;
-
-  constructor(private service: DataService) {}
   formModel: any = {
     TEMPLATE_NAME: '',
     REMARKS: '',
@@ -43,8 +41,38 @@ export class ImportItemTemplateEditFormComponent implements OnChanges,OnInit {
     import_entry: [],
   };
   newItemTemplate = this.formModel;
+  constructor(private service: DataService) {}
 
   getNewItemTemplateData = () => ({ ...this.newItemTemplate });
+
+  onReorder = (e: Parameters<DxDataGridTypes.RowDragging['onReorder']>[0]) => {
+    const visibleRows = e.component.getVisibleRows();
+    const toIndex = this.TemplateColumnsData.findIndex(
+      (item: any) => item.COLUMN_ID === visibleRows[e.toIndex].data.COLUMN_ID,
+    );
+    const fromIndex = this.TemplateColumnsData.findIndex(
+      (item: any) => item.COLUMN_ID === e.itemData.COLUMN_ID,
+    );
+
+    this.TemplateColumnsData.splice(fromIndex, 1);
+    this.TemplateColumnsData.splice(toIndex, 0, e.itemData);
+
+    e.component.refresh();
+  };
+
+  validateTemplateNameExists = (e: any) => {
+    if (!e.value) return true;
+
+    const inputName = e.value.toString().trim().toLowerCase();
+
+    const exists = this.itemTemplate?.some(
+      (item: any) =>
+        item.TEMPLATE_NAME?.toLowerCase().trim() === inputName &&
+        item.ID !== this.currentEditId // ✅ skip current record
+    );
+
+    return !exists;
+  };
 
   ngOnInit(): void {
     this.getItemsTemplateData();
@@ -62,28 +90,10 @@ export class ImportItemTemplateEditFormComponent implements OnChanges,OnInit {
     }));
   }
 
-  onReorder = (e: Parameters<DxDataGridTypes.RowDragging['onReorder']>[0]) => {
-    const visibleRows = e.component.getVisibleRows();
-    const toIndex = this.TemplateColumnsData.findIndex(
-      (item) => item.COLUMN_ID === visibleRows[e.toIndex].data.COLUMN_ID,
-    );
-    const fromIndex = this.TemplateColumnsData.findIndex(
-      (item) => item.COLUMN_ID === e.itemData.COLUMN_ID,
-    );
-
-    this.TemplateColumnsData.splice(fromIndex, 1);
-    this.TemplateColumnsData.splice(toIndex, 0, e.itemData);
-
-    e.component.refresh();
-  };
-
-  // onSelectionChanged(e: any) {
-  //   this.formModel.import_entry=e.selectedRowsData;
-  // }
   onSelectionChanged(e: any) {
     const selectedKeys = e.selectedRowKeys;
     const newlySelectedKeys = selectedKeys.filter(
-      (key) => !this.selectedRows.includes(key),
+      (key: any) => !this.selectedRows.includes(key),
     );
     const newlyUnselectedKeys = this.selectedRows.filter(
       (key) => !selectedKeys.includes(key),
@@ -98,19 +108,18 @@ export class ImportItemTemplateEditFormComponent implements OnChanges,OnInit {
     // Reorder TemplateColumnsData based on selected keys
     const selectedColumnsSet = new Set(this.selectedRows);
     const remainingColumns = this.TemplateColumnsData.filter(
-      (col) => !selectedColumnsSet.has(col.COLUMN_TITLE),
+      (col: any) => !selectedColumnsSet.has(col.COLUMN_TITLE),
     );
     this.TemplateColumnsData = [
-      ...this.TemplateColumnsData.filter((col) =>
+      ...this.TemplateColumnsData.filter((col: any) =>
         selectedColumnsSet.has(col.COLUMN_TITLE),
       ),
       ...remainingColumns,
     ];
 
-    this.formModel.import_entry = e.selectedRowsData.map((id) => ({
+    this.formModel.import_entry = e.selectedRowsData.map((id: any) => ({
       COLUMN_ID: id.COLUMN_ID,
     }));
-    // this.formModel.import_entry = this.selectedRows.map(id => ({ COLUMN_ID: id }))
   }
   ngOnChanges(changes: SimpleChanges) {
     if (changes.formdata && changes.formdata.currentValue) {
@@ -118,17 +127,17 @@ export class ImportItemTemplateEditFormComponent implements OnChanges,OnInit {
       this.currentEditId = this.formdata.ID;
       this.TemplateColumnsData = this.formdata.import_entry;
       this.selectedRows = this.TemplateColumnsData.filter(
-        (column) => column.SELECTED,
-      ).map((column) => column.COLUMN_TITLE);
+        (column: any) => column.SELECTED,
+      ).map((column: any) => column.COLUMN_TITLE);
     }
 
     // Reorder TemplateColumnsData based on selected keys
     const selectedColumnsSet = new Set(this.selectedRows);
     const remainingColumns = this.TemplateColumnsData.filter(
-      (col) => !selectedColumnsSet.has(col.COLUMN_TITLE),
+      (col: any) => !selectedColumnsSet.has(col.COLUMN_TITLE),
     );
     this.TemplateColumnsData = [
-      ...this.TemplateColumnsData.filter((col) =>
+      ...this.TemplateColumnsData.filter((col: any) =>
         selectedColumnsSet.has(col.COLUMN_TITLE),
       ),
       ...remainingColumns,
@@ -142,10 +151,10 @@ export class ImportItemTemplateEditFormComponent implements OnChanges,OnInit {
     return this.validationGroup.instance.validate().isValid;
   }
   onExportClick() {
-    const selectedColumns = this.TemplateColumnsData.filter((col) =>
+    const selectedColumns = this.TemplateColumnsData.filter((col: any) =>
       this.selectedRows.includes(col.COLUMN_TITLE),
     );
-    const columns = selectedColumns.map((col) => col.COLUMN_TITLE);
+    const columns = selectedColumns.map((col: any) => col.COLUMN_TITLE);
 
     // Create a new workbook and worksheet
     const ws: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet([columns]);
@@ -153,7 +162,7 @@ export class ImportItemTemplateEditFormComponent implements OnChanges,OnInit {
     XLSX.utils.book_append_sheet(wb, ws, 'SelectedTemplateColumns');
 
     // Set autowidth for columns
-    const colWidths = columns.map((col) => ({ wch: col.length + 2 })); // Add some padding to the width
+    const colWidths = columns.map((col: any) => ({ wch: col.length + 2 })); // Add some padding to the width
     ws['!cols'] = colWidths;
 
     // Generate the Excel file as a binary string
@@ -202,19 +211,5 @@ export class ImportItemTemplateEditFormComponent implements OnChanges,OnInit {
 
     this.onExportClick();
   }
-
-  validateTemplateNameExists = (e: any) => {
-    if (!e.value) return true;
-
-    const inputName = e.value.toString().trim().toLowerCase();
-
-    const exists = this.itemTemplate?.some(
-      (item: any) =>
-        item.TEMPLATE_NAME?.toLowerCase().trim() === inputName &&
-        item.ID !== this.currentEditId // ✅ skip current record
-    );
-
-    return !exists;
-  };
 
 }

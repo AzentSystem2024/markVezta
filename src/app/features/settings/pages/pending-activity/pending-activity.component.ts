@@ -1,8 +1,8 @@
 import {
-  Component,
-  EventEmitter,
-  OnInit,
-  Output,
+    Component,
+    EventEmitter,
+    OnInit,
+    Output
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { DataService } from 'src/app/services/data.service';
@@ -22,7 +22,7 @@ interface PendingActivity {
   styleUrls: ['./pending-activity.component.scss']
 })
 export class PendingActivityComponent implements OnInit {
-  @Output() close = new EventEmitter<void>();
+  @Output() closePopup = new EventEmitter<void>();
 
   isPanelVisible = true;
   isClosing = false;
@@ -99,7 +99,7 @@ export class PendingActivityComponent implements OnInit {
     setTimeout(() => {
       this.isPanelVisible = false;
       this.isClosing = false;
-      this.close.emit();
+      this.closePopup.emit();
     }, 240);
   }
 

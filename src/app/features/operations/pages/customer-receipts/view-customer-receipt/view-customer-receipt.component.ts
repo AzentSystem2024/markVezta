@@ -1,14 +1,13 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
-import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -16,7 +15,7 @@ import { DataService } from 'src/app/services';
   templateUrl: './view-customer-receipt.component.html',
   styleUrls: ['./view-customer-receipt.component.scss'],
 })
-export class ViewCustomerReceiptComponent {
+export class ViewCustomerReceiptComponent implements OnInit, OnChanges {
   @ViewChild('itemsGridRef', { static: false }) itemsGridRef: any;
   @ViewChild('popupGridRef', { static: false })
   popupGridRef!: DxDataGridComponent;
@@ -28,7 +27,7 @@ export class ViewCustomerReceiptComponent {
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -55,7 +54,7 @@ export class ViewCustomerReceiptComponent {
   filteredLedgerList: any;
   totalPending: any;
   selectedPaymentMode: any;
-  pdcPopupVisible: boolean;
+  pdcPopupVisible!: boolean;
   selectedLedger: any;
   pdcList: any;
 
@@ -76,7 +75,6 @@ export class ViewCustomerReceiptComponent {
     }
     this.getInvoiceList();
     this.getLedgerCodeDropdown();
-    // this.getCompanyListDropdown();
     this.getReceiptNo();
   }
 
@@ -110,8 +108,8 @@ export class ViewCustomerReceiptComponent {
       this.mainInvoiceGridList = firstReceipt.REC_DETAIL || []; // ✅ Store REC_DETAIL separately
       this.pendingInvoiceList = [...this.mainInvoiceGridList];
       this.selectedRowsKeys = this.pendingInvoiceList
-        .filter((row) => row.AMOUNT > 0) // or use your own condition
-        .map((row) => row.BILL_ID);
+        .filter((row: any) => row.AMOUNT > 0) // or use your own condition
+        .map((row: any) => row.BILL_ID);
       switch (this.receiprtFormData.PAY_TYPE_ID) {
         case 1:
           this.selectedPaymentMode = 'Cash';
@@ -165,7 +163,7 @@ export class ViewCustomerReceiptComponent {
 
         const selectedKeys: number[] = [];
 
-        recDetails.forEach((detail) => {
+        recDetails.forEach((detail: any) => {
           const billId = +detail.BILL_ID;
 
           const matchedInvoice = allInvoices.find(
@@ -206,19 +204,7 @@ export class ViewCustomerReceiptComponent {
     });
   }
 
-  // getCompanyListDropdown() {
-  //   this.dataService.getDropdownData('CUSTOMER').subscribe((response: any) => {
-  //     this.distributorList = response;
-
   //     // Set selectedDistributorId only after distributorList is loaded
-  //     if (
-  //       this.customerType === 'Dealer' &&
-  //       this.receiprtFormData?.DISTRIBUTOR_ID
-  //     ) {
-  //       this.selectedDistributorId = this.receiprtFormData.DISTRIBUTOR_ID;
-  //     }
-  //   });
-  // }
 
   getLedgerCodeDropdown() {
     this.dataService.getActiveLedger().subscribe({
@@ -347,10 +333,6 @@ export class ViewCustomerReceiptComponent {
         e.component.getTotalSummaryValue('PENDING_AMOUNT');
     }
   }
-
-  // onSelectionChanged(e: any) {
-  //   this.selectedRowsCount = e.selectedRowsData.length;
-  // }
 
   getReceiptNo() {
     this.dataService.getReceiptNo().subscribe((response: any) => {
@@ -542,7 +524,7 @@ export class ViewCustomerReceiptComponent {
     this.receiptMode = '';
     this.selectedCompanyId = '';
     this.selectedDistributorId = '';
-    this.pendingInvoiceList?.forEach((row) => (row.AMOUNT = 0));
+    this.pendingInvoiceList?.forEach((row: any) => (row.AMOUNT = 0));
     this.pendingInvoiceList = [];
   }
 

@@ -1,14 +1,13 @@
 import {
-  Component,
-  Input,
-  SimpleChanges,
+    Component,
+    Input, OnChanges, SimpleChanges
 } from '@angular/core';
 @Component({
   selector: 'app-item-property3-form',
   templateUrl: './item-property3-form.component.html',
   styleUrls: ['./item-property3-form.component.scss']
 })
-export class ItemProperty3FormComponent {
+export class ItemProperty3FormComponent implements OnChanges {
 @Input() companyId!: number;
 
   formItemProperty3Data = {

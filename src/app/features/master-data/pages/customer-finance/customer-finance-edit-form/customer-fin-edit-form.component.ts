@@ -1,25 +1,19 @@
-// import { Component } from '@angular/core';
 import {
-  Component,
-  Input,
-  SimpleChanges,
-  Output,
-  EventEmitter,
-  ViewChild,
+    Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild
 } from '@angular/core';
-import { confirm } from 'devextreme/ui/dialog';
+import CountryList from 'country-list-with-dial-code-and-flag';
 import { DxTextBoxComponent } from 'devextreme-angular/ui/text-box';
 import { DxValidatorComponent } from 'devextreme-angular/ui/validator';
-import { DataService } from 'src/app/services';
-import CountryList from 'country-list-with-dial-code-and-flag';
+import { confirm } from 'devextreme/ui/dialog';
 import { isValidPhoneNumber } from 'libphonenumber-js';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-customer-fin-edit-form',
   templateUrl: './customer-fin-edit-form.component.html',
   styleUrls: ['./customer-fin-edit-form.component.scss'],
 })
-export class CustomerFinEditFormComponent {
+export class CustomerFinEditFormComponent implements OnChanges, OnInit {
   @Input() selectedCustomerData: any;
   @Output() ChangedCustomerData: any;
   @Output() updateCompleted = new EventEmitter<any>();
@@ -34,6 +28,7 @@ export class CustomerFinEditFormComponent {
   deliveryMobileValidator!: DxValidatorComponent;
   @ViewChild('deliveryMobileBox', { static: false })
   deliveryMobileBox!: DxTextBoxComponent;
+  @Input() customersArray: any[] = [];
 
   CountryDropdownData: any;
   VATRuleDropdownData: any[] = [];
@@ -61,7 +56,6 @@ export class CustomerFinEditFormComponent {
   locationValue: any;
   phoneValue: any;
   editingIndex: number | null = null;
-  @Input() customersArray: any[] = [];
 
   formCustomerData: any = {
     WAREHOUSE_ID: '',
@@ -149,6 +143,97 @@ export class CustomerFinEditFormComponent {
     this.customer_Type_Dropdown();
   }
 
+  validateEmail = (e: any): boolean => {
+    const value = (e.value || '').trim();
+
+    // Empty → valid (not mandatory)
+    if (!value) return true;
+
+    // Validate only if user entered something
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    return emailRegex.test(value);
+  };
+
+  DeliveryMobileValidate = (e: any): boolean => {
+    return this.validateDeliveryMobile(e);
+  };
+
+  MobileValidate = (e: any): boolean => {
+    const dialCode = (this.countryCode || '').trim();
+    const mobileValue = e.value ? e.value.toString().trim() : '';
+    const mobileNum = mobileValue.replace(/\D/g, '');
+    if (!mobileNum) return true;
+
+    if (dialCode === '+971' || dialCode === '971') {
+      return mobileNum.length === 9;
+    }
+
+    try {
+      return isValidPhoneNumber(dialCode + mobileNum);
+    } catch {
+      return false;
+    }
+  };
+
+  PhoneValidate = (e: any): boolean => {
+    const dialCode = (
+      this.phoneCountryCode ||
+      this.PhonenumberCode ||
+      ''
+    ).trim();
+    const phoneValue = e.value ? e.value.toString().trim() : '';
+    const phoneNum = phoneValue.replace(/\D/g, '');
+    if (!phoneNum) return true;
+
+    if (dialCode === '+971' || dialCode === '971') {
+      return phoneNum.length === 9;
+    }
+
+    try {
+      return isValidPhoneNumber(dialCode + phoneNum);
+    } catch {
+      return false;
+    }
+  };
+
+  validateMobileLengthdeliveryaddress = (e: any): boolean => {
+    const value = (e.value || '').trim();
+    if (!value) return true;
+
+    if (!this.mobile_limit_Delivery_Address) return false;
+
+    return value.length === this.mobile_limit_Delivery_Address;
+  };
+
+  validateCustomerCode = (e: any): boolean => {
+    const value = (e.value || '').trim().toLowerCase();
+
+    if (!value || !this.customersArray?.length) return true;
+
+    const currentId = this.formCustomerData?.ID || 0;
+
+    return !this.customersArray.some((item: any) => {
+      const code = (item.CUST_CODE || '').trim().toLowerCase();
+
+      return code === value && item.ID !== currentId;
+    });
+  };
+
+  validateCustomername = (e: any): boolean => {
+    const value = (e.value || '').trim().toLowerCase();
+
+    if (!value || !this.customersArray?.length) return true;
+
+    const currentId = this.formCustomerData?.ID || 0;
+
+    return !this.customersArray.some((item: any) => {
+      const code = (item.CONTACT_NAME || '').trim().toLowerCase();
+
+      return code === value && item.ID !== currentId;
+    });
+  };
+
   ngOnChanges(changes: SimpleChanges): void {
     if (
       changes['selectedCustomerData'] &&
@@ -225,18 +310,6 @@ export class CustomerFinEditFormComponent {
     this.PhonenumberCode = phoneData.code;
     this.formCustomerData.PHONE = phoneData.number;
   }
-
-  validateEmail = (e: any): boolean => {
-    const value = (e.value || '').trim();
-
-    // Empty → valid (not mandatory)
-    if (!value) return true;
-
-    // Validate only if user entered something
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    return emailRegex.test(value);
-  };
 
   onCountrycodeChange(e: any) {
     const payload = {
@@ -476,7 +549,6 @@ export class CustomerFinEditFormComponent {
   }
 
   UpdateData() {
-    console.log(this.selectedCustomerData);
     return {
       ...this.selectedCustomerData,
       MOBILE_NO: this.countryCode + '-' + this.formCustomerData.MOBILE_NO,
@@ -666,10 +738,6 @@ export class CustomerFinEditFormComponent {
     }, 0);
   }
 
-  DeliveryMobileValidate = (e: any): boolean => {
-    return this.validateDeliveryMobile(e);
-  };
-
   validateDeliveryMobile(e: any): boolean {
     const dialCode = (this.countryCodeDeliveryaddress || '').trim();
     const mobileValue = e?.value ? e.value.toString().trim() : '';
@@ -772,44 +840,6 @@ export class CustomerFinEditFormComponent {
     }, 0);
   }
 
-  MobileValidate = (e: any): boolean => {
-    const dialCode = (this.countryCode || '').trim();
-    const mobileValue = e.value ? e.value.toString().trim() : '';
-    const mobileNum = mobileValue.replace(/\D/g, '');
-    if (!mobileNum) return true;
-
-    if (dialCode === '+971' || dialCode === '971') {
-      return mobileNum.length === 9;
-    }
-
-    try {
-      return isValidPhoneNumber(dialCode + mobileNum);
-    } catch {
-      return false;
-    }
-  };
-
-  PhoneValidate = (e: any): boolean => {
-    const dialCode = (
-      this.phoneCountryCode ||
-      this.PhonenumberCode ||
-      ''
-    ).trim();
-    const phoneValue = e.value ? e.value.toString().trim() : '';
-    const phoneNum = phoneValue.replace(/\D/g, '');
-    if (!phoneNum) return true;
-
-    if (dialCode === '+971' || dialCode === '971') {
-      return phoneNum.length === 9;
-    }
-
-    try {
-      return isValidPhoneNumber(dialCode + phoneNum);
-    } catch {
-      return false;
-    }
-  };
-
   onMobileInputChange(event: any) {
     const target = (event.target ||
       (event.event && event.event.target)) as HTMLInputElement;
@@ -848,15 +878,6 @@ export class CustomerFinEditFormComponent {
     });
   }
 
-  validateMobileLengthdeliveryaddress = (e: any): boolean => {
-    const value = (e.value || '').trim();
-    if (!value) return true;
-
-    if (!this.mobile_limit_Delivery_Address) return false;
-
-    return value.length === this.mobile_limit_Delivery_Address;
-  };
-
   allowOnlyNumbers(e: any) {
     const value = e.event.target.value;
     e.event.target.value = value.replace(/\D/g, '');
@@ -869,38 +890,9 @@ export class CustomerFinEditFormComponent {
       NAME: 'CUSTOMER_TYPE',
     };
     this.service.customer_type_drp(payload).subscribe((res: any) => {
-      console.log(res);
       this.Customer_type_list = res;
     });
   }
-
-  validateCustomerCode = (e: any): boolean => {
-    const value = (e.value || '').trim().toLowerCase();
-
-    if (!value || !this.customersArray?.length) return true;
-
-    const currentId = this.formCustomerData?.ID || 0;
-
-    return !this.customersArray.some((item: any) => {
-      const code = (item.CUST_CODE || '').trim().toLowerCase();
-
-      return code === value && item.ID !== currentId;
-    });
-  };
-
-  validateCustomername = (e: any): boolean => {
-    const value = (e.value || '').trim().toLowerCase();
-
-    if (!value || !this.customersArray?.length) return true;
-
-    const currentId = this.formCustomerData?.ID || 0;
-
-    return !this.customersArray.some((item: any) => {
-      const code = (item.CONTACT_NAME || '').trim().toLowerCase();
-
-      return code === value && item.ID !== currentId;
-    });
-  };
 
   getSalesmanDropDown() {
     const payload = {

@@ -7,7 +7,7 @@ import { Component } from '@angular/core';
 export class TransferInViewComponent {
    displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   TransferInview: any 
@@ -66,7 +66,7 @@ export class TransferInViewComponent {
       alignByColumn: true,
     },
   ],
-    calculateCustomSummary: (options) => {
+    calculateCustomSummary: (options: any) => {
       if (options.name === 'summaryRow') {
         // Custom logic if needed
       }

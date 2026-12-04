@@ -1,11 +1,10 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
@@ -15,8 +14,8 @@ import { DataService } from 'src/app/services';
   templateUrl: './store-items-add-form.component.html',
   styleUrls: ['./store-items-add-form.component.scss'],
 })
-export class StoreItemsAddFormComponent {
-  @Input() storeId: number;
+export class StoreItemsAddFormComponent implements OnInit, OnChanges {
+  @Input() storeId!: number;
   @Input() filteredStores: any;
   @Input() defaultStore: boolean = false;
   @Input() itemsList: any;
@@ -27,7 +26,7 @@ export class StoreItemsAddFormComponent {
   }>();
   @Output() formClosed = new EventEmitter<void>();
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
 
   selectedRadioValue: string = '';
   departmentOptions: any;
@@ -38,7 +37,6 @@ export class StoreItemsAddFormComponent {
   allCategorySelected: boolean = false;
   allBrandSelected: boolean = false;
   allSupplierSelected: boolean = false;
-  // itemsList: any;
   showItemsList = false;
   isPopupVisible = false;
   department: any;
@@ -95,7 +93,6 @@ export class StoreItemsAddFormComponent {
   ngOnChanges(changes: SimpleChanges) {
     this.selectedStores = this.storeId;
     this.listItems();
-    // this.listItemsByStore(this.storeId)
     if (this.selectedStores == 1) {
       this.listItemsByStore(this.storeId);
     } else {
@@ -103,15 +100,14 @@ export class StoreItemsAddFormComponent {
       this.filteredItemsList = this.allItems;
     }
     if (changes.filteredStores && changes.filteredStores.currentValue) {
-      this.filteredStoreIds = this.filteredStores.map((store) => store.ID);
+      this.filteredStoreIds = this.filteredStores.map((store: any) => store.ID);
       if (this.storeId === 1) {
         this.filteredItemsList = this.allItems;
       }
 
       const hasDefaultStore = this.filteredStores.some(
-        (store) => store.IS_DEFAULT_STORE,
+        (store: any) => store.IS_DEFAULT_STORE,
       );
-      console.log(hasDefaultStore, 'HASDEFAULTSTORE');
       if (hasDefaultStore) {
         this.filteredItemsList = this.allItemsList;
         this.getStore();
@@ -125,15 +121,8 @@ export class StoreItemsAddFormComponent {
     }
   }
 
-  // getStore() {
-  //   this.dataservice.getStoresData().subscribe((response) => {
-  //     this.store = response;
-  //     console.log(this.store, 'STORESLIST');
-  //   });
-  // }
-
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
 
@@ -146,7 +135,6 @@ export class StoreItemsAddFormComponent {
       this.store = response.filter((store: any) => store.ID !== 1);
 
       // Log the filtered stores list
-      console.log(this.store, 'STORESLIST (excluding store with ID 1)');
     });
   }
 
@@ -166,7 +154,6 @@ export class StoreItemsAddFormComponent {
   }
 
   listItems() {
-    // const payload = {};
     this.dataservice.getItemsData().subscribe(
       (items: any) => {
         if (this.filteredStores.IS_DEFAULT_STORE == true) {
@@ -177,7 +164,7 @@ export class StoreItemsAddFormComponent {
         this.filterItems();
         this.totalRowCount = this.allItems.length;
       },
-      (error) => {
+      (error: any) => {
         console.error('Error fetching items:', error);
       },
     );
@@ -186,29 +173,21 @@ export class StoreItemsAddFormComponent {
   filterItems() {
     if (this.itemsList && this.allItems) {
       // Log the filteredStores array
-      console.log(
-        this.filteredStores,
-        'FILTEREDSTORESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS',
-      );
 
       // Check if any store has IS_DEFAULT_STORE set to true
       const isDefaultStore = this.filteredStores.some(
-        (store) => store.IS_DEFAULT_STORE,
+        (store: any) => store.IS_DEFAULT_STORE,
       );
 
       if (isDefaultStore) {
         // If there's a store with IS_DEFAULT_STORE true, set filteredItemsList to allItems
         this.filteredItemsList = this.allItems;
-        console.log(
-          'IS_DEFAULT_STORE is true for at least one store. Showing all items.',
-        );
       } else {
         // Filter items based on itemsList if no store with IS_DEFAULT_STORE true
         this.filteredItemsList = this.allItems.filter(
-          (item) =>
-            !this.itemsList.some((excludeItem) => excludeItem.ID === item.ID),
+          (item: any) =>
+            !this.itemsList.some((excludeItem: any) => excludeItem.ID === item.ID),
         );
-        console.log('Filtering items based on itemsList.');
       }
 
       this.filteredRowCount = this.filteredItemsList.length;
@@ -216,12 +195,9 @@ export class StoreItemsAddFormComponent {
   }
 
   listItemsByStore(storeId: number) {
-    console.log(`Fetching items for store ID: ${storeId}`);
     this.dataservice.getItemsByStoreId(storeId).subscribe(
       (response: any) => {
-        console.log('Response received:', response);
         this.itemsByStore = response.data;
-        console.log(this.itemsByStore, 'ITEMS BY STORE');
       },
       (error) => {
         console.error('Error fetching items by store ID:', error);
@@ -231,9 +207,7 @@ export class StoreItemsAddFormComponent {
 
   onItemSelectionChanged(e: any) {
     this.selectedRowCount = e.selectedRowKeys.length;
-    const selectedItems = e.selectedRowsData;
     this.totalRowCount = this.allItems.length;
-    console.log(this.totalRowCount, 'total row count');
     this.selectedRowCount = e.selectedRowKeys.length || 0;
     this.selectedItems = e.selectedRowsData;
   }
@@ -250,10 +224,8 @@ export class StoreItemsAddFormComponent {
     if (this.store.ID == 1) {
       this.confirmMove();
     } else {
-      console.log(this.selectedStoreId, 'IN SAVE FUNCTION');
-      console.log(this.filteredStores, 'S STORES');
       if (this.selectedItems.length > 0 && this.filteredStores.length > 0) {
-        this.filteredStores.forEach((store) => {
+        this.filteredStores.forEach((store: any) => {
           this.selectedItems.forEach((item) => {
             const payload = {
               ITEM_ID: item.ID,
@@ -283,7 +255,6 @@ export class StoreItemsAddFormComponent {
                     'success',
                   );
                 } catch {}
-                console.log('Data inserted successfully', response);
                 this.closeForm();
                 this.filteredItemsList;
                 this.refreshDataGrid();
@@ -301,9 +272,8 @@ export class StoreItemsAddFormComponent {
   }
 
   confirmMove(): void {
-    console.log(this.selectedStoreId, 'NIBIN');
     if (this.selectedItems.length > 0 && this.selectedStores.length > 0) {
-      this.selectedStores.forEach((store) => {
+      this.selectedStores.forEach((store: any) => {
         this.selectedItems.forEach((item) => {
           const payload = {
             ITEM_ID: item.ID,
@@ -336,7 +306,6 @@ export class StoreItemsAddFormComponent {
                 this.refreshDataGrid();
                 this.onRefreshButtonClick();
               } catch {}
-              console.log('Data inserted successfully', response);
               this.closeForm();
             },
             (error) => {
@@ -359,7 +328,7 @@ export class StoreItemsAddFormComponent {
   }
 
   prepareStoreData(): void {
-    this.store.forEach((s) => {
+    this.store.forEach((s: any) => {
       s.isSelected = this.selectedItems.some((item) => item.storeId === s.ID);
     });
   }
@@ -371,6 +340,5 @@ export class StoreItemsAddFormComponent {
   close() {
     this.isPopupVisible = false; // Hide the popup
 
-    console.log('Close button clicked');
   }
 }

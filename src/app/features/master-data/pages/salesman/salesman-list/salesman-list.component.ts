@@ -1,12 +1,12 @@
 import {
-  Component,
-  OnInit,
-  ViewChild,
+    Component,
+    OnInit,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
 import { SalesmanFormComponent } from 'src/app/features/master-data/pages/salesman/salesman-add-form/salesman-form.component';
+import { DataService } from 'src/app/services';
 import { ExportService } from 'src/app/services/export.service';
 @Component({
   selector: 'app-salesman-list',
@@ -14,9 +14,9 @@ import { ExportService } from 'src/app/services/export.service';
   styleUrls: ['./salesman-list.component.scss'],
 })
 export class SalesmanListComponent implements OnInit {
-  @ViewChild(SalesmanFormComponent) salesmanComponent: SalesmanFormComponent;
+  @ViewChild(SalesmanFormComponent) salesmanComponent!: SalesmanFormComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   salesman: any;
   store: any;
   showFilterRow = true;
@@ -40,7 +40,6 @@ export class SalesmanListComponent implements OnInit {
   showSalesman() {
     this.dataservice.getSalesmanData().subscribe((response) => {
       this.salesman = response;
-      console.log('salesman', response);
     });
   }
   onClickSaveSalesman() {
@@ -84,7 +83,7 @@ export class SalesmanListComponent implements OnInit {
         }
       });
   }
-  onRowRemoving(event) {
+  onRowRemoving(event: any) {
     const selectedRow = event.data;
     const {
       ID,
@@ -143,7 +142,7 @@ export class SalesmanListComponent implements OnInit {
         }
       });
   }
-  onRowUpdating(event) {
+  onRowUpdating(event: any) {
     const updataDate = event.newData;
     const oldData = event.oldData;
     const combinedData = { ...oldData, ...updataDate };

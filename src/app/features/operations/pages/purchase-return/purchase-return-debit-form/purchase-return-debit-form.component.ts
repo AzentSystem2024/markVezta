@@ -1,30 +1,29 @@
+import { HttpClient } from '@angular/common/http';
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Input,
-  NgZone,
-  Output,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    EventEmitter,
+    Input,
+    NgZone, OnInit, Output,
+    ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { AddInvoiceComponent } from '../../invoice/add-invoice/add-invoice.component';
+import { DomSanitizer } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { DataService } from 'src/app/services';
+import { DxDataGridComponent } from 'devextreme-angular';
+import { confirm } from 'devextreme/ui/dialog';
 import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { HttpClient } from '@angular/common/http';
-import { DomSanitizer } from '@angular/platform-browser';
+import { DataService } from 'src/app/services';
 import { environment } from 'src/environments/environment';
-import { confirm } from 'devextreme/ui/dialog';
+import { AddInvoiceComponent } from '../../invoice/add-invoice/add-invoice.component';
 
 @Component({
   selector: 'app-purchase-return-debit-form',
   templateUrl: './purchase-return-debit-form.component.html',
   styleUrls: ['./purchase-return-debit-form.component.scss'],
 })
-export class PurchaseReturnDebitFormComponent {
+export class PurchaseReturnDebitFormComponent implements OnInit {
   @ViewChild('popupGridRef', { static: false }) popupGridRef: any;
   @ViewChild('itemsGridRef', { static: false })
   itemsGridRef!: DxDataGridComponent;
@@ -37,12 +36,12 @@ export class PurchaseReturnDebitFormComponent {
   @Input() isApproveMode: boolean = false;
   @ViewChild(AddInvoiceComponent) addInvoiceComp!: AddInvoiceComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   @ViewChild('quotationGrid', { static: false }) quotationGrid: any;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -57,7 +56,7 @@ export class PurchaseReturnDebitFormComponent {
   supplierList: any;
   mainGridData: any[] = [];
   isApproved: boolean = false;
-  logoBase64: string;
+  logoBase64!: string;
   departmentList: any;
   storeList: any;
   purchaseReturnFormData: any = {
@@ -120,7 +119,7 @@ export class PurchaseReturnDebitFormComponent {
   isSendingEmail: boolean = false;
   selectedSupplierId: any;
   pendingList: any;
-  companyList: any[];
+  companyList: any[] = [];
   pendingQtyValidation = 0;
   HSNCODE: any;
   GST: any;
@@ -135,9 +134,9 @@ export class PurchaseReturnDebitFormComponent {
   companyStateId: any;
   selectedSupplierStateId: any;
   sameState: boolean = false;
-  CGST: number;
-  SGST: number;
-  IGST: number;
+  CGST!: number;
+  SGST!: number;
+  IGST!: number;
   retNo: any;
   summaryValues: any;
   totalAmount: any;
@@ -173,7 +172,6 @@ export class PurchaseReturnDebitFormComponent {
     this.companyList = [selectedCompany];
 
     this.HSNCODE = userData.GeneralSettings.HSN_CODE;
-    // this.GST = userData.GeneralSettings.GST_PERC;
 
     if (userData.USER_ID) {
       this.purchaseReturnFormData.USER_ID = userData.USER_ID;
@@ -206,7 +204,7 @@ export class PurchaseReturnDebitFormComponent {
   }
 
   sessionData_tax() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
   }
 
@@ -234,7 +232,6 @@ export class PurchaseReturnDebitFormComponent {
     this.cdr.detectChanges();
     // Map grid rows
     this.mainGridData = (data.PurchDetail || []).map((item: any) => {
-      // COMBINE GST FOR UI (EDIT MODE)
       let vatPerc = 0;
 
       if (item.VAT_PERC && item.VAT_PERC > 0) {
@@ -334,7 +331,6 @@ export class PurchaseReturnDebitFormComponent {
       .getSupplierWithState(payload)
       .subscribe((response: any) => {
         this.supplierList = response;
-        console.log(this.supplierList, 'SUPPLIER LIST LOADED');
 
         // FIX: NOW load edit data only AFTER supplierList has data
         if (this.isEditing) {
@@ -350,7 +346,6 @@ export class PurchaseReturnDebitFormComponent {
     if (this.mainGridData && this.mainGridData.length > 0) {
       this.mainGridData = [];
       this.itemsGridRef?.instance?.refresh();
-      console.log('Grid cleared because supplier changed.');
     }
     const selectedSupplier = this.supplierList.find(
       (supplier: any) => supplier.ID === this.selectedSupplierId,
@@ -368,7 +363,6 @@ export class PurchaseReturnDebitFormComponent {
       this.purchaseReturnFormData.SUPPPLIER_NAME = '';
     }
 
-    console.log('Selected Supplier:', selectedSupplier);
   }
   isAlreadySelected = (rowData: any) => {
     return this.mainGridData?.some(
@@ -418,7 +412,6 @@ export class PurchaseReturnDebitFormComponent {
       .getPendingInvoicesForReturn(payload)
       .subscribe((response: any) => {
         this.pendingList = response.Data || [];
-        console.log(this.pendingList, 'PENDING GRN LIST');
 
         if (this.pendingList.length === 0) {
           notify('No Data Available', 'warning', 2000);
@@ -443,20 +436,9 @@ export class PurchaseReturnDebitFormComponent {
 
           let cgst = 0;
           let sgst = 0;
-          let igst = 0;
 
           //  SAME STATE → Split GST
-          // if (this.sameState) {
-          //   cgst = gstPerc / 2;
-          //   sgst = gstPerc / 2;
-          //   igst = 0;
-          // }
           // //  DIFFERENT STATE → IGST
-          // else {
-          //   cgst = 0;
-          //   sgst = 0;
-          //   igst = gstPerc;
-          // }
 
           this.mainGridData.push({
             DETAIL_ID: row.DETAIL_ID,
@@ -500,9 +482,6 @@ export class PurchaseReturnDebitFormComponent {
       }
     }, 200);
 
-    // setTimeout(() => {
-    //   this.itemsGridRef.instance.editCell(0, 'QUANTITY');
-    // }, 200);
   }
 
   onContentReady(e: any): void {
@@ -533,7 +512,6 @@ export class PurchaseReturnDebitFormComponent {
     ) {
       e.editorOptions = e.editorOptions || {};
 
-      // Let the editor inherit row height naturally (no fixed height)
       e.editorOptions.elementAttr = {
         style: `
             height: 100%;
@@ -566,7 +544,7 @@ export class PurchaseReturnDebitFormComponent {
             (r) => r?.data === e.row?.data,
           );
           setTimeout(() => {
-            grid.focus(grid.getCellElement(rowIndex, 'GST'));
+            const cellEl = grid.getCellElement(rowIndex, 'GST'); if (cellEl) { grid.focus(cellEl); }
           }, 50);
         }
       };
@@ -588,12 +566,8 @@ export class PurchaseReturnDebitFormComponent {
     const qty = Number(rowData.QUANTITY) || 0;
     const totalRate = Number(rowData.RATE) || 0;
     const pendingQty = Number(rowData.PENDING_QTY) || 0;
-    // const rate = Number(rowData.RATE) || 0;
-    // const rate = pendingQty > 0 ? totalRate / pendingQty : 0;
 
-    // const amount = qty * rate;
     const amount = qty * totalRate;
-    // also store the calculated amount inside the row (optional)
     rowData.AMOUNT = amount;
 
     return amount;
@@ -604,32 +578,13 @@ export class PurchaseReturnDebitFormComponent {
 
     const amount = Number(rowData.AMOUNT) || 0;
 
-    // if (this.sameState) {
-    //   const cgst = Number(rowData.CGST) || 0;
-    //   const sgst = Number(rowData.SGST) || 0;
-
-    //   return (amount * (cgst + sgst)) / 100;
-    // } else {
     const GST = Number(rowData.VAT_PERC);
     return (amount * GST) / 100;
-    // }
   };
 
   calculateTotalAmount = (rowData: any) => {
     return this.calculateAmount(rowData) + this.calculateVATAmount(rowData);
   };
-  private toDateOnlyString(value: any): string {
-    if (!value) return '';
-
-    const dt = new Date(value); // works if value is Date or ISO-ish string
-    if (isNaN(dt.getTime())) return ''; // invalid date guard
-
-    const y = dt.getFullYear();
-    const m = ('0' + (dt.getMonth() + 1)).slice(-2);
-    const d = ('0' + dt.getDate()).slice(-2);
-
-    return `${y}-${m}-${d}`;
-  }
 
   onRowPrepared(e: any) {
     if (e.rowType === 'data' && e.data?.isInvalid) {
@@ -659,13 +614,6 @@ export class PurchaseReturnDebitFormComponent {
     this.purchaseReturnFormData.STORE_ID = selectedStoreId;
     this.purchaseReturnFormData.DEPT_ID = selectedDeptId;
     // Validate quantity
-    const invalidQtyRow = this.mainGridData.find(
-      (row) => !row.QUANTITY || row.QUANTITY <= 0,
-    );
-    // if (invalidQtyRow) {
-    //   notify('Please enter a valid Quantity for all items.', 'warning', 2000);
-    //   return;
-    // }
     let isValid = true;
 
     this.mainGridData.forEach((row: any, index: number) => {
@@ -768,15 +716,11 @@ export class PurchaseReturnDebitFormComponent {
       this.purchaseReturnFormData.COMPANY_ID;
     this.purchaseReturnFormData.FIN_ID = this.finID;
     this.purchaseReturnFormData.USER_ID = this.purchaseReturnFormData.USER_ID;
-    // this.purchaseReturnFormData.RET_DATE = this.toDateOnlyString(
-    //   this.purchaseReturnFormData.RET_DATE,
-    // );
     this.purchaseReturnFormData.RET_DATE = retDate;
 
     // --- ADD MODE vs EDIT MODE ---
     // --- ADD MODE vs EDIT MODE ---
     if (this.isEditing) {
-      // Only for edit: ensure Return ID is passed (if backend needs it)
       if (this.EditingResponseData?.RETURN_ID) {
         this.purchaseReturnFormData.RETURN_ID =
           this.EditingResponseData.RETURN_ID;
@@ -1025,7 +969,6 @@ export class PurchaseReturnDebitFormComponent {
                   this.dataService
                     .getPurchaseReturnNo()
                     .subscribe((resp: any) => {
-                      // this.purchaseReturnFormData.RET_NO = resp.PURCHASE_NO;
                       this.popupClosed.emit();
                     });
                 },
@@ -1066,7 +1009,6 @@ export class PurchaseReturnDebitFormComponent {
                 'success',
               );
               this.resetPurchaseReturnForm();
-              // this.getDocNo();
               this.popupClosed.emit();
             },
             (error) => {
@@ -1115,11 +1057,8 @@ export class PurchaseReturnDebitFormComponent {
 
   openPDF() {
     // Call your PDF API or open a URL
-    console.log('Open PDF clicked');
     const returnId = this.EditingResponseData.TRANS_ID;
-    console.log(returnId);
     this.dataService.selectPurchaseReturn(returnId).subscribe((res: any) => {
-      console.log(res, 'res-----');
       this.generatePDF(res);
     });
   }

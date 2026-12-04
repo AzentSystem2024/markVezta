@@ -609,7 +609,7 @@
         <fieldset
           class="border p-2 mt-2 mx-1"
           style="border-radius: 5px"
-          *ngIf="eosFormData.PAY_TYPE_ID == 2"
+          *ngIf="eosFormData.PAY_TYPE_ID === 2"
         >
           <legend class="float-none w-auto mb-0 px-2" style="font-size: 12px">
             Bank remittance details
@@ -625,13 +625,13 @@
                 [(value)]="eosFormData.CHEQUE_NO"
                 [readOnly]="
                   (isReadOnlyMode && !isApproveMode && !isVerifyMode) ||
-                  eosFormData.PAY_TYPE_ID != 2
+                  eosFormData.PAY_TYPE_ID !== 2
                 "
                 width="100%"
               >
                 <dx-validator
                   validationGroup="eosForm"
-                  *ngIf="isApproveMode && eosFormData.PAY_TYPE_ID == 2"
+                  *ngIf="isApproveMode && eosFormData.PAY_TYPE_ID === 2"
                 >
                   <dxi-validation-rule
                     type="required"
@@ -651,13 +651,13 @@
                 displayFormat="dd-MM-yyyy"
                 [readOnly]="
                   (isReadOnlyMode && !isApproveMode && !isVerifyMode) ||
-                  eosFormData.PAY_TYPE_ID != 2
+                  eosFormData.PAY_TYPE_ID !== 2
                 "
                 width="100%"
               >
                 <dx-validator
                   validationGroup="eosForm"
-                  *ngIf="isApproveMode && eosFormData.PAY_TYPE_ID == 2"
+                  *ngIf="isApproveMode && eosFormData.PAY_TYPE_ID === 2"
                 >
                   <dxi-validation-rule
                     type="required"

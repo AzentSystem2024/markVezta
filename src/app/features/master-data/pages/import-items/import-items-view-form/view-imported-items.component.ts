@@ -1,13 +1,13 @@
 import {
-  Component,
-  Input,
-  OnChanges,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    Input,
+    OnChanges,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { DataService } from 'src/app/services/index';
 import DataSource from 'devextreme/data/data_source';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-view-imported-items',
@@ -21,7 +21,7 @@ export class ViewImportedItemsComponent implements OnChanges {
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -66,10 +66,9 @@ export class ViewImportedItemsComponent implements OnChanges {
         }),
     });
 
-    // 🔹 Load header data separately (no grid loader needed)
     this.service.getImportLogData().subscribe({
       next: (data) => {
-        const log = data?.find((l) => l.ID === id);
+        const log = data?.find((l: any) => l.ID === id);
         if (!log) return;
 
         this.batchNo = log.BATCH_NO;

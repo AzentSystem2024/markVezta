@@ -43,7 +43,6 @@ export class VatCalssFinanceFormComponent {
 
     this.dataservice.getVatclassData(payload).subscribe(res=>{
       this.vatClass = res;
-      console.log(this.vatClass,"this.vatClass")
     })
 
   }
@@ -53,7 +52,6 @@ export class VatCalssFinanceFormComponent {
   keyPressCode(event: any) {
     const charCode = event.which ? event.which : event.keyCode;
 
-    // Allow alphanumeric characters (A-Z, a-z, 0-9)
     if (
       (charCode >= 65 && charCode <= 90) || // A-Z
       (charCode >= 97 && charCode <= 122) || // a-z
@@ -68,7 +66,6 @@ export class VatCalssFinanceFormComponent {
   }
 
   keyPressVatname(event: any) {
-    console.log('key pressed');
     var charCode = event.which ? event.which : event.keyCode;
     var inputValue = event.target.value;
 

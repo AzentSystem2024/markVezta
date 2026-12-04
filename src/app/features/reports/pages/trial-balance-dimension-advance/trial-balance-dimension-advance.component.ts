@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { DataService } from 'src/app/services/index';
 
@@ -7,7 +7,7 @@ import { DataService } from 'src/app/services/index';
   templateUrl: './trial-balance-dimension-advance.component.html',
   styleUrls: ['./trial-balance-dimension-advance.component.scss']
 })
-export class TrialBalanceDimensionAdvanceComponent {
+export class TrialBalanceDimensionAdvanceComponent implements OnInit {
 
   isFilterRowVisible: boolean = false;
 
@@ -52,6 +52,43 @@ export class TrialBalanceDimensionAdvanceComponent {
     groupItems: []
   };
   date_from: any;
+  storesCredit: any[] = [];
+  storesDebit: any[] = [];
+
+  constructor(
+    private dataservice: DataService,
+    private cdr: ChangeDetectorRef,
+    private router: Router,
+  ) {
+    this.get_sessionstorage_data();
+    this.sesstion_Details();
+    //============Year field dataSource===============
+    const currentYear = new Date().getFullYear();
+    for (let year = currentYear; year >= 2015; year--) {
+      this.years.push(year);
+    }
+    this.selectedYear = currentYear;
+    //============Month field dataSource===============
+    this.monthDataSource = this.dataservice.getMonths();
+  }
+  customizeTotalText = () => {
+    return 'Total';
+  };
+
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+
+  formatSelectedDimensions = (selectedItems: any[]) => {
+    if (!selectedItems || !selectedItems.length) {
+      return '';
+    }
+
+    return selectedItems
+      .map((item) => `${item.DESCRIPTION}(${item.SHORT_NAME})`)
+      .join(' - ');
+  };
   generateSummary() {
     const totalItems: any[] = [];
     const groupItems: any[] = [];
@@ -113,25 +150,6 @@ export class TrialBalanceDimensionAdvanceComponent {
       groupItems
     };
   }
-  storesCredit: any[] = [];
-  storesDebit: any[] = [];
-
-  constructor(
-    private dataservice: DataService,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-  ) {
-    this.get_sessionstorage_data();
-    this.sesstion_Details();
-    //============Year field dataSource===============
-    const currentYear = new Date().getFullYear();
-    for (let year = currentYear; year >= 2015; year--) {
-      this.years.push(year);
-    }
-    this.selectedYear = currentYear;
-    //============Month field dataSource===============
-    this.monthDataSource = this.dataservice.getMonths();
-  }
 
   ngOnInit() {
     const today = new Date();
@@ -149,9 +167,6 @@ export class TrialBalanceDimensionAdvanceComponent {
     this.get_DataSource();
     this.getStoreDropdown()
   }
-  customizeTotalText = () => {
-    return 'Total';
-  };
 
   //================ Year value change ===================
   onYearChanged(e: any): void {
@@ -197,11 +212,6 @@ export class TrialBalanceDimensionAdvanceComponent {
     this.selected_fin_id = sessionData.FINANCIAL_YEARS[0].FIN_ID;
   }
 
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
-
   onExporting(event: any) {
     const fileName = 'Account_Summary_Report.xlsx';
     this.dataservice.exportDataGridReport(event, fileName);
@@ -235,8 +245,6 @@ export class TrialBalanceDimensionAdvanceComponent {
   }
 
   get_DataSource() {
-    console.log('call this function')
-    console.log('selected store ids before API call', this.selectedStoreid);
     const storeIds = this.selectedStoreid?.length
       ? this.selectedStoreid.join(',')
       : "";
@@ -258,12 +266,10 @@ export class TrialBalanceDimensionAdvanceComponent {
 
     sessionStorage.setItem('viewclickvalue', JSON.stringify(payloadForSession));
 
-    console.log(JSON.parse(sessionStorage.getItem('viewclickvalue') || '{}'));
 
     this.dataservice
       .account_Summary_Api(payload)
       .subscribe((res: any) => {
-        console.log(this.TrialBalanceReport);
         this.TrialBalanceReport = res.data.map((row: any) => {
 
           const newRow: any = {
@@ -288,7 +294,6 @@ export class TrialBalanceDimensionAdvanceComponent {
         this.storesDebit = Object.keys(res.data[0].Debit || {});
         this.storesCredit = Object.keys(res.data[0].Credit || {});
         this.generateSummary();
-        console.log(this.summaryColumnsData);
       });
   }
   getDebitValue(store: string) {
@@ -355,7 +360,6 @@ export class TrialBalanceDimensionAdvanceComponent {
       )
       .filter(Boolean);
 
-    console.log(this.dimensionPopupData);
 
     this.dimensionPopupVisible = true;
   }
@@ -406,23 +410,10 @@ export class TrialBalanceDimensionAdvanceComponent {
     return selectedItems[selectedItems.length - 1]?.ID === item.ID;
   }
 
-  formatSelectedDimensions = (selectedItems: any[]) => {
-    if (!selectedItems || !selectedItems.length) {
-      return '';
-    }
-
-    return selectedItems
-      .map((item) => `${item.DESCRIPTION}(${item.SHORT_NAME})`)
-      .join(' - ');
-  };
-
   onViewClick(e: any) {
-    console.log('cell click event data', e);
     this.HeadId = e.row.data.HeadID;
-    console.log(this.HeadId);
 
     sessionStorage.setItem('HEADID', this.HeadId);
-    console.log(sessionStorage.getItem('HEADID'));
 
     // Navigate to ledger-statement route
     this.router.navigate(['/ledger-statement']);
@@ -440,7 +431,6 @@ export class TrialBalanceDimensionAdvanceComponent {
 
   onStoreChanged(e: any) {
 
-    console.log('Selected store IDs:', this.selectedStoreid);
 
   }
 

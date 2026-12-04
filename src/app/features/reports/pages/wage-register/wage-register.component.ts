@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
@@ -11,17 +11,16 @@ import { DataService } from 'src/app/services/index';
   templateUrl: './wage-register.component.html',
   styleUrls: ['./wage-register.component.scss'],
 })
-export class WageRegisterComponent {
+export class WageRegisterComponent implements OnInit {
   gridData: any;
   months: any[] = [];
-  selectedMonth: string;
+  selectedMonth!: string;
   employeeList: any;
   EmployeeID: any;
   selectedEmployee: number[] = [];
   allSelected = false;
-  payloadDate: string;
+  payloadDate!: string;
   pdfData: any;
-  // ReportType:[{id:1,Description:'Wages'}, {id: 2,Description:'Salary'}];
   selectedReport: any;
   reportTypesDataSource = new DataSource({
     store: [
@@ -30,8 +29,8 @@ export class WageRegisterComponent {
     ],
   });
 
-  formatted_To_date: string;
-  formatted_from_date: string;
+  formatted_To_date!: string;
+  formatted_from_date!: string;
   defaultDate: Date = new Date();
   selected_Company_id: any;
   selected_Company_name: any;
@@ -41,17 +40,17 @@ export class WageRegisterComponent {
   pdfSrc: SafeResourceUrl | null = null;
   appType: any;
 
-  ngOnInit() {
-    const currentYear = new Date().getFullYear();
-    this.generateMonths(currentYear);
-    this.GetEmployeeList();
-  }
-
   constructor(
     private dataService: DataService,
     private sanitizer: DomSanitizer,
   ) {
     this.sesstion_Details();
+  }
+
+  ngOnInit() {
+    const currentYear = new Date().getFullYear();
+    this.generateMonths(currentYear);
+    this.GetEmployeeList();
   }
 
   onMonthChange(e: any) {
@@ -249,33 +248,11 @@ export class WageRegisterComponent {
   //         return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
   //           2,
   //           '0'
-  //         )}`;
-  //       })();
 
   //        // Determine the month to display in PDF
-  //     const monthToDisplay = this.payloadDate
-  //       ? new Date(this.payloadDate)
-  //       : new Date(`${monthToUse}-01`);
 
-  //       const payload = {
   //       Month: this.payloadDate || `${monthToUse}-01`,
   //       ReportType: this.selectedReport,
-  //     };
-
-  //      this.dataService.getWageRegister(payload).subscribe((response: any) => {
-  //       //       if (!response?.WageRegisterDetails?.length) return;
-
-  //       const doc = new jsPDF();
-
-  //       response.WageRegisterDetails.forEach((emp: any, index: number) => {
-
-  //       })
-
-  //       const blob = doc.output('blob');
-  //       const url = URL.createObjectURL(blob);
-  //       this.pdfSrc = this.sanitizer.bypassSecurityTrustResourceUrl(url);
-  //      })
-  //   }
 
   getWageRegister(): void {
     const monthToUse =
@@ -510,7 +487,7 @@ export class WageRegisterComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.selected_Company_name = sessionData.SELECTED_COMPANY.COMPANY_NAME;
     const sessionYear = sessionData.FINANCIAL_YEARS;

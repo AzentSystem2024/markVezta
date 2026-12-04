@@ -1,15 +1,12 @@
 import {
-  Component,
-  OnInit,
-  ViewChild,
-  NgZone,
-  ChangeDetectorRef,
+    ChangeDetectorRef, Component, NgZone, OnInit,
+    ViewChild
 } from '@angular/core';
-import { DataService } from 'src/app/services/data.service';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { ExportService } from 'src/app/services/export.service';
 import { confirm } from 'devextreme/ui/dialog';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services/data.service';
+import { ExportService } from 'src/app/services/export.service';
 
 @Component({
   selector: 'app-order-view',

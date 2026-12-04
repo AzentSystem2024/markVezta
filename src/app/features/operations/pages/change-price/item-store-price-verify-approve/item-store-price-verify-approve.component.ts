@@ -1,14 +1,13 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  ViewChild,
-  ViewEncapsulation,
+    ChangeDetectorRef,
+    Component, OnInit, ViewChild,
+    ViewEncapsulation
 } from '@angular/core';
-import { confirm } from 'devextreme/ui/dialog';
-import { filter } from 'rxjs';
 import { NavigationEnd, Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
+import { confirm } from 'devextreme/ui/dialog';
 import notify from 'devextreme/ui/notify';
+import { filter } from 'rxjs';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -17,15 +16,15 @@ import { DataService } from 'src/app/services';
   styleUrls: ['./item-store-price-verify-approve.component.scss'],
   encapsulation: ViewEncapsulation.None,
 })
-export class ItemStorePriceVerifyApproveComponent {
+export class ItemStorePriceVerifyApproveComponent implements OnInit {
 
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   AllowCommitWithSave: any;
   department: any;
   catagory: any;
   brand: any;
-  userId: string;
+  userId!: string;
   worksheetData: any;
   worksheetItems: any[] = [];
   showHeaderFilter = true;
@@ -45,12 +44,12 @@ export class ItemStorePriceVerifyApproveComponent {
   saleprice3oldValue: any;
   saleprice4oldValue: any;
   saleprice5oldValue: any;
-  selectedItemId: null;
+  selectedItemId!: null;
   selectedRowKeys: any[] = [];
   selectedRowIds: any;
   isVerified: boolean = false;
   isSaved: boolean = false;
-  savedWorksheet: {
+  savedWorksheet!: {
     ID: any;
     COMPANY_ID: number;
     USER_ID: number;
@@ -74,7 +73,7 @@ export class ItemStorePriceVerifyApproveComponent {
       PRICE_LEVEL5_NEW: any;
     }[];
   };
-  isPopupVisible: boolean;
+  isPopupVisible!: boolean;
   isButtonDisabled: boolean = true;
   percentage: number = 0;
   priceAdjustment: string = 'increase';
@@ -112,18 +111,17 @@ export class ItemStorePriceVerifyApproveComponent {
   isApplyButtonDisabled: boolean = true;
   disableIfVerified: boolean = true;
   isApproved: boolean = false;
-  dateFormat: string;
-  currencyFormt: string;
+  dateFormat!: string;
+  currencyFormt!: string;
   worksheetItemPrices: any;
-  itemIds: number[];
+  itemIds: number[] = [];
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
   showInfo = true;
   showNavButtons = true;
-  selectedIds: any[];
+  selectedIds: any[] = [];
   isFilterOpened = false;
-  private filterApplied = false;
   selected_Company_id: any;
   selected_ItemType: any;
   itemtype: any;
@@ -183,8 +181,6 @@ export class ItemStorePriceVerifyApproveComponent {
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe(() => { });
     if (this.selectedStoreId.length > 1) {
-      const defaultStoreId = this.selectedStoreId.join(',');
-      // this.listItemsByMultipleStoreIds(defaultStoreId);
     }
     this.loadStores();
     this.isApproved = false;
@@ -205,7 +201,7 @@ export class ItemStorePriceVerifyApproveComponent {
       );
 
       // Now set selectedRowKeys after selecting items
-      this.selectedRowKeys = this.selectedItems.map((item) => item.ID);
+      this.selectedRowKeys = this.selectedItems.map((item: any) => item.ID);
 
       this.statusOfWorksheet = data.status;
       this.isApplyButtonDisabled = this.statusOfWorksheet === 'Approved';
@@ -213,7 +209,7 @@ export class ItemStorePriceVerifyApproveComponent {
 
       if (this.worksheetData?.worksheet_item_price?.length > 0) {
         const storId = this.worksheetData.worksheet_item_store.map(
-          (store) => store.STORE_ID,
+          (store: any) => store.STORE_ID,
         );
         this.payloadForVerify = {
           ID: this.worksheetData.ID,
@@ -230,7 +226,7 @@ export class ItemStorePriceVerifyApproveComponent {
 
       if (this.worksheetData?.worksheet_item_store?.length > 0) {
         this.selectedStoreId = this.worksheetData.worksheet_item_store.map(
-          (store) => store.STORE_ID,
+          (store: any) => store.STORE_ID,
         );
       } else {
         this.selectedStoreId = [];
@@ -289,7 +285,7 @@ export class ItemStorePriceVerifyApproveComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
@@ -313,7 +309,6 @@ export class ItemStorePriceVerifyApproveComponent {
         (store: any) => store.ID === storeId,
       );
       if (this.filteredStoreList.length > 0) {
-        // this.listItemsByMultipleStoreIds(storeId);
       }
     });
   }
@@ -329,23 +324,17 @@ export class ItemStorePriceVerifyApproveComponent {
           (item) => item.Selected === true,
         );
         if (this.selectedItems.length > 0) {
-          this.selectedRowKeys = this.selectedItems.map((item) => item.ID);
+          this.selectedRowKeys = this.selectedItems.map((item: any) => item.ID);
         } else {
           this.selectedRowKeys = [];
         }
         this.cdr.detectChanges();
       },
       (error) => {
-        // console.error('Error fetching item list:', error);
       },
     );
   }
 
-  // onRowUpdated(event: any) {
-  //   const updatedData = event.data;
-  //   const rowId = updatedData.ID;
-  //   const eventRowdata = event.data;
-  //   this.updatedItems[rowId] = {
   //     ITEM_ID: rowId,
   //     SALE_PRICE: updatedData.SALE_PRICE || 0.0,
   //     SALE_PRICE1: updatedData.SALE_PRICE1 || 0.0,
@@ -360,8 +349,6 @@ export class ItemStorePriceVerifyApproveComponent {
   //     PRICE_LEVEL3_NEW: updatedData.PRICE_LEVEL3_NEW || '',
   //     PRICE_LEVEL4_NEW: updatedData.PRICE_LEVEL4_NEW || '',
   //     PRICE_LEVEL5_NEW: updatedData.PRICE_LEVEL5_NEW || '',
-  //   };
-  // }
 
   onRowUpdated(event: any) {
     const updatedRow = event.data;
@@ -495,7 +482,6 @@ export class ItemStorePriceVerifyApproveComponent {
       this.itemStoresList = [];
     } else {
       this.selectedStoreId = this.storeIds;
-      // this.listItemsByMultipleStoreIds(this.storeIds);
     }
   }
 
@@ -525,7 +511,6 @@ export class ItemStorePriceVerifyApproveComponent {
       worksheet_item_price: this.selected_data || this.worksheetItems,
     };
 
-    console.log('Payload for approval:', payload);
     const invalidItems = payload.worksheet_item_price.filter((item: any) => {
       const mrp =
         Number(item.PRICE_NEW) > 0
@@ -632,7 +617,7 @@ export class ItemStorePriceVerifyApproveComponent {
       );
       const ID = this.worksheetData.ID;
       let storeId = this.worksheetData.worksheet_item_store
-        .map((storeID) => storeID.STORE_ID)
+        .map((storeID: any) => storeID.STORE_ID)
         .join(',');
 
       if (storeId.includes(',')) {
@@ -650,7 +635,7 @@ export class ItemStorePriceVerifyApproveComponent {
     }
   }
 
-  verifyItemStorePrices(payload) {
+  verifyItemStorePrices(payload: any) {
     if (this.AllowCommitWithSave) {
       this.dataservice
         .verifyItemStorePrices(this.payloadForVerify)
@@ -718,7 +703,7 @@ export class ItemStorePriceVerifyApproveComponent {
       );
       const ID = this.worksheetData.ID;
       let storeId = this.worksheetData.worksheet_item_store
-        .map((storeID) => storeID.STORE_ID)
+        .map((storeID: any) => storeID.STORE_ID)
         .join(',');
 
       // If multiple stores are selected, set storeId to "1"
@@ -740,7 +725,7 @@ export class ItemStorePriceVerifyApproveComponent {
     }
   }
 
-  approveItemStoreProperties(payload) {
+  approveItemStoreProperties(payload: any) {
     if (this.AllowCommitWithSave) {
       this.dataservice
         .approveworksheetItemPrices(this.payloadForVerify)
@@ -773,7 +758,7 @@ export class ItemStorePriceVerifyApproveComponent {
     }
   }
 
-  handlePercentageChange(event) {
+  handlePercentageChange(event: any) {
     const percentageValue = parseFloat(this.percentageString);
     if (isNaN(percentageValue)) {
       console.warn('Invalid percentage value.');
@@ -782,12 +767,12 @@ export class ItemStorePriceVerifyApproveComponent {
     this.percentage = percentageValue;
   }
 
-  handleSalePriceChange(event) {
+  handleSalePriceChange(event: any) {
     const selectedOptions = event.value; // This will now be an array of selected options
     this.selectedSalePrice = selectedOptions;
   }
 
-  applyFormula(event) {
+  applyFormula(event: any) {
     if (!this.worksheetItems || this.worksheetItems.length === 0) {
       console.error('itemStoresList is not defined or empty.');
       return;
@@ -838,7 +823,7 @@ export class ItemStorePriceVerifyApproveComponent {
         const selectedRow = this.worksheetItems.find((row) => row.ID === rowId);
         if (selectedRow) {
           // Iterate over each selected option
-          this.selectedSalePrice.forEach((selectedOption) => {
+          this.selectedSalePrice.forEach((selectedOption: any) => {
             let originalPrice = this.oldValues[rowId][selectedOption]; // Use original value
 
             // Calculate the new price without modifying the original sale price
@@ -875,7 +860,7 @@ export class ItemStorePriceVerifyApproveComponent {
     }
   }
 
-  handleRoundingChange(event) {
+  handleRoundingChange(event: any) {
     this.roundingOption = event.value;
     this.applyRounding();
   }
@@ -888,7 +873,7 @@ export class ItemStorePriceVerifyApproveComponent {
         );
         if (selectedRow) {
           // Iterate over each selected option
-          this.selectedSalePrice.forEach((selectedOption) => {
+          this.selectedSalePrice.forEach((selectedOption: any) => {
             let originalPrice = this.oldValues[selectedRowId][selectedOption]; // Use original value
 
             // Calculate the new price

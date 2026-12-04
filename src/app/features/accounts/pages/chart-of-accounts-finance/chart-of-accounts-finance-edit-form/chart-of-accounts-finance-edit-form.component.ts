@@ -1,18 +1,18 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnInit,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input,
+    OnChanges,
+    OnInit,
+    Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import {
-  DxDataGridComponent,
+    DxDataGridComponent
 } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-chart-of-accounts-finance-edit-form',
@@ -25,7 +25,7 @@ export class ChartOfAccountsFinanceEditFormComponent
   @Output() popupClosed = new EventEmitter<void>();
   @Input() accountHeadData: any;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   popupVisible = false;
   groupingList: any;
   mainGroupList: any;
@@ -34,8 +34,8 @@ export class ChartOfAccountsFinanceEditFormComponent
   selectedSubGroupId: any;
   categoryList: any;
   selectedCategoryId: any;
-  subGroupPopup: boolean;
-  categoryPopup: boolean;
+  subGroupPopup!: boolean;
+  categoryPopup!: boolean;
   accountGroupData: any = {
     GROUP_ID: '',
     GROUP_NAME: '',
@@ -46,8 +46,8 @@ export class ChartOfAccountsFinanceEditFormComponent
     GROUP_ORDER: '',
     GROUP_LEVEL: 0,
   };
-  mainGroupId: 1;
-  subGroupId: 5;
+  mainGroupId!: 1;
+  subGroupId!: 5;
   selectedSubGroup: number | null = null;
   category: any;
   selectedCategory: any;
@@ -76,16 +76,11 @@ export class ChartOfAccountsFinanceEditFormComponent
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['accountHeadData'] && changes['accountHeadData'].currentValue) {
-      console.log(
-        'Received accountHeadData:',
-        changes['accountHeadData'].currentValue,
-      );
       this.accountHeadData = {
         ...this.accountHeadData,
         ...changes['accountHeadData'].currentValue,
       };
     }
-    console.log(this.accountHeadData.MainGroupId, 'MAINGROUPID');
   }
 
   getGroupingList() {
@@ -97,14 +92,14 @@ export class ChartOfAccountsFinanceEditFormComponent
 
         // Find the Sub Group and Main Group
         const categoryItem = this.groupingList.find(
-          (item) => item.GROUP_ID === this.selectedCategory,
+          (item: any) => item.GROUP_ID === this.selectedCategory,
         );
 
         if (categoryItem) {
           this.subGroupId = categoryItem.GROUP_SUPER_ID;
 
           const subGroupItem = this.groupingList.find(
-            (item) => item.GROUP_ID === this.subGroupId,
+            (item: any) => item.GROUP_ID === this.subGroupId,
           );
 
           if (subGroupItem) {
@@ -115,15 +110,15 @@ export class ChartOfAccountsFinanceEditFormComponent
 
         // Populate all lists
         this.mainGroupList = this.groupingList.filter(
-          (item) => item.GROUP_SUPER_ID === 0,
+          (item: any) => item.GROUP_SUPER_ID === 0,
         );
 
         this.subGroupList = this.groupingList.filter(
-          (item) => item.GROUP_SUPER_ID === this.mainGroupId,
+          (item: any) => item.GROUP_SUPER_ID === this.mainGroupId,
         );
         this.accountHeadData.SubGroupId = this.subGroupId;
         this.categoryList = this.groupingList.filter(
-          (item) => item.GROUP_SUPER_ID === this.subGroupId,
+          (item: any) => item.GROUP_SUPER_ID === this.subGroupId,
         );
       }
     });
@@ -131,34 +126,30 @@ export class ChartOfAccountsFinanceEditFormComponent
 
   onMainGroupChange(event: any) {
     this.selectedMainGroupId = event.value;
-    console.log('Selected Main Group ID:', event.value);
     this.subGroupList = this.groupingList.filter(
-      (item) => item.GROUP_SUPER_ID === this.selectedMainGroupId,
+      (item: any) => item.GROUP_SUPER_ID === this.selectedMainGroupId,
     );
-    console.log(this.subGroupList, 'SUBGROUPLIST');
   }
 
   get selectedMainGroupName(): string {
     const selectedGroup = this.mainGroupList.find(
-      (item) => item.GROUP_ID === this.selectedMainGroupId,
+      (item: any) => item.GROUP_ID === this.selectedMainGroupId,
     );
     return selectedGroup ? selectedGroup.GROUP_NAME : '';
   }
 
   get selectedSubGroupName(): string {
     const selected = this.subGroupList?.find(
-      (item) => item.GROUP_ID === this.selectedSubGroupId,
+      (item: any) => item.GROUP_ID === this.selectedSubGroupId,
     );
     return selected ? selected.GROUP_NAME : '';
   }
 
   onSubGroupChange(event: any) {
     this.selectedSubGroupId = event.value;
-    console.log('selected sub group', this.selectedSubGroupId);
     this.categoryList = this.groupingList.filter(
-      (item) => item.GROUP_SUPER_ID === this.selectedSubGroupId,
+      (item: any) => item.GROUP_SUPER_ID === this.selectedSubGroupId,
     );
-    console.log(this.categoryList, 'CATEGORYLIST');
   }
 
   onCategoryChange(event: any) {
@@ -169,10 +160,6 @@ export class ChartOfAccountsFinanceEditFormComponent
   getAccountHeadList() {
     this.dataService.getAccountHeadList().subscribe((response: any) => {
       this.ledgerList = response.Data;
-      console.log(
-        this.ledgerList,
-        '}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}',
-      );
     });
   }
 
@@ -203,8 +190,6 @@ export class ChartOfAccountsFinanceEditFormComponent
       const sameRecord = String(item?.HEAD_ID ?? '') === currentHeadId;
       return sameName && !sameRecord;
     });
-
-    console.log(duplicate, 'DUPLICATEEEEEEEEEE');
 
     if (duplicate) {
       notify(
@@ -283,7 +268,6 @@ export class ChartOfAccountsFinanceEditFormComponent
     };
 
     this.dataService.insertAccountGroup(payload).subscribe((response: any) => {
-      console.log(response, 'NEW GROUP RESPONSE');
 
       const newGroupId = response?.Data?.GROUP_ID;
       if (!newGroupId) return;
@@ -306,16 +290,16 @@ export class ChartOfAccountsFinanceEditFormComponent
 
           if (isSubGroup) {
             this.subGroupList = this.groupingList.filter(
-              (item) => item.GROUP_SUPER_ID === this.selectedMainGroupId,
+              (item: any) => item.GROUP_SUPER_ID === this.selectedMainGroupId,
             );
 
             const newSubGroup = this.groupingList.find(
-              (item) => item.GROUP_ID === newGroupId,
+              (item: any) => item.GROUP_ID === newGroupId,
             );
 
             if (
               newSubGroup &&
-              !this.subGroupList.some((sg) => sg.GROUP_ID === newGroupId)
+              !this.subGroupList.some((sg: any) => sg.GROUP_ID === newGroupId)
             ) {
               this.subGroupList.push(newSubGroup);
             }
@@ -329,16 +313,16 @@ export class ChartOfAccountsFinanceEditFormComponent
 
           if (isCategory) {
             this.categoryList = this.groupingList.filter(
-              (item) => item.GROUP_SUPER_ID === this.selectedSubGroupId,
+              (item: any) => item.GROUP_SUPER_ID === this.selectedSubGroupId,
             );
 
             const newCategory = this.groupingList.find(
-              (item) => item.GROUP_ID === newGroupId,
+              (item: any) => item.GROUP_ID === newGroupId,
             );
 
             if (
               newCategory &&
-              !this.categoryList.some((c) => c.GROUP_ID === newGroupId)
+              !this.categoryList.some((c: any) => c.GROUP_ID === newGroupId)
             ) {
               this.categoryList.push(newCategory);
             }
@@ -349,13 +333,6 @@ export class ChartOfAccountsFinanceEditFormComponent
             this.selectedCategoryId = newGroupId;
             this.accountHeadData.GROUP_ID = newGroupId;
           }
-
-          // if (isCategory) {
-          //   this.categoryList = this.groupingList.filter(
-          //     (item) => item.GROUP_SUPER_ID === this.selectedSubGroupId
-          //   );
-          //   this.selectedCategoryId = newGroupId;
-          // }
 
           // Close popups AFTER updating
           setTimeout(() => {

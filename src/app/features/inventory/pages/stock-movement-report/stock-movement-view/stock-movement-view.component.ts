@@ -5,14 +5,11 @@ import { Component } from '@angular/core';
   styleUrls: ['./stock-movement-view.component.scss']
 })
 export class StockMovementViewComponent {
-   Datasource: any[];
-     isFilterRowVisible: boolean;
+   Datasource: any[] = [];
+     isFilterRowVisible!: boolean;
  auto: string = 'auto';
   displayMode: any = 'full';
   showPageSizeSelector = true;
- toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-  };
 
    summaryColumnsData = {
     totalItems: [
@@ -64,10 +61,14 @@ export class StockMovementViewComponent {
       alignByColumn: true,
     },
   ],
-    calculateCustomSummary: (options) => {
+    calculateCustomSummary: (options: any) => {
       if (options.name === 'summaryRow') {
         // Custom logic if needed
       }
     },
   };
+ toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+  };
+
 }

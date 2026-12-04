@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DataService } from 'src/app/services/index';
@@ -7,7 +7,7 @@ import { DataService } from 'src/app/services/index';
   templateUrl: './trial-balance-branch-wise.component.html',
   styleUrls: ['./trial-balance-branch-wise.component.scss'],
 })
-export class TrialBalanceBranchWiseComponent {
+export class TrialBalanceBranchWiseComponent implements OnInit {
   isFilterRowVisible: boolean = false;
 
   TrialBalanceReport: any = [];
@@ -42,6 +42,80 @@ export class TrialBalanceBranchWiseComponent {
   duringPeriodColumns: any[] = [];
   closingColumns: any[] = [];
 
+  storeHint: string = '';
+  summaryColumnsData = {
+    totalItems: [
+      ...this.openingColumns.map((col) => ({
+        column: col,
+        summaryType: 'sum',
+        showInColumn: col,
+        displayFormat: '{0}',
+        valueFormat: {
+          type: 'fixedPoint',
+          precision: 2,
+          useGrouping: true,
+        },
+      })),
+
+      ...this.duringPeriodColumns.map((col) => ({
+        column: col,
+        summaryType: 'sum',
+        showInColumn: col,
+        displayFormat: '{0}',
+        valueFormat: {
+          type: 'fixedPoint',
+          precision: 2,
+          useGrouping: true,
+        },
+      })),
+
+      ...this.closingColumns.map((col) => ({
+        column: col,
+        summaryType: 'sum',
+        showInColumn: col,
+        displayFormat: '{0}',
+        valueFormat: {
+          type: 'fixedPoint',
+          precision: 2,
+          useGrouping: true,
+        },
+      })),
+
+      {
+        column: 'Opening TOTAL',
+        summaryType: 'sum',
+        showInColumn: 'Opening TOTAL',
+        valueFormat: {
+          type: 'fixedPoint',
+          precision: 2,
+          useGrouping: true,
+        },
+      },
+
+      {
+        column: 'During_period TOTAL',
+        summaryType: 'sum',
+        showInColumn: 'During_period TOTAL',
+        valueFormat: {
+          type: 'fixedPoint',
+          precision: 2,
+          useGrouping: true,
+        },
+      },
+
+      {
+        column: 'Closing TOTAL',
+        summaryType: 'sum',
+        showInColumn: 'Closing TOTAL',
+        valueFormat: {
+          type: 'fixedPoint',
+          precision: 2,
+          useGrouping: true,
+        },
+      },
+    ],
+  };
+
   constructor(
     private dataservice: DataService,
     private fb: FormBuilder,
@@ -61,6 +135,24 @@ export class TrialBalanceBranchWiseComponent {
     //============Month field dataSource===============
     this.monthDataSource = this.dataservice.getMonths();
   }
+
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+  formatAmount = (cellInfo: any) => {
+    if (!cellInfo.value) {
+      return '0.00';
+    }
+
+    return Number(String(cellInfo.value).replace(/,/g, '')).toLocaleString(
+      'en-US',
+      {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      },
+    );
+  };
 
   ngOnInit() {
     const today = new Date();
@@ -115,17 +207,12 @@ export class TrialBalanceBranchWiseComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
 
     this.selected_fin_id = sessionData.FINANCIAL_YEARS[0].FIN_ID;
   }
-
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
 
   onExporting(event: any) {
     const fileName = 'TrialBalanceReport';
@@ -144,12 +231,10 @@ export class TrialBalanceBranchWiseComponent {
     if (this.fin_id.length) {
       this.finID = this.fin_id[0].FIN_ID;
     }
-    console.log(this.fin_id, '========financial year');
   }
 
   onCompanyChange(event: any) {
     this.company_id = event.value;
-    console.log(this.company_id, '=====company id');
   }
 
   onFromDateChange(event: any) {
@@ -241,17 +326,15 @@ export class TrialBalanceBranchWiseComponent {
     });
   }
 
-  storeHint: string = '';
-
   updateStoreHint() {
     if (!this.selectedStoreid || this.selectedStoreid.length === 0) {
       this.storeHint = 'No store selected';
       return;
     }
 
-    const selectedNames = this.Store.filter((x) =>
+    const selectedNames = this.Store.filter((x: any) =>
       this.selectedStoreid.includes(x.ID),
-    ).map((x) => x.DESCRIPTION);
+    ).map((x: any) => x.DESCRIPTION);
 
     this.storeHint = selectedNames.join(', ');
   }
@@ -267,7 +350,6 @@ export class TrialBalanceBranchWiseComponent {
   }
 
   onCellClick(e: any) {
-    console.log(e, 'event');
 
     // Only data rows
     if (e.rowType !== 'data') return;
@@ -299,7 +381,6 @@ export class TrialBalanceBranchWiseComponent {
     );
 
     if (!store) {
-      console.log('Store not found');
       return;
     }
 
@@ -324,8 +405,6 @@ export class TrialBalanceBranchWiseComponent {
     sessionStorage.setItem('CLICK_TYPE', clickType);
     sessionStorage.setItem('CLICK_VALUE', String(e.value));
 
-    console.log('Click Type:', clickType);
-    console.log('Clicked Amount:', e.value);
 
     // Navigate
     this.router.navigate(['/ledger-statement']);
@@ -333,10 +412,8 @@ export class TrialBalanceBranchWiseComponent {
 
   onViewClick(e: any) {
     this.HeadId = e.row.data.HeadID;
-    console.log(this.HeadId);
 
     sessionStorage.setItem('HEADID', this.HeadId);
-    console.log(sessionStorage.getItem('HEADID'));
 
     // Update session storage with latest selected store ID
     const sessiondata = sessionStorage.getItem('viewclickvalue');
@@ -365,80 +442,7 @@ export class TrialBalanceBranchWiseComponent {
   }
 
   onStoreChanged(e: any) {
-    console.log('Selected store IDs:', this.selectedStoreid);
   }
-  summaryColumnsData = {
-    totalItems: [
-      ...this.openingColumns.map((col) => ({
-        column: col,
-        summaryType: 'sum',
-        showInColumn: col,
-        displayFormat: '{0}',
-        valueFormat: {
-          type: 'fixedPoint',
-          precision: 2,
-          useGrouping: true,
-        },
-      })),
-
-      ...this.duringPeriodColumns.map((col) => ({
-        column: col,
-        summaryType: 'sum',
-        showInColumn: col,
-        displayFormat: '{0}',
-        valueFormat: {
-          type: 'fixedPoint',
-          precision: 2,
-          useGrouping: true,
-        },
-      })),
-
-      ...this.closingColumns.map((col) => ({
-        column: col,
-        summaryType: 'sum',
-        showInColumn: col,
-        displayFormat: '{0}',
-        valueFormat: {
-          type: 'fixedPoint',
-          precision: 2,
-          useGrouping: true,
-        },
-      })),
-
-      {
-        column: 'Opening TOTAL',
-        summaryType: 'sum',
-        showInColumn: 'Opening TOTAL',
-        valueFormat: {
-          type: 'fixedPoint',
-          precision: 2,
-          useGrouping: true,
-        },
-      },
-
-      {
-        column: 'During_period TOTAL',
-        summaryType: 'sum',
-        showInColumn: 'During_period TOTAL',
-        valueFormat: {
-          type: 'fixedPoint',
-          precision: 2,
-          useGrouping: true,
-        },
-      },
-
-      {
-        column: 'Closing TOTAL',
-        summaryType: 'sum',
-        showInColumn: 'Closing TOTAL',
-        valueFormat: {
-          type: 'fixedPoint',
-          precision: 2,
-          useGrouping: true,
-        },
-      },
-    ],
-  };
   calculateCustomSummary(options: any) {
     if (options.summaryProcess === 'start') {
       options.totalValue = 0;
@@ -459,19 +463,6 @@ export class TrialBalanceBranchWiseComponent {
       });
     }
   }
-  formatAmount = (cellInfo: any) => {
-    if (!cellInfo.value) {
-      return '0.00';
-    }
-
-    return Number(String(cellInfo.value).replace(/,/g, '')).toLocaleString(
-      'en-US',
-      {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      },
-    );
-  };
   createSummary() {
     this.summaryColumnsData = {
       totalItems: [

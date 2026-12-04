@@ -1,19 +1,19 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnInit,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    EventEmitter,
+    Input,
+    OnChanges,
+    OnInit,
+    Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
 import jsPDF from 'jspdf';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-view-invoice',
@@ -32,7 +32,7 @@ export class ViewInvoiceComponent implements OnInit, OnChanges {
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -53,24 +53,24 @@ export class ViewInvoiceComponent implements OnInit, OnChanges {
   grandTotal: any;
   selectedCompanyId: any;
   selectedDistributorId: any;
-  isViewInvoice: boolean;
-  logoBase64: string;
+  isViewInvoice!: boolean;
+  logoBase64!: string;
 
   pdfSrc: SafeResourceUrl | null = null;
   selectedInvoice: any;
   selected_Company_name: any;
-  formatted_To_date: string;
-  formatted_from_date: string;
+  formatted_To_date!: string;
+  formatted_from_date!: string;
   isPdfPopupVisible: boolean = false;
   selectedSupplierName: any;
   HSNCODE: any;
   GST: any;
-  netAmount: string;
+  netAmount!: string;
   sessionData: any;
   selected_vat_id: any;
-  showCGST: boolean;
-  showSGST: boolean;
-  showGST: boolean;
+  showCGST!: boolean;
+  showSGST!: boolean;
+  showGST!: boolean;
   selectedCustomer: any;
   companyState: any;
   vatTitle: any;
@@ -85,7 +85,6 @@ export class ViewInvoiceComponent implements OnInit, OnChanges {
     if (userDataString) {
       const userData = JSON.parse(userDataString);
       this.selectedCompanyId = userData.SELECTED_COMPANY.COMPANY_ID;
-      // this.HSNCODE = userData.GeneralSettings.HSN_CODE;
       this.GST = userData.GeneralSettings.GST_PERC;
     }
   }
@@ -140,9 +139,6 @@ export class ViewInvoiceComponent implements OnInit, OnChanges {
         firstInvoice.SALE_DATE = date;
       }
 
-      // ORIGINAL LINE (replaced below)
-      // this.mainInvoiceGridList = firstInvoice.SALE_DETAILS || [];
-
       // ----------ONLY THIS BLOCK IS MODIFIED ----------
       // Load saved GST from the API for edit mode
       this.mainInvoiceGridList = (firstInvoice.SALE_DETAILS || []).map(
@@ -162,7 +158,6 @@ export class ViewInvoiceComponent implements OnInit, OnChanges {
           };
         },
       );
-      // this.setGstColumnVisibilityFromData(this.mainInvoiceGridList);
 
       // -----------------------------------------------------
 
@@ -181,7 +176,6 @@ export class ViewInvoiceComponent implements OnInit, OnChanges {
         this.populateCompanyFromSession();
       }
 
-      // this.getCompanyListDropdown();
       this.getCustomerOrUnitLst();
     }
   }
@@ -203,28 +197,6 @@ export class ViewInvoiceComponent implements OnInit, OnChanges {
       if (firstFinYear?.FIN_ID) {
         this.invoiceFormData.FIN_ID = firstFinYear.FIN_ID;
       }
-    }
-  }
-  private setGstColumnVisibilityFromData(rows: any[]) {
-    if (!rows || !rows.length) {
-      this.showGST = false;
-      this.showCGST = false;
-      this.showSGST = false;
-      return;
-    }
-
-    const hasIGST = rows.some((r) => Number(r.GST) > 0);
-
-    if (hasIGST) {
-      //  IGST case
-      this.showGST = true;
-      this.showCGST = false;
-      this.showSGST = false;
-    } else {
-      //  CGST + SGST case
-      this.showGST = false;
-      this.showCGST = true;
-      this.showSGST = true;
     }
   }
 
@@ -264,7 +236,7 @@ export class ViewInvoiceComponent implements OnInit, OnChanges {
       });
   }
   sessionData_tax() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
   }
   onDistributorChanged(e: any) {
@@ -296,7 +268,7 @@ export class ViewInvoiceComponent implements OnInit, OnChanges {
 
       //  Ensure ID is correctly matched
       const matched = response.find(
-        (d) => d.ID === this.invoiceFormData?.DISTRIBUTOR_ID,
+        (d: any) => d.ID === this.invoiceFormData?.DISTRIBUTOR_ID,
       );
 
       if (!matched) {
@@ -314,7 +286,7 @@ export class ViewInvoiceComponent implements OnInit, OnChanges {
       // Optional: Ensure selected value is set after data arrives
       if (!this.invoiceFormData.DISTRIBUTOR_ID && response.length) {
         const matched = response.find(
-          (d) => d.ID === this.invoiceFormData.DISTRIBUTOR_ID,
+          (d: any) => d.ID === this.invoiceFormData.DISTRIBUTOR_ID,
         );
         if (matched) {
           this.invoiceFormData.DISTRIBUTOR_ID = matched.ID;
@@ -327,8 +299,6 @@ export class ViewInvoiceComponent implements OnInit, OnChanges {
     const amt = this.calculateAmount(row);
 
     // In your mapping:
-    // - GST = IGST (for different state)
-    // - CGST + SGST (for same state)
     const igst = parseFloat(row.GST) || 0; // IGST stored in GST column
     const cgst = parseFloat(row.CGST) || 0;
     const sgst = parseFloat(row.SGST) || 0;
@@ -358,9 +328,6 @@ export class ViewInvoiceComponent implements OnInit, OnChanges {
     this.isPdfPopupVisible = true;
     const invoiceId = this.invoiceFormData.TRANS_ID;
     this.dataService.selectInvoice(invoiceId).subscribe((response: any) => {
-      // if (response) {
-      //   this.pdfSrc = this.get_pdf(response.Data); // Update iframe source
-      // }
       this.get_pdf(response.Data);
     });
   }
@@ -383,7 +350,6 @@ export class ViewInvoiceComponent implements OnInit, OnChanges {
       this.taxAmount = this.summaryValues('TAX_AMOUNT');
       this.grandTotal = this.summaryValues('TOTAL_AMOUNT');
       this.netAmount = Number(this.grandTotal).toFixed(2);
-      // this.onRoundOffChange();
     } else {
       console.warn('Summary values not ready yet.');
     }
@@ -479,7 +445,6 @@ export class ViewInvoiceComponent implements OnInit, OnChanges {
   get_pdf(data: any) {
     const doc = new jsPDF('p', 'mm', 'a4');
     const pageWidth = doc.internal.pageSize.width;
-    const pageHeight = doc.internal.pageSize.height;
     let y = 10;
 
     // ======================================================
@@ -494,7 +459,6 @@ export class ViewInvoiceComponent implements OnInit, OnChanges {
     doc.addImage(this.logoBase64, 'jpg', logoX, logoY, logoW, logoH);
 
     // ===============================================
-    // SALES INVOICE HEADING (Centered between logo & reference block)
     // ===============================================
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(16);
@@ -507,7 +471,6 @@ export class ViewInvoiceComponent implements OnInit, OnChanges {
     doc.text('SALES INVOICE', centerX, y + 25, { align: 'center' });
 
     // ======================================================
-    // RIGHT-TOP HEADER (Debit Note Info)
     // ======================================================
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10);

@@ -8,7 +8,7 @@ export class CartonStockViewComponent {
     readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   Cartonstockview: any 
@@ -67,7 +67,7 @@ export class CartonStockViewComponent {
       alignByColumn: true,
     },
   ],
-    calculateCustomSummary: (options) => {
+    calculateCustomSummary: (options: any) => {
       if (options.name === 'summaryRow') {
         // Custom logic if needed
       }

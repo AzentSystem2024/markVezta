@@ -1,17 +1,17 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  OnInit,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone,
+    OnInit,
+    ViewChild
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { UserLevelsFormComponent } from 'src/app/features/master-data/pages/user-levels/user-levels-add-form/user-levels-form.component';
-import { DataService } from 'src/app/services/index';
 import notify from 'devextreme/ui/notify';
+import { UserLevelsFormComponent } from 'src/app/features/master-data/pages/user-levels/user-levels-add-form/user-levels-form.component';
 import { UserLevelsEditFormComponent } from 'src/app/features/master-data/pages/user-levels/user-levels-edit-form/user-levels-edit-form.component';
 import { ExportService } from 'src/app/services/export.service';
-import { Router } from '@angular/router';
+import { DataService } from 'src/app/services/index';
 @Component({
   selector: 'app-user-levels',
   templateUrl: './user-levels.component.html',
@@ -208,7 +208,6 @@ export class UserLevelsComponent implements OnInit {
   }
 
   onRowRemoving(event: any) {
-    const selectedRow = event.data;
     const id = event.data.ID;
     this.service.removeUserLevelData(id, {}).subscribe(() => {
       try {

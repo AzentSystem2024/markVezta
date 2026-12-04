@@ -1,27 +1,26 @@
 import {
-  Component,
-  ElementRef,
-  NgZone,
-  ViewChild,
+    Component,
+    ElementRef,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
+import { confirm } from 'devextreme/ui/dialog';
 import notify from 'devextreme/ui/notify';
+import { finalize } from 'rxjs/operators';
 import { PurchaseOrderApproveFormComponent } from 'src/app/features/operations/pages/purchase-order/purchase-order-approve-form/purchase-order-approve-form.component';
 import { PurchaseOrderEditFormComponent } from 'src/app/features/operations/pages/purchase-order/purchase-order-edit-form/purchase-order-edit-form.component';
 import { PurchaseOrderNewFormComponent } from 'src/app/features/operations/pages/purchase-order/purchase-order-new-form/purchase-order-new-form.component';
 import { PurchaseOrderVerifyFormComponent } from 'src/app/features/operations/pages/purchase-order/purchase-order-verify-form/purchase-order-verify-form.component';
 import { PurchaseOrderViewFormComponent } from 'src/app/features/operations/pages/purchase-order/purchase-order-view-form/purchase-order-view-form.component';
 import { DataService } from 'src/app/services';
-import { confirm } from 'devextreme/ui/dialog';
-import { finalize } from 'rxjs/operators';
 
 @Component({
   selector: 'app-purchase-order',
   templateUrl: './purchase-order.component.html',
   styleUrls: ['./purchase-order.component.scss'],
 })
-export class PurchaseOrderComponent {
+export class PurchaseOrderComponent implements OnInit {
   @ViewChild('PurchaseOrderNewFormComponent')
   PurchaseOrderNewFormComponent!: PurchaseOrderNewFormComponent;
   @ViewChild(DxDataGridComponent, { static: true })
@@ -173,11 +172,107 @@ export class PurchaseOrderComponent {
   finId: any;
   userID: any;
 
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'Approved',
+    },
+    {
+      text: 'Open',
+      value: 'Open',
+    },
+    {
+      text: 'Closed',
+      value: 'Closed',
+    },
+    {
+      text: 'Partial',
+      value: 'Partial',
+    },
+  ];
+
+  customButtons = [
+    {
+      hint: 'Verify',
+      icon: 'check',
+      text: 'Verify',
+      visible: (e: any) =>
+        e.row.data.STATUS !== 'Verified' && e.row.data.STATUS !== 'Approved',
+    },
+    {
+      hint: 'Approve',
+      icon: 'check',
+      text: 'Approve',
+      onClick: (e: any) => this.onApproveClick(e),
+      visible: (e: any) =>
+        e.row.data.STATUS == 'Verified' && e.row.data.STATUS !== 'Approved',
+    },
+    {
+      hint: 'View',
+      icon: 'detailslayout',
+      text: 'View',
+      visible: (e: any) => e.row.data.STATUS === 'Approved',
+    },
+  ];
+
+  allButtonsEditDelete = [
+    {
+      hint: 'Verify',
+      icon: 'check',
+      text: 'Verify',
+      template: 'verifyTemplate',
+      visible: (e: any) =>
+        e.row.data.STATUS !== 'Verified' && e.row.data.STATUS !== 'Approved',
+    },
+    {
+      name: 'edit',
+      visible: (e: any) => {
+        const status = e.row.data.STATUS;
+
+        if (['Approved', 'Closed', 'Partial'].includes(status)) {
+          return true;
+        }
+
+        return this.canEdit && status === 'Open';
+      },
+    },
+    {
+      name: 'delete',
+      visible: (e: any) => {
+        const status = e.row.data.STATUS;
+
+        return (
+          this.canDelete && !['Approved', 'Verified', 'Closed'].includes(status)
+        );
+      },
+    },
+  ];
+
   constructor(
     private service: DataService,
     private ngZone: NgZone,
     private router: Router,
   ) {}
+
+  onApproveClick = (e: any) => {
+    const id = e.row.data.ID;
+    this.isApprovePopupOpened = true;
+    this.service.selectPoData(id).subscribe((res) => {
+      this.selectedRowData = res;
+    });
+  };
+
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} to ${to}`;
+    }
+
+    return item.label;
+  };
   sessionDetails() {
     const sessionData = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -195,7 +290,6 @@ export class PurchaseOrderComponent {
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
-    console.log(menuResponse.FINANCIAL_YEARS[0].FIN_ID, 'MENURESPONSEINPO');
     this.finId = menuResponse.FINANCIAL_YEARS[0].FIN_ID;
     this.sessionData_tax();
     const menuGroups = menuResponse.MenuGroups || [];
@@ -204,7 +298,6 @@ export class PurchaseOrderComponent {
       .flatMap((group: any) => group.Menus)
       .find((menu: any) => menu.Path === currentUrl);
 
-    console.log(packingRights, 'packingRights');
 
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
@@ -222,7 +315,6 @@ export class PurchaseOrderComponent {
     }
     this.getStoreData();
     this.isHQApp = userData.GeneralSettings.IS_HQ_APP;
-    const configStore = userData.Configuration?.[0];
     this.getPurchaseOrderList();
     this.initializePrintTemplateData();
     this.getDocNo();
@@ -346,82 +438,6 @@ export class PurchaseOrderComponent {
     }
   }
 
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 'Approved',
-    },
-    {
-      text: 'Open',
-      value: 'Open',
-    },
-    {
-      text: 'Closed',
-      value: 'Closed',
-    },
-    {
-      text: 'Partial',
-      value: 'Partial',
-    },
-  ];
-
-  customButtons = [
-    {
-      hint: 'Verify',
-      icon: 'check',
-      text: 'Verify',
-      visible: (e: any) =>
-        e.row.data.STATUS !== 'Verified' && e.row.data.STATUS !== 'Approved',
-    },
-    {
-      hint: 'Approve',
-      icon: 'check',
-      text: 'Approve',
-      onClick: (e: any) => this.onApproveClick(e),
-      visible: (e: any) =>
-        e.row.data.STATUS == 'Verified' && e.row.data.STATUS !== 'Approved',
-    },
-    {
-      hint: 'View',
-      icon: 'detailslayout',
-      text: 'View',
-      visible: (e: any) => e.row.data.STATUS === 'Approved',
-    },
-  ];
-
-  allButtonsEditDelete = [
-    {
-      hint: 'Verify',
-      icon: 'check',
-      text: 'Verify',
-      template: 'verifyTemplate',
-      visible: (e: any) =>
-        e.row.data.STATUS !== 'Verified' && e.row.data.STATUS !== 'Approved',
-    },
-    {
-      name: 'edit',
-      visible: (e: any) => {
-        const status = e.row.data.STATUS;
-
-        if (['Approved', 'Closed', 'Partial'].includes(status)) {
-          return true;
-        }
-
-        return this.canEdit && status === 'Open';
-      },
-    },
-    {
-      name: 'delete',
-      visible: (e: any) => {
-        const status = e.row.data.STATUS;
-
-        return (
-          this.canDelete && !['Approved', 'Verified', 'Closed'].includes(status)
-        );
-      },
-    },
-  ];
-
   initializePrintTemplateData() {
     this.printTemplateData = [
       { type: 'main-header', data: 'Purchase Order' },
@@ -430,16 +446,6 @@ export class PurchaseOrderComponent {
       { type: 'footer', data: 'Thank you for your business!' },
     ];
   }
-
-  onApproveClick = (e: any) => {
-    console.log('Approve Badge Clicked');
-    const id = e.row.data.ID;
-    const status = e.row.data.STATUS;
-    this.isApprovePopupOpened = true;
-    this.service.selectPoData(id).subscribe((res) => {
-      this.selectedRowData = res;
-    });
-  };
 
   onCellPrepared(e: any) {
     if (e.rowType === 'data' && e.column.command === 'edit') {
@@ -478,9 +484,7 @@ export class PurchaseOrderComponent {
   }
 
   onVerifyClick(e: any) {
-    console.log('Badge Clicked');
     const rowData = e.row.data;
-    console.log(rowData, 'ROWDATA');
     const id = rowData.ID;
     const status = rowData.STATUS;
 
@@ -699,29 +703,6 @@ export class PurchaseOrderComponent {
     this.getPurchaseOrderList();
   }
 
-  private parseDateString(dateStr: string): Date {
-    if (!dateStr || typeof dateStr !== 'string') {
-      console.warn('Invalid date string:', dateStr);
-      return new Date('Invalid');
-    }
-
-    const [day, month, year] = dateStr
-      .split('-')
-      .map((part) => parseInt(part, 10));
-    return new Date(year, month - 1, day);
-  }
-
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} to ${to}`;
-    }
-
-    return item.label;
-  };
 
   openCustomDatePopup() {
     this.customStartDate = null;

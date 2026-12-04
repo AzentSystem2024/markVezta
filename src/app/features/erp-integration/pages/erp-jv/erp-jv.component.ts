@@ -1,23 +1,20 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { SafeResourceUrl } from '@angular/platform-browser';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
 
 @Component({
   selector: 'app-erp-jv',
   templateUrl: './erp-jv.component.html',
   styleUrls: ['./erp-jv.component.scss'],
 })
-export class ERPJVComponent {
+export class ERPJVComponent implements OnInit, OnChanges {
   @Output() popupClosed = new EventEmitter<void>();
   @Input() journalVoucherFormData: any = {
     TRANS_ID: null,

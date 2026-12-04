@@ -1,25 +1,21 @@
 import {
-  Component,
-  ViewChild,
-  NgZone,
-  ChangeDetectorRef,
+    ChangeDetectorRef, Component, NgZone, OnInit, ViewChild
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { DataService } from 'src/app/services/index';
-// import { CustomerFormComponent, CustomerFormModule } from 'src/app/components/HR/Masters
-import { ExportService } from 'src/app/services/export.service';
+import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
+import { ExportService } from 'src/app/services/export.service';
+import { DataService } from 'src/app/services/index';
 import { CustomerFormComponent } from '../customer-add-form/customer-form.component';
 import { CustomerEditFormComponent } from '../customer-edit-form/customer-edit-form.component';
-import { Router } from '@angular/router';
-import DataSource from 'devextreme/data/data_source';
 
 @Component({
   selector: 'app-customer-list',
   templateUrl: './customer-list.component.html',
   styleUrls: ['./customer-list.component.scss'],
 })
-export class CustomerListComponent {
+export class CustomerListComponent implements OnInit {
   @ViewChild(CustomerFormComponent) customerComponent!: CustomerFormComponent;
 
   @ViewChild(CustomerEditFormComponent)
@@ -27,7 +23,6 @@ export class CustomerListComponent {
 
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
-  // @ViewChild(SFormComponent) supplierForm!: SupplierFormComponent;
   CustomerDataSource!: DataSource;
   customerList: any[] = [];
   customerRowCount = 0;
@@ -170,7 +165,6 @@ export class CustomerListComponent {
       this.VatRuleDropdownData = data;
     });
 
-    //  this.countryCode = authservice.getsettingsData().DEFAULT_COUNTRY_CODE;
     this.getStateDropDown();
     this.showCountry();
     this.selecte_countyId = this.formCustomerData.COUNTRY_ID;
@@ -393,7 +387,6 @@ export class CustomerListComponent {
     } = this.customerComponent.getNewCustomerData();
 
     const newCustomerData = this.customerComponent.getNewCustomerData();
-    // if(newCustomerData.DeliveryAddresses==[])
     const payload = {
       ...newCustomerData,
       COMPANY_ID: this.selected_Company_id,
@@ -588,7 +581,6 @@ export class CustomerListComponent {
   }
 
   getStateDropDown() {
-    const id = this.selecte_countyId;
     const payload = {
       NAME: 'STATE_NAME',
       COUNTRY_ID: this.selecte_countyId,
@@ -629,9 +621,6 @@ export class CustomerListComponent {
   }
 
   UpdateData() {
-    // this.dataservice.UpdateCustomerApi(this.Selected_Customer_Data).subscribe((res:any)=>{
-    //   // this.updateCompleted.emit(res);
-    // })
   }
 
   refreshGrid() {

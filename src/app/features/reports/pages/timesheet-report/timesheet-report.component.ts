@@ -1,21 +1,20 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-timesheet-report',
   templateUrl: './timesheet-report.component.html',
   styleUrls: ['./timesheet-report.component.scss'] })
-export class TimesheetReportComponent {
+export class TimesheetReportComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
 
   isColumnChooserVisible = false;
 
@@ -42,49 +41,6 @@ export class TimesheetReportComponent {
   ];
   appType: any;
 
-  openColumnChooser(): void {
-    const grid = this.dataGrid?.instance;
-
-    if (!grid) {
-      return;
-    }
-
-    this.tempColumns = this.chooserColumns.map((column) => ({
-      ...column,
-      caption:
-        column.dataField === 'STORE_NAME' && this.appType === 'VEZTA'
-          ? 'Facility'
-          : column.caption,
-      visible: grid.columnOption(column.dataField, 'visible') !== false }));
-
-    this.isColumnChooserVisible = true;
-  }
-
-  applyColumnChooser(): void {
-    const grid = this.dataGrid?.instance;
-
-    if (!grid) {
-      return;
-    }
-
-    this.tempColumns.forEach((column) => {
-      grid.columnOption(column.dataField, 'visible', column.visible);
-    });
-
-    this.isColumnChooserVisible = false;
-  }
-
-  cancelColumnChooser(): void {
-    this.tempColumns = [];
-    this.isColumnChooserVisible = false;
-  }
-
-  resetColumnSelection(): void {
-    this.tempColumns = this.tempColumns.map((column) => ({
-      ...column,
-      visible: true }));
-  }
-
   TimesheetReport: any[] = [];
   isFilterRowVisible: boolean = false;
   isViewInvoice: boolean = false;
@@ -107,7 +63,7 @@ export class TimesheetReportComponent {
   select_customer_id: any;
   selectedInvoice: any;
   defaultDate: Date = new Date();
-  financialYeaDate: string;
+  financialYeaDate!: string;
   customer_details: any = {
     CUSTOMER_ID: 0,
     SALE_ID: 0,
@@ -115,7 +71,7 @@ export class TimesheetReportComponent {
     DATE_TO: '',
     COMPANY_ID: 0 };
   Department: any;
-  select_department_id: number;
+  select_department_id!: number;
   selectedMonth: Date = new Date();
   calendarVisible = false;
   yearSelectorVisible = false;
@@ -222,30 +178,11 @@ export class TimesheetReportComponent {
         valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
         alignByColumn: true },
     ],
-    calculateCustomSummary: (options) => {
+    calculateCustomSummary: (options: any) => {
       if (options.name === 'summaryRow') {
         // Custom logic if needed
       }
     } };
-
-  constructor(
-    private dataservice: DataService,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-    private zone: NgZone,
-  ) {
-    this.sesstion_Details();
-  }
-
-  ngOnInit() {
-    setTimeout(() => {
-      this.Timesheet_Report();
-    }, 0);
-
-    this.sesstion_Details();
-    this.Department_dropdown();
-    this.generateYears();
-  }
 
   applyButtonOptions = {
     width: 100,
@@ -262,15 +199,6 @@ export class TimesheetReportComponent {
     elementAttr: { class: 'toolbar-icon-btn' },
     onClick: () => this.toggleFilters() };
 
-  toggleFilters() {
-    this.isFilterOpened = !this.isFilterOpened;
-    const grid = this.dataGrid?.instance;
-    if (grid) {
-      grid.option('filterRow.visible', this.isFilterOpened);
-      grid.option('headerFilter.visible', this.isFilterOpened);
-    }
-  }
-
   refreshButtonOptions = {
     icon: 'refresh',
     hint: 'Refresh',
@@ -279,13 +207,6 @@ export class TimesheetReportComponent {
       this.zone.run(() => this.refreshGrid());
     },
     text: '' };
-
-  refreshGrid() {
-    if (this.dataGrid?.instance) {
-      this.dataGrid.instance.refresh();
-    }
-    this.Timesheet_Report();
-  }
 
   columnChooserButtonOptions = {
     icon: 'columnchooser',
@@ -299,6 +220,95 @@ export class TimesheetReportComponent {
     stylingMode: 'outlined',
     elementAttr: { class: 'toolbar-icon-btn' },
     onClick: () => this.toggleSummary() };
+
+  constructor(
+    private dataservice: DataService,
+    private cdr: ChangeDetectorRef,
+    private router: Router,
+    private zone: NgZone,
+  ) {
+    this.sesstion_Details();
+  }
+  findColumnLocation = (e: any) => {
+    const columnName = e.itemData;
+    if (columnName != '' && columnName != null) {
+      this.dataservice.makeColumnVisible(this.dataGrid, columnName);
+    }
+  };
+
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+
+  openColumnChooser(): void {
+    const grid = this.dataGrid?.instance;
+
+    if (!grid) {
+      return;
+    }
+
+    this.tempColumns = this.chooserColumns.map((column) => ({
+      ...column,
+      caption:
+        column.dataField === 'STORE_NAME' && this.appType === 'VEZTA'
+          ? 'Facility'
+          : column.caption,
+      visible: grid.columnOption(column.dataField, 'visible') !== false }));
+
+    this.isColumnChooserVisible = true;
+  }
+
+  applyColumnChooser(): void {
+    const grid = this.dataGrid?.instance;
+
+    if (!grid) {
+      return;
+    }
+
+    this.tempColumns.forEach((column) => {
+      grid.columnOption(column.dataField, 'visible', column.visible);
+    });
+
+    this.isColumnChooserVisible = false;
+  }
+
+  cancelColumnChooser(): void {
+    this.tempColumns = [];
+    this.isColumnChooserVisible = false;
+  }
+
+  resetColumnSelection(): void {
+    this.tempColumns = this.tempColumns.map((column) => ({
+      ...column,
+      visible: true }));
+  }
+
+  ngOnInit() {
+    setTimeout(() => {
+      this.Timesheet_Report();
+    }, 0);
+
+    this.sesstion_Details();
+    this.Department_dropdown();
+    this.generateYears();
+  }
+
+  toggleFilters() {
+    this.isFilterOpened = !this.isFilterOpened;
+    const grid = this.dataGrid?.instance;
+    if (grid) {
+      grid.option('filterRow.visible', this.isFilterOpened);
+      grid.option('headerFilter.visible', this.isFilterOpened);
+    }
+  }
+
+  refreshGrid() {
+    if (this.dataGrid?.instance) {
+      this.dataGrid.instance.refresh();
+    }
+    this.Timesheet_Report();
+  }
 
   toggleSummary(): void {
     this.isSummaryVisible = !this.isSummaryVisible;
@@ -324,12 +334,6 @@ export class TimesheetReportComponent {
       icon: this.isSummaryVisible ? 'chevrondown' : 'chevronup',
       hint: this.isSummaryVisible ? 'Hide Summary' : 'Show Summary' };
   }
-  findColumnLocation = (e: any) => {
-    const columnName = e.itemData;
-    if (columnName != '' && columnName != null) {
-      this.dataservice.makeColumnVisible(this.dataGrid, columnName);
-    }
-  };
 
   updateVisibleColumnNames() {
     if (this.dataGrid?.instance) {
@@ -372,18 +376,13 @@ export class TimesheetReportComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.selected_fin_id = sessionData.FINANCIAL_YEARS[0].FIN_ID;
     const sessionYear = sessionData.FINANCIAL_YEARS;
     this.financialYeaDate = sessionYear[0].DATE_FROM;
     this.appType = sessionData?.Configuration[0]?.APP_TYPE || '';
   }
-
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
 
   previousYear() {
     this.selectedYear--;
@@ -412,7 +411,6 @@ export class TimesheetReportComponent {
     this.yearSelectorVisible = false;
 
     // Reload report if required
-    // this.Timesheet_Report();
   }
 
   goToPreviousMonth() {
@@ -445,7 +443,7 @@ export class TimesheetReportComponent {
   }
 
   get_sessionstorage_data() {
-    this.savedUserData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.savedUserData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.company_list = this.savedUserData.Companies;
   }
 

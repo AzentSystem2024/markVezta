@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-transfer-out-new-form',
@@ -37,11 +37,9 @@ export class TransferOutNewFormComponent implements OnInit {
       }
   
     newTransferOutData = this.transferOutData;
-    getNewTransferOutData = () => ({ ...this.newTransferOutData });
 
     constructor(private service : DataService){
       this.today = this.formatDate();
-      console.log(this.today,"today")
       const settingsData=sessionStorage.getItem('settings');
       const data = settingsData ? JSON.parse(settingsData) : null;
       this.dateFormat = data ? data.DATE_FORMAT : 'MM/dd/yyyy';
@@ -56,27 +54,26 @@ export class TransferOutNewFormComponent implements OnInit {
         this.cwidth= '999'
       }
 
-      console.log(this.dateFormat,"date")
     }
+    getNewTransferOutData = () => ({ ...this.newTransferOutData });
 
     onItemsSelectionChanged(event:any){
       this.selectedItems = event.selectedRowsData;
-      console.log(this.selectedItems,"selected items")
     }
 
     onContentReady(event:any){
-      this.newTransferOutData.NET_AMOUNT = this.savedItemsDataGrid.reduce((sum, item) => {
+      this.newTransferOutData.NET_AMOUNT = this.savedItemsDataGrid.reduce((sum: any, item: any) => {
         return sum + Number(item.TOTAL_COST || 0);
       }, 0).toFixed(2);
 
-      this.newTransferOutData.NET_QUANTITY = this.savedItemsDataGrid.reduce((sum, item) => {
+      this.newTransferOutData.NET_QUANTITY = this.savedItemsDataGrid.reduce((sum: any, item: any) => {
         return sum + Number(item.QTY_ISSUED || 0);
       }, 0); 
     }
 
     SaveItems(){
 
-      const newItems = this.selectedItems.map((item, index) => {
+      const newItems = this.selectedItems.map((item: any, index: any) => {
 
         return {
           ...item,
@@ -92,10 +89,8 @@ export class TransferOutNewFormComponent implements OnInit {
     }
 
     updateCell(event:any){
-      console.log(event,"event");
         const updatedRow = event.key; // Get the updated row
         const updatedData = event.data; // Get the updated data
-        console.log(updatedData,"updateddata");
         if ('QTY_ISSUED' in updatedData) {
           
           const qty_issued = updatedData.QTY_ISSUED;
@@ -124,11 +119,11 @@ export class TransferOutNewFormComponent implements OnInit {
           
     
          
-          this.newTransferOutData.NET_AMOUNT = this.savedItemsDataGrid.reduce((sum, item) => {
+          this.newTransferOutData.NET_AMOUNT = this.savedItemsDataGrid.reduce((sum: any, item: any) => {
             return sum + Number(item.TOTAL_COST || 0);
           }, 0).toFixed(2);
 
-          this.newTransferOutData.NET_QUANTITY = this.savedItemsDataGrid.reduce((sum, item) => {
+          this.newTransferOutData.NET_QUANTITY = this.savedItemsDataGrid.reduce((sum: any, item: any) => {
             return sum + Number(item.QTY_ISSUED || 0);
           }, 0); 
     
@@ -145,7 +140,6 @@ export class TransferOutNewFormComponent implements OnInit {
             this.updatedItems.push({ ...updatedRow });
           }
     
-          console.log(this.updatedItems, "All Updated Rows");
     
           const bindedData = this.updatedItems.map((item) => ({
             COMPANY_ID: 1, // Static value or dynamically set if needed
@@ -159,7 +153,6 @@ export class TransferOutNewFormComponent implements OnInit {
             EXPIRY_DATE: "",
           }));
     
-          console.log(bindedData,"binded data");
     
           // Ensure GRNDetail is initialized as an array if not already
         if (!Array.isArray(this.newTransferOutData.TransferOutDetail)) {
@@ -169,7 +162,7 @@ export class TransferOutNewFormComponent implements OnInit {
         // Add only unique items to GRNDetail
         bindedData.forEach((item) => {
           const isDuplicate = this.newTransferOutData.TransferOutDetail.some(
-            (existingItem) =>
+            (existingItem: any) =>
               existingItem.ITEM_ID === item.ITEM_ID
           );
     
@@ -200,7 +193,7 @@ export class TransferOutNewFormComponent implements OnInit {
       if (res && res.data) {
         // Use Map to filter out duplicate ITEM_ID values
         const uniqueItems = Array.from(
-          new Map(res.data.map(item => [item.ITEM_ID, item])).values()
+          new Map(res.data.map((item: any) => [item.ITEM_ID, item])).values()
         );
   
         this.storeItemsDataGrid = uniqueItems;
@@ -232,19 +225,16 @@ export class TransferOutNewFormComponent implements OnInit {
   
     // Find the item in storeItemsDataGrid
     const foundItem = this.storeItemsDataGrid.find(
-      item => item.BAR_CODE === this.QuickScanBarcode
+      (item: any) => item.BAR_CODE === this.QuickScanBarcode
     );
 
-    console.log(foundItem,"found item");
   
     if (foundItem) {
       // Check if the item already exists in savedItemsDataGrid
       const existingItem = this.savedItemsDataGrid.find(
-        item => item.BAR_CODE === this.QuickScanBarcode
+        (item: any) => item.BAR_CODE === this.QuickScanBarcode
       );
       
-      console.log(existingItem,"existingItem")
-      console.log(this.savedItemsDataGrid,"savedItemsDataGrid")
   
       if (existingItem) {
 
@@ -259,7 +249,6 @@ export class TransferOutNewFormComponent implements OnInit {
       } else {
         // Determine the next SL_NO
         let issuedQty = this.isQuantityVisible && this.QuickScanQty ? this.QuickScanQty : '';
-        console.log(issuedQty,"issuedQty")
 
       // Check if issued quantity exceeds available stock
       if (issuedQty > foundItem.QTY_STOCK) {
@@ -277,7 +266,7 @@ export class TransferOutNewFormComponent implements OnInit {
       // Determine the next SL_NO
       const nextSLNo =
         this.savedItemsDataGrid.length > 0
-          ? Math.max(...this.savedItemsDataGrid.map(item => item.SL_NO)) + 1
+          ? Math.max(...this.savedItemsDataGrid.map((item: any) => item.SL_NO)) + 1
           : 1;
 
       // Add a new entry
@@ -301,8 +290,6 @@ export class TransferOutNewFormComponent implements OnInit {
       }
     } 
 
-      // notify("Item added successfully!", "success", 2000);
-      // this.clearQuickScan(); // Clear the form after adding
     else {
 
       notify(
@@ -328,7 +315,7 @@ export class TransferOutNewFormComponent implements OnInit {
 
   getStoresLIst(){
     this.service.getDropdownData('STORE').subscribe(res=>{
-      this.storesList = res.filter(store => store.ID !== this.storeId && store.ID !==1 ) ;
+      this.storesList = res.filter((store: any) => store.ID !== this.storeId && store.ID !==1 ) ;
     })
   }
 

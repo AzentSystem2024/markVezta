@@ -1,23 +1,21 @@
 import {
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef, Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { DataService } from 'src/app/services';
 import { filter } from 'rxjs/operators';
-import { ChangeDetectorRef } from '@angular/core';
-import { PromotionComponent } from '../promotion-add/promotion.component';
+import { DataService } from 'src/app/services';
 import { ExportService } from 'src/app/services/export.service';
+import { PromotionComponent } from '../promotion-add/promotion.component';
 
 @Component({
   selector: 'app-promotion-log',
   templateUrl: './promotion-log.component.html',
   styleUrls: ['./promotion-log.component.scss'],
 })
-export class PromotionLogComponent {
+export class PromotionLogComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
   @ViewChild(PromotionComponent)
@@ -53,11 +51,9 @@ export class PromotionLogComponent {
       name: 'edit',
       hint: 'Edit',
       icon: 'edit',
-      // onClick: (e: any) => this.onEditClick(e),
       visible: true,
       // disabled: (e: any) => e.row.data.isVerified, // Disable when `isVerified` is true
     },
-    // {
     //   name: 'edit',
     //   visible: true,
     //   disabled: (rowData: any) => rowData.isVerified,
@@ -92,17 +88,6 @@ export class PromotionLogComponent {
     elementAttr: { class: 'toolbar-icon-btn' },
     onClick: () => this.toggleFilters(),
   };
-
-  toggleFilters() {
-    this.isFilterOpened = !this.isFilterOpened;
-
-    const grid = this.dataGrid?.instance; // Assuming you have @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
-
-    if (grid) {
-      grid.option('filterRow.visible', this.isFilterOpened);
-      grid.option('headerFilter.visible', this.isFilterOpened);
-    }
-  }
 
   addButtonOptions = {
     type: 'default',
@@ -201,13 +186,42 @@ export class PromotionLogComponent {
       value: 'Verified',
     },
   ];
+  refreshButtonOptions = {
+    icon: 'refresh',
+    hint: 'Refresh',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.refreshGrid(),
+    text: '',
+  };
+  editPackPopupOpened: boolean = false
+  constructor(
+    private dataservice: DataService,
+    private router: Router,
+    private zone: NgZone,
+    private exportService: ExportService,
+    private cdr: ChangeDetectorRef
+
+  ) { }
+  isDeleteVisible = (e: any) => {
+    return e.row?.data.Status === 'Open';
+  };
+
+  toggleFilters() {
+    this.isFilterOpened = !this.isFilterOpened;
+
+    const grid = this.dataGrid?.instance; // Assuming you have @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
+
+    if (grid) {
+      grid.option('filterRow.visible', this.isFilterOpened);
+      grid.option('headerFilter.visible', this.isFilterOpened);
+    }
+  }
 
   onExporting(event: any) {
     this.exportService.onExporting(event, 'Promotion log');
   }
 
   statusCellRender(cellElement: any, cellInfo: any) {
-    console.log(cellInfo, '==========cellInfo==============')
     const status = cellInfo.data.Status;
 
     const icon = document.createElement('i');
@@ -227,22 +241,6 @@ export class PromotionLogComponent {
 
     cellElement.appendChild(icon);
   }
-  refreshButtonOptions = {
-    icon: 'refresh',
-    hint: 'Refresh',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.refreshGrid(),
-    text: '',
-  };
-  editPackPopupOpened: boolean = false
-  constructor(
-    private dataservice: DataService,
-    private router: Router,
-    private zone: NgZone,
-    private exportService: ExportService,
-    private cdr: ChangeDetectorRef
-
-  ) { }
 
   ngOnInit() {
 
@@ -251,7 +249,6 @@ export class PromotionLogComponent {
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
-    // this.sessionData_tax();
     const menuGroups = menuResponse.MenuGroups || [];
 
     const packingRights = menuGroups
@@ -259,7 +256,6 @@ export class PromotionLogComponent {
       .find((menu: any) => menu.Path === currentUrl);
 
     if (packingRights) {
-      console.log(packingRights, '====packing rights====');
       this.canAdd = packingRights.CanAdd;
       this.canEdit = packingRights.CanEdit;
       this.canDelete = packingRights.CanDelete;
@@ -267,11 +263,9 @@ export class PromotionLogComponent {
       this.canView = packingRights.CanView;
       this.canApprove = packingRights.CanApprove;
       this.canVerify = packingRights.CanVerify;
-      console.log(this.canVerify, 'VERIFY RIGHTS');
     }
 
     this.AllowCommitWithSave = sessionStorage.getItem('AllowCommitWithSave');
-    console.log(this.AllowCommitWithSave, 'ALLOW');
     this.getPromotionLogList();
     this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
@@ -293,16 +287,12 @@ export class PromotionLogComponent {
           };
         })
         .sort((a: any, b: any) => b.WS_NO - a.WS_NO);
-      console.log(this.promotionLogList, 'LOGLIST');
       this.promotionLogList.forEach((item: any) => {
         if (item.isVerified) {
         } else if (item.isApproved) {
-          // console.log(`Record ${item.WS_NO} is Approved.`);
         } else {
-          // console.log(`Record ${item.WS_NO} is Open.`);
         }
       });
-      // console.log(this.logList, 'LOGLIST');
     });
   }
 
@@ -338,15 +328,12 @@ export class PromotionLogComponent {
         }
         if (this.status == 'Verified') {
           if (this.AllowCommitWithSave) {
-            console.log(this.status, 'SELECT RESPONSE');
             this.selectedPromotion = response;
             this.dataservice.setWorksheetData(response);
-            // this.router.navigate(['/promotion-edit']);
           } else {
             this.goToView(worksheetId);
           }
         }
-        console.log(this.status, 'SELECT RESPONSE');
         this.selectedPromotion = response;
         this.dataservice.setWorksheetData(response);
         this.router.navigate(['/promotion-edit']);
@@ -363,9 +350,6 @@ export class PromotionLogComponent {
         this.status = ws.Status;
         this.selectedPromotion = { ...response, status: this.status };
         this.dataservice.setWorksheetData(this.selectedPromotion);
-        console.log('Navigating to view page with:', {
-          worksheetData: this.selectedPromotion,
-        });
         this.router.navigate(['/promotion-view'], {
           state: {
             worksheetData: this.selectedPromotion,
@@ -382,19 +366,15 @@ export class PromotionLogComponent {
   }
 
   openEditingStart(event: any) {
-    console.log('Edit row triggered for ID:', event);
 
     event.cancel = true;
     const selectedId = event.data.ID;
-    console.log('Edit row triggered for ID:', selectedId, event);
     this.StatusType = 'EditScreen'
 
-    console.log(status, '=============ststus----------------')
     this.dataservice
       .selectPromotionWorksheet(selectedId)
       .subscribe((response: any) => {
         this.selectedPromotion = response;
-        console.log(this.selectedPromotion, 'SELECTEDPROMOTION-verify');
         this.editPackPopupOpened = true
         this.cdr.detectChanges();
 
@@ -403,7 +383,6 @@ export class PromotionLogComponent {
   }
 
   onAddClick() {
-    // this.router.navigate(['/promotion-add']);
     this.isAddPopup = true
   }
 
@@ -415,16 +394,12 @@ export class PromotionLogComponent {
 
       e.cancel = true;
       const selectedId = e.row.data.ID;
-      console.log('Edit row triggered for ID:', selectedId, e);
-      const status = e.row.data.Status
       this.StatusType = 'VerifyScreen'
 
-      console.log(this.StatusType, '=============StatusType----------------')
       this.dataservice
         .selectPromotionWorksheet(selectedId)
         .subscribe((response: any) => {
           this.selectedPromotion = response;
-          console.log(this.selectedPromotion, 'SELECTEDPROMOTION-verify');
           this.editPackPopupOpened = true;
           this.cdr.detectChanges();
 
@@ -441,7 +416,6 @@ export class PromotionLogComponent {
       .selectPromotionWorksheet(worksheetId)
       .subscribe((response: any) => {
         this.selectedPromotion = response;
-        console.log(this.selectedPromotion, 'SELECTEDPROMOTION-verify');
         this.dataservice.setWorksheetData(response);
         this.router.navigate(['/promotion-verify'], {
           state: {
@@ -455,16 +429,12 @@ export class PromotionLogComponent {
   onApproveClick(e: any) {
     e.cancel = true;
     const selectedId = e.row.data.ID;
-    console.log('Edit row triggered for ID:', selectedId, e);
-    const status = e.row.data.Status
     this.StatusType = 'ApprovalScreen'
 
-    console.log(status, '=============ststus----------------')
     this.dataservice
       .selectPromotionWorksheet(selectedId)
       .subscribe((response: any) => {
         this.selectedPromotion = response;
-        console.log(this.selectedPromotion, 'SELECTEDPROMOTION-verify');
         this.editPackPopupOpened = true;
         this.cdr.detectChanges();
 
@@ -473,7 +443,6 @@ export class PromotionLogComponent {
   }
 
   approveWorksheetById(worksheetId: number, e: any) {
-    console.log(worksheetId, 'forapprove');
     if (!worksheetId) {
       console.warn('Invalid worksheet ID');
       return;
@@ -482,7 +451,6 @@ export class PromotionLogComponent {
       .selectPromotionWorksheet(worksheetId)
       .subscribe((response: any) => {
         this.selectedPromotion = response;
-        console.log(this.selectedPromotion, 'SELECTEDPROMOTION');
         this.dataservice.setWorksheetData(response);
         this.router.navigate(['/promotion-approve'], {
           state: {
@@ -526,10 +494,6 @@ export class PromotionLogComponent {
     }
 
   }
-  isDeleteVisible = (e: any) => {
-    console.log(e, '=========es===================');
-    return e.row?.data.Status === 'Open';
-  };
 
   getStatusFlagClass(status: string): string {
     return status === 'Open'
@@ -541,14 +505,12 @@ export class PromotionLogComponent {
           : '';
   }
   onViewClick(id: any) {
-    console.log('Edit row triggered for ID:', id);
     this.StatusType = 'viewScreen'
 
     this.dataservice
       .selectPromotionWorksheet(id)
       .subscribe((response: any) => {
         this.selectedPromotion = response;
-        console.log(this.selectedPromotion, 'SELECTEDPROMOTION-verify');
         this.ViewPopupOpened = true;
         this.cdr.detectChanges();
 

@@ -1,12 +1,11 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnInit, Output,
+    ViewChild
 } from '@angular/core';
 import {
-  DxDataGridComponent,
+    DxDataGridComponent
 } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
@@ -16,11 +15,11 @@ import { DataService } from 'src/app/services';
   templateUrl: './add-account.component.html',
   styleUrls: ['./add-account.component.scss'],
 })
-export class AddAccountComponent {
+export class AddAccountComponent implements OnInit {
   @Output() popupClosed = new EventEmitter<void>();
   @Input() payroll: any;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   popupVisible = false;
   subGroupPopup = false;
   categoryPopup = false;
@@ -39,6 +38,7 @@ export class AddAccountComponent {
   categoryList: any;
   selectedCategory: number | null = null;
   selectedCategoryId: any;
+
   accountHeadData: any = {
     HEAD_NAME: '',
     GROUP_ID: '',
@@ -59,6 +59,7 @@ export class AddAccountComponent {
     GROUP_ORDER: '',
     GROUP_LEVEL: '',
   };
+  
   accountsGroupList: any;
   ledgerList: any;
   isSaving = false;
@@ -75,7 +76,7 @@ export class AddAccountComponent {
       if (response?.flag === 1 && Array.isArray(response.Data)) {
         this.groupingList = response.Data;
         this.mainGroupList = this.groupingList.filter(
-          (item) => item.GROUP_SUPER_ID === 0,
+          (item:any) => item.GROUP_SUPER_ID === 0,
         );
       }
     });
@@ -84,7 +85,7 @@ export class AddAccountComponent {
   onMainGroupChange(event: any) {
     this.selectedMainGroupId = event.value;
     this.subGroupList = this.groupingList.filter(
-      (item) => item.GROUP_SUPER_ID === this.selectedMainGroupId,
+      (item:any) => item.GROUP_SUPER_ID === this.selectedMainGroupId,
     );
   }
 
@@ -97,7 +98,7 @@ export class AddAccountComponent {
 
   get selectedSubGroupName(): string {
     const selected = this.subGroupList?.find(
-      (item) => item.GROUP_ID === this.selectedSubGroupId,
+      (item:any) => item.GROUP_ID === this.selectedSubGroupId,
     );
     return selected ? selected.GROUP_NAME : '';
   }
@@ -105,7 +106,7 @@ export class AddAccountComponent {
   onSubGroupChange(event: any) {
     this.selectedSubGroupId = event.value;
     this.categoryList = this.groupingList.filter(
-      (item) => item.GROUP_SUPER_ID === this.selectedSubGroupId,
+      (item:any) => item.GROUP_SUPER_ID === this.selectedSubGroupId,
     );
   }
 
@@ -161,7 +162,7 @@ export class AddAccountComponent {
 
     // (Optional) Duplicate check
     const duplicate = this.ledgerList?.some(
-      (h) =>
+      (h:any) =>
         h.HEAD_NAME?.toLowerCase() ===
         this.accountHeadData.HEAD_NAME?.trim().toLowerCase(),
     );
@@ -286,21 +287,17 @@ export class AddAccountComponent {
 
           if (isSubGroup) {
             this.subGroupList = this.groupingList.filter(
-              (item) => item.GROUP_SUPER_ID === this.selectedMainGroupId,
+              (item:any) => item.GROUP_SUPER_ID === this.selectedMainGroupId,
             );
             setTimeout(() => {
               this.selectedSubGroup = newGroupId;
               this.selectedSubGroupId = newGroupId;
               this.accountHeadData.SubGroupId = newGroupId;
             });
-            // this.selectedSubGroup = newGroupId;
-            // this.selectedSubGroupId = newGroupId;
-            // this.accountHeadData.SubGroupId = newGroupId;
           }
-
           if (isCategory) {
             this.categoryList = this.groupingList.filter(
-              (item) => item.GROUP_SUPER_ID === this.selectedSubGroupId,
+              (item:any) => item.GROUP_SUPER_ID === this.selectedSubGroupId,
             );
             this.selectedCategoryId = newGroupId;
           }

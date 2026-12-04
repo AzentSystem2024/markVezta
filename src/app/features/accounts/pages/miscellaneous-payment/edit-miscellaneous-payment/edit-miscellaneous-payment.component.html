@@ -97,8 +97,8 @@
                     #taxRegnRef
                     [(value)]="miscFormData.VAT_REGN"
                     [label]="
-                      selected_vat_id == sessionData.VAT_ID &&
-                      sessionData.VAT_ID == 2
+                      selected_vat_id === sessionData.VAT_ID &&
+                      sessionData.VAT_ID === 2
                         ? 'VAT Regtn No'
                         : ' GST Regtn No'
                     "
@@ -158,7 +158,7 @@
           <dxi-column
             dataField="VAT_PERCENT"
             [caption]="
-              selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2
+              selected_vat_id === sessionData.VAT_ID && sessionData.VAT_ID === 2
                 ? 'VAT Regtn No'
                 : ' GST Regtn No'
             "
@@ -168,7 +168,7 @@
           <dxi-column
             dataField="VAT_AMOUNT"
             [caption]="
-              selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2
+              selected_vat_id === sessionData.VAT_ID && sessionData.VAT_ID === 2
                 ? 'VAT Amount'
                 : ' GST Amount'
             "

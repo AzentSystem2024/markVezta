@@ -1,31 +1,30 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
+import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
 import { ItemProperty3FormComponent } from 'src/app/features/master-data/pages/item-property3/item-property3-add-form/item-property3-form.component';
 import { AuthService, DataService } from 'src/app/services/index';
-import DataSource from 'devextreme/data/data_source';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-item-property3',
   templateUrl: './item-property3.component.html',
   styleUrls: ['./item-property3.component.scss'],
 })
-export class ItemProperty3Component {
+export class ItemProperty3Component implements OnInit {
   @ViewChild(ItemProperty3FormComponent)
-  ItemProperty3FormComponent: ItemProperty3FormComponent;
+  ItemProperty3FormComponent!: ItemProperty3FormComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
 
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  ItemProperty3DataSource: DataSource;
+  ItemProperty3DataSource!: DataSource;
   itemProperty3Array: any[] = [];
   itemProperty3Count = 0;
   isItemProperty3PopupOpened = false;
@@ -54,6 +53,45 @@ export class ItemProperty3Component {
   canPrint = false;
   isFilterOpened = false;
 
+  searchButtonOptions = {
+    icon: 'search',
+    hint: 'Show / Hide Filters',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.toggleFilters(),
+  };
+
+  addButtonOptions = {
+    type: 'default',
+    stylingMode: 'contained',
+    hint: 'Add new entry',
+    onClick: () => {
+      this.ngZone.run(() => this.addItemProperty3());
+    },
+    elementAttr: { class: 'add-button' },
+
+    template: () => {
+      return `
+      <div class="add-btn-content">
+        <span class="iconify"
+              data-icon="formkit:add"
+              data-width="20"
+              data-height="20"></span>
+        <span class="add-text">New</span>
+      </div>
+    `;
+    },
+  };
+
+  refreshButtonOptions = {
+    icon: 'refresh',
+    hint: 'Refresh',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => {
+      this.ngZone.run(() => this.refresh());
+    },
+    text: '',
+  };
+
   constructor(
     private dataservice: DataService,
     authservice: AuthService,
@@ -66,15 +104,13 @@ export class ItemProperty3Component {
     this.sesstion_Details();
   }
 
-  searchButtonOptions = {
-    icon: 'search',
-    hint: 'Show / Hide Filters',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleFilters(),
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
   };
 
   sesstion_Details() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.ITEM_PROPERTY1 = this.sessionData.GeneralSettings.ITEM_PROPERTY1;
 
@@ -131,11 +167,6 @@ export class ItemProperty3Component {
     this.isItemProperty3PopupOpened = true;
   }
 
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
-
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
 
@@ -148,40 +179,8 @@ export class ItemProperty3Component {
 
     }
   }
-
-  addButtonOptions = {
-    type: 'default',
-    stylingMode: 'contained',
-    hint: 'Add new entry',
-    onClick: () => {
-      this.ngZone.run(() => this.addItemProperty3());
-    },
-    elementAttr: { class: 'add-button' },
-
-    template: () => {
-      return `
-      <div class="add-btn-content">
-        <span class="iconify"
-              data-icon="formkit:add"
-              data-width="20"
-              data-height="20"></span>
-        <span class="add-text">New</span>
-      </div>
-    `;
-    },
-  };
-
-  refreshButtonOptions = {
-    icon: 'refresh',
-    hint: 'Refresh',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => {
-      this.ngZone.run(() => this.refresh());
-    },
-    text: '',
-  };
   sessionDetails() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.HSN_CODE = sessionData.GeneralSettings.HSN_CODE;
     this.companyID = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.companyStateID = sessionData.SELECTED_COMPANY.STATE_ID;
@@ -190,8 +189,6 @@ export class ItemProperty3Component {
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
 
     // THIS IS THE MISSING LINK
-    // this.poData.COMPANY_ID = this.companyID;
-    // this.poData.USER_ID = sessionData.USER_ID;
   }
 
   listItemProperty3() {
@@ -274,7 +271,6 @@ export class ItemProperty3Component {
       return;
     }
 
-    // ✅ API CALL (NOW IT WILL EXECUTE)
     this.dataservice
       .insertItemProperty3Data(CODE, DESCRIPTION, COMPANY_ID)
       .subscribe({
@@ -295,7 +291,7 @@ export class ItemProperty3Component {
       });
   }
 
-  onRowRemoving(event) {
+  onRowRemoving(event: any) {
     const selectedRow = event.data;
     const { ID, CODE, DESCRIPTION, COMPANY_ID } = selectedRow;
 

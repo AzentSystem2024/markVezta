@@ -1,9 +1,8 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges
 } from '@angular/core';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
@@ -13,11 +12,11 @@ import { DataService } from 'src/app/services';
   templateUrl: './pay-revision-edit.component.html',
   styleUrls: ['./pay-revision-edit.component.scss'],
 })
-export class PayRevisionEditComponent {
+export class PayRevisionEditComponent implements OnInit, OnChanges {
   @Output() popupClosed = new EventEmitter<void>();
+  @Input() revisionData: any;
   editPayRevisionPopupOpened = false;
   addPayRevisionPopupOpened = false;
-  @Input() revisionData: any;
   showFilterRow = true;
   salaryHead: any;
   salaryDetails: any;
@@ -59,7 +58,7 @@ export class PayRevisionEditComponent {
       // If REV_DETAIL needs to be replaced entirely
       if (changes['revisionData'].currentValue.REV_DETAIL) {
         this.revisionGridData = this.revisionFormData.REV_DETAIL.map(
-          (item) => ({
+          (item: any) => ({
             code: item.HEAD_ID,
             description: item.HEAD_NAME,
             presentAmount: item.PRESENT_AMOUNT,
@@ -97,7 +96,7 @@ export class PayRevisionEditComponent {
   onUpdate(): void {
     // Log final payload before sending
     this.revisionFormData.REV_DETAIL = this.revisionFormData.REV_DETAIL.map(
-      (item, index) => ({
+      (item: any, index: any) => ({
         ...item,
         REVISED_AMOUNT:
           this.revisionGridData[index]?.newAmount ?? item.REVISED_AMOUNT,
@@ -128,7 +127,6 @@ export class PayRevisionEditComponent {
         // To close the popup
       },
       (error) => {
-        // console.error('Update failed:', error);
         alert('Failed to update pay revision.');
       },
     );

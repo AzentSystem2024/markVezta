@@ -1,8 +1,8 @@
 import {
-  Component,
-  EventEmitter,
-  OnInit,
-  Output,
+    Component,
+    EventEmitter,
+    OnInit,
+    Output
 } from '@angular/core';
 import { DataService } from 'src/app/services/index';
 
@@ -50,7 +50,6 @@ export class SubDepartmentAddFormComponent implements OnInit {
   show_subdepartment() {
     this.service.get_SubDepartment_Data().subscribe((res: any) => {
         this.subDepartment = res.datas;
-        console.log(this.subDepartment,"subdepartment")
     });
   }
 

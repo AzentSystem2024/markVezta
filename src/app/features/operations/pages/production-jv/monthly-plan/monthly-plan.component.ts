@@ -1,4 +1,3 @@
-// import { Component } from '@angular/core';
 import { Component } from '@angular/core';
 import { ValueChangedEvent } from 'devextreme/ui/select_box';
 @Component({
@@ -7,15 +6,12 @@ import { ValueChangedEvent } from 'devextreme/ui/select_box';
   styleUrls: ['./monthly-plan.component.scss'],
 })
 export class MonthlyPlanComponent {
-  includeUnplannedPacking: boolean;
-  onDateRangeChange($event: ValueChangedEvent) {
-    throw new Error('Method not implemented.');
-  }
+  includeUnplannedPacking!: boolean;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   MonthlyPlanDataSource: any;
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -60,15 +56,6 @@ export class MonthlyPlanComponent {
     total_planned: '',
     unplanned: false,
   };
-  private formatAsDDMMYYYY(d: Date): string {
-    const day = d.getDate().toString().padStart(2, '0');
-    const month = (d.getMonth() + 1).toString().padStart(2, '0');
-    const year = d.getFullYear();
-    return `${day}-${month}-${year}`;
-  }
-  openPopup() {
-    this.isAddPopup = true;
-  }
   displayExpr = (item: any) => {
     if (!item) return '';
 
@@ -80,6 +67,18 @@ export class MonthlyPlanComponent {
 
     return item.label;
   };
+  onDateRangeChange($event: ValueChangedEvent) {
+    throw new Error('Method not implemented.');
+  }
+  private formatAsDDMMYYYY(d: Date): string {
+    const day = d.getDate().toString().padStart(2, '0');
+    const month = (d.getMonth() + 1).toString().padStart(2, '0');
+    const year = d.getFullYear();
+    return `${day}-${month}-${year}`;
+  }
+  openPopup() {
+    this.isAddPopup = true;
+  }
   applyCustomDateFilter() {
     if (!(this.customStartDate && this.customEndDate)) return;
 
@@ -129,7 +128,6 @@ export class MonthlyPlanComponent {
     //   return;
     // }
 
-    const today = new Date();
     let startDate: Date;
     const endDate = new Date(); // today
 

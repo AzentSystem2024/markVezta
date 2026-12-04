@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
-import { getSizeQualifier } from 'src/app/services/screen.service';
 import { DataService } from 'src/app/services';
+import { getSizeQualifier } from 'src/app/services/screen.service';
 @Component({
   selector: 'denial-new-form',
   templateUrl: './denial-new-form.component.html',

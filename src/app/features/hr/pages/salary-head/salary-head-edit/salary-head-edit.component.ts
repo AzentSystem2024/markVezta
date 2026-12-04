@@ -1,38 +1,15 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
-  OnChanges } from '@angular/core';
+    Component,
+    EventEmitter,
+    Input, OnChanges, Output,
+    SimpleChanges,
+    ViewChild
+} from '@angular/core';
 import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxValidationGroupModule,
-  DxNumberBoxModule,
-  DxValidationGroupComponent } from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule } from 'devextreme-angular/ui/nested';
-import { DataService } from 'src/app/services';
+    DxValidationGroupComponent
+} from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-salary-head-edit',

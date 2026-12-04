@@ -1,50 +1,23 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+    ChangeDetectorRef,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
+} from '@angular/core';
 import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxDataGridComponent } from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-  DxoSummaryModule } from 'devextreme-angular/ui/nested';
-import { DataService } from 'src/app/services';
-import { PayrollAddComponent } from '../payroll-add/payroll-add.component';
-import { Console } from 'console';
+    DxDataGridComponent
+} from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-payroll-edit',
   templateUrl: './payroll-edit.component.html',
   styleUrls: ['./payroll-edit.component.scss'] })
-export class PayrollEditComponent {
-  @ViewChild('itemsGridRef') itemsGridRef: DxDataGridComponent;
+export class PayrollEditComponent implements OnInit, OnChanges {
+  @ViewChild('itemsGridRef') itemsGridRef!: DxDataGridComponent;
   @Output() popupClosed = new EventEmitter<void>();
   @Input() payroll: any;
   @Input() readOnly: boolean = false;
@@ -52,16 +25,16 @@ export class PayrollEditComponent {
   @Input() isApproveMode: boolean = false;
   @Input() isReadOnlyMode: boolean = false;
 
+  @ViewChild(DxDataGridComponent, { static: true })
+  dataGrid!: DxDataGridComponent;
+
   is_verify: boolean = false;
   is_approve: boolean = false;
   is_approved: boolean = false;
-
-  @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -80,6 +53,14 @@ export class PayrollEditComponent {
     private dataService: DataService,
     private cdr: ChangeDetectorRef,
   ) { }
+
+  getHeadName = (rowData: any) => {
+    const match = this.salaryHeadList?.find(
+      (h: any) => h.ID === rowData.HEAD_ID,
+    );
+
+    return match ? match.HEAD_NAME : rowData.HEAD_NAME;
+  };
 
   ngOnInit() {
     this.sesstion_Details();
@@ -119,7 +100,6 @@ export class PayrollEditComponent {
           SNO: index + 1,
           GROSS_AMOUNT: parseFloat(detail.GROSS_AMOUNT) || 0,
           DEDUCTION_AMOUNT: parseFloat(detail.DEDUCTION_AMOUNT) || 0 })) };
-      console.log('PAYROLL DATA : ', this.payRollData);
     }
   }
 
@@ -127,8 +107,7 @@ export class PayrollEditComponent {
     // Log old and new data
 
     // Access the updated GROSS value
-    const updatedGross = event.newData.GROSS_AMOUNT;
-    const totalGross = this.payRollData.PAY_DETAILS.reduce((sum, detail) => {
+    const totalGross = this.payRollData.PAY_DETAILS.reduce((sum: any, detail: any) => {
       return sum + parseFloat(detail.GROSS_AMOUNT);
     }, 0);
 
@@ -138,11 +117,11 @@ export class PayrollEditComponent {
 
   onContentReady(event: any) {
     event.component.updateDimensions();
-    const totalGross = this.payRollData.PAY_DETAILS.reduce((sum, detail) => {
+    const totalGross = this.payRollData.PAY_DETAILS.reduce((sum: any, detail: any) => {
       return sum + parseFloat(detail.GROSS_AMOUNT);
     }, 0);
 
-    const totalDeduct = this.payRollData.PAY_DETAILS.reduce((sum, detail) => {
+    const totalDeduct = this.payRollData.PAY_DETAILS.reduce((sum: any, detail: any) => {
       return sum + parseFloat(detail.DEDUCTION_AMOUNT);
     }, 0);
     this.payRollData.GROSS_AMOUNT = totalGross;
@@ -154,12 +133,12 @@ export class PayrollEditComponent {
 
   calculateGross() {
     // Assuming payRollData contains the employee's data
-    const totalGross = this.payRollData.PAY_DETAILS.reduce((sum, detail) => {
+    const totalGross = this.payRollData.PAY_DETAILS.reduce((sum: any, detail: any) => {
       return sum + parseFloat(detail.GROSS_AMOUNT);
     }, 0);
 
     const totalNetAmount = this.payRollData.PAY_DETAILS.reduce(
-      (sum, detail) => {
+      (sum: any, detail: any) => {
         return sum + parseFloat(detail.NET_AMOUNT);
       },
       0,
@@ -184,20 +163,20 @@ export class PayrollEditComponent {
       minimumFractionDigits: 2 }).format(value);
   }
 
-  onSummaryCalculated(e) {
+  onSummaryCalculated(e: any) {
     if (e.name === 'netAmount') {
       // Calculate NET_AMOUNT dynamically
       const totalGross = e.component
         .getDataSource()
         .items()
-        .reduce((sum, item) => {
+        .reduce((sum: any, item: any) => {
           return sum + parseFloat(item.GROSS_AMOUNT || 0);
         }, 0);
 
       const totalDeduct = e.component
         .getDataSource()
         .items()
-        .reduce((sum, item) => {
+        .reduce((sum: any, item: any) => {
           return sum + parseFloat(item.DEDUCTION_AMOUNT || 0);
         }, 0);
 
@@ -211,7 +190,7 @@ export class PayrollEditComponent {
 
   addNewRow() {
     const hasEmptyRow = this.payRollData.PAY_DETAILS.some(
-      (row) =>
+      (row: any) =>
         !row.HEAD_NAME && row.GROSS_AMOUNT === 0 && row.DEDUCTION_AMOUNT === 0,
     );
 
@@ -227,7 +206,7 @@ export class PayrollEditComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.Finid = sessionData.FINANCIAL_YEARS[0].FIN_ID;
     const userDataString = localStorage.getItem('userData');
@@ -236,14 +215,6 @@ export class PayrollEditComponent {
       this.userId = userData.USER_ID;
     }
   }
-
-  getHeadName = (rowData: any) => {
-    const match = this.salaryHeadList?.find(
-      (h: any) => h.ID === rowData.HEAD_ID,
-    );
-
-    return match ? match.HEAD_NAME : rowData.HEAD_NAME;
-  };
 
   getSalaryHeadList() {
     if (!this.selected_Company_id) return;
@@ -337,7 +308,7 @@ export class PayrollEditComponent {
       );
       return;
     }
-    const formatValue = (value) => {
+    const formatValue = (value: any) => {
       if (typeof value === 'string') {
         return parseFloat(value.replace(/,/g, ''));
       } else if (value != null) {
@@ -492,7 +463,7 @@ export class PayrollEditComponent {
             (r) => r?.data === e.row?.data,
           );
           setTimeout(() => {
-            grid.focus(grid.getCellElement(rowIndex, 'GST'));
+            const cellEl = grid.getCellElement(rowIndex, 'GST'); if (cellEl) { grid.focus(cellEl); }
           }, 50);
         }
       };

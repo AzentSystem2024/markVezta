@@ -1,16 +1,16 @@
 import {
-  Component,
-  NgZone,
-  OnInit,
-  ViewChild,
+    Component,
+    NgZone,
+    OnInit,
+    ViewChild
 } from '@angular/core';
-import {
-  DxDataGridComponent,
-} from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
+import {
+    DxDataGridComponent
+} from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-accounts-list',
@@ -19,11 +19,11 @@ import DataSource from 'devextreme/data/data_source';
 })
 export class AccountsListComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter:boolean= true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -116,8 +116,8 @@ export class AccountsListComponent implements OnInit {
     const menuGroups = menuResponse.MenuGroups || [];
 
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === '/accounts');
+      .flatMap((group:any) => group.Menus)
+      .find((menu:any) => menu.Path === currentUrl);
 
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
@@ -209,7 +209,6 @@ export class AccountsListComponent implements OnInit {
           this.dataService.getAccountGroupHeadList(payload).subscribe({
             next: (response: any) => {
               if (response?.Data && Array.isArray(response.Data)) {
-                // Sort data by ID (descending)
                 const sortedData = response.Data.sort(
                   (a: any, b: any) => b.ID - a.ID,
                 );
@@ -282,7 +281,6 @@ export class AccountsListComponent implements OnInit {
             'success',
           );
           this.getAccountsGroupList();
-          // this.dataGrid.instance.refresh();
         } else {
           notify(
             {

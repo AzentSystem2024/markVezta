@@ -1,17 +1,12 @@
 import {
-  Component,
-  OnInit,
-  ViewChild,
-  NgZone,
-  EventEmitter,
-  Output,
+    Component, EventEmitter, NgZone, OnInit, Output, ViewChild
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
+import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
 import { UomAddFormComponent } from 'src/app/features/master-data/pages/uom/uom-add-form/uom-add-form.component';
 import { DataService } from 'src/app/services/index';
-import { Router } from '@angular/router';
-import DataSource from 'devextreme/data/data_source';
 
 @Component({
   selector: 'app-uom-list',
@@ -19,9 +14,9 @@ import DataSource from 'devextreme/data/data_source';
   styleUrls: ['./uom-list.component.scss'],
 })
 export class UomListComponent implements OnInit {
-  @ViewChild(UomAddFormComponent) UomAddFormComponent: UomAddFormComponent;
+  @ViewChild(UomAddFormComponent) UomAddFormComponent!: UomAddFormComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   @Output() formClosed = new EventEmitter<void>();
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
@@ -32,7 +27,7 @@ export class UomListComponent implements OnInit {
   isFilterRowVisible: boolean = false;
   auto: string = 'auto';
   uom: any;
-  UomDataSource: DataSource;
+  UomDataSource!: DataSource;
   uomArray: any[] = [];
   uomCount = 0;
   isAddUomPopupOpened = false;
@@ -46,12 +41,6 @@ export class UomListComponent implements OnInit {
   canDelete = false;
   canApprove = false;
   canPrint = false;
-
-  constructor(
-    private dataservice: DataService,
-    private ngZone: NgZone,
-    private router: Router,
-  ) {}
 
   addButtonOptions = {
     type: 'default',
@@ -89,6 +78,12 @@ export class UomListComponent implements OnInit {
     onClick: () => this.refreshGrid(),
     text: '',
   };
+
+  constructor(
+    private dataservice: DataService,
+    private ngZone: NgZone,
+    private router: Router,
+  ) {}
 
   addUom() {
     this.isAddUomPopupOpened = true;
@@ -136,7 +131,6 @@ export class UomListComponent implements OnInit {
   }
 
   CloseEditForm() {
-    //  this.isEditPopupOpened = false;
     this.isAddUomPopupOpened = false;
     this.isEditUomPopupOpened = false;
     this.sesstion_Details();
@@ -144,7 +138,7 @@ export class UomListComponent implements OnInit {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
@@ -226,30 +220,14 @@ export class UomListComponent implements OnInit {
     });
   }
 
-  // onRowUpdating(event){
-  //   const updatedData = {...event.oldData,...event.newData};
-  //   const{ID,UOM COMPANY_ID}=updatedData;
-  //   this.dataservice.updateUom(ID,UOM,COMPANY_ID).subscribe((data) => {
-  //     try{
-  //       notify({
   //         message : "UOM updated successfully",
   //         position: { at: 'top right', my: 'top right' },
   //       },
   //       'success'
-  //     )
-  //     this.dataGrid.instance.refresh();
-  //     this.listUom();
-  //     }
-  //     catch(error){
-  //       notify({
   //         message: "Edit operation failed",
   //         position: { at: 'top right', my: 'top right' },
   //       },
   //       'error'
-  //     )
-  //     }
-  //   })
-  // }
 
   onClickSaveUom() {
     const { UOM } = this.UomAddFormComponent.getNewUomData();
@@ -257,7 +235,6 @@ export class UomListComponent implements OnInit {
       UOM: UOM, // ✅ lowercase
       COMPANY_ID: this.selected_Company_id,
     };
-    //  DUPLICATION CHECK (case-insensitive)
     const isDuplicate = this.uomArray?.some(
       (item: any) =>
         item.UOM?.trim().toLowerCase() === UOM?.trim().toLowerCase(),

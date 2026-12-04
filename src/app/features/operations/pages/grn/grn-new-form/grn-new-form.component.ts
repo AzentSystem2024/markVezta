@@ -1,8 +1,8 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  OnInit,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    OnInit,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
@@ -14,14 +14,14 @@ import { DataService } from 'src/app/services';
   styleUrls: ['./grn-new-form.component.scss'],
 })
 export class GrnNewFormComponent implements OnInit {
-  @ViewChild('itemsGridRef') itemsGridRef: DxDataGridComponent;
-  financialYeaDate: string;
+  @ViewChild('itemsGridRef') itemsGridRef!: DxDataGridComponent;
+  financialYeaDate!: string;
 
   SUPP_AMOUNT: any;
   //  financialYeaDate: string
   selected_vat_id: any;
   sessionData: any;
-  formatted_from_date: string;
+  formatted_from_date!: string;
   selected_fin_id: any;
   selected_Company_id: any;
   demoArray: any = [];
@@ -140,6 +140,27 @@ export class GrnNewFormComponent implements OnInit {
   };
 
   newGrnData = this.grnData;
+  docNo: any;
+  isHQApp: boolean = false;
+  filteredStoreList: any[] = [];
+  isLocalCurrency: boolean = false;
+  currency: any;
+
+  selectedPONo: any;
+  // add.component.ts
+
+  constructor(
+    private service: DataService,
+    private ref: ChangeDetectorRef,
+  ) {
+    this.today = new Date();
+    const settingsData = sessionStorage.getItem('settings');
+    const data = settingsData ? JSON.parse(settingsData) : null;
+    // Access CURRENCY_ID
+    this.localCurrencyId = data ? data.CURRENCY_ID : null;
+    this.localCurrencySymbol = data ? data.CURRENCY_SYMBOL : null;
+    this.sesstion_Details();
+  }
   getNewGrnData = () => {
     // Check if there are items
     if (!this.poDetails || this.poDetails.length === 0) {
@@ -182,29 +203,34 @@ export class GrnNewFormComponent implements OnInit {
       GRN_DATE: new Date(),
     };
   };
-  docNo: any;
-  isHQApp: boolean = false;
-  filteredStoreList: any[] = [];
-  isLocalCurrency: boolean = false;
-  currency: any;
 
-  // add.component.ts
+  getSuppAmountValue = (rowData: any) => {
+    const qty = Number(rowData.RECEIVED_QTY || 0);
 
-  constructor(
-    private service: DataService,
-    private ref: ChangeDetectorRef,
-  ) {
-    this.today = new Date();
-    const settingsData = sessionStorage.getItem('settings');
-    const data = settingsData ? JSON.parse(settingsData) : null;
-    // Access CURRENCY_ID
-    this.localCurrencyId = data ? data.CURRENCY_ID : null;
-    console.log(this.localCurrencyId, 'CURRENCY_ID');
-    this.localCurrencySymbol = data ? data.CURRENCY_SYMBOL : null;
-    console.log(this.grnData.GRN_DATE, 'grndate');
-    console.log(this.grnData);
-    this.sesstion_Details();
-  }
+    const suppPrice = Number(rowData.SUPP_PRICE || 0);
+
+    const discPerc = Number(rowData.DISC_PERCENT || rowData.DISC_PERC || 0);
+
+    const grossAmount = qty * suppPrice;
+
+    const discount = (grossAmount * discPerc) / 100;
+
+    return (grossAmount - discount).toFixed(2);
+  };
+
+  getAmountValue = (rowData: any) => {
+    const qty = Number(rowData.RECEIVED_QTY || 0);
+
+    const price = Number(rowData.PRICE || 0);
+
+    const discPerc = Number(rowData.DISC_PERCENT || rowData.DISC_PERC || 0);
+
+    const grossAmount = qty * price;
+
+    const discount = (grossAmount * discPerc) / 100;
+
+    return (grossAmount - discount).toFixed(2);
+  };
 
   ngOnInit(): void {
     const userDataString = localStorage.getItem('userData');
@@ -213,15 +239,10 @@ export class GrnNewFormComponent implements OnInit {
     );
 
     this.currency = userData.GeneralSettings.SYMBOL;
-    console.log(this.currency, 'GENERALSETTINGSSSSSSSSSSSSSSSS');
     this.isHQApp = userData.GeneralSettings.IS_HQ_APP;
-    console.log(this.isHQApp, 'USERDATASTRINGGGGGGGGGGGG');
     const configStore = userData.Configuration?.[0];
     if (userDataString) {
-      const userData = JSON.parse(userDataString);
-      const selectedCompany = userData?.SELECTED_COMPANY;
     }
-    // this.getSupplierData();
     this.get_Supplier_dropdown();
     this.getStoreData();
     this.sesstion_Details();
@@ -240,7 +261,6 @@ export class GrnNewFormComponent implements OnInit {
     } else {
       this.filteredStoreList = this.storeList;
     }
-    // this.getPurchaseOrderList();
   }
 
   getDocNo() {
@@ -256,7 +276,6 @@ export class GrnNewFormComponent implements OnInit {
 
   clearDemoArray() {
     this.demoArray = [];
-    console.log(' demoArray cleared');
   }
 
   mergeItems(items: any[]) {
@@ -280,18 +299,14 @@ export class GrnNewFormComponent implements OnInit {
   }
 
   highlightEditableColumns(event: any) {
-    // if (event.rowType === 'data' && event.column.allowEditing) {
     //   // Apply a custom style for editable cells
     //   event.cellElement.style.backgroundColor = '#ffffffff'; // Soft yellow background
     //   event.cellElement.style.color = '#000000'; // Dark yellow text
-    //   event.cellElement.style.fontWeight = 'bold';
-    // }
   }
   onEditorPreparing(e: any) {
     if (e.dataField === 'RECEIVED_QTY') {
       e.editorOptions = e.editorOptions || {};
 
-      // Let the editor inherit row height naturally (no fixed height)
       e.editorOptions.elementAttr = {
         style: `
         height: 100%;
@@ -324,26 +339,22 @@ export class GrnNewFormComponent implements OnInit {
             (r) => r?.data === e.row?.data,
           );
           setTimeout(() => {
-            grid.focus(grid.getCellElement(rowIndex, 'GST'));
+            const cellEl = grid.getCellElement(rowIndex, 'GST'); if (cellEl) { grid.focus(cellEl); }
           }, 50);
         }
       };
     }
   }
 
-  selectedPONo: any;
-
   onGridBoxValueChanged(e: any): void {
     if (e.value) {
       this.isGridBoxOpened = false;
       this.ref.detectChanges();
       const selectedPo = e.value;
-      console.log(selectedPo, '+');
 
       if (selectedPo) {
         const poId = selectedPo[0].PO_ID;
         this.newGrnData.PO_ID = poId;
-        console.log(poId, 'poID');
         this.getPODetails(poId);
       }
     }
@@ -353,7 +364,6 @@ export class GrnNewFormComponent implements OnInit {
     this.service
       .getGrnPoDetails(poId, this.selected_Company_id)
       .subscribe((res: any) => {
-        console.log(res, 'res');
 
         // Populate poDetails with dynamic SL_NO and other calculations
         this.poDetails = res.Podetails.map((item: any, index: number) => ({
@@ -368,11 +378,8 @@ export class GrnNewFormComponent implements OnInit {
         this.cwidth = '100';
         this.currencySymbol =
           res.Podetails.length > 0 ? res.Podetails[0].CURRENCY_SYMBOL : ''; // Extract the first item's currency symbol
-        console.log(this.poDetails, 'Updated poDetails with SL_NO');
-        console.log(this.currencySymbol, '===========weqwewee');
         // Populate landedCost
         this.landedCost = res.LandedCost;
-        console.log(this.landedCost, 'landedcost');
 
         // Populate costingMethodDataGrid
         this.costingMethodDataGrid = this.landedCost.map((landedCost: any) => ({
@@ -393,8 +400,6 @@ export class GrnNewFormComponent implements OnInit {
             : (this.newGrnData.NET_AMOUNT * landedCost.VALUE) / 100,
         }));
 
-        console.log(this.costingMethodDataGrid, 'costingMethod');
-
         // Now that poDetails and landedCost are populated, assign SUPP_GROSS_AMOUNT and SUPP_NET_AMOUNT
         this.newGrnData.SUPP_GROSS_AMOUNT = Number(
           this.poDetails[0].SUPP_GROSS_AMOUNT,
@@ -403,15 +408,13 @@ export class GrnNewFormComponent implements OnInit {
 
         // Create GRN_Cost based on the landedCost
         const grnCost = this.landedCost.map((landedCost: any) => {
-          const COST_ID = landedCost.DESCRIPTION; // or use landedCost.COST_ID if available
+           // or use landedCost.COST_ID if available
           const STORE_ID = this.newGrnData.STORE_ID; // Assuming STORE_ID is available in newGrnData
-          let PERCENT = 0;
           let AMOUNT = 0;
           let AMOUNT_FC = 0;
 
           // If IS_FIXED_AMOUNT is false, use VALUE as PERCENT
           if (!landedCost.IS_FIXED_AMOUNT) {
-            PERCENT = landedCost.VALUE;
             if (landedCost.IS_LOCAL_CURRENCY) {
               AMOUNT = landedCost.VALUE; // Store in AMOUNT if IS_LOCAL_CURRENCY is true
               AMOUNT_FC = 0; // No foreign currency amount
@@ -440,7 +443,6 @@ export class GrnNewFormComponent implements OnInit {
         });
 
         // Log the final GRN_Cost array for debugging
-        console.log(grnCost, 'GRN_Cost');
 
         this.newGrnData.GRN_Cost = []; // Clear existing data
         this.newGrnData.GRN_Cost.push(...grnCost); // Push the new grnCost data
@@ -454,12 +456,11 @@ export class GrnNewFormComponent implements OnInit {
         .filter(
           (item) =>
             !this.landedCost.some(
-              (cost) => cost.DESCRIPTION === item.DESCRIPTION,
+              (cost: any) => cost.DESCRIPTION === item.DESCRIPTION,
             ),
         )
         .map(({ ...rest }) => rest);
 
-      console.log(this.landedCostDropDown, '_________');
     });
 
     this.service.getLandedcostData().subscribe((res) => {
@@ -497,7 +498,6 @@ export class GrnNewFormComponent implements OnInit {
         .subscribe((res: any) => {
           this.poList = res?.data || [];
           this.isLocalCurrency = this.poList?.IS_LOCAL_CURRENCY;
-          console.log(this.poList, 'ISLOCALCURRENCYYYYYYYY');
           this.filteredPOList = [...this.poList];
         });
     } else {
@@ -552,7 +552,6 @@ export class GrnNewFormComponent implements OnInit {
       USER_ID: this.newGrnData?.USER_ID || this.sessionData?.USER_ID || null,
     };
     this.service.getDropdownData(payload).subscribe((res: any) => {
-      console.log('supplier dropdown', res);
       this.supplierList = res;
     });
   }
@@ -595,8 +594,6 @@ export class GrnNewFormComponent implements OnInit {
     const updatedRow = { ...event.oldData, ...event.data };
 
     const updatedData = event.data;
-
-    console.log(updatedRow, 'updatedRow');
 
     if (!Array.isArray(this.demoArray)) {
       this.demoArray = [];
@@ -708,7 +705,7 @@ export class GrnNewFormComponent implements OnInit {
     };
 
     const demoIndex = this.demoArray.findIndex(
-      (item) =>
+      (item: any) =>
         item.ITEM_ID === updatedRow.ITEM_ID &&
         item.PO_DETAIL_ID === updatedRow.PO_DETAIL_ID,
     );
@@ -721,8 +718,6 @@ export class GrnNewFormComponent implements OnInit {
     } else {
       this.demoArray.push(enrichedData);
     }
-
-    console.log(this.demoArray, 'demoArray');
 
     // =====================================
     // UPDATE PO DETAILS
@@ -913,8 +908,6 @@ export class GrnNewFormComponent implements OnInit {
       });
     });
 
-    console.log(this.newGrnData.GRN_Item_Cost, 'GRN_Item_Cost');
-
     this.ref.detectChanges();
   }
 
@@ -991,8 +984,6 @@ export class GrnNewFormComponent implements OnInit {
 
     if (!selectedRow) return;
 
-    console.log(selectedRow, 'Selected PO Row');
-
     // Update only PO-related fields
     this.newGrnData.PO_ID = selectedRow.PO_ID;
     this.newGrnData.PO_NO = selectedRow.PO_NO;
@@ -1016,8 +1007,6 @@ export class GrnNewFormComponent implements OnInit {
 
       return updatedItem;
     });
-
-    console.log(this.poDetails, 'Updated poDetails');
 
     this.ref.detectChanges();
   }
@@ -1072,9 +1061,6 @@ export class GrnNewFormComponent implements OnInit {
       return updatedItem;
     });
 
-    console.log(this.costingMethodDataGrid, 'Updated Costing Method Data Grid');
-    console.log(this.poDetails, 'Updated PO Details');
-
     // Trigger UI update
     this.ref.detectChanges();
   }
@@ -1086,7 +1072,7 @@ export class GrnNewFormComponent implements OnInit {
   onCostContentReady(e: any) {
     this.newGrnData.GRN_Cost = [];
     const grnCost = this.costingMethodDataGrid.map((landedCost: any) => {
-      const COST_ID = landedCost.DESCRIPTION; // or use landedCost.COST_ID if available
+       // or use landedCost.COST_ID if available
       const STORE_ID = this.newGrnData.STORE_ID; // Assuming STORE_ID is available in newGrnData
       let PERCENT = 0;
       let AMOUNT = 0;
@@ -1128,8 +1114,6 @@ export class GrnNewFormComponent implements OnInit {
         (poDetail: any) => poDetail.ITEM_ID === detail.ITEM_ID,
       );
 
-      console.log(matchingPoDetail, '()()');
-
       if (matchingPoDetail) {
         // Update COST in GRNDetails with the COST from poDetails
         detail.COST = matchingPoDetail.UNIT_COST;
@@ -1138,27 +1122,22 @@ export class GrnNewFormComponent implements OnInit {
 
     this.newGrnData.GRN_Cost.push(...grnCost);
 
-    console.log(this.newGrnData.GRN_Cost, 'this.newGrnData.GRN_Cost');
-    console.log(this.newGrnData.GRNDetails, 'this.newGrnData.GRNDetails');
   }
 
   getLandedCostDropDownData() {
     this.service.getDropdownData('LANDED_COST').subscribe((res: any[]) => {
       this.landedCostDropDown = res;
 
-      console.log(this.landedCostDropDown, 'Filtered Landed Cost DropDown');
     });
   }
 
   onCostDropdownValueChanged(e: any) {
-    console.log(e, 'evenyt');
     const id = e.value; // Get the selected ID
     const selectedCost = this.landedCostList.find(
       (cost: any) => cost.ID === id,
     ); // Find the cost by ID
 
     if (selectedCost) {
-      console.log(selectedCost, '+++');
 
       this.costData.ID = id;
 
@@ -1179,12 +1158,10 @@ export class GrnNewFormComponent implements OnInit {
         ? this.costData.RATE
         : ((this.LocalNetAmount * this.costData.RATE) / 100) | 0;
     } else {
-      console.log(`No matching cost found for ID: ${id}`);
     }
   }
 
   saveCost() {
-    console.log(this.costData);
 
     // Check if costData is valid and contains necessary fields
     if (this.costData && this.costData.ID && this.costData.DESCRIPTION) {
@@ -1208,13 +1185,10 @@ export class GrnNewFormComponent implements OnInit {
       const lastAddedCost =
         this.costingMethodDataGrid[this.costingMethodDataGrid.length - 1];
 
-      console.log(lastAddedCost, 'lastaddedcost');
       if (lastAddedCost) {
         const key = lastAddedCost.DESCRIPTION.toUpperCase(); // Standardize key
         this.poDetails = this.poDetails.map((item: any) => {
           const updatedItem = { ...item };
-
-          console.log(updatedItem, '!!!!!!!!!');
 
           // Calculate the value dynamically for the last added cost
           updatedItem[key] =
@@ -1230,11 +1204,7 @@ export class GrnNewFormComponent implements OnInit {
             0,
           );
 
-          console.log(sumCost, 'sumcost');
-
           updatedItem.TOTAL_COST = (Number(item.AMOUNT) + sumCost).toFixed(2);
-
-          console.log(updatedItem.TOTAL_COST, 'totalcost');
 
           // Ensure RECEIVED_QTY is greater than zero to avoid division by zero
           if (Number(item.RECEIVED_QTY) > 0) {
@@ -1271,7 +1241,6 @@ export class GrnNewFormComponent implements OnInit {
       // Optionally, reset costData if needed
       this.costData = {};
       this.isCostPopUpOpened = false;
-      console.log(this.costingMethodDataGrid, 'Updated costingMethodDataGrid');
     } else {
       console.error(
         'Invalid costData. Ensure all required fields are populated.',
@@ -1284,7 +1253,6 @@ export class GrnNewFormComponent implements OnInit {
   }
 
   clearForm() {
-    console.log('formclosed');
     this.newGrnData.SUPP_ID = 0;
     // Reset other variables
     this.updatedItems = [];
@@ -1315,7 +1283,6 @@ export class GrnNewFormComponent implements OnInit {
 
   onRowRemoved(e: any) {
     const removed = e.data;
-    console.log('Removed row:', removed);
 
     // 1. Remove from poDetails
     this.poDetails = this.poDetails.filter(
@@ -1395,34 +1362,6 @@ export class GrnNewFormComponent implements OnInit {
     // 8. Force UI refresh
     this.poDetails = [...this.poDetails];
 
-    console.log('After delete → poDetails:', this.poDetails);
   }
 
-  getSuppAmountValue = (rowData: any) => {
-    const qty = Number(rowData.RECEIVED_QTY || 0);
-
-    const suppPrice = Number(rowData.SUPP_PRICE || 0);
-
-    const discPerc = Number(rowData.DISC_PERCENT || rowData.DISC_PERC || 0);
-
-    const grossAmount = qty * suppPrice;
-
-    const discount = (grossAmount * discPerc) / 100;
-
-    return (grossAmount - discount).toFixed(2);
-  };
-
-  getAmountValue = (rowData: any) => {
-    const qty = Number(rowData.RECEIVED_QTY || 0);
-
-    const price = Number(rowData.PRICE || 0);
-
-    const discPerc = Number(rowData.DISC_PERCENT || rowData.DISC_PERC || 0);
-
-    const grossAmount = qty * price;
-
-    const discount = (grossAmount * discPerc) / 100;
-
-    return (grossAmount - discount).toFixed(2);
-  };
 }

@@ -1,21 +1,20 @@
 import {
-  Component,
-  NgZone,
-  ViewChild,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
+import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services/index';
 import { ArticleAddComponent } from '../article-add-form/article-add.component';
-import notify from 'devextreme/ui/notify';
-import DataSource from 'devextreme/data/data_source';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-article-list',
   templateUrl: './article-list.component.html',
   styleUrls: ['./article-list.component.scss'],
 })
-export class ArticleListComponent {
+export class ArticleListComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
   @ViewChild(ArticleAddComponent) articleAddComponent!: ArticleAddComponent;
@@ -107,11 +106,6 @@ export class ArticleListComponent {
 
   selected_Company_id: any;
   Default_company_Type: any;
-  constructor(
-    private dataService: DataService,
-    private router: Router,
-    private ngZone: NgZone,
-  ) {}
 
   refreshButtonOptions = {
     icon: 'refresh',
@@ -121,6 +115,34 @@ export class ArticleListComponent {
       this.ngZone.run(() => this.refreshGrid());
     },
     text: '',
+  };
+
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'Approved',
+    },
+    {
+      text: 'Open',
+      value: 'Open',
+    },
+  ];
+  constructor(
+    private dataService: DataService,
+    private router: Router,
+    private ngZone: NgZone,
+  ) {}
+
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} to ${to}`;
+    }
+
+    return item.label;
   };
 
   ngOnInit() {
@@ -237,40 +259,6 @@ export class ArticleListComponent {
     cellElement.appendChild(icon);
   }
 
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 'Approved',
-    },
-    {
-      text: 'Open',
-      value: 'Open',
-    },
-  ];
-
-  private parseDateString(dateStr: string): Date {
-    if (!dateStr || typeof dateStr !== 'string') {
-      console.warn('Invalid date string:', dateStr);
-      return new Date('Invalid'); // or new Date(0) if you want a fallback
-    }
-
-    const [day, month, year] = dateStr
-      .split('-')
-      .map((part) => parseInt(part, 10));
-    return new Date(year, month - 1, day);
-  }
-
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} to ${to}`;
-    }
-
-    return item.label;
-  };
 
   private formatAsDDMMYYYY(d: Date): string {
     const day = d.getDate().toString().padStart(2, '0');
@@ -296,14 +284,6 @@ export class ArticleListComponent {
 
     const articleId = event.data.ID;
 
-    const payload = {
-      UNIT_ID: event.data.UNIT_ID,
-      Art_no: event.data.ART_NO,
-      Color: event.data.COLOR,
-      CATEGORY_ID: event.data.CATEGORY_ID,
-      PRICE: event.data.PRICE,
-      ID: articleId,
-    };
 
     this.dataService.selectArticle(articleId).subscribe((response: any) => {
       this.selectedArticle = response.Data;

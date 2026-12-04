@@ -1,26 +1,25 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-miscellaneous-invoice',
   templateUrl: './miscellaneous-invoice.component.html',
   styleUrls: ['./miscellaneous-invoice.component.scss'],
 })
-export class MiscellaneousInvoiceComponent {
+export class MiscellaneousInvoiceComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -88,12 +87,35 @@ export class MiscellaneousInvoiceComponent {
   miscInvoiceArray: any;
   miscInvoiceCount: any;
 
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'Approved',
+    },
+    {
+      text: 'Open',
+      value: 'Open',
+    },
+  ];
+
   constructor(
     private dataService: DataService,
     private cdr: ChangeDetectorRef,
     private router: Router,
     private ngZone: NgZone,
   ) { }
+
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} to ${to}`;
+    }
+
+    return item.label;
+  };
 
   ngOnInit() {
     const currentUrl = this.router.url;
@@ -102,7 +124,6 @@ export class MiscellaneousInvoiceComponent {
       sessionStorage.getItem('savedUserData') || '{}',
     );
     this.companyID = menuResponse.SELECTED_COMPANY.COMPANY_ID;
-    console.log('Parsed ObjectData:', this.companyID);
     // this.sessionData_tax();
     const menuGroups = menuResponse.MenuGroups || [];
 
@@ -220,17 +241,6 @@ export class MiscellaneousInvoiceComponent {
     cellElement.appendChild(icon);
   }
 
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 'Approved',
-    },
-    {
-      text: 'Open',
-      value: 'Open',
-    },
-  ];
-
   private getDateRangePayload(range: string) {
     const today = new Date();
     let fromDate: Date | null = null;
@@ -338,18 +348,6 @@ export class MiscellaneousInvoiceComponent {
     this.customEndDate = null;
     this.showCustomDatePopup = true;
   }
-
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} to ${to}`;
-    }
-
-    return item.label;
-  };
 
   private formatAsDDMMYYYY(d: Date): string {
     const day = d.getDate().toString().padStart(2, '0');

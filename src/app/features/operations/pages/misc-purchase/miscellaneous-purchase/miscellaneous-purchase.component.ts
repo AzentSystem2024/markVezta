@@ -1,25 +1,24 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-miscellaneous-purchase',
   templateUrl: './miscellaneous-purchase.component.html',
   styleUrls: ['./miscellaneous-purchase.component.scss'],
 })
-export class MiscellaneousPurchaseComponent {
+export class MiscellaneousPurchaseComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -55,16 +54,10 @@ export class MiscellaneousPurchaseComponent {
     elementAttr: { class: 'toolbar-icon-btn' }, // 🔑 global style
     onClick: () => this.toggleFilters(),
   };
-
-  //========================Export data ==========================
-  onExporting(event: any) {
-    const fileName = 'Credit_Note';
-    this.dataService.exportDataGrid(event, fileName);
-  }
   isAddMiscPurchase: boolean = false;
   creditNotes: any;
   selectedCreditNote: any;
-  isEditMiscPurchase: boolean;
+  isEditMiscPurchase!: boolean;
   selectedCompanyId: any;
   isViewCreditNote: boolean = false;
   dateRanges = [
@@ -90,7 +83,6 @@ export class MiscellaneousPurchaseComponent {
     icon: 'refresh',
     hint: 'Refresh',
     elementAttr: { class: 'toolbar-icon-btn' },
-    // onClick: () => this.refreshGrid(),
     onClick: () => {
       this.zone.run(() => this.refreshGrid());
     },
@@ -99,6 +91,17 @@ export class MiscellaneousPurchaseComponent {
   sessionData: any;
   selected_vat_id: any;
 
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'Approved',
+    },
+    {
+      text: 'Open',
+      value: 'Open',
+    },
+  ];
+
   constructor(
     private dataService: DataService,
     private cdr: ChangeDetectorRef,
@@ -106,8 +109,25 @@ export class MiscellaneousPurchaseComponent {
     private zone: NgZone,
   ) {}
 
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} to ${to}`;
+    }
+
+    return item.label;
+  };
+
+  //========================Export data ==========================
+  onExporting(event: any) {
+    const fileName = 'Credit_Note';
+    this.dataService.exportDataGrid(event, fileName);
+  }
+
   ngOnInit() {
-    const currentUrl = this.router.url;
 
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -116,8 +136,8 @@ export class MiscellaneousPurchaseComponent {
     const menuGroups = menuResponse.MenuGroups || [];
 
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === '/credit-note');
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === '/credit-note');
 
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
@@ -307,17 +327,6 @@ export class MiscellaneousPurchaseComponent {
     cellElement.appendChild(icon);
   }
 
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 'Approved',
-    },
-    {
-      text: 'Open',
-      value: 'Open',
-    },
-  ];
-
   onDateRangeChanged(e: any) {
     this.selectedDateRange = e.value;
 
@@ -338,7 +347,7 @@ export class MiscellaneousPurchaseComponent {
 
   sessionData_tax() {
     // [caption]="(selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2) ? ' VAT Amount' : ' GST Amount'"
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
     this.selectedCompanyId = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
@@ -415,30 +424,6 @@ export class MiscellaneousPurchaseComponent {
     this.getCreditNotes();
   }
 
-  private parseDateString(dateStr: string): Date {
-    if (!dateStr || typeof dateStr !== 'string') {
-      console.warn('Invalid date string:', dateStr);
-      return new Date('Invalid'); // or new Date(0) if you want a fallback
-    }
-
-    const [day, month, year] = dateStr
-      .split('-')
-      .map((part) => parseInt(part, 10));
-    return new Date(year, month - 1, day);
-  }
-
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} to ${to}`;
-    }
-
-    return item.label;
-  };
-
   openCustomDatePopup() {
     this.customStartDate = null;
     this.customEndDate = null;
@@ -494,23 +479,16 @@ export class MiscellaneousPurchaseComponent {
   }
 
   onEditCreditNote(event: any) {
-    console.log(event, 'eventtttttttttttttt');
     event.cancel = true; // Prevent default popup editing
     const creditId = event.data.TRANS_ID;
     this.CreditNoteid = event.data.TRANS_ID;
     this.selectedCredit = creditId;
     const transStatus = event.data.TRANS_STATUS;
-    console.log(event, 'transstatus');
 
     this.dataService
       .selectCreditNote(this.CreditNoteid)
       .subscribe((response: any) => {
-        console.log(structuredClone(response), 'FINAL RESPONSE');
         this.selectedCreditNote = structuredClone(response.Data);
-        console.log(
-          structuredClone(this.selectedCreditNote),
-          'SELECTEDCREDITNOTEINLIST (SNAPSHOT)',
-        );
 
         if (transStatus === 5) {
           // Open view popup
@@ -519,10 +497,6 @@ export class MiscellaneousPurchaseComponent {
           // Open edit popup
           this.isEditMiscPurchase = true;
         }
-        console.log(
-          this.selectedCreditNote,
-          'SELECTEDJOURNALVOUCHERRRRRRRRRRRR',
-        );
 
         this.selectedCreditNoteForEdit = JSON.parse(
           JSON.stringify(this.selectedCreditNote),
@@ -538,7 +512,6 @@ export class MiscellaneousPurchaseComponent {
     }
     const creditNoteId = event.data.TRANS_ID;
     event.cancel = true;
-    console.log(creditNoteId, 'CREDITNOTEIDDDDDDDDDDDDDDDDDD');
     // Call your delete API
     this.dataService.deleteCreditNote(creditNoteId).subscribe(
       (response: any) => {

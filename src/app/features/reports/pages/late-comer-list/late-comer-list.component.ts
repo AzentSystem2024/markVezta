@@ -1,28 +1,25 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  ViewChild,
+    ChangeDetectorRef,
+    Component, OnInit, ViewChild
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services/index';
-import { Router } from '@angular/router';
-import notify from 'devextreme/ui/notify';
-import DataSource from 'devextreme/data/data_source';
 
 @Component({
   selector: 'app-late-comer-list',
   templateUrl: './late-comer-list.component.html',
   styleUrls: ['./late-comer-list.component.scss']
 })
-export class LateComerListComponent {
+export class LateComerListComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: false })
   dataGrid!: DxDataGridComponent;
 
   GST_datasource: any[] = [];
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
-  formatted_from_date: string;
-  formatted_To_date: string;
+  formatted_from_date!: string;
+  formatted_To_date!: string;
   defaultDate: Date = new Date();
   loadingInvoice = false;
   isFilterRowVisible: boolean = false;
@@ -81,34 +78,11 @@ export class LateComerListComponent {
   auto: string = 'auto';
   selected_Less_Minutes: any;
 
-  constructor(
-    private dataService: DataService,
-    private router: Router,
-    private cdr: ChangeDetectorRef,
-  ) {
-    this.sesstion_Details();
-    this.get_fin_id();
-
-    //============Year field dataSource===============
-    const currentYear = new Date().getFullYear();
-    for (let year = currentYear; year >= 2015; year--) {
-      this.years.push(year);
-    }
-    this.selectedYear = currentYear;
-    //============Month field dataSource===============
-    this.monthDataSource = this.dataService.getMonths();
-  }
-
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
     elementAttr: { class: 'toolbar-icon-btn' },
     onClick: () => this.toggleFilterRow(),
-  };
-
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
   };
 
   refreshButtonOptions = {
@@ -118,14 +92,6 @@ export class LateComerListComponent {
     onClick: () => this.refreshGrid(),
     text: '',
   };
-
-  refreshGrid() {
-    if (this.dataGrid?.instance) {
-      this.dataGrid.instance.refresh();
-      // Or reload data from API if needed
-      this.load_GST_data();
-    }
-  }
 
   applyButtonOptions = {
     width: 100,
@@ -143,18 +109,6 @@ export class LateComerListComponent {
     stylingMode: 'outlined',
     onClick: () => this.toggleSummary(),
   };
-
-  toggleSummary(): void {
-    this.isSummaryVisible = !this.isSummaryVisible;
-
-    this.summaryButtonOptions = {
-      ...this.summaryButtonOptions,
-      icon: this.isSummaryVisible ? 'chevrondown' : 'chevronup',
-      hint: this.isSummaryVisible ? 'Hide Summary' : 'Show Summary',
-    };
-
-    this.cdr.detectChanges();
-  }
 
   columnChooserButtonOptions = {
     icon: 'columnchooser',
@@ -184,6 +138,95 @@ export class LateComerListComponent {
     { dataField: 'INVOICE_AMOUNT', caption: 'Break Out' },
     { dataField: 'INVOICE_AMOUNT', caption: 'Break In' },
   ];
+
+  summaryColumnsData = {
+    totalItems: [
+      // 1. Total Debitṅ
+      {
+        name: 'totalDr',
+        column: 'INVOICE_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: 'Total {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'INVOICE_AMOUNT',
+        alignment: 'right',
+      },
+      // 2. Total Credit
+      {
+        name: 'totalCr',
+        column: 'TAXABLE_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: 'Total {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'CreditAmount',
+        alignment: 'right',
+      },
+    ],
+    groupItems: [
+      {
+        column: 'INVOICE_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true,
+      },
+      {
+        column: 'TAXABLE_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: ' {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true,
+      },
+    ],
+    calculateCustomSummary: (options: any) => {
+      if (options.name === 'summaryRow') {
+        // Custom logic if needed
+      }
+    },
+  };
+
+  constructor(
+    private dataService: DataService,
+    private router: Router,
+    private cdr: ChangeDetectorRef,
+  ) {
+    this.sesstion_Details();
+    this.get_fin_id();
+
+    //============Year field dataSource===============
+    const currentYear = new Date().getFullYear();
+    for (let year = currentYear; year >= 2015; year--) {
+      this.years.push(year);
+    }
+    this.selectedYear = currentYear;
+    //============Month field dataSource===============
+    this.monthDataSource = this.dataService.getMonths();
+  }
+
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+
+  refreshGrid() {
+    if (this.dataGrid?.instance) {
+      this.dataGrid.instance.refresh();
+      // Or reload data from API if needed
+      this.load_GST_data();
+    }
+  }
+
+  toggleSummary(): void {
+    this.isSummaryVisible = !this.isSummaryVisible;
+
+    this.summaryButtonOptions = {
+      ...this.summaryButtonOptions,
+      icon: this.isSummaryVisible ? 'chevrondown' : 'chevronup',
+      hint: this.isSummaryVisible ? 'Hide Summary' : 'Show Summary',
+    };
+
+    this.cdr.detectChanges();
+  }
 
   openColumnChooser(): void {
     const grid = this.dataGrid?.instance;
@@ -227,7 +270,6 @@ export class LateComerListComponent {
   }
 
   ngOnInit() {
-    // this.loadLedgerData();
 
     this.ledgerSummaryData = this.GST_datasource;
     this.onFromDateChange({ value: this.defaultDate });
@@ -247,7 +289,7 @@ export class LateComerListComponent {
     this.load_GST_data();
   }
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
 
@@ -295,7 +337,6 @@ export class LateComerListComponent {
     if (this.fin_id.length) {
       this.selected_fin_id = this.fin_id[0].FIN_ID;
     }
-    console.log(this.selected_fin_id, '========financial year');
   }
 
   onExporting(event: any) {
@@ -341,52 +382,6 @@ export class LateComerListComponent {
     this.isEditInvoice = false;
     this.editMiscPopup = false;
   }
-
-  summaryColumnsData = {
-    totalItems: [
-      // 1. Total Debitṅ
-      {
-        name: 'totalDr',
-        column: 'INVOICE_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: 'Total {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'INVOICE_AMOUNT',
-        alignment: 'right',
-      },
-      // 2. Total Credit
-      {
-        name: 'totalCr',
-        column: 'TAXABLE_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: 'Total {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'CreditAmount',
-        alignment: 'right',
-      },
-    ],
-    groupItems: [
-      {
-        column: 'INVOICE_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true,
-      },
-      {
-        column: 'TAXABLE_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: ' {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true,
-      },
-    ],
-    calculateCustomSummary: (options) => {
-      if (options.name === 'summaryRow') {
-        // Custom logic if needed
-      }
-    },
-  };
 
   load_GST_data() {
     const payload = {

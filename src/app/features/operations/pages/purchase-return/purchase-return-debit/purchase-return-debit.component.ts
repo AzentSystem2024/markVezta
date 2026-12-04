@@ -1,25 +1,24 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
 import { Router } from '@angular/router';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
-import { PurchaseReturnDebitFormComponent } from '../purchase-return-debit-form/purchase-return-debit-form.component';
+import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
+import { PurchaseReturnDebitFormComponent } from '../purchase-return-debit-form/purchase-return-debit-form.component';
 @Component({
   selector: 'app-purchase-return-debit',
   templateUrl: './purchase-return-debit.component.html',
   styleUrls: ['./purchase-return-debit.component.scss'],
 })
-export class PurchaseReturnDebitComponent {
+export class PurchaseReturnDebitComponent implements OnInit {
   @ViewChild(PurchaseReturnDebitFormComponent)
   PurchaseReturnDebitFormComponent!: PurchaseReturnDebitFormComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
 
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
@@ -112,14 +111,20 @@ export class PurchaseReturnDebitComponent {
   purchaseReturnArray: any[] = [];
   purchaseReturnCount = 0;
   vatTitle: any;
-  isViewInvoice: boolean;
-  isApproveInvoice: boolean;
-  isVerifyInvoice: boolean;
+  isViewInvoice!: boolean;
+  isApproveInvoice!: boolean;
+  isVerifyInvoice!: boolean;
 
-  sessionData_tax() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
-    this.selected_vat_id = this.sessionData.VAT_ID;
-  }
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'Approved',
+    },
+    {
+      text: 'Open',
+      value: 'Open',
+    },
+  ];
 
   constructor(
     private dataService: DataService,
@@ -128,6 +133,23 @@ export class PurchaseReturnDebitComponent {
     private ngZone: NgZone,
   ) {}
 
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} to ${to}`;
+    }
+
+    return item.label;
+  };
+
+  sessionData_tax() {
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
+    this.selected_vat_id = this.sessionData.VAT_ID;
+  }
+
   ngOnInit() {
     const currentUrl = this.router.url;
 
@@ -135,8 +157,7 @@ export class PurchaseReturnDebitComponent {
       sessionStorage.getItem('savedUserData') || '{}',
     );
     const userDataString = localStorage.getItem('userData');
-    const userData = JSON.parse(userDataString);
-    const selectedCompany = userData.SELECTED_COMPANY;
+    const userData = JSON.parse(userDataString || '{}');
     this.vatTitle = userData.GeneralSettings.VAT_TITLE;
     this.companyID = menuResponse.SELECTED_COMPANY.COMPANY_ID;
     this.sessionData_tax();
@@ -293,17 +314,6 @@ export class PurchaseReturnDebitComponent {
     this.getpurchaseReturnList();
   }
 
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 'Approved',
-    },
-    {
-      text: 'Open',
-      value: 'Open',
-    },
-  ];
-
   onDateRangeChanged(e: any) {
     this.selectedDateRange = e.value;
 
@@ -423,18 +433,6 @@ export class PurchaseReturnDebitComponent {
     return new Date(year, month - 1, day);
   }
 
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} to ${to}`;
-    }
-
-    return item.label;
-  };
-
   openCustomDatePopup() {
     this.customStartDate = null;
     this.customEndDate = null;
@@ -542,15 +540,12 @@ export class PurchaseReturnDebitComponent {
 
   onDeletePurchaseReturn(event: any) {
     const returnId = event.data.TRANS_ID;
-    console.log(returnId);
-    const status = event.data.TRANS_STATUS;
     if (event.data.TRANS_STATUS === 5) {
       event.cancel = true;
       notify('This cannot be deleted.', 'error', 2000);
       return;
     }
     event.cancel = true;
-    console.log(returnId, 'CREDITNOTEIDDDDDDDDDDDDDDDDDD');
     // Call your delete API
     this.dataService.deletePurchaseReturn(returnId).subscribe(
       (response: any) => {

@@ -1,8 +1,7 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -15,11 +14,11 @@ import { DataService } from 'src/app/services';
   templateUrl: './delivery-address.component.html',
   styleUrls: ['./delivery-address.component.scss'],
 })
-export class DeliveryAddressComponent {
+export class DeliveryAddressComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   @ViewChild('formValidationGroup')
-  formValidationGroup: DxValidationGroupComponent;
+  formValidationGroup!: DxValidationGroupComponent;
 
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
@@ -29,7 +28,7 @@ export class DeliveryAddressComponent {
   isFilterRowVisible: boolean = false;
   isFilterOpened = false;
   editingRowData: any = {};
-  Datasource: any[];
+  Datasource: any[] = [];
   showFilterRow: boolean = true;
   currentFilter: string = 'auto';
   canAdd = false;
@@ -41,6 +40,28 @@ export class DeliveryAddressComponent {
 
   formsource: any;
   selectedData: any;
+
+  addButtonOptions = {
+    text: 'New',
+    icon: 'bi bi-file-earmark-plus',
+    type: 'default',
+    stylingMode: 'contained',
+    hint: 'Add new entry',
+
+    onClick: () => {
+      // Run inside Angular's zone
+      this.ngZone.run(() => this.addDeliveryAddress());
+    },
+
+    elementAttr: { class: 'add-button' },
+  };
+
+  refreshButtonOptions = {
+    icon: 'refresh',
+    hint: 'Refresh',
+    onClick: () => this.refreshGrid(),
+    text: '',
+  };
 
   constructor(
     private fb: FormBuilder,
@@ -65,47 +86,6 @@ export class DeliveryAddressComponent {
     this.isFilterRowVisible = !this.isFilterRowVisible;
     this.cdr.detectChanges();
   };
-
-  addButtonOptions = {
-    text: 'New',
-    icon: 'bi bi-file-earmark-plus',
-    type: 'default',
-    stylingMode: 'contained',
-    hint: 'Add new entry',
-
-    onClick: () => {
-      // Run inside Angular's zone
-      this.ngZone.run(() => this.addDeliveryAddress());
-    },
-
-    elementAttr: { class: 'add-button' },
-  };
-
-  refreshButtonOptions = {
-    icon: 'refresh',
-    hint: 'Refresh',
-    onClick: () => this.refreshGrid(),
-    text: '',
-  };
-
-  refreshGrid() {
-    if (this.dataGrid?.instance) {
-      this.dataGrid.instance.refresh();
-      // Or reload data from API if needed
-      this.get_DeliveryAddress_List();
-    }
-  }
-
-  addDeliveryAddress() {
-    this.AddDeliveryAddressPopup = true;
-    setTimeout(() => {
-      this.formValidationGroup?.instance?.reset();
-    });
-  }
-
-  editDeliveryAddress() {
-    this.UpdateDeliveryAddressPopup = true;
-  }
 
   getSerialNumber = (rowIndex: number) => {
     return rowIndex + 1;
@@ -133,12 +113,30 @@ export class DeliveryAddressComponent {
       </span>`;
   };
 
+  refreshGrid() {
+    if (this.dataGrid?.instance) {
+      this.dataGrid.instance.refresh();
+      // Or reload data from API if needed
+      this.get_DeliveryAddress_List();
+    }
+  }
+
+  addDeliveryAddress() {
+    this.AddDeliveryAddressPopup = true;
+    setTimeout(() => {
+      this.formValidationGroup?.instance?.reset();
+    });
+  }
+
+  editDeliveryAddress() {
+    this.UpdateDeliveryAddressPopup = true;
+  }
+
   getStatusFlagClass(IS_INACTIVE: boolean): string {
     return IS_INACTIVE ? 'flag-red' : 'flag-green';
   }
 
   ngOnInit() {
-    const currentUrl = this.router.url;
 
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -147,8 +145,8 @@ export class DeliveryAddressComponent {
     const menuGroups = menuResponse.MenuGroups || [];
 
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === '/delivery-address');
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === '/delivery-address');
 
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;

@@ -1,32 +1,31 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import {
-  DxDataGridComponent,
-} from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import {
-  AddDebitComponent,
-} from 'src/app/features/accounts/pages/debit-note/add-debit/add-debit.component';
-import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
+import {
+    DxDataGridComponent
+} from 'devextreme-angular';
+import notify from 'devextreme/ui/notify';
+import {
+    AddDebitComponent
+} from 'src/app/features/accounts/pages/debit-note/add-debit/add-debit.component';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-debit',
   templateUrl: './debit.component.html',
   styleUrls: ['./debit.component.scss'],
 })
-export class DebitComponent {
+export class DebitComponent implements OnInit {
   @ViewChild(AddDebitComponent) addDebitComponent!: AddDebitComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -72,7 +71,7 @@ export class DebitComponent {
   isVerifyDebitNote: boolean = false;
   isViewCreditNote: boolean = false;
   selectedDebitNote: any;
-  isViewDebitNote: boolean;
+  isViewDebitNote!: boolean;
   dateRanges = [
     { label: 'Today', value: 'today' },
     { label: 'All', value: 'all' },
@@ -93,17 +92,11 @@ export class DebitComponent {
   DNid: any;
   selectedCompanyId: any;
   vatTitle: any;
-  isApproveDebitNote: boolean;
+  isApproveDebitNote!: boolean;
   userId: any;
 
   popupTitle: string = '';
   popupMode: 'new' | 'edit' | 'verify' | 'approve' | 'view' = 'new';
-
-  //========================Export data ==========================
-  onExporting(event: any) {
-    const fileName = 'Debit_Note';
-    this.dataService.exportDataGrid(event, fileName);
-  }
 
   refreshButtonOptions = {
     icon: 'refresh',
@@ -113,13 +106,17 @@ export class DebitComponent {
     text: '',
   };
 
-  sessionData_tax() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
-    const userData = JSON.parse(localStorage.getItem('userData') || '{}');
-    this.selected_vat_id = this.sessionData?.VAT_ID || userData?.VAT_ID;
-    this.selectedCompanyId = this.sessionData?.SELECTED_COMPANY?.COMPANY_ID || userData?.SELECTED_COMPANY?.COMPANY_ID || 1;
-    this.userId = this.sessionData?.USER_ID || userData?.USER_ID;
-  }
+
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'Approved',
+    },
+    {
+      text: 'Open',
+      value: 'Open',
+    },
+  ];
 
   constructor(
     private dataService: DataService,
@@ -128,9 +125,34 @@ export class DebitComponent {
     private ngZone: NgZone,
   ) { }
 
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} to ${to}`;
+    }
+
+    return item.label;
+  };
+
+  //========================Export data ==========================
+  onExporting(event: any) {
+    const fileName = 'Debit_Note';
+    this.dataService.exportDataGrid(event, fileName);
+  }
+
+  sessionData_tax() {
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
+    const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+    this.selected_vat_id = this.sessionData?.VAT_ID || userData?.VAT_ID;
+    this.selectedCompanyId = this.sessionData?.SELECTED_COMPANY?.COMPANY_ID || userData?.SELECTED_COMPANY?.COMPANY_ID || 1;
+    this.userId = this.sessionData?.USER_ID || userData?.USER_ID;
+  }
+
   ngOnInit() {
     const currentUrl = this.router.url;
-    const userDataString = localStorage.getItem('userData');
     const userData = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
@@ -284,18 +306,6 @@ export class DebitComponent {
     }
     this.getDebitNoteList();
   }
-
-
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 'Approved',
-    },
-    {
-      text: 'Open',
-      value: 'Open',
-    },
-  ];
   onDateRangeChanged(e: any) {
     this.selectedDateRange = e.value;
 
@@ -415,24 +425,6 @@ export class DebitComponent {
     this.getDebitNoteList();
   }
 
-  private parseDateString(dateStr: string): Date {
-    const [day, month, year] = dateStr
-      .split('-')
-      .map((part) => parseInt(part, 10));
-    return new Date(year, month - 1, day);
-  }
-
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} to ${to}`;
-    }
-
-    return item.label;
-  };
 
   openCustomDatePopup() {
     this.customStartDate = null;

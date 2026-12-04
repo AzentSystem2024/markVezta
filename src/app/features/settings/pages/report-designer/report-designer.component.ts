@@ -1,8 +1,8 @@
-import { Component, OnInit, ViewEncapsulation, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
-import { DxReportDesignerModule, DxReportDesignerComponent } from 'devexpress-reporting-angular';
-import { DxDataGridModule, DxPopupModule, DxSelectBoxModule, DxButtonModule, DxTextBoxModule, DxDropDownButtonModule } from 'devextreme-angular';
+import { Component, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { DxReportDesignerComponent, DxReportDesignerModule } from 'devexpress-reporting-angular';
+import { DxButtonModule, DxDataGridModule, DxDropDownButtonModule, DxPopupModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
 import { environment } from 'src/environments/environment';
 
 export enum ReportType {

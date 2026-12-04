@@ -1,25 +1,23 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Input,
-  NgZone,
-  Output,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    EventEmitter,
+    Input,
+    NgZone, OnInit, Output,
+    ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { AddInvoiceComponent } from 'src/app/features/operations/pages/invoice/add-invoice/add-invoice.component';
 import { Router } from '@angular/router';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
-import DevExpress from 'devextreme';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { AddInvoiceComponent } from 'src/app/features/operations/pages/invoice/add-invoice/add-invoice.component';
+import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-sales-order-form',
   templateUrl: './sales-order-form.component.html',
   styleUrls: ['./sales-order-form.component.scss'],
 })
-export class SalesOrderFormComponent {
+export class SalesOrderFormComponent implements OnInit {
   @ViewChild('cutsizeGrid', { static: false })
   cutsizeGrid!: DxDataGridComponent;
   @Input() isEditing: boolean = false;
@@ -28,7 +26,7 @@ export class SalesOrderFormComponent {
   @Output() popupClosed = new EventEmitter<void>();
   @ViewChild(AddInvoiceComponent) addInvoiceComp!: AddInvoiceComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   @ViewChild('popupGridRef', { static: false })
   popupGridRef!: DxDataGridComponent;
   @ViewChild('itemsGridRef', { static: false })
@@ -38,7 +36,7 @@ export class SalesOrderFormComponent {
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -72,7 +70,6 @@ export class SalesOrderFormComponent {
     ],
   };
   artNoCache: { [categoryId: string]: any[] } = {};
-  private suppressCutsizePopup = false;
   quotationList: any;
   sessionData: any;
   matrixCode: any;
@@ -89,23 +86,22 @@ export class SalesOrderFormComponent {
   items: any;
   popupVisible: boolean = false;
   selectedTab = 0;
-  quotationPopupOpened: boolean;
+  quotationPopupOpened!: boolean;
 
   soNo: any;
   articleDescriptionList: any;
-  isDescriptionLoading: boolean;
+  isDescriptionLoading!: boolean;
   catList: any;
   selectedCategory: any;
   selectedDescription: any;
   catColorList: any;
   selectedColor: any;
   catSizeList: any;
-  isCutsizePopupVisible: boolean;
-  // cutsizeValues: { size: number; value: any }[] = [];
+  isCutsizePopupVisible!: boolean;
   cutsizeValues: any[] = [];
 
-  cutsizeInputs: {};
-  totalErrorMessage: string;
+  cutsizeInputs!: {};
+  totalErrorMessage!: string;
   itemsList: any;
   typeList: any;
   artNoList: any;
@@ -120,11 +116,11 @@ export class SalesOrderFormComponent {
   showSaveButton = false;
   totalRequiredQty: any;
   totalQty = 0;
-  isTotalQtyValid: boolean;
-  validationMessage: string;
+  isTotalQtyValid!: boolean;
+  validationMessage!: string;
   warehouse: any;
   cutsizePairs: string[] = [];
-  contentValue: string;
+  contentValue!: string;
   cutsizeRowIndex: any;
   cutsizeRowKey: any;
   selectedPackingID: any;
@@ -142,7 +138,6 @@ export class SalesOrderFormComponent {
   ) { }
 
   ngOnInit() {
-    const currentUrl = this.router.url;
 
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -157,7 +152,6 @@ export class SalesOrderFormComponent {
     }
     this.finID = menuResponse?.FINANCIAL_YEARS?.[0]?.FIN_ID || userData?.FINANCIAL_YEARS?.[0]?.FIN_ID;
     this.companyID = menuResponse?.SELECTED_COMPANY?.COMPANY_ID || userData?.SELECTED_COMPANY?.COMPANY_ID;
-    console.log(menuResponse, 'COMPANYIDDDDDDDDDDDDDDDDD');
     const menuGroups = menuResponse?.MenuGroups || userData?.MenuGroups || [];
     this.salesOrderFormData.STORE_ID = menuResponse?.Configuration?.[0]?.STORE_ID || userData?.Configuration?.[0]?.STORE_ID;
     const packingRights = menuGroups
@@ -173,9 +167,7 @@ export class SalesOrderFormComponent {
       this.canApprove = packingRights.CanApprove;
     }
     if (menuResponse.GeneralSettings.ENABLE_MATRIX_CODE == true) {
-      // this.getItemsList();
     } else {
-      // this.getItemsList();
     }
     this.updateTotalQty();
     this.getListOfItemsInColumn();
@@ -189,7 +181,6 @@ export class SalesOrderFormComponent {
     if (!this.isEditing) {
       this.getSalesOrderNo();
     }
-    // this.getWarehouseDropdown();
     // always fetch fresh number when popup opens
 
     this.isEditDataAvailable();
@@ -197,10 +188,6 @@ export class SalesOrderFormComponent {
 
   isEditDataAvailable() {
     if (this.isEditing && this.EditingResponseData) {
-      console.log(
-        'Editing mode enabled. Populating data:',
-        this.EditingResponseData,
-      );
 
       const response = this.EditingResponseData;
 
@@ -227,8 +214,6 @@ export class SalesOrderFormComponent {
         Details: mappedDetails,
       };
 
-      console.log('Final mapped SalesOrderFormData:', this.salesOrderFormData);
-
       //  Bind details to the grid
       setTimeout(() => {
         if (this.itemsGridRef && this.itemsGridRef.instance) {
@@ -245,8 +230,6 @@ export class SalesOrderFormComponent {
         const categoryId = firstRow.CATEGORY;
         const artNoId = firstRow.ARTNO;
         const colorId = firstRow.COLOR;
-
-        console.log(' Populating dropdowns for edit mode:', firstRow);
 
         // Load TYPE list
         this.dataService
@@ -295,9 +278,6 @@ export class SalesOrderFormComponent {
                           })
                           .subscribe((packRes: any) => {
                             this.packingList = packRes.Data || [];
-                            console.log(
-                              'All dropdown lists preloaded for edit mode.',
-                            );
                             this.cdr.detectChanges();
                           });
                       });
@@ -306,7 +286,6 @@ export class SalesOrderFormComponent {
           });
       }
 
-      // Populate dependent dropdowns (Dealer, Address)
       if (this.salesOrderFormData.CUST_ID) {
         this.onDealerChanged({ value: this.salesOrderFormData.CUST_ID });
       }
@@ -318,14 +297,7 @@ export class SalesOrderFormComponent {
 
       this.cdr.detectChanges();
     } else {
-      console.log('Add mode — no edit data found.');
     }
-  }
-
-  private reindexDetails() {
-    this.salesOrderFormData.DETAILS.forEach((row: any, index: number) => {
-      row.SL_NO = index + 1;
-    });
   }
 
   //Get first column's dropdown list
@@ -338,7 +310,6 @@ export class SalesOrderFormComponent {
 
   onItemValueChanged(e: any, row: any) {
     this.selectedDescription = e.value;
-    console.log(this.selectedDescription, 'selecteddescription');
     this.selectedType = null;
     this.selectedCategory = null;
     this.selectedArtNo = null;
@@ -362,9 +333,6 @@ export class SalesOrderFormComponent {
         this.typeList = response.Data || [];
         this.isDescriptionLoading = false;
         // Move focus to the next cell ("TYPE") after loading completes
-        // setTimeout(() => {
-        //   grid.editCell(rowIndex, 'TYPE');
-        // }, 100);
         if (e.dataField === 'ITEM') {
           e.editorOptions.onKeyDown = (event: any) => {
             if (event.event.key === 'Enter') {
@@ -391,7 +359,6 @@ export class SalesOrderFormComponent {
     this.selectedCategory = null;
     this.selectedArtNo = null;
     this.selectedColor = null;
-    console.log(e, 'selecteddescriptionnnnnnnnnnn');
 
     const grid = this.itemsGridRef?.instance;
     const rowIndex = row.rowIndex;
@@ -430,7 +397,6 @@ export class SalesOrderFormComponent {
     const rowData = event?.row?.data; // 🔹 get current row object
 
     this.selectedCategory = e.value;
-    console.log(this.selectedCategory, 'selectedCategoryyyyyyyyyyyyyyy');
 
     gridRow.cellValue(rowIndex, 'ARTNO', null);
     gridRow.cellValue(rowIndex, 'COLOR', null);
@@ -475,10 +441,7 @@ export class SalesOrderFormComponent {
     const grid = event?.component;
     const gridRow = this.itemsGridRef?.instance;
     const rowIndex = event.rowIndex;
-    const rowKey = event?.row?.key;
     this.selectedArtNo = e.value;
-    console.log(this.selectedArtNo, 'selecteddescription');
-    // this.selectedColor = null;
     gridRow.cellValue(rowIndex, 'COLOR', null);
     gridRow.cellValue(rowIndex, 'PACKING', null);
     gridRow.cellValue(rowIndex, 'CONTENT', '');
@@ -513,11 +476,9 @@ export class SalesOrderFormComponent {
 
   onColorValueChanged(e: any, event?: any) {
     const grid = event?.component; // Reference to dx-data-grid
-    const rowKey = event?.row?.key;
     const gridRow = this.itemsGridRef?.instance;
     const rowIndex = event.rowIndex;
     this.selectedColor = e.value;
-    console.log(this.selectedColor, 'selecteddescription');
     gridRow.cellValue(rowIndex, 'PACKING', null);
     gridRow.cellValue(rowIndex, 'CONTENT', '');
 
@@ -553,32 +514,21 @@ export class SalesOrderFormComponent {
 
   onPackingValueChanged(e: any, event: any) {
     this.selectedPacking = e.value;
-    console.log(e, 'PACKINGVALUECHANGEDDDDDDDDDDDDDDDDD');
-    const packingID = {
-      PACKING_ID: this.selectedPacking,
-    };
 
     this.selectedPackingID = this.packingList.find(
-      (p) => p.DESCRIPTION === e.value,
+      (p: any) => p.DESCRIPTION === e.value,
     )?.ARTICLE_ID;
     const selectedPackingId = {
       PACKING_ID: this.selectedPackingID,
     };
     // Get the selected PACKING description text
-    const selectedPackingText = this.packingList.find(
-      (p) => p.ARTICLE_ID === e.value,
-    )?.DESCRIPTION;
-
-    console.log('Selected Packing:', selectedPackingText);
 
     this.dataService
       .getPairQty(selectedPackingId)
       .subscribe((response: any) => {
         this.totalRequiredQty = response.Data[0].PAIR_QTY;
-        console.log(' Total Required Qty:', this.totalRequiredQty);
         const data = response.Data[0];
         this.combination = data.COMBINATION;
-        console.log(this.combination, 'COMBINATION');
         const grid = event.component;
         grid.cellValue(rowIndex, 'CONTENT', this.combination);
       });
@@ -603,10 +553,7 @@ export class SalesOrderFormComponent {
       grid.cellValue(rowIndex, 'CONTENT', this.combination);
     }
 
-    // this.isDescriptionLoading = true;
-
     // Example API call if needed
-    // this.dataService.getSomething(payload).subscribe(...);
   }
 
   onEditorPreparing(e: any) {
@@ -755,11 +702,8 @@ export class SalesOrderFormComponent {
           this.cutsizeRowIndex = e.row.rowIndex;
           this.cutsizeRowKey = e.row.key;
 
-          console.log(this.packingList);
-          console.log(packing);
-
           this.selectedPackingID = this.packingList.find(
-            (p) => p.DESCRIPTION === packing,
+            (p: any) => p.DESCRIPTION === packing,
           )?.ARTICLE_ID;
           const selectedPackingId = {
             PACKING_ID: this.selectedPackingID,
@@ -769,7 +713,6 @@ export class SalesOrderFormComponent {
             .getPairQty(selectedPackingId)
             .subscribe((response: any) => {
               this.totalRequiredQty = response.Data[0].PAIR_QTY;
-              console.log(' Total Required Qty:', this.totalRequiredQty);
             });
 
           // prepare the popup data again — same logic as in onPackingValueChanged
@@ -863,7 +806,6 @@ export class SalesOrderFormComponent {
   }
 
   onCutsizePopupHiding(e: any) {
-    console.log(this.selectedPacking, 'SELECTEDPACKINGGGGGGGGGGGGGGGG');
     if (this.totalQty === 0) {
       this.totalErrorMessage = 'Total Qty cannot be 0.';
     } else {
@@ -873,7 +815,6 @@ export class SalesOrderFormComponent {
 
   showCutsizePopup() {
     this.totalErrorMessage = '';
-    console.log('Popup triggered');
     this.isCutsizePopupVisible = true;
     this.cdr.detectChanges(); // force UI update if using OnPush
   }
@@ -964,7 +905,6 @@ export class SalesOrderFormComponent {
         //  Force UI refresh so the validation message updates immediately
         this.cdr.detectChanges();
 
-        console.log('Total Quantity:', this.totalQty);
       };
     }
   }
@@ -986,7 +926,6 @@ export class SalesOrderFormComponent {
       0,
     );
 
-    console.log('Total Quantity:', this.totalQty);
   }
 
   saveCutsizeDetails() {
@@ -1003,7 +942,6 @@ export class SalesOrderFormComponent {
       .map((r: any) => `${r.size}*${r.quantity}`);
 
     const newContent = pairs.join(', ');
-    console.log(' New cutsize content:', newContent);
 
     // Update the grid row cleanly
     if (this.cutsizeRowIndex !== null && this.cutsizeRowIndex >= 0) {
@@ -1028,10 +966,6 @@ export class SalesOrderFormComponent {
         //  Step 4: Refresh visible grid to reflect changes
         grid.refresh();
 
-        console.log(
-          `CONTENT updated at row ${this.cutsizeRowIndex}:`,
-          rowData.CONTENT,
-        );
       } else {
         console.warn('Row data not found for Cutsize update.');
       }
@@ -1075,7 +1009,6 @@ export class SalesOrderFormComponent {
   onDealerChanged(e: any) {
     const selectedDealerId = e.value; // this gives the selected dealer's ID
     this.dealerID = selectedDealerId;
-    console.log('Selected Dealer ID:', selectedDealerId);
 
     if (selectedDealerId) {
       // this.getDeliveryAddressDropdown(selectedDealerId);
@@ -1094,7 +1027,6 @@ export class SalesOrderFormComponent {
       if (this.subDealerList.length == 0) {
         this.getDeliveryAddressDropdown(dealerId);
       }
-      console.log(response, 'SUBDEALERRRRRRRRRRRRRRRRR');
     });
   }
 
@@ -1127,7 +1059,6 @@ export class SalesOrderFormComponent {
 
     this.dataService.getDealerDropdown(payload).subscribe((response: any) => {
       this.deliveryAddress = response || [];
-      console.log(this.deliveryAddress, '===============delivery address');
       if (this.deliveryAddress.length > 0) {
         // Automatically bind first delivery address
         const firstAddress = this.deliveryAddress[0];
@@ -1187,7 +1118,6 @@ export class SalesOrderFormComponent {
       (response: any) => {
         if (response?.Flag === 1 && response?.Data?.length) {
           this.salesOrderFormData.SO_NO = response.Data[0].VOCHERNO;
-          console.log(this.salesOrderFormData.SO_NO, 'SONO');
         } else {
           console.error('No data returned for voucher number');
         }
@@ -1290,8 +1220,6 @@ export class SalesOrderFormComponent {
       payload.ID = this.salesOrderFormData.ID;
     }
 
-    console.log('Final payload before saving/updating:', payload);
-
     // --- Determine which API to call ---
     let apiCall;
     let message = '';
@@ -1319,8 +1247,6 @@ export class SalesOrderFormComponent {
     }
 
     if (this.salesOrderFormData.ID) {
-      console.log('SALESORDEREDIT');
-      console.log(payload, 'PAYLOAD');
       this.isSaving = true;
       // apiCall = this.dataService.updateSalesOrder(payload);
       // message = 'Sales Order updated successfully!';
@@ -1380,7 +1306,7 @@ export class SalesOrderFormComponent {
           notify(response.Message || 'Operation failed.', 'error', 2000);
         }
       },
-      error: (err) => {
+      error: (err: any) => {
         this.isSaving = false; // ✅ STOP loading
         console.error('API failed:', err);
 

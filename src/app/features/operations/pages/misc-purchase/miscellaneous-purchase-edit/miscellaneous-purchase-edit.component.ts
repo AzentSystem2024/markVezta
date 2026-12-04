@@ -1,38 +1,34 @@
+import { HttpClient } from '@angular/common/http';
 import {
-  ChangeDetectorRef,
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    AfterViewInit, ChangeDetectorRef,
+    Component,
+    ElementRef,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { HttpClient } from '@angular/common/http';
-import { environment } from 'src/environments/environment';
 import {
-  DxDataGridComponent,
-  DxValidationGroupComponent,
-  DxTextBoxComponent,
-  DxSelectBoxComponent,
-  DxNumberBoxComponent,
-  DxButtonComponent,
+    DxButtonComponent, DxDataGridComponent, DxNumberBoxComponent, DxSelectBoxComponent, DxTextBoxComponent, DxValidationGroupComponent
 } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-miscellaneous-purchase-edit',
   templateUrl: './miscellaneous-purchase-edit.component.html',
   styleUrls: ['./miscellaneous-purchase-edit.component.scss'],
 })
-export class MiscellaneousPurchaseEditComponent {
+export class MiscellaneousPurchaseEditComponent implements OnInit, OnChanges, AfterViewInit {
   @Output() popupClosed = new EventEmitter<void>();
-  // @Input() creditFormData: any;
-  private _creditFormData: any;
-  creditHeader!: any;
+
+  @ViewChild('itemsGridRef', { static: false })
+  itemsGridRef!: DxDataGridComponent;
+
+  @ViewChild('creditNoteGroup') invoiceFormGroup!: DxValidationGroupComponent;
 
   @Input()
   set creditFormData(value: any) {
@@ -45,12 +41,6 @@ export class MiscellaneousPurchaseEditComponent {
   get creditFormData() {
     return this._creditFormData;
   }
-
-  // @ViewChild(DxDataGridComponent, { static: true })
-  @ViewChild('itemsGridRef', { static: false })
-  itemsGridRef!: DxDataGridComponent;
-
-  @ViewChild('creditNoteGroup') invoiceFormGroup: DxValidationGroupComponent;
   @ViewChild('invoiceBoxRef', { static: false })
   invoiceBoxRef!: DxTextBoxComponent;
   @ViewChild('customerRef', { static: false })
@@ -65,11 +55,13 @@ export class MiscellaneousPurchaseEditComponent {
   narrationRef!: DxTextBoxComponent;
   @ViewChild('saveButtonRef', { static: false })
   saveButtonRef!: DxButtonComponent;
+  private _creditFormData: any;
+  creditHeader!: any;
   popupVisible = false;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -95,12 +87,12 @@ export class MiscellaneousPurchaseEditComponent {
   userId: any;
   finId: any;
   selectedCustomerId: any;
-  selectedInvoice: string;
+  selectedInvoice!: string;
   sessionData: any;
   selected_vat_id: any;
   selectedstoreId: any;
   HSNCODE: any;
-  hsnLoaded: boolean;
+  hsnLoaded!: boolean;
   GST: any;
   companyState: any;
   isSameState: boolean = false;
@@ -110,7 +102,7 @@ export class MiscellaneousPurchaseEditComponent {
   showSGST: boolean = false;
   netAmount: any;
   companyStateID: any;
-  netTotal: number;
+  netTotal!: number;
   customerStateID: any;
   selectedCustomer: any;
   roundedNetAmount: number = 0;
@@ -144,6 +136,16 @@ export class MiscellaneousPurchaseEditComponent {
     private sanitizer: DomSanitizer
   ) {}
 
+  //   // ✅ existing DB rows
+
+  //   // 🔥 THIS IS MANDATORY
+
+  calculateTotalAmount = (row: any) => {
+    const amount = Number(row.Amount) || 0;
+    const gstAmount = Number(row.gstAmount) || 0;
+    return +(amount + gstAmount).toFixed(2);
+  };
+
   ngOnInit() {
     const userDataString = localStorage.getItem('userData');
     const userData = JSON.parse(
@@ -154,10 +156,8 @@ export class MiscellaneousPurchaseEditComponent {
     if (userDataString) {
       const userData = JSON.parse(userDataString);
       const selectedCompany = userData?.SELECTED_COMPANY;
-      console.log(userData, selectedCompany, 'USERDATAAAAAAAAAAAAAAAAA');
       this.companyState = selectedCompany.STATE_NAME;
       this.companyStateID = selectedCompany.STATE_ID;
-      console.log(this.companyStateID, 'USERDATASTRINGGGGGGGGGGGGGG');
       if (selectedCompany?.COMPANY_ID) {
         this.companyList = [selectedCompany]; // Show only selected company
         this.selectedCompanyId = selectedCompany.COMPANY_ID;
@@ -168,23 +168,20 @@ export class MiscellaneousPurchaseEditComponent {
       this.userId = userData.USER_ID;
       this.finId = userData.FINANCIAL_YEARS?.[0]?.FIN_ID;
     }
-    console.log(this.creditFormData, 'NGONINIT');
     this.getCompanyListDropdown();
     this.getLedgerCodeDropdown();
-    // this.getPendingInvoices();
     this.sessionData_tax();
     this.sessionDetails();
   }
 
   sessionDetails() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selectedstoreId = sessionData.Configuration[0].STORE_ID;
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['creditFormData'] && this.creditFormData?.length) {
       const data = this.creditFormData[0];
-      console.log(this.creditFormData, 'CREDITFORMDATAAAAAAAAAAAAAA=====');
 
       setTimeout(() => {
         this.itemsGridRef?.instance?.beginCustomLoading('Loading...');
@@ -194,18 +191,12 @@ export class MiscellaneousPurchaseEditComponent {
       this.invoiceNo = String(data.INVOICE_NO);
       this.transDate = new Date(data.TRANS_DATE);
 
-      console.log('EDIT → DISTRIBUTOR_ID:', data.DISTRIBUTOR_ID);
-      console.log('EDIT → COMPANY_STATE_ID:', this.companyStateID);
-
-      console.log('+++++++++______', data.NOTE_DETAIL);
-
       /* ---------------- Customer dropdown ---------------- */
       this.getCompanyListDropdown(data.DISTRIBUTOR_ID);
 
       /* ---------------- Grid binding ---------------- */
       this.getLedgerCodeDropdown()
         .then(() => {
-          console.log('SELECT NOTE_DETAIL:', data.NOTE_DETAIL);
 
           this.noteDetails = (data.NOTE_DETAIL || []).map((item: any) => {
             const ledger = this.ledgerList.find(
@@ -227,7 +218,6 @@ export class MiscellaneousPurchaseEditComponent {
               _isExisting: true,
             };
           });
-          console.log(this.noteDetails, 'NOTE DETAILS');
           this.cdr.detectChanges();
         })
         .finally(() => {
@@ -255,23 +245,18 @@ export class MiscellaneousPurchaseEditComponent {
           const distributorStateId = distributor.STATE_ID;
           const companyStateId = this.companyStateID;
 
-          console.log('Distributor STATE_ID:', distributorStateId);
-          console.log('Company STATE_ID:', companyStateId);
-
           if (companyStateId === distributorStateId) {
             // ✅ SAME STATE → CGST + SGST
             this.showCGST = true;
             this.showSGST = true;
             this.showGST = false;
 
-            console.log('GST MODE → CGST + SGST');
           } else {
             // ✅ DIFFERENT STATE → IGST
             this.showGST = true;
             this.showCGST = false;
             this.showSGST = false;
 
-            console.log('GST MODE → IGST');
           }
 
           // Refresh grid to apply column visibility
@@ -305,11 +290,9 @@ export class MiscellaneousPurchaseEditComponent {
       .getCustomerWithState(payload)
       .subscribe((response: any) => {
         this.distributorList = response || [];
-        console.log('Distributor list:', this.distributorList);
 
         if (selectedDistributorId) {
           this.selectedDistributorId = selectedDistributorId;
-          console.log('Distributor bound:', this.selectedDistributorId);
 
           // ✅ FIND SELECTED DISTRIBUTOR
           const selectedDistributor = this.distributorList.find(
@@ -319,14 +302,6 @@ export class MiscellaneousPurchaseEditComponent {
             this.selectedCustomer = selectedDistributor; // ✅ IMPORTANT
           }
           if (selectedDistributor) {
-            console.log(
-              'Selected Distributor State ID:',
-              selectedDistributor.STATE_ID,
-            );
-            console.log(
-              'Selected Distributor State Name:',
-              selectedDistributor.STATE_NAME,
-            );
           } else {
             console.warn('Selected distributor not found in distributorList');
           }
@@ -347,8 +322,7 @@ export class MiscellaneousPurchaseEditComponent {
       });
   }
   sessionData_tax() {
-    // [caption]="(selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2) ? ' VAT Amount' : ' GST Amount'"
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
   }
 
@@ -398,7 +372,6 @@ export class MiscellaneousPurchaseEditComponent {
         ? Math.max(...this.noteDetails.map((r) => r.SL_NO)) + 1
         : 1;
 
-    // 🔥 TAKE GST FROM FIRST EXISTING ROW (EDIT MODE SOURCE)
     const baseRow = this.noteDetails[0] || {};
 
     const newRow = {
@@ -415,7 +388,6 @@ export class MiscellaneousPurchaseEditComponent {
     };
 
     // ✅ This now works because GST values exist
-    // this.applyGstForRow(newRow);
 
     this.noteDetails = [...this.noteDetails, newRow];
 
@@ -426,24 +398,11 @@ export class MiscellaneousPurchaseEditComponent {
     }, 100);
   }
 
-  // addNewManualRow() {
-  //   if (!this.noteDetails) {
-  //     this.noteDetails = [];
-  //   }
-  //   if (this.hasEmptyRow()) {
-  //     notify(
   //       'Please fill the existing empty row before adding a new one.',
   //       'warning',
   //       2000
-  //     );
-  //     return;
-  //   }
-  //   const nextSlNo =
-  //     this.noteDetails.length > 0
   //       ? Math.max(...this.noteDetails.map((r) => r.SL_NO)) + 1
-  //       : 1;
 
-  //   const newRow = {
   //     SL_NO: nextSlNo,
   //     ledgerCode: '',
   //     ledgerName: '',
@@ -451,16 +410,8 @@ export class MiscellaneousPurchaseEditComponent {
   //     Amount: '',
   //     gstAmount: '',
   //     HEAD_ID: null,
-  //   };
 
   //   // Force change detection
-  //   this.noteDetails = [...this.noteDetails, newRow];
-  //   setTimeout(() => {
-  //     const grid = this.itemsGridRef?.instance;
-  //     const newRowIndex = this.noteDetails.length - 1;
-  //     grid?.editCell(newRowIndex, 'ledgerCode');
-  //   }, 100);
-  // }
 
   formatAsDDMMYYYY(d: Date): string {
     const day = String(d.getDate()).padStart(2, '0');
@@ -612,14 +563,13 @@ export class MiscellaneousPurchaseEditComponent {
             (r) => r?.data === e.row?.data,
           );
           setTimeout(() => {
-            grid.focus(grid.getCellElement(rowIndex, 'GST_PERC'));
+            const cellEl = grid.getCellElement(rowIndex, 'GST_PERC'); if (cellEl) { grid.focus(cellEl); }
           }, 50);
         }
       };
     }
     if (e.parentType !== 'dataRow') return;
     const rowIndex = e.row?.rowIndex;
-    console.log(rowIndex);
 
     // ➤ SL_NO: Move to ledgerCode on Enter
     // if (e.dataField === 'SL_NO') {
@@ -796,7 +746,6 @@ export class MiscellaneousPurchaseEditComponent {
 
         grid.cellValue(rowIndex, 'gstAmount', gstValue);
 
-        console.log('GST Amount:', gstValue);
       };
     }
 
@@ -904,34 +853,6 @@ export class MiscellaneousPurchaseEditComponent {
     return 0;
   }
 
-  // calculateTaxAmount = (row: any) => {
-  //   // ✅ existing DB rows
-  //   if (row._isExisting && row.gstAmount != null) {
-  //     return Number(row.gstAmount) || 0;
-  //   }
-
-  //   const amount = Number(row.Amount) || 0;
-  //   let gst = 0;
-
-  //   if (this.companyStateID === this.selectedCustomer?.STATE_ID) {
-  //     gst =
-  //       (amount * ((Number(row.CGST) || 0) + (Number(row.SGST) || 0))) / 100;
-  //   } else {
-  //     gst = (amount * (Number(row.GST_PERC) || 0)) / 100;
-  //   }
-
-  //   // 🔥 THIS IS MANDATORY
-  //   row.gstAmount = +gst.toFixed(2);
-
-  //   return row.gstAmount;
-  // };
-
-  calculateTotalAmount = (row: any) => {
-    const amount = Number(row.Amount) || 0;
-    const gstAmount = Number(row.gstAmount) || 0;
-    return +(amount + gstAmount).toFixed(2);
-  };
-
   // calculateTotalAmount = (row: any) => {
   //   const amount = Number(row.Amount) || 0;
   //   const gstAmount = this.calculateTaxAmount(row); // IGST or CGST+SGST
@@ -1026,7 +947,6 @@ export class MiscellaneousPurchaseEditComponent {
     }
 
     this.selectedDistributorId = event.value;
-    console.log(this.selectedDistributorId, 'SELECTEDDISTRIBUTORIDDDDDDDDD');
   }
 
   onNarrationKeyDown(event: any) {}
@@ -1079,17 +999,14 @@ export class MiscellaneousPurchaseEditComponent {
   }
 
   selectInvoice(e: any) {
-    console.log('Invoice selected:', e);
     const selected = e.data;
     this.creditFormData[0].INVOICE_NO = selected.INVOICE_NO;
     this.creditFormData[0].DUE_AMOUNT = selected.BALANCE_AMOUNT;
     this.creditFormData[0].INVOICE_ID = selected.INVOICE_ID;
-    console.log(this.creditFormData.INVOICE_ID, 'INVOICEIDDDDDDDDDDDDDDDD');
     this.invoicePopupVisible = false;
   }
 
   onApprovedChanged(e: any) {
-    console.log('Checkbox value changed:', e.value);
     this.creditFormData[0].IS_APPROVED = e.value;
   }
 
@@ -1131,7 +1048,6 @@ export class MiscellaneousPurchaseEditComponent {
 
     const netAmount = totalAmount + totalGST;
     const dueAmount = Number(this.creditFormData[0]?.DUE_AMOUNT) || 0;
-    console.log(netAmount, dueAmount, 'NETAMOUNT,DUEAMOUNT');
     // ✅ Validation check
     if (netAmount > dueAmount) {
       notify('Net Amount cannot exceed Due Amount.', 'error', 2500);
@@ -1152,7 +1068,7 @@ export class MiscellaneousPurchaseEditComponent {
         )
         .map((item: any, index: number) => {
           const match = this.ledgerList.find(
-            (l) =>
+            (l: any) =>
               l.HEAD_CODE === item.ledgerCode ||
               l.HEAD_NAME === item.ledgerName,
           );
@@ -1258,8 +1174,6 @@ export class MiscellaneousPurchaseEditComponent {
       VEHICLE_NO: this.creditFormData[0].VEHICLE_NO,
     };
 
-    console.log('Update Payload:', payload);
-    console.log(this.transDate, 'TRANSDATEEEEEEEEEEEEE');
     this.dataService.updateCreditNote(payload).subscribe((response) => {
       if (response) {
         notify(

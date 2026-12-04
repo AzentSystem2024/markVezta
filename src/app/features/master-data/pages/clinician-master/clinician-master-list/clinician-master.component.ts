@@ -1,15 +1,14 @@
 import {
-  Component,
-  NgZone,
-  ViewChild,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
+import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
-import DataSource from 'devextreme/data/data_source';
-import { ActivatedRoute } from '@angular/router';
-import { ClinicianEditFormComponent } from '../clinician-master-edit-form/clinician-edit-form.component';
 import { ClinicianNewFormComponent } from '../clinician-master-add-form/clinician-new-form.component';
+import { ClinicianEditFormComponent } from '../clinician-master-edit-form/clinician-edit-form.component';
 
 @Component({
   selector: 'app-clinician-master',
@@ -17,7 +16,7 @@ import { ClinicianNewFormComponent } from '../clinician-master-add-form/clinicia
   styleUrls: ['./clinician-master.component.scss'],
   providers: [DataService],
 })
-export class ClinicianMasterComponent {
+export class ClinicianMasterComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
 
@@ -44,7 +43,6 @@ export class ClinicianMasterComponent {
   auto: string = 'auto';
 
   showSearchBar: boolean = false;
-  // isFilterOpened = false;
 
   dataSource = new DataSource<any>({
     load: () =>
@@ -64,9 +62,7 @@ export class ClinicianMasterComponent {
         stylingMode: 'outlined',
         type: 'normal',
         onClick: () => {
-          // this.clinicianComponent.reset_newClinicianFormData();
           this.isAddClinicianPopupOpened = false;
-          // this.popupStateService.setPopupState('clinicianPopup', false);
         },
       },
       toolbar: 'bottom',
@@ -93,9 +89,7 @@ export class ClinicianMasterComponent {
         stylingMode: 'outlined',
         type: 'normal',
         onClick: () => {
-          // this.clinicianComponent.reset_newClinicianFormData();
           this.isEditClinicianPopupOpened = false;
-          // this.popupStateService.setPopupState('clinicianPopup', false);
         },
       },
       toolbar: 'bottom',
@@ -122,27 +116,8 @@ export class ClinicianMasterComponent {
     onClick: () => this.toggleFilters(),
   };
 
-  toggleFilters() {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-
-    const grid = this.dataGrid?.instance; // Assuming you have @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
-
-    if (grid) {
-      grid.option('filterRow.visible', this.isFilterRowVisible);
-      grid.option('headerFilter.visible', this.isFilterRowVisible);
-    }
-  }
-
   isFilterRowVisible: boolean = false;
   selectedClinician: any;
-
-  constructor(
-    private dataService: DataService,
-    private route: ActivatedRoute,
-    private ngZone: NgZone,
-  ) {
-
-  }
 
   addButtonOptions = {
     type: 'default',
@@ -166,72 +141,12 @@ export class ClinicianMasterComponent {
     },
   };
 
-  openEditingStart(event: any) {
-    event.cancel = true;
-    // this.editingStart.emit(event);
-
-    const ID = event.data.ID;
-
-    this.dataService.selectClinician(ID).subscribe((response: any) => {
-      this.selectedClinician = response.data[0];
-      this.isEditClinicianPopupOpened = true;
-    });
-  }
-
-  ngOnInit(): void {
-    this.get_DropDown_Data();
-  }
-
-  show_new__Form() {
-    this.isAddClinicianPopupOpened = true;
-  }
-
-  closePopup() {
-    this.isAddClinicianPopupOpened = false;
-  }
-
-  get_DropDown_Data() {
-    this.dataService.Get_GropDown('SPECIALITY').subscribe((response: any) => {
-      this.specialityDatasource = response;
-    });
-
-    this.dataService
-      .Get_GropDown('CLINICIANMAJOR')
-      .subscribe((response: any) => {
-        this.clinicianMajorDatasource = response;
-      });
-
-    this.dataService
-      .Get_GropDown('CLINICIANPROFESSION')
-      .subscribe((response: any) => {
-        this.clinicianProfessionDatasource = response;
-      });
-
-    this.dataService
-      .Get_GropDown('CLINICIANCATEGORY')
-      .subscribe((response: any) => {
-        this.clinicianCategoryDatasource = response;
-      });
-
-    this.dataService.Get_GropDown('GENDER').subscribe((res: any) => {
-      this.genderDatasource = res;
-    });
-  }
-
-  // ================= Common Notification Method =================
-  showNotification(
-    message: string,
-    type: 'success' | 'error' | 'warning' = 'success',
-    displayTime: number = 3000,
+  constructor(
+    private dataService: DataService,
+    private route: ActivatedRoute,
+    private ngZone: NgZone,
   ) {
-    notify(
-      {
-        message,
-        position: { at: 'top right', my: 'top right' },
-        displayTime,
-      },
-      type,
-    );
+
   }
 
   // ================= Save New Clinician =================
@@ -404,6 +319,92 @@ export class ClinicianMasterComponent {
     }
   };
 
+  refresh = () => {
+    this.dataGrid.instance.refresh();
+  };
+
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+  };
+
+  toggleFilters() {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+
+    const grid = this.dataGrid?.instance; // Assuming you have @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
+
+    if (grid) {
+      grid.option('filterRow.visible', this.isFilterRowVisible);
+      grid.option('headerFilter.visible', this.isFilterRowVisible);
+    }
+  }
+
+  openEditingStart(event: any) {
+    event.cancel = true;
+
+    const ID = event.data.ID;
+
+    this.dataService.selectClinician(ID).subscribe((response: any) => {
+      this.selectedClinician = response.data[0];
+      this.isEditClinicianPopupOpened = true;
+    });
+  }
+
+  ngOnInit(): void {
+    this.get_DropDown_Data();
+  }
+
+  show_new__Form() {
+    this.isAddClinicianPopupOpened = true;
+  }
+
+  closePopup() {
+    this.isAddClinicianPopupOpened = false;
+  }
+
+  get_DropDown_Data() {
+    this.dataService.Get_GropDown('SPECIALITY').subscribe((response: any) => {
+      this.specialityDatasource = response;
+    });
+
+    this.dataService
+      .Get_GropDown('CLINICIANMAJOR')
+      .subscribe((response: any) => {
+        this.clinicianMajorDatasource = response;
+      });
+
+    this.dataService
+      .Get_GropDown('CLINICIANPROFESSION')
+      .subscribe((response: any) => {
+        this.clinicianProfessionDatasource = response;
+      });
+
+    this.dataService
+      .Get_GropDown('CLINICIANCATEGORY')
+      .subscribe((response: any) => {
+        this.clinicianCategoryDatasource = response;
+      });
+
+    this.dataService.Get_GropDown('GENDER').subscribe((res: any) => {
+      this.genderDatasource = res;
+    });
+  }
+
+  // ================= Common Notification Method =================
+  showNotification(
+    message: string,
+    type: 'success' | 'error' | 'warning' = 'success',
+    displayTime: number = 3000,
+  ) {
+    notify(
+      {
+        message,
+        position: { at: 'top right', my: 'top right' },
+        displayTime,
+      },
+      type,
+    );
+  }
+
   // ================= Delete Clinician =================
   onRowRemoving(event: any) {
     event.cancel = true;
@@ -458,14 +459,6 @@ export class ClinicianMasterComponent {
     const fileName = 'clinician';
     this.dataService.exportDataGrid(event, fileName);
   }
-
-  refresh = () => {
-    this.dataGrid.instance.refresh();
-  };
-
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-  };
 
   onHideSearchBar() {
     this.showSearchBar = false;

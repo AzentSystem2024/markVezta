@@ -1,12 +1,9 @@
 import {
-  Component,
-  NgZone,
-  ViewChild,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -14,10 +11,10 @@ import { DataService } from 'src/app/services';
   templateUrl: './salary-wps.component.html',
   styleUrls: ['./salary-wps.component.scss']
 })
-export class SalaryWPSComponent {
+export class SalaryWPSComponent implements OnInit {
 
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
 
   isColumnChooserVisible = false;
 
@@ -45,6 +42,153 @@ export class SalaryWPSComponent {
 
   ];
   appType: any;
+
+  gridData: any;
+  months: any[] = [];
+  PaySettings: any;
+  selectedMonth: Date = new Date();
+  payloadDate!: string;
+  pdfData: any;
+
+  formatted_To_date!: string;
+  formatted_from_date!: string;
+  defaultDate: Date = new Date();
+  selected_Company_id: any;
+  selected_Company_name: any;
+  financialYeaDate: any;
+  selected_fin_id: any;
+
+  department: any;
+
+  employees: any[] = [];
+  employeeslist: any[] = [];
+  auto: string = 'auto';
+  Department: any;
+  select_department_id: any;
+  isFilterRowVisible: boolean = false;
+
+  readonly allowedPageSizes: any = [5, 10, 'all'];
+  displayMode: any = 'full';
+  showPageSizeSelector: boolean = true;
+
+  calendarVisible = false;
+  selectedYear!: number;
+  selectedMonthForAdd!: string;
+  yearSelectorVisible = false;
+  years: number[] = [];
+  monthNames = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+  labour_id!: string;
+  bankCode!: string;
+  currencyname: any;
+  selectedEmployeeIds: any[] = [];
+  selectedEmployees: any[] = [];
+  isSummaryVisible = true;
+  isFilterOpened = false;
+  ColumnNames:any;
+
+  summaryColumnsData = {
+
+    totalItems: [
+      {
+        column: 'BasicPay',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'BasicPay',
+        alignment: 'right' },
+      {
+        column: 'Allowance',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'Allowance',
+        alignment: 'right' },
+    ],
+    groupItems: [
+      {
+        column: 'BasicPay',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true },
+      {
+        column: 'Deductions',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true },
+    ],
+    calculateCustomSummary: (options: any) => {
+      if (options.name === 'summaryRow') {
+        // Custom logic if needed
+      }
+    } };
+
+  searchButtonOptions = {
+    icon: 'search',
+    hint: 'Show / Hide Filters',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.toggleFilters() };
+
+  refreshButtonOptions = {
+    icon: 'refresh',
+    hint: 'Refresh',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => {
+      this.ngZone.run(() => this.refreshGrid());
+    },
+    text: '' };
+
+  columnChooserButtonOptions = {
+    icon: 'columnchooser',
+    hint: 'Choose Columns',
+    stylingMode: 'outlined',
+    onClick: () => this.openColumnChooser() };
+
+  summaryButtonOptions = {
+    icon: 'chevrondown',
+    hint: 'Hide Summary',
+    stylingMode: 'outlined',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.toggleSummary() };
+
+  constructor(private dataService: DataService, private ngZone: NgZone,) {
+
+  }
+   findColumnLocation = (e: any) => {
+    const columnName = e.itemData;
+    if (columnName != '' && columnName != null) {
+      this.dataService.makeColumnVisible(this.dataGrid, columnName);
+    }
+  };
+
+  outsideClickListener = (event: any) => {
+    const calendarElement = document.querySelector('.calendar-popup');
+    const labelElement = document.querySelector('.month-label');
+
+    if (
+      calendarElement &&
+      !calendarElement.contains(event.target) &&
+      labelElement &&
+      !labelElement.contains(event.target)
+    ) {
+      this.calendarVisible = false;
+      document.removeEventListener('click', this.outsideClickListener);
+    }
+  };
 
   openColumnChooser(): void {
     const grid = this.dataGrid?.instance;
@@ -89,134 +233,25 @@ export class SalaryWPSComponent {
       visible: true }));
   }
 
-  gridData: any;
-  months: any[] = [];
-  PaySettings: any;
-  selectedMonth: Date = new Date();
-  payloadDate: string;
-  pdfData: any;
-
-  formatted_To_date: string;
-  formatted_from_date: string;
-  defaultDate: Date = new Date();
-  selected_Company_id: any;
-  selected_Company_name: any;
-  financialYeaDate: any;
-  selected_fin_id: any;
-
-  department: any;
-
-  employees: any[] = [];
-  employeeslist: any[] = [];
-  auto: string = 'auto';
-  Department: any;
-  select_department_id: any;
-  isFilterRowVisible: boolean = false;
-
-  readonly allowedPageSizes: any = [5, 10, 'all'];
-  displayMode: any = 'full';
-  showPageSizeSelector: boolean = true;
-
-  calendarVisible = false;
-  selectedYear: number;
-  selectedMonthForAdd: string;
-  yearSelectorVisible = false;
-  years: number[] = [];
-  monthNames = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
-  labour_id: string;
-  bankCode: string;
-  currencyname: any;
-  selectedEmployeeIds: any[] = [];
-  selectedEmployees: any[] = [];
-  isSummaryVisible = true;
-  isFilterOpened = false;
-  ColumnNames:any;
-
-  summaryColumnsData = {
-
-    totalItems: [
-      {
-        column: 'BasicPay',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'BasicPay',
-        alignment: 'right' },
-      {
-        column: 'Allowance',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'Allowance',
-        alignment: 'right' },
-    ],
-    groupItems: [
-      {
-        column: 'BasicPay',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true },
-      {
-        column: 'Deductions',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true },
-    ],
-    calculateCustomSummary: (options) => {
-      if (options.name === 'summaryRow') {
-        // Custom logic if needed
-      }
-    } };
-
-  constructor(private dataService: DataService, private ngZone: NgZone,) {
-
-  }
-
   onSelectionChanged(event: any): void {
     this.selectedEmployeeIds = event.selectedRowKeys;
     this.selectedEmployees = event.selectedRowsData;
 
-    console.log('Selected Employee IDs:', this.selectedEmployeeIds);
   }
 
   // 🔹 Button click
   onShowClick(): void {
-    // if (!this.selectedEmployeeIds || this.selectedEmployeeIds.length === 0) {
-    //   notify(
-    //     {
     //       message: 'Please select at least one employee to download the WPS file.',
     //       type: 'warning',
     //       displayTime: 3000,
-    //       position: {
     //         at: 'top center',
     //         my: 'top center',
     //       },
-    //     }
-    //   );
-
-    //   return;
-    // }
 
     this.loadEmployees();
   }
 
   ngOnInit() {
-    console.log('calling')
 
     const today = new Date();
     this.selectedMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1); // Previous month
@@ -226,22 +261,18 @@ export class SalaryWPSComponent {
       year: 'numeric' });
     this.selectedYear = this.selectedMonth.getFullYear();
 
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.currencyname = sessionData.GeneralSettings.CODE
-    console.log(this.currencyname)
 
     const payload = {
       NAME: 'DEPT',
       COMPANY_ID: this.selected_Company_id
     };
 
-    console.log('Payload:', payload);
-
     this.dataService.Common_Dropdown(payload).subscribe(
       (res: any) => {
-        console.log(' API Response:', res);
         this.Department = res.data || res;
       },
       (err) => {
@@ -256,7 +287,6 @@ export class SalaryWPSComponent {
       this.PaySettings = res.data;
       this.labour_id = String(this.PaySettings.UQ_LABOUR_ID);
       this.bankCode = String(this.PaySettings.BANK_CODE)
-      console.log(this.PaySettings)
     });
     this.sesstion_Details();
     this.Department_dropdown();
@@ -274,13 +304,11 @@ export class SalaryWPSComponent {
       this.PaySettings = res.data;
       this.labour_id = String(this.PaySettings.UQ_LABOUR_ID);
       this.bankCode = String(this.PaySettings.BANK_CODE)
-      console.log(this.PaySettings)
     });
   }
 
   sesstion_Details() {
-    console.log('session calling')
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
 
@@ -292,12 +320,6 @@ export class SalaryWPSComponent {
     this.formatted_from_date = this.financialYeaDate;
   }
 
-  searchButtonOptions = {
-    icon: 'search',
-    hint: 'Show / Hide Filters',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleFilters() };
-
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
     const grid = this.dataGrid?.instance;
@@ -307,34 +329,12 @@ export class SalaryWPSComponent {
     }
   }
 
-  refreshButtonOptions = {
-    icon: 'refresh',
-    hint: 'Refresh',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => {
-      this.ngZone.run(() => this.refreshGrid());
-    },
-    text: '' };
-
   refreshGrid() {
     if (this.dataGrid?.instance) {
       this.dataGrid.instance.refresh();
     }
     this.WpsList();
   }
-
-  columnChooserButtonOptions = {
-    icon: 'columnchooser',
-    hint: 'Choose Columns',
-    stylingMode: 'outlined',
-    onClick: () => this.openColumnChooser() };
-
-  summaryButtonOptions = {
-    icon: 'chevrondown',
-    hint: 'Hide Summary',
-    stylingMode: 'outlined',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleSummary() };
 
   toggleSummary(): void {
     this.isSummaryVisible = !this.isSummaryVisible;
@@ -360,12 +360,6 @@ export class SalaryWPSComponent {
       icon: this.isSummaryVisible ? 'chevrondown' : 'chevronup',
       hint: this.isSummaryVisible ? 'Hide Summary' : 'Show Summary' };
   }
-   findColumnLocation = (e: any) => {
-    const columnName = e.itemData;
-    if (columnName != '' && columnName != null) {
-      this.dataService.makeColumnVisible(this.dataGrid, columnName);
-    }
-  };
 
   updateVisibleColumnNames() {
   if (this.dataGrid?.instance) {
@@ -427,7 +421,6 @@ onGridOptionChanged(e: any) {
 
     this.calendarVisible = false;
 
-    // Hide calendar after selection (optional)
   }
 
   onMonthandYearChanged(e: any) {
@@ -482,38 +475,19 @@ onGridOptionChanged(e: any) {
     this.yearSelectorVisible = false;
   }
 
-  outsideClickListener = (event: any) => {
-    const calendarElement = document.querySelector('.calendar-popup');
-    const labelElement = document.querySelector('.month-label');
-
-    if (
-      calendarElement &&
-      !calendarElement.contains(event.target) &&
-      labelElement &&
-      !labelElement.contains(event.target)
-    ) {
-      this.calendarVisible = false;
-      document.removeEventListener('click', this.outsideClickListener);
-    }
-  };
-
   onCalendarClose() {
     this.calendarVisible = false;
   }
 
   Department_dropdown() {
-    console.log(' Department dropdown triggered');
 
     const payload = {
       NAME: 'DEPT',
       COMPANY_ID: this.selected_Company_id
     };
 
-    console.log('Payload:', payload);
-
     this.dataService.Common_Dropdown(payload).subscribe(
       (res: any) => {
-        console.log(' API Response:', res);
         this.Department = res.data || res;
       },
       (err) => {
@@ -544,8 +518,6 @@ onGridOptionChanged(e: any) {
           this.employeeslist = [];
         }
 
-        console.log('WPS API response:', res);
-        console.log('Grid data:', this.employeeslist);
       },
       error: (error: any) => {
         console.error('Error loading WPS list:', error);
@@ -553,7 +525,6 @@ onGridOptionChanged(e: any) {
       }
     });
   }
-  // 🔹 Load employees from API (example)
   loadEmployees(): void {
     if (!this.selectedEmployeeIds || this.selectedEmployeeIds.length === 0) {
       notify(
@@ -582,8 +553,6 @@ onGridOptionChanged(e: any) {
         : '',
       COMPANY_ID: this.selected_Company_id
     };
-
-    console.log('Salary WPS File Payload:', payload);
 
     this.dataService.SalaryWPSFile(payload).subscribe({
       next: (res: any) => {
@@ -623,7 +592,6 @@ onGridOptionChanged(e: any) {
     }
 
     const now = new Date();
-    console.log(now)
     const yy = now.getFullYear().toString().slice(-2);
     const MM = ('0' + (now.getMonth() + 1)).slice(-2);
     const dd = ('0' + now.getDate()).slice(-2);
@@ -631,7 +599,6 @@ onGridOptionChanged(e: any) {
     const HH = ('0' + now.getHours()).slice(-2);
     const mm = ('0' + now.getMinutes()).slice(-2);
     const fileTime = `${HH}${mm}`;
-    console.log(fileTime)
     const fileName = `${this.labour_id}${yy}${MM}${dd}${HH}${mm}00.sif`;
 
     // Salary month start & end
@@ -645,9 +612,6 @@ onGridOptionChanged(e: any) {
     // JS month is 0-based (Jan = 0)
     // const startDate = new Date(Number(year), Number(month) - 1, 1);
     // const endDate = new Date(Number(year), Number(month), 0);
-
-    console.log('Start Date:', startDate);
-    console.log('End Date:', endDate);
 
     let rows: string[] = [];
 
@@ -689,9 +653,6 @@ onGridOptionChanged(e: any) {
 
       rows.push(row);
 
-      console.log('Employees:', this.employees);
-      console.log('PaySettings:', this.PaySettings);
-      console.log('File content:', rows);
     });
 
     // 🔹 SCR ROW

@@ -1,16 +1,14 @@
 import {
-  Component,
-  OnInit,
-  ViewChild,
-  NgZone,
+    Component, NgZone, OnInit,
+    ViewChild
 } from '@angular/core';
-import { DataService } from 'src/app/services';
-import { ItmBrandFormComponent } from 'src/app/features/master-data/pages/item-brand/itm-brand-form/itm-brand-form.component';
-import notify from 'devextreme/ui/notify';
-import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { ExportService } from 'src/app/services/export.service';
-import DataSource from 'devextreme/data/data_source';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
+import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
+import { ItmBrandFormComponent } from 'src/app/features/master-data/pages/item-brand/itm-brand-form/itm-brand-form.component';
+import { DataService } from 'src/app/services';
+import { ExportService } from 'src/app/services/export.service';
 
 @Component({
   selector: 'app-item-brand-list',

@@ -1,27 +1,17 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  NgZone,
-  Output,
-  ViewChild,
+    ChangeDetectorRef,
+    Component, NgZone, ViewChild
 } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  Validators,
-} from '@angular/forms';
 import notify from 'devextreme/ui/notify';
 
+import { Router } from '@angular/router';
 import {
-  DxDataGridComponent,
-  DxValidationGroupComponent,
+    DxDataGridComponent
 } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 import {
-  DepreciationAddComponent,
+    DepreciationAddComponent
 } from '../depreciation-add/depreciation-add.component';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-depreciation-list',
@@ -31,14 +21,14 @@ import { Router } from '@angular/router';
 export class DepreciationListComponent {
   @ViewChild(DepreciationAddComponent)
   DepreciationAddComponent!: DepreciationAddComponent;
-  Depreciation_List: any;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
+  Depreciation_List: any;
 
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter:boolean= true;
   showFilterRow = true;
   isFilterOpened = false;
   isFilterRowVisible: boolean = false;
@@ -54,8 +44,8 @@ export class DepreciationListComponent {
   customLabel = 'Custom';
   customStartDate: any = null;
   customEndDate: any = null;
-  startDate: Date;
-  EndDate: Date;
+  startDate!: Date;
+  EndDate!: Date;
   showCustomDatePopup = false;
   selectedDateRange: string = 'today';
   canVerify: boolean = false
@@ -134,12 +124,6 @@ export class DepreciationListComponent {
   selected_Company_id: any;
   statusId: any;
 
-  addDepreciation() {
-    this.AddDepreciationPopupVisible = true;
-    this.DepreciationAddComponent.Active_fixedasset_List();
-    this.DepreciationAddComponent.SetDefaultRest();
-  }
-
   constructor(
     private dataService: DataService,
     private ngZone: NgZone,
@@ -167,7 +151,6 @@ export class DepreciationListComponent {
       .find((menu: any) => menu.Path === currentUrl);
 
     if (packingRights) {
-      console.log(packingRights, '=====================================')
       this.canAdd = packingRights.CanAdd;
       this.canEdit = packingRights.CanEdit;
       this.canDelete = packingRights.CanDelete;
@@ -180,6 +163,16 @@ export class DepreciationListComponent {
     this.sesstion_Details();
 
 
+  }
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+
+  addDepreciation() {
+    this.AddDepreciationPopupVisible = true;
+    this.DepreciationAddComponent.Active_fixedasset_List();
+    this.DepreciationAddComponent.SetDefaultRest();
   }
 
   toggleFilters() {
@@ -284,8 +277,6 @@ export class DepreciationListComponent {
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.get_Depreciation_list();
   }
-  ngOnInit() {
-  }
 
   get_Depreciation_list() {
     const payload = {
@@ -303,8 +294,6 @@ export class DepreciationListComponent {
         const end = new Date(this.EndDate);
         end.setHours(23, 59, 59, 999);
 
-        console.log('-----today data-------------------')
-        console.log(start, end)
         this.Depreciation_List = allData.filter((item: any) => {
           const itemDate = new Date(item[dateField]);
           return itemDate >= start && itemDate <= end;
@@ -364,10 +353,6 @@ export class DepreciationListComponent {
       this.get_Depreciation_list();
     }
   }
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
 
   onCustomDateApplied(e: any) {
     this.customStartDate = e.start;

@@ -1,19 +1,18 @@
 import {
-  Component,
-  ElementRef,
-  NgZone,
-  OnDestroy,
-  OnInit,
-  ViewChild,
+    Component,
+    ElementRef,
+    NgZone,
+    OnDestroy,
+    OnInit,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
+import CustomStore from 'devextreme/data/custom_store';
+import DataSource from 'devextreme/data/data_source';
+import { alert } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services/data.service';
 import * as XLSX from 'xlsx';
-import notify from 'devextreme/ui/notify';
-import { alert } from 'devextreme/ui/dialog';
-import DataSource from 'devextreme/data/data_source';
-import CustomStore from 'devextreme/data/custom_store';
-import { text } from 'stream/consumers';
 @Component({
   selector: 'app-import-ar-data',
   templateUrl: './import-ar-data.component.html',
@@ -146,7 +145,6 @@ export class ImportArDataComponent implements OnInit, OnDestroy {
       store: new CustomStore({
         key: 'ID',
         load: () => {
-          // this.isLoading = true;
 
           return this.srvce
             .import_AR_LookUp_List()
@@ -197,7 +195,6 @@ export class ImportArDataComponent implements OnInit, OnDestroy {
     if (this.dataGrid?.instance) {
       this.dataGrid.instance.refresh();
       this.isPopupVisible = false;
-      // this.fetch_import_logs();
     }
   }
 
@@ -790,8 +787,6 @@ export class ImportArDataComponent implements OnInit, OnDestroy {
     ]
       .filter((id) => id !== undefined && id !== null && id !== '')
       .join(',');
-
-    console.log('distinctHeaderIds', distinctHeaderIds);
 
     if (!distinctHeaderIds) {
       notify('No valid header selected', 'warning', 3000);

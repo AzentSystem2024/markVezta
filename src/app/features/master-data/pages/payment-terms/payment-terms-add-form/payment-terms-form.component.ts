@@ -1,8 +1,7 @@
 import {
-  Component,
-  Input,
-  OnInit,
-  SimpleChanges,
+    Component,
+    Input, OnChanges, OnInit,
+    SimpleChanges
 } from '@angular/core';
 import { DataService } from 'src/app/services';
 
@@ -11,7 +10,7 @@ import { DataService } from 'src/app/services';
   templateUrl: './payment-terms-form.component.html',
   styleUrls: ['./payment-terms-form.component.scss']
 })
-export class PaymentTermsFormComponent implements OnInit {
+export class PaymentTermsFormComponent implements OnInit, OnChanges {
 
   @Input() EditingResponseData: any;
   @Input() selectedpaymenttermId: any;
@@ -37,7 +36,6 @@ export class PaymentTermsFormComponent implements OnInit {
 
 ngOnChanges(changes: SimpleChanges) {
   if (changes['EditingResponseData'] && this.EditingResponseData) {
-    console.log('Received in child:', this.EditingResponseData);
 
     this.newPaymentTerms = {
       CODE: this.EditingResponseData.CODE,

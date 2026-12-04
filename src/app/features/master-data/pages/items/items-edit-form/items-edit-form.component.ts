@@ -1,34 +1,28 @@
 import {
-  Component,
-  ElementRef,
-  Input,
-  OnInit,
-  SimpleChanges,
-  ViewChild,
-  EventEmitter,
-  Output,
-  ChangeDetectorRef,
+    ChangeDetectorRef, Component,
+    ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { DxDataGridComponent, DxValidationGroupComponent } from 'devextreme-angular';
-import { ItemsFormComponent } from 'src/app/features/master-data/pages/items/items-add-form/items-form.component';
-import { AuthService, DataService } from 'src/app/services/index';
-import { CountryServiceService } from 'src/app/services/country-service.service';
-import notify from 'devextreme/ui/notify';
 import { isNullOrEmptyString } from '@devexpress/analytics-core/analytics-internal';
+import { DxDataGridComponent, DxValidationGroupComponent } from 'devextreme-angular';
+import notify from 'devextreme/ui/notify';
+import { ItemsFormComponent } from 'src/app/features/master-data/pages/items/items-add-form/items-form.component';
+import { CountryServiceService } from 'src/app/services/country-service.service';
+import { AuthService, DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-items-edit-form',
   templateUrl: './items-edit-form.component.html',
   styleUrls: ['./items-edit-form.component.scss'],
 })
-export class ItemsEditFormComponent implements OnInit {
+export class ItemsEditFormComponent implements OnInit, OnChanges {
   @Input() itemData: any;
   @Output() formClosed: EventEmitter<void> = new EventEmitter<void>();
 
-  @ViewChild(ItemsFormComponent) itemsComponent: ItemsFormComponent;
+  @ViewChild(ItemsFormComponent) itemsComponent!: ItemsFormComponent;
   @ViewChild(DxDataGridComponent, { static: false })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   @ViewChild('fileInput', { static: false }) fileInput!: ElementRef;
   @Input() width = 480;
   @ViewChild('validationGroup', { static: false })
@@ -77,13 +71,12 @@ export class ItemsEditFormComponent implements OnInit {
     },
   ];
   previouslySelectedStoreIDs: any[] = [];
-  // checkedStoreIDs: string[] = [];
   components: any[] = [];
   selectedItemId: any = null;
   gridColumns: any[] = [];
 
   selectedUom: any;
-  isLoading: boolean;
+  isLoading!: boolean;
   itemsList: any;
   selectedItem: any;
   newItemList: any;
@@ -150,7 +143,7 @@ export class ItemsEditFormComponent implements OnInit {
   POSDescription: any = '';
   COSTING_METHOD: any = '';
   countryFlag: any[] = [];
-  countries: any[];
+  countries: any[] = [];
   selectedPriority: any = 1;
   public costingMethodOptions: any[] = [];
   packing: any[] = [];
@@ -174,14 +167,11 @@ export class ItemsEditFormComponent implements OnInit {
   item_stores: any[] = [];
   item_suppliers: any[] = [];
   combinedStores: any[] = [];
-  // selectedRowKeys: number[] = [];
   selectedRowData: any;
 
   existingItems: any = {};
-  // selectedItem: any;
   selectedData: any = {};
   selectedItemData: any = {};
-  // itemsList: any;
   newAliasArray: any[] = [];
   newAlias: any;
   selectedRowKeys: number[] = [];
@@ -312,8 +302,8 @@ export class ItemsEditFormComponent implements OnInit {
   selectedStores: any;
   selectedRows: any;
   itemStores: any;
-  isPopupVisible: boolean;
-  showComponentTab: boolean;
+  isPopupVisible!: boolean;
+  showComponentTab!: boolean;
   itemComponents: any[] = [];
   filteredDropdownOptions = [];
   filteredUOM: any;
@@ -327,7 +317,7 @@ export class ItemsEditFormComponent implements OnInit {
   REFERENCE1: any;
   REFERENCE2: any;
   REFERENCE3: any;
-  isParentItemDropdownOpen: boolean;
+  isParentItemDropdownOpen!: boolean;
 
   constructor(
     private dataservice: DataService,
@@ -378,7 +368,6 @@ export class ItemsEditFormComponent implements OnInit {
     };
     dataservice.getDropdownData(store).subscribe((data) => {
       this.store = data;
-      console.log(this.store);
       this.bindStoreData(); // ✅ call here also
     });
     const itemProp1Payload = {
@@ -412,30 +401,14 @@ export class ItemsEditFormComponent implements OnInit {
       this.itemprop5 = data;
     });
 
-    // dataservice.getDepartmentData().subscribe((data) => {
-    //   this.department = data;
-    // });
     const department = {
       COMPANY_ID: this.selected_Company_id,
     };
     dataservice.getDepartmentData(department).subscribe((data) => {
       this.department = data;
     });
-    // const subcategory = {
     //   COMPANY_ID: this.selected_Company_id,
-    // };
-    // dataservice.getSubCategoryData(subcategory).subscribe((data) => {
-    //   this.subcatagory = data;
-    // });
-    // dataservice.getBrandData().subscribe((data) => {
-    //   this.brand = data;
-    // });
-    // const vatClassPayload = {
     //   COMPANY_ID: this.selected_Company_id,
-    // };
-    // dataservice.getVatclassData(vatClassPayload).subscribe((data) => {
-    //   this.vat = data;
-    // });
     const Dropdown_ItemTaxPayload = {
       COMPANY_ID: this.selected_Company_id,
       NAME: 'VAT_CLASS',
@@ -451,15 +424,10 @@ export class ItemsEditFormComponent implements OnInit {
       }
       this.cdr.detectChanges();
     });
-    // const category = {
     //   COMPANY_ID: this.selected_Company_id,
     //   NAME: 'ITEMCATEGORY',
-    // };
-    // dataservice.getDropdownData(category).subscribe((data) => {
-    //   this.catagory = data;
-    // });
 
-    dataservice.getItemsData().subscribe((data) => {
+    dataservice.getItemsData().subscribe((data: any) => {
       this.items = data;
     });
     const costiingmethod = {
@@ -552,7 +520,6 @@ export class ItemsEditFormComponent implements OnInit {
 
       this.showComponentTab = this.itemData.TYPE_ID === 8; // Show the Component tab if TYPE_ID is 8
       this.showSupplierTab = this.itemData.TYPE_ID !== 8;
-      const data = this.uom;
       this.filteredUOM = this.uom;
       this.selectedData = this.itemData.UOM_PURCH;
       if (
@@ -623,15 +590,7 @@ export class ItemsEditFormComponent implements OnInit {
         .map((x: any) => Number(x.STORE_ID))
         .filter((id: number) => !isNaN(id));
 
-      console.log(this.Edit_Store, '===========edit store================');
-      console.log(
-        this.selectedRowKeys,
-        '==================selecte key=================',
-      );
-      console.log('=========current store====', this.store);
       this.bindStoreData(); // ✅ call here
-
-      console.log(this.store, '=======afte bindg');
 
       const compIdVal = this.itemData?.item_companies || this.itemData?.COMPANY_ID;
       if (
@@ -751,7 +710,6 @@ export class ItemsEditFormComponent implements OnInit {
         : storeItem;
     });
 
-    // 🔹 Set selected keys (only selected ones)
     this.selectedRowKeys = [
       ...this.Edit_Store.filter(
         (x: any) =>
@@ -762,7 +720,6 @@ export class ItemsEditFormComponent implements OnInit {
       ).map((x: any) => Number(x.STORE_ID ?? x.ID)),
     ];
 
-    // 🔹 Force UI refresh (important)
     this.store = [...this.store];
     this.selectedRowKeys = [...this.selectedRowKeys];
     this.cdr.detectChanges();
@@ -771,43 +728,40 @@ export class ItemsEditFormComponent implements OnInit {
     const newPrice = event.value;
     this.salePrice = newPrice;
 
-    this.Edit_Store.forEach((s) => (s.SALE_PRICE = newPrice));
+    this.Edit_Store.forEach((s: any) => (s.SALE_PRICE = newPrice));
   }
 
   onCostChange(event: any) {
     const newPrice = event.value;
     this.itemData.COST_PRICE = newPrice;
-    this.Edit_Store.forEach((s) => (s.COST_PRICE = newPrice));
+    this.Edit_Store.forEach((s: any) => (s.COST_PRICE = newPrice));
   }
   onProfitmarginChange(event: any) {
-    const newPrice = event.value;
-    // this.itemData.SALE_PRICE = newPrice;
-    // this.Edit_Store.forEach(s => s.SALE_PRICE = newPrice);
   }
   onSalesPrice1Change(event: any) {
     const newPrice = event.value;
     this.itemData.SALE_PRICE = newPrice;
-    this.Edit_Store.forEach((s) => (s.SALE_PRICE1 = newPrice));
+    this.Edit_Store.forEach((s: any) => (s.SALE_PRICE1 = newPrice));
   }
   onSalesPrice2Change(event: any) {
     const newPrice = event.value;
     this.itemData.SALE_PRICE = newPrice;
-    this.Edit_Store.forEach((s) => (s.SALE_PRICE2 = newPrice));
+    this.Edit_Store.forEach((s: any) => (s.SALE_PRICE2 = newPrice));
   }
   onSalesPrice3Change(event: any) {
     const newPrice = event.value;
     this.itemData.SALE_PRICE = newPrice;
-    this.Edit_Store.forEach((s) => (s.SALE_PRICE3 = newPrice));
+    this.Edit_Store.forEach((s: any) => (s.SALE_PRICE3 = newPrice));
   }
   onSalesPrice4Change(event: any) {
     const newPrice = event.value;
     this.itemData.SALE_PRICE = newPrice;
-    this.Edit_Store.forEach((s) => (s.SALE_PRICE4 = newPrice));
+    this.Edit_Store.forEach((s: any) => (s.SALE_PRICE4 = newPrice));
   }
   onSalesPrice5Change(event: any) {
     const newPrice = event.value;
     this.itemData.SALE_PRICE = newPrice;
-    this.Edit_Store.forEach((s) => (s.SALE_PRICE5 = newPrice));
+    this.Edit_Store.forEach((s: any) => (s.SALE_PRICE5 = newPrice));
   }
   ngOnInit() {
     const sessionData = JSON.parse(
@@ -876,7 +830,7 @@ export class ItemsEditFormComponent implements OnInit {
     });
   }
   sesstion_Details() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.ITEM_PROPERTY1 = this.sessionData.GeneralSettings.ITEM_PROPERTY1;
 
@@ -927,7 +881,6 @@ export class ItemsEditFormComponent implements OnInit {
   onParentItemChanged(event: any) {
     const selectedParentItem = event.selectedRowsData[0]; // Access the first selected item
     if (selectedParentItem) {
-      // this.selectedParentItemId = selectedParentItem.ID;
       this.itemData.PARENT_ITEM_ID = selectedParentItem.ID;
       this.selectedParentItemDescription = selectedParentItem.DESCRIPTION;
       this.isParentItemSelected = this.itemData.PARENT_ITEM_ID;
@@ -942,7 +895,7 @@ export class ItemsEditFormComponent implements OnInit {
     this.dataservice.getDropdownData(uom).subscribe((data) => {
       this.uom = data;
       this.filteredUOMs = this.uom.filter(
-        (option) => option.ID !== this.itemData.UNIT_ID,
+        (option: any) => option.ID !== this.itemData.UNIT_ID,
       );
       this.filterDropdownOptions();
     });
@@ -950,13 +903,13 @@ export class ItemsEditFormComponent implements OnInit {
 
   filteredUom() {
     this.filteredUOM = this.uom.filter(
-      (option) => option.ID !== this.itemData.UNIT_ID,
+      (option: any) => option.ID !== this.itemData.UNIT_ID,
     );
   }
 
   filterDropdownOptions() {
     this.filteredDropdownOptions = this.uom.filter(
-      (option) => option.ID !== this.selectedUom,
+      (option: any) => option.ID !== this.selectedUom,
     );
   }
 
@@ -973,8 +926,8 @@ export class ItemsEditFormComponent implements OnInit {
   loadItemStores() {
     // Extract STORE_IDs where IS_SELECTED is true
     this.selectedRowKeys = this.itemData.item_stores
-      .filter((store) => store.IS_SELECTED) // Filter based on IS_SELECTED
-      .map((store) => store.STORE_ID); // Map to STORE_ID
+      .filter((store: any) => store.IS_SELECTED) // Filter based on IS_SELECTED
+      .map((store: any) => store.STORE_ID); // Map to STORE_ID
 
     // Set initial data in the grid
     this.itemStores = this.itemData.item_stores;
@@ -990,7 +943,6 @@ export class ItemsEditFormComponent implements OnInit {
     // 🔹 Get selected IDs from grid
     const selectedIds = selectedRows.map((row: any) => row.ID);
 
-    // 🔹 Update store (MAIN SOURCE)
     this.store = this.store.map((row: any) => {
       const isSelected = selectedIds.includes(row.ID);
 
@@ -1022,7 +974,6 @@ export class ItemsEditFormComponent implements OnInit {
       }
     });
 
-    // 🔹 Sync with itemData.item_stores (optional but safe)
     this.itemData.item_stores = this.store.map((row: any) => ({
       ID: 0,
       STORE_ID: row.ID,
@@ -1046,7 +997,6 @@ export class ItemsEditFormComponent implements OnInit {
       IS_SELECTED: selectedIds.includes(row.ID),
     }));
 
-    // 🔹 Force UI refresh (VERY IMPORTANT for DevExtreme)
     this.store = [...this.store];
     this.selectedRowKeys = [...selectedIds];
   }
@@ -1134,7 +1084,6 @@ export class ItemsEditFormComponent implements OnInit {
       );
       return;
     }
-    console.log(this.selectedRowKeys, '==========selectedRowKeys============');
 
     const storeData = this.store
       .filter((s: any) => this.selectedRowKeys.includes(s.ID)) // ✅ only selected
@@ -1160,8 +1109,6 @@ export class ItemsEditFormComponent implements OnInit {
         IS_SELECTED: true,
       }));
 
-    console.log(storeData)
-
     // Save any cell currently being edited
     if (this.dataGrid?.instance) {
       this.dataGrid.instance.saveEditData();
@@ -1182,11 +1129,10 @@ export class ItemsEditFormComponent implements OnInit {
       IS_PRIMARY: item.IS_PRIMARY ?? false,
       IS_CONSIGNMENT: item.IS_CONSIGNMENT ?? false,
     }));
-    console.log(convertedData)
     const itemAliasDAta = this.itemData.item_alias;
     const convertedAliasData: any[] = [];
 
-    itemAliasDAta.forEach((item) => {
+    itemAliasDAta.forEach((item: any) => {
       convertedAliasData.push({
         ID: item.ID || 0,
         ALIAS: item.ALIAS,
@@ -1230,7 +1176,7 @@ export class ItemsEditFormComponent implements OnInit {
       ? (!isNaN(Number(loggedInCompanyId)) ? Number(loggedInCompanyId) : loggedInCompanyId)
       : (this.companyId || this.selected_Company_id || null);
 
-    const items = this.itemData; // Adjust if needed based on your form structure
+     // Adjust if needed based on your form structure
     const payload = {
       ...this.itemData,
       item_stores: storeData || this.itemData.item_stores,
@@ -1246,7 +1192,6 @@ export class ItemsEditFormComponent implements OnInit {
       SALE_PRICE: this.salePrice,
       COST: this.itemData.COST ?? 0,
     };
-    console.log(payload)
     // Call the service to update the items
     this.dataservice.updateItems(payload.ID, payload).subscribe(
       (response: any) => {
@@ -1287,36 +1232,17 @@ export class ItemsEditFormComponent implements OnInit {
         console.error(error);
       },
     );
-    // this.dataservice.updateItems(payload.ID, payload).subscribe(
-    //   (response) => {
-    //     if (response) {
-    //       notify(
-    //         {
     //           message: 'Item updated Successfully',
     //           position: { at: 'top center', my: 'top center' },
     //         },
     //         'success',
-    //       );
-    //       this.closeForm();
-    //       this.dataGrid.instance.refresh();
-    //       this.store = '';
-    //       this.Edit_Store = '';
-    //       // this.getItemList();
-    //     } else {
-    //       notify(
-    //         {
     //           message: 'Your Data Not Updated',
     //           position: { at: 'top right', my: 'top right' },
     //         },
     //         'error',
-    //       );
-    //     }
     //   },
-    //   (error) => {
-    //     console.error('Update failed:', error);
     //     // Handle the error if needed, e.g., show an error message
     //   },
-    // );
   }
 
   toNumber(value: any): number {
@@ -1334,15 +1260,15 @@ export class ItemsEditFormComponent implements OnInit {
       this.imageUploaded = true;
     }
   }
-  onFileChanged(event) { }
+  onFileChanged(event: any) { }
   onUploadStarted(event: any) {
     this.imageSource = '';
     this.progressVisible = true;
   }
-  onProgress(e) {
+  onProgress(e: any) {
     this.progressValue = (e.bytesLoaded / e.bytesTotal) * 100;
   }
-  onUploaded(e) {
+  onUploaded(e: any) {
     const file = e.file;
     const fileReader = new FileReader();
     fileReader.onload = () => {
@@ -1355,7 +1281,7 @@ export class ItemsEditFormComponent implements OnInit {
     this.progressVisible = false;
     this.progressValue = 0;
   }
-  onDropZoneLeave(event) { }
+  onDropZoneLeave(event: any) { }
   onDropZoneEnter({
     component,
     dropZoneElement,
@@ -1386,19 +1312,18 @@ export class ItemsEditFormComponent implements OnInit {
       }
     }
   }
-  openModal(event) { }
+  openModal(event: any) { }
   onDropZoneClick() {
     this.fileInput.nativeElement.click();
   }
 
   refreshItems() {
-    const payload = {};
     // Implement this method to refresh the items from the server
     this.dataservice.getItemsData().subscribe(
-      (data) => {
+      (data: any) => {
         this.items = data; // Assuming 'items' is the data source for your grid
       },
-      (error) => {
+      (error: any) => {
         console.error('Failed to refresh items:', error);
       },
     );
@@ -1429,12 +1354,11 @@ export class ItemsEditFormComponent implements OnInit {
   showItems() {
     this.isLoading = true;
     this.cdr.detectChanges();
-    const payload = {};
     this.dataservice.getItemsData().subscribe(
       (response: any) => {
         // Sort items by 'createdAt' in descending order
         this.itemsList = response.data.reverse();
-        this.newItemList = this.itemsList.map((item) => {
+        this.newItemList = this.itemsList.map((item: any) => {
           return {
             ID: item.ID,
             ITEM_CODE: item.ITEM_CODE,
@@ -1447,7 +1371,7 @@ export class ItemsEditFormComponent implements OnInit {
         this.isLoading = false;
         this.cdr.detectChanges();
       },
-      (error) => {
+      (error: any) => {
         console.error('Error fetching items:', error);
         this.isLoading = false;
       },
@@ -1463,9 +1387,9 @@ export class ItemsEditFormComponent implements OnInit {
       this.selectedItemCode = selectedItem.ITEM_CODE; // Optionally capture the ITEM_CODE
       // Optionally, bind them to your form data or use them in your application
       const selectedItemDetails = this.newItemList.find(
-        (item) => item.ID === this.selectedItemId,
+        (item: any) => item.ID === this.selectedItemId,
       );
-      this.newItemList.forEach((item) => {
+      this.newItemList.forEach((item: any) => {
         item.displayValue = `${item.ITEM_CODE} - ${item.DESCRIPTION}`;
       });
       this.formData.ITEM_CODE = selectedItemDetails.ITEM_CODE;
@@ -1485,9 +1409,6 @@ export class ItemsEditFormComponent implements OnInit {
     }
 
     // Get the description for the selected item
-    const selectedItem = this.newItemList.find(
-      (item) => item.ID === this.selectedItemId,
-    );
     const newComponent = {
       COMPANY_ID: this.companyId,
       COMPONENT_ITEM_ID: this.selectedItemId,

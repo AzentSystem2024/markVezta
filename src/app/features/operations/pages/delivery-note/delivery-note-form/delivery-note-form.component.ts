@@ -1,34 +1,32 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Input,
-  NgZone,
-  Output,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    EventEmitter,
+    Input,
+    NgZone, OnInit, Output,
+    ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import { AddInvoiceComponent } from 'src/app/features/operations/pages/invoice/add-invoice/add-invoice.component';
 import { confirm } from 'devextreme/ui/dialog';
 import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { AddInvoiceComponent } from 'src/app/features/operations/pages/invoice/add-invoice/add-invoice.component';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-delivery-note-form',
   templateUrl: './delivery-note-form.component.html',
   styleUrls: ['./delivery-note-form.component.scss'],
 })
-export class DeliveryNoteFormComponent {
+export class DeliveryNoteFormComponent implements OnInit {
   @Input() isEditing: boolean = false;
   @Input() EditingResponseData: any;
   @Input() isReadOnlyMode: boolean = false;
   @Output() popupClosed = new EventEmitter<void>();
   @ViewChild(AddInvoiceComponent) addInvoiceComp!: AddInvoiceComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   @ViewChild('quotationGrid', { static: false }) quotationGrid: any;
   @ViewChild('popupGridRef', { static: false })
   popupGridRef!: DxDataGridComponent;
@@ -38,7 +36,7 @@ export class DeliveryNoteFormComponent {
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -56,7 +54,7 @@ export class DeliveryNoteFormComponent {
   storeFromSession: any;
   stores: any;
   reasons: any;
-  logoBase64: string;
+  logoBase64!: string;
   deliveryFormData: any = {
     COMPANY_ID: 0,
     STORE_ID: 0,
@@ -92,7 +90,7 @@ export class DeliveryNoteFormComponent {
   selected_vat_id: any;
   matrixCode: any;
   salesOrderList: any;
-  salesOrderPopupOpened: boolean;
+  salesOrderPopupOpened!: boolean;
   addButtonOptions = {
     text: 'Select',
     icon: 'bi bi-box-arrow-in-up',
@@ -112,7 +110,7 @@ export class DeliveryNoteFormComponent {
   outsideCustomers: any;
   customerList: any;
   itemsList: any;
-  itemsDescriptionList: {
+  itemsDescriptionList!: {
     store: { type: string; data: any; key: string };
     paginate: boolean;
     pageSize: number;
@@ -225,7 +223,7 @@ export class DeliveryNoteFormComponent {
   }
 
   sessionData_tax() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
   }
 
@@ -421,7 +419,6 @@ export class DeliveryNoteFormComponent {
       .getItemsDataofDeliveryNote(payload)
       .subscribe((response: any) => {
         const data = response?.Data?.[0];
-        console.log(data, 'deliverynoteeeeeeeeeeeeeee');
         if (!data) return;
 
         const grid = this.itemsGridRef.instance;
@@ -647,7 +644,6 @@ export class DeliveryNoteFormComponent {
         e.editorOptions.searchEnabled = true;
 
         e.editorOptions.onValueChanged = (args: any) => {
-          console.log('Selected Value :', args.value);
 
           if (!args.value) {
             return;
@@ -819,7 +815,6 @@ export class DeliveryNoteFormComponent {
   };
 
   onCellValueChanged(e: any) {
-    console.log('Cell Changed', e);
     if (e.dataField === 'ITEM_CODE') {
       this.getItemsData(e.value, e.data);
       return;
@@ -1020,7 +1015,6 @@ export class DeliveryNoteFormComponent {
   generatePDF(data: any) {
     const doc = new jsPDF('p', 'mm', 'a4');
     const pageWidth = doc.internal.pageSize.width;
-    const pageHeight = doc.internal.pageSize.height;
     let y = 10;
 
     const logoX = 18,

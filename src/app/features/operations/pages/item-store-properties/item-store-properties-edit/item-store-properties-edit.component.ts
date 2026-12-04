@@ -1,8 +1,7 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  Input,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    Input, OnInit, ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
@@ -13,9 +12,8 @@ import { DataService } from 'src/app/services';
   templateUrl: './item-store-properties-edit.component.html',
   styleUrls: ['./item-store-properties-edit.component.scss'],
 })
-export class ItemStorePropertiesEditComponent {
+export class ItemStorePropertiesEditComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  // @Input() selectedWorksheetData: any;
   dataGrid!: DxDataGridComponent;
   @Input() selectedWorksheetData: any;
   
@@ -104,7 +102,6 @@ export class ItemStorePropertiesEditComponent {
 
     if (data) {
       this.selectedData = data;
-      console.log('Received via router:', data);
     }
   }
 
@@ -126,7 +123,6 @@ export class ItemStorePropertiesEditComponent {
         this.selectedRowKeys = this.selectedItems.map((item: any) => item.ID);
         this.cdr.detectChanges();
       } else {
-        // this.listStoreItemProperty();
       }
     });
   }
@@ -162,7 +158,6 @@ export class ItemStorePropertiesEditComponent {
   };
 
   listItems() {
-    const payload = {};
     this.dataservice.getItemsData().subscribe(
       (items: any) => {
         this.items = items;
@@ -178,31 +173,6 @@ export class ItemStorePropertiesEditComponent {
     );
   }
   onSelectionChanged(event: any) {}
-  // onSelectionChanged(event: any) {
-  //   this.selectedRowCount = event.selectedRowKeys.length;
-  //   // this.selectedRowIds = event.selectedRowKeys;
-  //   this.selectedRowKeys = this.selectedRowIds;
-  //   const currentSelectedRowKeys = event.currentSelectedRowKeys;
-  //   if (currentSelectedRowKeys.length > 0) {
-  //     const selectedRow = currentSelectedRowKeys; // Get the first selected row
-  //     this.selectedRowId = selectedRow.ITEM_ID; // Capture the row ID
-  //     this.selectedItemId = selectedRow.ITEM_ID;
-  //     this.inactiveoldValue =
-  //       this.oldValues[this.selectedRowId]?.['IS_INACTIVE_NEW'];
-  //     this.NotDiscounteoldValue =
-  //       this.oldValues[this.selectedRowId]?.['IS_NOT_DISCOUNTABLE_NEW'];
-  //     this.NotSaleoldValue =
-  //       this.oldValues[this.selectedRowId]?.['IS_NOT_SALE_ITEM_NEW'];
-  //     this.NotSaleReturnoldValue =
-  //       this.oldValues[this.selectedRowId]?.['IS_NOT_SALE_RETURN_NEW'];
-  //     this.NotPriceoldValue =
-  //       this.oldValues[this.selectedRowId]?.['IS_PRICE_REQUIRED_NEW'];
-  //     this.fetchSelectedItem(this.selectedRowId);
-  //   } else {
-  //     this.selectedRowId = null;
-  //     this.selectedItemId = null;
-  //   }
-  // }
 
   fetchSelectedItem(id: number): void {
     this.dataservice.selectItems(id).subscribe(
@@ -253,7 +223,6 @@ export class ItemStorePropertiesEditComponent {
     this.showIsPriceRequired =
       this.selectedProperties.includes('Price Required');
     this.showIsInactive = this.selectedProperties.includes('Inactive');
-    // this.dataGrid.instance.refresh();
   }
 
   aggregateProperty(stores: any[], property: string): any {
@@ -345,7 +314,6 @@ export class ItemStorePropertiesEditComponent {
               },
               'success',
             );
-            // this.dataGrid.instance.refresh();
             this.editedItems = [];
           } else {
             notify(
@@ -357,11 +325,8 @@ export class ItemStorePropertiesEditComponent {
             );
           }
           // Clear edited items after successful save
-          // this.dataGrid.instance.refresh(); // Refresh grid if needed
-          // this.router.navigate(['/item-store-properties-log']);
         },
         (error) => {
-          // console.error('Error saving items:', error);
         },
       );
     }
@@ -471,7 +436,6 @@ export class ItemStorePropertiesEditComponent {
             },
             'success',
           );
-          // this.dataGrid.instance.refresh();
         } else {
           notify(
             {
@@ -572,7 +536,6 @@ export class ItemStorePropertiesEditComponent {
 
   listItemsByStoreId(storeId: number) {
     if (storeId == 1) {
-      const payload = {};
       this.dataservice.getItemsData().subscribe((response: any) => {
         this.items = response;
         this.itemStoresList = response.data;

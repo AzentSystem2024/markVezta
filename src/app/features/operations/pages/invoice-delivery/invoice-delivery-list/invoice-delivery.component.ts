@@ -1,29 +1,28 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
-import { InvoiceDeliveryFormComponent } from '../invoice-delivery-form/invoice-delivery-form.component';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
+import { InvoiceDeliveryFormComponent } from '../invoice-delivery-form/invoice-delivery-form.component';
 
 @Component({
   selector: 'app-invoice-delivery',
   templateUrl: './invoice-delivery.component.html',
   styleUrls: ['./invoice-delivery.component.scss'],
 })
-export class InvoiceDeliveryComponent {
+export class InvoiceDeliveryComponent implements OnInit {
   @ViewChild(InvoiceDeliveryFormComponent)
   InvoiceDeliveryFormComponent!: InvoiceDeliveryFormComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -36,7 +35,6 @@ export class InvoiceDeliveryComponent {
     type: 'default',
     stylingMode: 'contained',
     hint: 'Add new entry',
-    // onClick: () => this.addCreditNote(),
     onClick: () => {
       this.zone.run(() => {
         this.addInvoice();
@@ -67,7 +65,7 @@ export class InvoiceDeliveryComponent {
   invoiceList: any;
   isEditInvoice: boolean = false;
   selectedInvoice: any;
-  isViewInvoice: boolean;
+  isViewInvoice!: boolean;
   refreshButtonOptions = {
     icon: 'refresh',
     hint: 'Refresh',
@@ -82,14 +80,36 @@ export class InvoiceDeliveryComponent {
   selected_vat_id: any;
   isReadOnlyInvoice: boolean = false;
 
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'Approved',
+    },
+    {
+      text: 'Open',
+      value: 'Open',
+    },
+  ];
+
   constructor(
     private dataService: DataService,
     private cdr: ChangeDetectorRef,
     private router: Router,
     private zone: NgZone,
   ) { }
+
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} to ${to}`;
+    }
+
+    return item.label;
+  };
   ngOnInit() {
-    const currentUrl = this.router.url;
 
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -98,8 +118,8 @@ export class InvoiceDeliveryComponent {
     const menuGroups = menuResponse.MenuGroups || [];
 
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === '/invoice');
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === '/invoice');
 
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
@@ -188,17 +208,6 @@ export class InvoiceDeliveryComponent {
     cellElement.appendChild(icon);
   }
 
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 'Approved',
-    },
-    {
-      text: 'Open',
-      value: 'Open',
-    },
-  ];
-
   onDateRangeChanged(e: any) {
     this.selectedDateRange = e.value;
 
@@ -217,7 +226,7 @@ export class InvoiceDeliveryComponent {
   }
   sessionData_tax() {
     // [caption]="(selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2) ? ' VAT Amount' : ' GST Amount'"
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
   }
 
@@ -320,18 +329,6 @@ export class InvoiceDeliveryComponent {
       .map((part) => parseInt(part, 10));
     return new Date(year, month - 1, day);
   }
-
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} to ${to}`;
-    }
-
-    return item.label;
-  };
 
   openCustomDatePopup() {
     this.customStartDate = null;

@@ -1,14 +1,14 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  OnInit,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    OnInit,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
+import { exportDataGrid as exportDataGridToXLSX } from 'devextreme/excel_exporter';
 import notify from 'devextreme/ui/notify';
 import { Workbook } from 'exceljs';
 import { saveAs } from 'file-saver-es';
-import { exportDataGrid as exportDataGridToXLSX } from 'devextreme/excel_exporter';
 
 import { DataService } from 'src/app/services';
 
@@ -153,7 +153,6 @@ export class DispatchYearlyReportComponent implements OnInit {
     private dataService: DataService,
     private cdr: ChangeDetectorRef,
   ) {
-    // Populate Years (Last 10 years)
     const currentYear = new Date().getFullYear();
     for (let year = currentYear; year >= 2015; year--) {
       this.years.push(year);
@@ -183,7 +182,6 @@ export class DispatchYearlyReportComponent implements OnInit {
         error: (err: any) => console.error('Error fetching STATE dropdown:', err),
       });
 
-    // 2. Unit from common dropdown "COMPANY_CODE" (with fallback to "UNIT")
     this.dataService
       .getDropdownData({ NAME: 'COMPANY_CODE', name: 'COMPANY_CODE' })
       .subscribe({
@@ -267,7 +265,6 @@ export class DispatchYearlyReportComponent implements OnInit {
     }
 
     const payload = this.buildFilterPayload();
-    console.log('Dispatch Yearly Report Payload:', payload);
 
     this.dataService.getDispatchReportYearly(payload).subscribe({
       next: (res: any) => {

@@ -1,14 +1,13 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  OnInit,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    OnInit,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent, DxDropDownBoxComponent } from 'devextreme-angular';
 import { firstValueFrom } from 'rxjs';
 
 import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
 @Component({
   selector: 'app-cpt-master-new-form',
   templateUrl: './cpt-master-new-form.component.html',
@@ -30,8 +29,6 @@ export class CptMasterNewFormComponent implements OnInit {
 
   @ViewChild('encounterGrid', { static: false })
   encounterGrid!: DxDataGridComponent;
-
-  // @Input() formData: any = null;
 
   CptMasterData = {
     ID: '',
@@ -110,7 +107,6 @@ export class CptMasterNewFormComponent implements OnInit {
       await this.get_Clinician_Dropdown();
       await this.loadEncounterTypes();
       await this.loadLedger();
-      // this.isEditDataAvailable();
     } catch (error) {
       console.error('Initialization error:', error);
     } finally {
@@ -124,7 +120,6 @@ export class CptMasterNewFormComponent implements OnInit {
       );
       if (res && res.data) {
         this.Facility_DataSource = res.data;
-        console.log(this.Facility_DataSource, 'facilityDatasource');
         this.newCptMasterData.data = this.Facility_DataSource.map(
           (fac: any) => ({
             FacilityID: fac.FacilityLicense,
@@ -135,7 +130,6 @@ export class CptMasterNewFormComponent implements OnInit {
           }),
         );
 
-        console.log(this.CptMasterData, 'cptmasterdata');
       }
     } catch (error) {}
   }
@@ -147,7 +141,6 @@ export class CptMasterNewFormComponent implements OnInit {
     );
     if (response) {
       this.CostBucketDataSource = response;
-      console.log(this.CostBucketDataSource, 'costbucketDatasource');
     }
   }
 
@@ -158,7 +151,6 @@ export class CptMasterNewFormComponent implements OnInit {
     );
     if (response) {
       this.CostTypeDataSource = response;
-      console.log(this.CostBucketDataSource, 'costTypeDatasource');
     }
   }
 
@@ -385,7 +377,6 @@ export class CptMasterNewFormComponent implements OnInit {
     const selectedMode = e.value;
 
     if (selectedMode == 1) {
-      // Clear SEPARATE values (grid)
       this.newCptMasterData.IsDifferentCPTDepartment = 1;
       if (Array.isArray(this.newCptMasterData.CPTEncounterDepartments)) {
         this.newCptMasterData.CPTEncounterDepartments.forEach((row: any) => {
@@ -467,7 +458,6 @@ export class CptMasterNewFormComponent implements OnInit {
     const selectedMode = e.value;
 
     if (selectedMode == 1) {
-      // Clear SEPARATE values (grid)
       this.newCptMasterData.IsDifferentLedger = 1;
     }
 

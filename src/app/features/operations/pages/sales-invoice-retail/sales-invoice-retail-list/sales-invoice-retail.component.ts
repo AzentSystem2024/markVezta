@@ -1,20 +1,19 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
 import { Router } from '@angular/router';
-import { DataService } from 'src/app/services';
+import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-sales-invoice-retail',
   templateUrl: './sales-invoice-retail.component.html',
   styleUrls: ['./sales-invoice-retail.component.scss'],
 })
-export class SalesInvoiceRetailComponent {
+export class SalesInvoiceRetailComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid: any = DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
@@ -384,12 +383,6 @@ export class SalesInvoiceRetailComponent {
     const month = (d.getMonth() + 1).toString().padStart(2, '0');
     const year = d.getFullYear();
     return `${day}-${month}-${year}`;
-  }
-  private parseDateString(dateStr: string): Date {
-    const [day, month, year] = dateStr
-      .split('-')
-      .map((part) => parseInt(part, 10));
-    return new Date(year, month - 1, day);
   }
 
   displayExpr = (item: any) => {

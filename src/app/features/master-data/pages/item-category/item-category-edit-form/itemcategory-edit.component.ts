@@ -1,19 +1,14 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  OnInit,
-  Output,
-  SimpleChanges,
-  ViewChild,
-  OnChanges,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit,
+    Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
-// import { FormTextboxModule } from '../../utils/form-textbox/form-textbox.component';
-// import { FormPhotoUploaderModule } from '../../utils/form-photo-uploader/form-photo-uploader.component';
 import { DxValidationGroupComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services/index';
 import notify from 'devextreme/ui/notify';
-// import { EventEmitter } from 'node:stream';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-itemcategory-edit',

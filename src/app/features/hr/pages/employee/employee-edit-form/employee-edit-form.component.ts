@@ -1,45 +1,21 @@
 import {
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnInit,
-  Output,
-  SimpleChanges,
-  ViewChild } from '@angular/core';
+    Component,
+    ElementRef,
+    EventEmitter,
+    Input,
+    OnChanges,
+    OnInit,
+    Output,
+    SimpleChanges,
+    ViewChild
+} from '@angular/core';
 import {
-  DomSanitizer,
-  SafeResourceUrl } from '@angular/platform-browser';
-import { FormsModule } from '@angular/forms';
+    DomSanitizer,
+    SafeResourceUrl
+} from '@angular/platform-browser';
 import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxDataGridComponent,
-  DxNumberBoxModule,
-  DxValidationGroupComponent,
-  DxValidationGroupModule } from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule } from 'devextreme-angular/ui/nested';
+    DxDataGridComponent, DxValidationGroupComponent
+} from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 
 import { DataService } from 'src/app/services';
@@ -396,9 +372,6 @@ export class EmployeeEditFormComponent implements OnInit, OnChanges {
 
   onCountrySelectionChanged(event: any) {
     this.CountryId = event.value;
-    const selectedCountry = this.countries?.find(
-      (country: any) => country.ID === event.value,
-    );
   }
 
   onCountrycodeChange(e: any) {

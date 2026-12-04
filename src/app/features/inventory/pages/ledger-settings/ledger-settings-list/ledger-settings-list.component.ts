@@ -1,34 +1,30 @@
 import {
-  Component,
-  NgZone,
-  ViewChild,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-ledger-settings-list',
   templateUrl: './ledger-settings-list.component.html',
   styleUrls: ['./ledger-settings-list.component.scss'],
 })
-export class LedgerSettingsListComponent {
+export class LedgerSettingsListComponent implements OnInit {
   @ViewChild('itemsGridRef', { static: false }) itemsGridRef: any;
+  @ViewChild(DxDataGridComponent, { static: true })
+  dataGrid!: DxDataGridComponent;
   companyID: any;
   sessionData: any;
   selected_vat_id: any;
   ledgerDropdown: any;
   selected_Company_id: any;
-  addPurchaseReturn() {
-    throw new Error('Method not implemented.');
-  }
-  @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -73,6 +69,51 @@ export class LedgerSettingsListComponent {
     private router: Router,
   ) { }
 
+  clearLedger = (e: any) => {
+    const rowIndex = e.row.rowIndex;
+    const headId = e.row.data.HEAD_ID;
+
+    if (!headId) {
+      // Nothing to delete, just clear UI
+      e.component.cellValue(rowIndex, 'HEAD_ID', null);
+      return;
+    }
+
+    const payload = {
+      COMPANY_ID: this.companyID,
+      HEAD_ID: headId,
+    };
+
+    this.dataService.DeletetLedgerSettings(payload).subscribe({
+      next: (res: any) => {
+        notify(
+          {
+            message: 'Ledger removed successfully',
+            position: { at: 'top center', my: 'top center' },
+          },
+          'success'
+        );
+
+        //  Clear UI after success
+        e.component.cellValue(rowIndex, 'HEAD_ID', null);
+        e.component.refresh();
+      },
+      error: (err: any) => {
+        console.error(err);
+        notify(
+          {
+            message: 'Failed to delete ledger',
+            position: { at: 'top center', my: 'top center' },
+          },
+          'error'
+        );
+      },
+    });
+  };
+  addPurchaseReturn() {
+    throw new Error('Method not implemented.');
+  }
+
   ngOnInit() {
     const currentUrl = this.router.url;
     const menuResponse = JSON.parse(
@@ -82,8 +123,8 @@ export class LedgerSettingsListComponent {
     this.sessionData_tax();
     const menuGroups = menuResponse.MenuGroups || [];
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === currentUrl);
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === currentUrl);
 
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
@@ -98,7 +139,7 @@ export class LedgerSettingsListComponent {
   }
 
   sessionData_tax() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
   }
   refreshGrid() {
@@ -130,7 +171,6 @@ export class LedgerSettingsListComponent {
     if (e.dataField === 'HEAD_ID') {
       e.editorOptions = e.editorOptions || {};
 
-      // Let the editor inherit row height naturally (no fixed height)
       e.editorOptions.elementAttr = {
         style: `
             height: 100%;
@@ -160,7 +200,7 @@ export class LedgerSettingsListComponent {
           const visibleRows = grid.getVisibleRows();
 
           const rowIndex = visibleRows.findIndex(
-            (r) => r?.data === e.row?.data,
+            (r: any) => r?.data === e.row?.data,
           );
           setTimeout(() => {
             grid.focus(grid.getCellElement(rowIndex, 'GST'));
@@ -213,49 +253,8 @@ export class LedgerSettingsListComponent {
   }
 
   sessionDetails() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
 
-  clearLedger = (e: any) => {
-    const rowIndex = e.row.rowIndex;
-    const headId = e.row.data.HEAD_ID;
-
-    if (!headId) {
-      // Nothing to delete, just clear UI
-      e.component.cellValue(rowIndex, 'HEAD_ID', null);
-      return;
-    }
-
-    const payload = {
-      COMPANY_ID: this.companyID,
-      HEAD_ID: headId,
-    };
-
-    this.dataService.DeletetLedgerSettings(payload).subscribe({
-      next: (res: any) => {
-        notify(
-          {
-            message: 'Ledger removed successfully',
-            position: { at: 'top center', my: 'top center' },
-          },
-          'success'
-        );
-
-        //  Clear UI after success
-        e.component.cellValue(rowIndex, 'HEAD_ID', null);
-        e.component.refresh();
-      },
-      error: (err: any) => {
-        console.error(err);
-        notify(
-          {
-            message: 'Failed to delete ledger',
-            position: { at: 'top center', my: 'top center' },
-          },
-          'error'
-        );
-      },
-    });
-  };
 }

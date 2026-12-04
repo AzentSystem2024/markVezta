@@ -1,8 +1,8 @@
 import {
-  Component,
-  Input,
-  OnChanges,
-  SimpleChanges,
+    Component,
+    Input,
+    OnChanges,
+    SimpleChanges
 } from '@angular/core';
 @Component({
   selector: 'app-item-property2-form',

@@ -1,34 +1,31 @@
 import {
-  AfterViewInit,
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Output,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    EventEmitter, OnInit, Output,
+    ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { DataService } from 'src/app/services/index';
-import notify from 'devextreme/ui/notify';
-import * as XLSX from 'xlsx'; // Import xlsx library
-import Validator from 'devextreme/ui/validator';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
+import notify from 'devextreme/ui/notify';
 import { ImportItemsComponent } from 'src/app/features/master-data/pages/import-items/import-items-list/import-items.component';
+import { DataService } from 'src/app/services/index';
+import * as XLSX from 'xlsx'; // Import xlsx library
 
 @Component({
   selector: 'app-import-items-dialog',
   templateUrl: './import-items-dialog.component.html',
   styleUrls: ['./import-items-dialog.component.scss'],
 })
-export class ImportItemsDialogComponent implements AfterViewInit {
+export class ImportItemsDialogComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   @Output() closeForm = new EventEmitter();
-  @ViewChild(ImportItemsComponent) importitem: ImportItemsComponent;
+  @ViewChild(ImportItemsComponent) importitem!: ImportItemsComponent;
 
   readonly allowedPageSizes: any = [10, 15, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -37,7 +34,7 @@ export class ImportItemsDialogComponent implements AfterViewInit {
   datasource: any[] = [];
   itemTemplateData: any;
   selectedData: any;
-  columns: any[];
+  columns: any[] = [];
   isDatasourceLoaded: boolean = false;
   errorCells: Set<string> = new Set(); // To track cells with validation errors
   flag = 0;
@@ -83,27 +80,19 @@ export class ImportItemsDialogComponent implements AfterViewInit {
   ) { }
 
   ngOnInit(): void {
-    const currentUrl = this.router.url;
-    console.log('Current URL:', currentUrl);
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
     this.matrixCode = menuResponse.GeneralSettings.ENABLE_MATRIX_CODE;
 
     this.userID = menuResponse.USER_ID;
-    console.log(this.userID, 'USERIDDDDDDDDDDDDDDDDDD========');
     this.finID = menuResponse.FINANCIAL_YEARS[0].FIN_ID;
     this.companyID = menuResponse.SELECTED_COMPANY.COMPANY_ID;
-    console.log(
-      this.companyID,
-      menuResponse,
-      'COMPANYIDDDDDDDDDDDDDDDDDDDDDDDDDDD',
-    );
     const menuGroups = menuResponse.MenuGroups || [];
     this.storeFromSession = menuResponse.Configuration[0].STORE_ID;
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === '/quotation');
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === '/quotation');
 
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
@@ -114,16 +103,10 @@ export class ImportItemsDialogComponent implements AfterViewInit {
       this.canApprove = packingRights.CanApprove;
     }
     if (menuResponse.GeneralSettings.ENABLE_MATRIX_CODE == true) {
-      // this.getItemsList();
     } else {
-      // this.getItemsList();
     }
     this.getStore();
     this.getItemTemplateName();
-  }
-  ngAfterViewInit() {
-    // This will ensure that importitem is available after the view has initialized
-    console.log(this.importitem.getItemImportLog(), 'import item');
   }
   getStore() {
     const payload = {
@@ -132,10 +115,6 @@ export class ImportItemsDialogComponent implements AfterViewInit {
     };
     this.service.getDropdownData(payload).subscribe((data) => {
       this.stores = data;
-      console.log(
-        this.stores,
-        'storessssssssssssssssssssssssssssssssssssssssss',
-      );
     });
   }
 
@@ -166,7 +145,6 @@ export class ImportItemsDialogComponent implements AfterViewInit {
         // Check for mandatory fields
         if (col.isMandatory && !value) {
           hasErrors = true; // Set flag to indicate error
-          console.log(`Error: ${col.dataField} is mandatory but empty`);
           this.dataGrid.instance.columnOption(
             col.dataField,
             'cssClass',
@@ -176,9 +154,6 @@ export class ImportItemsDialogComponent implements AfterViewInit {
         // Check for max length
         if (value && value.length > col.maxLength) {
           hasErrors = true; // Set flag to indicate error
-          console.log(
-            `Error: Value for ${col.dataField} exceeds max length of ${col.maxLength}`,
-          );
           this.dataGrid.instance.columnOption(
             col.dataField,
             'cssClass',
@@ -237,7 +212,6 @@ export class ImportItemsDialogComponent implements AfterViewInit {
     };
 
     // Now you can send transformedData to your API or wherever needed
-    console.log(dataToSave);
 
     this.isSaving = true;
 
@@ -254,7 +228,6 @@ export class ImportItemsDialogComponent implements AfterViewInit {
           );
 
           // Insert logic here if needed after successful save
-          // this.clearDataGrid();
           this.close();
           this.updateSaveButtonState();
         } else {
@@ -285,8 +258,7 @@ export class ImportItemsDialogComponent implements AfterViewInit {
     this.closeForm.emit();
   }
 
-  onCellPrepared(e) {
-    console.log(e);
+  onCellPrepared(e: any) {
     const column = this.columns.find(
       (col) => col.dataField === e.column.dataField,
     );
@@ -371,8 +343,6 @@ export class ImportItemsDialogComponent implements AfterViewInit {
         const headerData: any[][] = XLSX.utils.sheet_to_json(ws, { header: 1 });
         const rowData: any[] = XLSX.utils.sheet_to_json(ws);
 
-        console.log('Row Data Length:', rowData.length);
-
         if (!Array.isArray(headerData[0])) {
           notify(
             {
@@ -387,16 +357,12 @@ export class ImportItemsDialogComponent implements AfterViewInit {
         }
 
         const excelColumnCount = headerData[0].length;
-        console.log('Excel Column Count:', excelColumnCount);
 
         const gridColumnCount = this.columns.length;
-        console.log('DataGrid Column Count:', gridColumnCount);
 
         const excelHeaders = headerData[0];
-        console.log('Excel Headers:', excelHeaders);
 
         const gridColumnHeaders = this.columns.map((col) => col.dataField);
-        console.log('DataGrid Headers:', gridColumnHeaders);
         if (
           excelColumnCount == gridColumnCount &&
           this.arraysMatch(excelHeaders, gridColumnHeaders)
@@ -447,7 +413,6 @@ export class ImportItemsDialogComponent implements AfterViewInit {
         }
 
         if (excelColumnCount !== gridColumnCount) {
-          console.log('Column counts do not match.');
           notify(
             {
               message:
@@ -468,7 +433,6 @@ export class ImportItemsDialogComponent implements AfterViewInit {
         this.loadData();
         this.updateSaveButtonState();
 
-        console.log('Datasource loaded:', this.datasource);
       } catch (error) {
         notify(
           {
@@ -487,7 +451,6 @@ export class ImportItemsDialogComponent implements AfterViewInit {
   }
   loadData() {
     this.isDatasourceLoaded = true;
-    console.log(this.isDatasourceLoaded, 'boolean value');
     this.cd.detectChanges();
   }
   arraysMatch(arr1: any[], arr2: any[]): boolean {
@@ -504,8 +467,7 @@ export class ImportItemsDialogComponent implements AfterViewInit {
     }
   }
 
-  onTemplateValueChanged(event) {
-    console.log('event', event);
+  onTemplateValueChanged(event: any) {
     // Clear the current data grid data
     this.clearDataGrid();
     this.resetFileInput();
@@ -513,19 +475,15 @@ export class ImportItemsDialogComponent implements AfterViewInit {
     const value = event.value;
     this.templateid = event.value;
 
-    console.log(value, 'id value');
-
     this.service.selectImportTemplateData(value).subscribe((res) => {
       this.selectedData = res.data[0];
-      console.log(this.selectedData, 'selected data in update columns');
       this.columns = this.selectedData.import_entry
-        .filter((entry) => entry.SELECTED)
-        .map((entry) => ({
+        .filter((entry: any) => entry.SELECTED)
+        .map((entry: any) => ({
           dataField: entry.COLUMN_TITLE,
           maxLength: entry.MAX_LENGTH,
           isMandatory: entry.IS_MANDATORY,
         }));
-      console.log(this.columns, 'COLUMNSSSSS');
     });
   }
 
@@ -545,14 +503,13 @@ export class ImportItemsDialogComponent implements AfterViewInit {
   onStoreSelectionChanged(event: any) {
     this.selectedStoreIds = event.value;
     this.storeid = this.selectedStoreIds.join(','); // Join them into a comma-separated string
-    console.log('Selected Store IDs:', this.storeid); // Output: "1,2,3"
+ // Output: "1,2,3"
 
     this.remarks = this.stores
-      .filter((store) => this.selectedStoreIds.includes(store.ID))
-      .map((store) => store.DESCRIPTION)
+      .filter((store: any) => this.selectedStoreIds.includes(store.ID))
+      .map((store: any) => store.DESCRIPTION)
       .join(', ');
 
-    console.log('Remarks:', this.remarks);
   }
 
   downloadTemplate() {

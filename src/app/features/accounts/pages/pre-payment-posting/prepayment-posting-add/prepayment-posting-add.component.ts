@@ -1,10 +1,9 @@
 import {
-  AfterViewInit,
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  ViewChild,
+    AfterViewInit,
+    Component,
+    EventEmitter,
+    Input, OnInit, Output,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
@@ -14,16 +13,10 @@ import { DataService } from 'src/app/services';
   templateUrl: './prepayment-posting-add.component.html',
   styleUrls: ['./prepayment-posting-add.component.scss'],
 })
-export class PrepaymentPostingAddComponent implements AfterViewInit {
+export class PrepaymentPostingAddComponent implements AfterViewInit, OnInit {
 
   @ViewChild('dataGrid')
   dataGrid!: DxDataGridComponent;
-
-  ngAfterViewInit(): void {
-    setTimeout(() => {
-      this.dataGrid?.instance?.updateDimensions();
-    }, 100);
-  }
 
   @Output() popupClosed = new EventEmitter<void>();
   @Input() canApprove: boolean = false;
@@ -47,13 +40,11 @@ export class PrepaymentPostingAddComponent implements AfterViewInit {
     ],
   };
   session_user_id: any;
-  selectedRowKeys: any[];
+  selectedRowKeys: any[] = [];
   isSaving = false;
 
   constructor(private dataservice: DataService) {
-    // const today = new Date();
     //   // new Date(year, month + 1, 0) gives the last day of the current month
-    //   this.selectedMonthYear = new Date(today.getFullYear(), today.getMonth() + 1, 0);
 
     const today = new Date();
     const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
@@ -64,10 +55,16 @@ export class PrepaymentPostingAddComponent implements AfterViewInit {
     const day = String(lastDay.getDate()).padStart(2, '0');
 
     const formattedDate = `${year}-${month}-${day}`;
-    console.log(formattedDate); // 👉 2025-08-31t
+ // 👉 2025-08-31t
     this.selectedMonthYear = formattedDate;
     this.get_prepayment_pending_list();
     this.sesstion_Details();
+  }
+
+  ngAfterViewInit(): void {
+    setTimeout(() => {
+      this.dataGrid?.instance?.updateDimensions();
+    }, 100);
   }
 
   DateChange(e: any) {
@@ -81,7 +78,7 @@ export class PrepaymentPostingAddComponent implements AfterViewInit {
     // const day = String(lastDay).padStart(2, '0');
 
     const formattedDate = `${year}-${month}-${lastDay}`;
-    console.log(formattedDate); // 👉 2025-07-01
+ // 👉 2025-07-01
 
     this.selectedMonthYear = formattedDate;
 
@@ -99,11 +96,10 @@ export class PrepaymentPostingAddComponent implements AfterViewInit {
     const day = String(lastDay.getDate()).padStart(2, '0');
 
     const formattedDate = `${year}-${month}-${day}`;
-    console.log(formattedDate); // 👉 2025-08-31t
+ // 👉 2025-08-31t
     this.selectedMonthYear = formattedDate;
   }
   get_prepayment_pending_list() {
-    const currentdata = this.selectedMonthYear;
     const payload = {
       DUE_DATE: this.selectedMonthYear,
       COMPANY_ID: this.selected_Company_id,
@@ -113,7 +109,7 @@ export class PrepaymentPostingAddComponent implements AfterViewInit {
     });
   }
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
 
@@ -125,10 +121,8 @@ export class PrepaymentPostingAddComponent implements AfterViewInit {
   }
 
   onSelectionChanged(event: any) {
-    console.log(event, '==============seleted========event====');
     const selected_Rows_data = event.selectedRowsData;
 
-    console.log(selected_Rows_data);
     // Transform selected rows into required format
     this.PREPAY_DETAIL = selected_Rows_data.map((row: any, index: number) => ({
       ID: row.ID, // use row.ID if exists, else index
@@ -136,7 +130,6 @@ export class PrepaymentPostingAddComponent implements AfterViewInit {
       DUE_AMOUNT: row.DUE_AMOUNT,
     }));
 
-    console.log(this.PREPAY_DETAIL);
   }
   onEditorPreparing(event: any) { }
   onCellValueChanged(event: any) { }

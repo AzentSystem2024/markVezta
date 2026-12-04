@@ -113,7 +113,7 @@
           [(value)]="newTender.CURRENCY_ID"
           placeholder="Select Currency"
           labelMode="floating"
-          [disabled]="newTender.TENDER_TYPE != 1"
+          [disabled]="newTender.TENDER_TYPE !== 1"
           [searchEnabled]="true"
         >
           <dx-validator>
@@ -134,7 +134,7 @@
         [(value)]="newTender.AC_HEAD_ID"
         placeholder="Select Ledger"
         labelMode="floating"
-        [disabled]="newTender.TENDER_TYPE == 4"
+        [disabled]="newTender.TENDER_TYPE === 4"
         [searchEnabled]="true"
       >
         <dx-validator>

@@ -1,10 +1,9 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DxValidationGroupComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
@@ -15,10 +14,10 @@ import { DataService } from 'src/app/services';
   templateUrl: './approve-miscellaneous-payment.component.html',
   styleUrls: ['./approve-miscellaneous-payment.component.scss'],
 })
-export class ApproveMiscellaneousPaymentComponent {
+export class ApproveMiscellaneousPaymentComponent implements OnInit, OnChanges {
   @Output() popupClosed = new EventEmitter<void>();
   @Input() miscellaneousData: any;
-  @ViewChild('miscFormGroup') miscFormGroup: DxValidationGroupComponent;
+  @ViewChild('miscFormGroup') miscFormGroup!: DxValidationGroupComponent;
   miscFormData: any = {
     ID: '',
     DOC_NO: '',
@@ -70,12 +69,12 @@ export class ApproveMiscellaneousPaymentComponent {
   }
 
   onEmployeeSelected(event: any) {
-    const selected = this.employee.find((e) => e.ID === event.value);
+    const selected = this.employee.find((e: any) => e.ID === event.value);
     this.miscFormData.EMP_NAME = selected?.DESCRIPTION || '';
   }
 
   onSalaryHeadSelected(event: any) {
-    const selected = this.salaryHead.find((e) => e.ID === event.value);
+    const selected = this.salaryHead.find((e: any) => e.ID === event.value);
     this.miscFormData.AC_HEAD_ID = selected?.ID || '';
   }
 

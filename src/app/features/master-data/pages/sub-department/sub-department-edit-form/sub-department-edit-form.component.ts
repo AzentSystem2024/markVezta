@@ -1,12 +1,12 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnInit,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input,
+    OnChanges,
+    OnInit,
+    Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DxValidationGroupComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
@@ -47,7 +47,7 @@ export class SubDepartmentEditFormComponent implements OnInit, OnChanges {
   getNewSubDepartmentData = () => ({ ...this.newSubDepartment });
 
   getDepartmentDropDown() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_Company_id = String(sessionData.SELECTED_COMPANY.COMPANY_ID);
     const dept_payload = {
       NAME: 'DEPT',
@@ -110,27 +110,16 @@ export class SubDepartmentEditFormComponent implements OnInit, OnChanges {
         );
         return;
       } 
-      // else if (isCodeDuplicate) {
-      //   notify(
-      //     {
       //       message: 'This Code already exists',
       //       position: { at: 'top right', my: 'top right' },
       //       displayTime: 1000,
       //     },
       //     'error',
-      //   );
-      //   return;
-      // } else if (isDescriptionDuplicate) {
-      //   notify(
-      //     {
       //       message: 'This Description already exists',
       //       position: { at: 'top right', my: 'top right' },
       //       displayTime: 1000,
       //     },
       //     'error',
-      //   );
-      //   return;
-      // }
 
       this.service.Update_SubDepartment_Data(payload).subscribe((res: any) => {
         this.popupClosed.emit();
@@ -150,7 +139,6 @@ export class SubDepartmentEditFormComponent implements OnInit, OnChanges {
   show_subdepartment() {
     this.service.get_SubDepartment_Data().subscribe((res: any) => {
         this.subDepartment = res.datas;
-        console.log(this.subDepartment,"subdepartment")
     });
   }
 

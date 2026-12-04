@@ -1,29 +1,27 @@
 import {
-  Component,
-  Input,
-  NgZone,
-  ViewChild,
+    Component, NgZone, OnInit, ViewChild
 } from '@angular/core';
-import {
-  DxDataGridComponent,
-} from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
+import {
+    DxDataGridComponent
+} from 'devextreme-angular';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-list-misc-receipt',
   templateUrl: './list-misc-receipt.component.html',
   styleUrls: ['./list-misc-receipt.component.scss'],
 })
-export class ListMiscReceiptComponent {
+export class ListMiscReceiptComponent implements OnInit {
+    @ViewChild(DxDataGridComponent, { static: true })
+  dataGrid!: DxDataGridComponent;
+
   miscReceipts: any;
-  @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   addMiscPopupOpened: boolean = false;
@@ -48,12 +46,6 @@ export class ListMiscReceiptComponent {
     elementAttr: { class: 'toolbar-icon-btn' }, // 🔑 global style
     onClick: () => this.toggleFilters(),
   };
-
-  //========================Export data ==========================
-  onExporting(event: any) {
-    const fileName = 'Micellaneous_Receipt';
-    this.dataService.exportDataGrid(event, fileName);
-  }
 
   refreshButtonOptions = {
     icon: 'refresh',
@@ -109,11 +101,47 @@ export class ListMiscReceiptComponent {
   Approvepopup: boolean = false;
   viewMiscPopup: boolean = false;
 
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'Approved',
+    },
+    {
+      text: 'Open',
+      value: 'Open',
+    },
+  ];
+
   constructor(
     private dataService: DataService,
     private ngZone: NgZone,
     private router: Router,
   ) { }
+
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} to ${to}`;
+    }
+
+    return item.label;
+  };
+
+  formatAmount = (cellInfo: any) => {
+    return new Intl.NumberFormat('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(cellInfo.value);
+  };
+
+  //========================Export data ==========================
+  onExporting(event: any) {
+    const fileName = 'Micellaneous_Receipt';
+    this.dataService.exportDataGrid(event, fileName);
+  }
 
   ngOnInit() {
     const currentUrl = this.router.url;
@@ -328,7 +356,6 @@ export class ListMiscReceiptComponent {
     this.verifypopup = false;
     this.dataService.selectMiscReceipt(id).subscribe({
       next: (res: any) => {
-        console.log(res);
         // assign fresh object reference
         this.selectedmiscellaneousData = { ...res.Data };
         this.isReadOnlyPayment = transStatus === 'Approve';
@@ -376,17 +403,6 @@ export class ListMiscReceiptComponent {
       });
     }
   }
-
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 'Approved',
-    },
-    {
-      text: 'Open',
-      value: 'Open',
-    },
-  ];
 
   onDateRangeChanged(e: any) {
     this.selectedDateRange = e.value;
@@ -478,41 +494,11 @@ export class ListMiscReceiptComponent {
     this.getMiscReceipts();
   }
 
-  private parseDateString(dateStr: string): Date {
-    if (!dateStr || typeof dateStr !== 'string') {
-      console.warn('Invalid date string:', dateStr);
-      return new Date('Invalid'); // or new Date(0) if you want a fallback
-    }
-
-    const [day, month, year] = dateStr
-      .split('-')
-      .map((part) => parseInt(part, 10));
-    return new Date(year, month - 1, day);
-  }
-
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} to ${to}`;
-    }
-
-    return item.label;
-  };
 
   openCustomDatePopup() {
     this.customStartDate = null;
     this.customEndDate = null;
     this.showCustomDatePopup = true;
-  }
-
-  private formatAsDDMMYYYY(d: Date): string {
-    const day = d.getDate().toString().padStart(2, '0');
-    const month = (d.getMonth() + 1).toString().padStart(2, '0');
-    const year = d.getFullYear();
-    return `${day}-${month}-${year}`;
   }
 
   get customStartDateFormatted(): string {
@@ -525,6 +511,13 @@ export class ListMiscReceiptComponent {
     return this.customEndDate
       ? this.formatAsDDMMYYYY(new Date(this.customEndDate))
       : '';
+  }
+
+  private formatAsDDMMYYYY(d: Date): string {
+    const day = d.getDate().toString().padStart(2, '0');
+    const month = (d.getMonth() + 1).toString().padStart(2, '0');
+    const year = d.getFullYear();
+    return `${day}-${month}-${year}`;
   }
 
   attachItemClickHandler(e: any) {
@@ -621,13 +614,6 @@ export class ListMiscReceiptComponent {
       },
     );
   }
-
-  formatAmount = (cellInfo: any) => {
-    return new Intl.NumberFormat('en-US', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(cellInfo.value);
-  };
 
   handleClose() {
     this.addMiscPopup = false;

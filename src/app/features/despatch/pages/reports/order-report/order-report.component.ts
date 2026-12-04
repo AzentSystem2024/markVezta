@@ -1,12 +1,12 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  OnInit,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    OnInit,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
-import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import DataSource from 'devextreme/data/data_source';
 
 import { DataService } from 'src/app/services';
 
@@ -26,7 +26,6 @@ export class OrderReportComponent implements OnInit {
   isSummaryVisible = false;
   auto: string = 'auto';
 
-  // Date Filter Properties (Same as CashBook)
   years: number[] = [];
   selectedYear: number | null = null;
   monthDataSource: { name: string; value: any }[] = [];
@@ -184,7 +183,6 @@ export class OrderReportComponent implements OnInit {
     ],
   };
 
-  // Toolbar Buttons Options (Identical to CashBook)
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
@@ -217,7 +215,6 @@ export class OrderReportComponent implements OnInit {
     private dataService: DataService,
     private cdr: ChangeDetectorRef,
   ) {
-    // Populate Year dropdown (from current year down to 2015)
     const currentYear = new Date().getFullYear();
     for (let year = currentYear; year >= 2015; year--) {
       this.years.push(year);
@@ -233,7 +230,6 @@ export class OrderReportComponent implements OnInit {
     const currentYear = today.getFullYear();
     const systemDate = this.formatDate(today);
 
-    // Initial default date: Jan 1 of current year to today (Month: All)
     this.selectedYear = currentYear;
     this.selectedmonth = '';
 
@@ -243,7 +239,6 @@ export class OrderReportComponent implements OnInit {
     this.selected_To_date = today;
     this.formatted_To_date = systemDate;
 
-    // Load filter dropdowns only (data is loaded only when user clicks Apply)
     this.loadDropdowns();
   }
 
@@ -317,7 +312,6 @@ export class OrderReportComponent implements OnInit {
           console.error('Error fetching ORDER_FILTER dropdown:', err),
       });
 
-    // 5. Status from dropdown used in order screen ("ORDER_STATUS")
     this.dataService
       .getDropdownData({ name: 'ORDER_STATUS', NAME: 'ORDER_STATUS' })
       .subscribe({
@@ -335,7 +329,6 @@ export class OrderReportComponent implements OnInit {
         error: () => this.fallbackStatuses(),
       });
 
-    // 6. Dealers & SubDealers (Cascading method as in order new screen)
     this.dataService.getNewOrderDealerList({}).subscribe({
       next: (res: any) => {
         const raw = res?.Data || (Array.isArray(res) ? res : []);

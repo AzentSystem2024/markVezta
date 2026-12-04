@@ -1,9 +1,8 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
+    Component,
+    EventEmitter,
+    Input, OnChanges, Output,
+    SimpleChanges
 } from '@angular/core';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services/index';
@@ -13,7 +12,7 @@ import { DataService } from 'src/app/services/index';
   templateUrl: './item-property3-edit.component.html',
   styleUrls: ['./item-property3-edit.component.scss'],
 })
-export class ItemProperty3EditComponent {
+export class ItemProperty3EditComponent implements OnChanges {
   @Input() selectedData: any = {};
   @Output() formClosed = new EventEmitter<void>();
   formItemProperty3Data = {
@@ -40,7 +39,7 @@ export class ItemProperty3EditComponent {
   }
 
   sessionDetails() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.HSN_CODE = sessionData.GeneralSettings.HSN_CODE;
     this.companyID = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.companyStateID = sessionData.SELECTED_COMPANY.STATE_ID;

@@ -1,35 +1,31 @@
-import { FormBuilder, FormGroup } from '@angular/forms';
 import {
-  ChangeDetectorRef,
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    ElementRef,
+    EventEmitter,
+    Input, OnChanges, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
-import {
-  DxTextBoxComponent,
-  DxValidatorComponent,
-  DxFileUploaderComponent,
-  DxValidationGroupComponent,
-} from 'devextreme-angular';
-import { DataService } from 'src/app/services/index';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import CountryList from 'country-list-with-dial-code-and-flag';
+import {
+    DxFileUploaderComponent, DxTextBoxComponent, DxValidationGroupComponent, DxValidatorComponent
+} from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 import { isValidPhoneNumber } from 'libphonenumber-js';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-user-edit-form',
   templateUrl: './user-edit-form.component.html',
   styleUrls: ['./user-edit-form.component.scss'],
 })
-export class UserEditFormComponent {
+export class UserEditFormComponent implements OnChanges {
   @ViewChild('fileUploader', { static: false })
   fileUploader!: DxFileUploaderComponent; // Update the type here
   @ViewChild('fileInput', { static: false }) fileInput!: ElementRef;
-  @ViewChild('currencySelectBox') currencySelectBox: ElementRef;
+  @ViewChild('currencySelectBox') currencySelectBox!: ElementRef;
   @ViewChild('mobileValidator', { static: false })
   mobileValidator!: DxValidatorComponent;
   @ViewChild('whatsappValidator', { static: false })
@@ -65,11 +61,10 @@ export class UserEditFormComponent {
     // Currency_Symbol:'',
   };
   newUserData: any = {};
-  // newUserData :any;
 
-  CompanyList: any[];
+  CompanyList: any[] = [];
   selectedRows: any[] = [];
-  userForm: FormGroup;
+  userForm!: FormGroup;
   images: string[] = [];
   stylingMode: any = 'primary';
   iconPosition: any = 'left';
@@ -81,10 +76,6 @@ export class UserEditFormComponent {
   countryCodes: any[] = [];
 
   passwordMode: 'password' | 'text' = 'password';
-  togglePasswordVisibility = () => {
-    this.passwordMode = this.passwordMode === 'password' ? 'text' : 'password';
-    this.cdr.detectChanges(); // Ensure the UI reflects the change immediately
-  };
 
   isEditPopupOpened: boolean = false;
   isDropZoneActive = false;
@@ -116,10 +107,10 @@ export class UserEditFormComponent {
 
   //dateformat options
 
-  selectedDropdownOption: string;
+  selectedDropdownOption!: string;
   //thousandseparator
-  thousandSeparatorValue: number;
-  decimal: number;
+  thousandSeparatorValue!: number;
+  decimal!: number;
 
   public isDropdownOpen: boolean = false;
   dateFormat: any;
@@ -132,22 +123,15 @@ export class UserEditFormComponent {
   countryCode: any;
   sessionData: any;
   storeid: any;
-  // Use this function to display based on dropdown state
-  countryDisplay(item: any) {
-    if (!item) return '';
-    return `${item.CODE}`;
-  }
-  getEditUserData = () => ({ ...this.newUserData });
   user_name_value: any;
-  phonenumber: string;
-  phoneNoCode: string;
+  phonenumber!: string;
+  phoneNoCode!: string;
   user_list: any = [];
 
   isCountryDropdownOpen = false;
   isWhatsappDropdownOpen = false;
   whatsappCountryCode: string = '';
   isAdminUser = false;
-
   constructor(
     private fb: FormBuilder,
     private dataservice: DataService,
@@ -160,6 +144,118 @@ export class UserEditFormComponent {
       display: `${country.dial_code}`,
     }));
     this.get_userlist();
+  }
+  togglePasswordVisibility = () => {
+    this.passwordMode = this.passwordMode === 'password' ? 'text' : 'password';
+    this.cdr.detectChanges(); // Ensure the UI reflects the change immediately
+  };
+  getEditUserData = () => ({ ...this.newUserData });
+
+  // This function checks if the email already exists in the user list
+  checkEmailExists = (e: any): boolean => {
+    const email = e.value;
+
+    // Check if the email already exists in the user list
+    const exists = this.userList.some(
+      (user: any) => user.Email.toLowerCase() === email.toLowerCase(),
+    );
+
+    // Return true if it does NOT exist, false if it DOES exist
+    e.valid = !exists;
+    return e.valid;
+  };
+
+  // Email format validation using custom regex (only alphanumerics before @)
+  customEmailValidation = (e: any): boolean => {
+    const email = e.value;
+
+    // Custom regex: only alphanumeric before @, at least one alphabet, followed by valid domain
+    const emailPattern =
+      /^[a-zA-Z0-9]+[a-zA-Z]+[a-zA-Z0-9]*@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+    // Validate email against the custom pattern
+    const isValid = emailPattern.test(email);
+
+    e.valid = isValid;
+    return e.valid;
+  };
+
+  checkLoginNameExists = (e: any): boolean => {
+    const loginName = (e.value || '').trim().toLowerCase();
+    if (!loginName) return true;
+
+    const list = this.user_list || this.userList || [];
+    const currentId = this.newUserData?.ID;
+
+    const exists = list.some(
+      (user: any) =>
+        (user.LOGIN_NAME || user.LoginName || '').trim().toLowerCase() ===
+        loginName && user.ID !== currentId,
+    );
+
+    return !exists;
+  };
+
+  MobileNumberValidate = (e: any): boolean => {
+    const mobileNumber = e.value;
+
+    // Remove all non-digit characters
+    const sanitizedNumber = mobileNumber.replace(/\D/g, '');
+
+    // Check if the sanitized number has at least 10 digits
+    if (sanitizedNumber.length >= 10) {
+      return true; // Valid
+    }
+    return false; // Invalid
+  };
+
+  MobileValidate = (e: any): boolean => {
+    const dialCode = (this.countryCode || '').trim();
+    const mobileValue = e.value ? e.value.toString().trim() : '';
+    const mobileNumber = mobileValue.replace(/\D/g, '');
+    if (!mobileNumber) return true;
+
+    // UAE (+971) mobile numbers are strictly 9 digits
+    if (dialCode === '+971' || dialCode === '971') {
+      return mobileNumber.length === 9;
+    }
+
+    try {
+      return isValidPhoneNumber(dialCode + mobileNumber);
+    } catch {
+      return false;
+    }
+  };
+
+  WhatsappValidate = (e: any): boolean => {
+    const dialCode = (this.whatsappCountryCode || '').trim();
+    const mobileValue = e.value ? e.value.toString().trim() : '';
+    const mobileNumber = mobileValue.replace(/\D/g, '');
+    if (!mobileNumber) return true;
+
+    // UAE (+971) mobile numbers are strictly 9 digits
+    if (dialCode === '+971' || dialCode === '971') {
+      return mobileNumber.length === 9;
+    }
+
+    try {
+      return isValidPhoneNumber(dialCode + mobileNumber);
+    } catch {
+      return false;
+    }
+  };
+  validateMobileLength = (e: any): boolean => {
+    const value = e.value || '';
+
+    // Allow only digits
+    const digitsOnly = value.replace(/\D/g, '');
+
+    return digitsOnly.length === this.mobile_limit;
+  };
+  // Use this function to display based on dropdown state
+  countryDisplay(item: any) {
+    if (!item) return '';
+    return `${item.CODE}`;
   }
 
   get_userlist() {
@@ -236,10 +332,9 @@ export class UserEditFormComponent {
   }
 
   sesstion_Details() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.storeid = this.sessionData.Configuration[0].STORE_ID;
     this.isAdminUser = this.sessionData.USER_ROLE_NAME === 'Administrator' || this.sessionData.USER_NAME === 'ADMIN';
-    console.log(this.storeid);
   }
 
   Closepop() {
@@ -251,7 +346,7 @@ export class UserEditFormComponent {
       this.CompanyList_data = res.Data;
 
       const company_id = this.newUserData.COMPANY_ID;
-      this.CompanyData = this.CompanyList_data.filter((item) =>
+      this.CompanyData = this.CompanyList_data.filter((item: any) =>
         company_id.includes(item.ID),
       );
 
@@ -290,7 +385,7 @@ export class UserEditFormComponent {
   onDateFormatChange(event: any): void {
     // Directly set the value from the event
     const selectedFormat = this.dateFormat.find(
-      (format) => format.DESCRIPTION === event.value,
+      (format: any) => format.DESCRIPTION === event.value,
     )?.DESCRIPTION;
     if (selectedFormat) {
       this.newUserData.Date_Format = event.value; // Ensure the correct value is set
@@ -353,7 +448,6 @@ export class UserEditFormComponent {
   }
 
   handleFileInputChange(event: Event) {
-    const input = event.target as HTMLInputElement;
     // if (input.files && input.files[0]) {
     //   const file = input.files[0];
     //   this.readFile(file);
@@ -379,35 +473,6 @@ export class UserEditFormComponent {
     e.stopPropagation();
   }
 
-  // This function checks if the email already exists in the user list
-  checkEmailExists = (e: any): boolean => {
-    const email = e.value;
-
-    // Check if the email already exists in the user list
-    const exists = this.userList.some(
-      (user) => user.Email.toLowerCase() === email.toLowerCase(),
-    );
-
-    // Return true if it does NOT exist, false if it DOES exist
-    e.valid = !exists;
-    return e.valid;
-  };
-
-  // Email format validation using custom regex (only alphanumerics before @)
-  customEmailValidation = (e: any): boolean => {
-    const email = e.value;
-
-    // Custom regex: only alphanumeric before @, at least one alphabet, followed by valid domain
-    const emailPattern =
-      /^[a-zA-Z0-9]+[a-zA-Z]+[a-zA-Z0-9]*@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-
-    // Validate email against the custom pattern
-    const isValid = emailPattern.test(email);
-
-    e.valid = isValid;
-    return e.valid;
-  };
-
   // This function removes spaces from the email input and updates the Email property
   onEmailInput(event: Event): void {
     const target = event.target as HTMLInputElement;
@@ -424,22 +489,6 @@ export class UserEditFormComponent {
   onDateOfBirthChange(event: any) {
     this.newUserData.DateofBirth = event.value; // Update the model with the selected date
   }
-
-  checkLoginNameExists = (e: any): boolean => {
-    const loginName = (e.value || '').trim().toLowerCase();
-    if (!loginName) return true;
-
-    const list = this.user_list || this.userList || [];
-    const currentId = this.newUserData?.ID;
-
-    const exists = list.some(
-      (user: any) =>
-        (user.LOGIN_NAME || user.LoginName || '').trim().toLowerCase() ===
-        loginName && user.ID !== currentId,
-    );
-
-    return !exists;
-  };
 
   onLoginNameInput(event: Event): void {
     const target = event.target as HTMLInputElement;
@@ -460,19 +509,6 @@ export class UserEditFormComponent {
       this.newUserData.LoginName = '';
     }
   }
-
-  MobileNumberValidate = (e: any): boolean => {
-    const mobileNumber = e.value;
-
-    // Remove all non-digit characters
-    const sanitizedNumber = mobileNumber.replace(/\D/g, '');
-
-    // Check if the sanitized number has at least 10 digits
-    if (sanitizedNumber.length >= 10) {
-      return true; // Valid
-    }
-    return false; // Invalid
-  };
 
   onMobileInputChange(event: any) {
     const target = event.target as HTMLInputElement;
@@ -709,44 +745,8 @@ export class UserEditFormComponent {
   }
 
   updateMobileNumber() {
-    const code = this.countryCode; // E.g., "+91"
+     // E.g., "+91"
   }
-
-  MobileValidate = (e: any): boolean => {
-    const dialCode = (this.countryCode || '').trim();
-    const mobileValue = e.value ? e.value.toString().trim() : '';
-    const mobileNumber = mobileValue.replace(/\D/g, '');
-    if (!mobileNumber) return true;
-
-    // UAE (+971) mobile numbers are strictly 9 digits
-    if (dialCode === '+971' || dialCode === '971') {
-      return mobileNumber.length === 9;
-    }
-
-    try {
-      return isValidPhoneNumber(dialCode + mobileNumber);
-    } catch {
-      return false;
-    }
-  };
-
-  WhatsappValidate = (e: any): boolean => {
-    const dialCode = (this.whatsappCountryCode || '').trim();
-    const mobileValue = e.value ? e.value.toString().trim() : '';
-    const mobileNumber = mobileValue.replace(/\D/g, '');
-    if (!mobileNumber) return true;
-
-    // UAE (+971) mobile numbers are strictly 9 digits
-    if (dialCode === '+971' || dialCode === '971') {
-      return mobileNumber.length === 9;
-    }
-
-    try {
-      return isValidPhoneNumber(dialCode + mobileNumber);
-    } catch {
-      return false;
-    }
-  };
 
   copyToClipboard(): void {
     if (!navigator.clipboard) {
@@ -830,19 +830,11 @@ export class UserEditFormComponent {
       LOCK_REASON: this.newUserData.LOCK_REASON
     };
 
-    console.log(payload)
     this.dataservice.Update_user_data(payload).subscribe((res: any) => {
       this.isEditPopupOpened = false;
       this.closeForm.emit();
       this.get_userlist();
     });
   }
-  validateMobileLength = (e: any): boolean => {
-    const value = e.value || '';
 
-    // Allow only digits
-    const digitsOnly = value.replace(/\D/g, '');
-
-    return digitsOnly.length === this.mobile_limit;
-  };
 }

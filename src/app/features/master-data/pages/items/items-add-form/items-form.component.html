@@ -1,4 +1,4 @@
-<dx-form class="plain-styled-form" *ngIf="newItems.TYPE_ID != 2">
+<dx-form class="plain-styled-form" *ngIf="newItems.TYPE_ID !== 2">
   <dxi-item itemType="tabbed">
     <dxi-tab title="General" class="tab-style">
       <dxi-item itemType="group" [colCount]="3" class="tab-style">
@@ -264,7 +264,7 @@
           </dxi-item>
 
 
-          <dxi-item *ngIf="newItems.TYPE_ID != 2">
+          <dxi-item *ngIf="newItems.TYPE_ID !== 2">
             <div *dxTemplate style="margin-bottom: 2px; margin-left: 30px">
               <dx-check-box [(value)]="newItems.IS_DIFFERENT_UOM_PURCH" text="Is Different UOM"
                 style="margin-top: 10px">
@@ -408,7 +408,7 @@
         <!-- Right Containers (Inventory and History) -->
         <div class="right-containers">
           <!-- Inventory Container -->
-          <div class="inventory-container" *ngIf="newItems.TYPE_ID != 2">
+          <div class="inventory-container" *ngIf="newItems.TYPE_ID !== 2">
             <div class="price-header">Inventory</div>
             <dxi-item itemType="group" [colCount]="2">
               <div class="inventory-item">
@@ -962,7 +962,7 @@
           </dxi-item>
 
 
-          <dxi-item *ngIf="newItems.TYPE_ID != 2">
+          <dxi-item *ngIf="newItems.TYPE_ID !== 2">
             <div *dxTemplate style="margin-bottom: 2px">
               <dx-check-box [(value)]="newItems.IS_DIFFERENT_UOM_PURCH" text="Is Different UOM"
                 style="margin-top: 10px">
@@ -1090,7 +1090,7 @@
         <!-- Right Containers (Inventory and History) -->
         <div class="right-containers">
           <!-- Inventory Container -->
-          <div class="inventory-container" *ngIf="newItems.TYPE_ID != 2">
+          <div class="inventory-container" *ngIf="newItems.TYPE_ID !== 2">
             <div class="price-header">Inventory</div>
             <dxi-item itemType="group" [colCount]="2">
               <div class="inventory-item">

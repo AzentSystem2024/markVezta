@@ -1,18 +1,10 @@
 import {
-  Component,
-  SimpleChanges,
-  Input,
-  Output,
-  ViewChild,
-  EventEmitter,
-  ChangeDetectorRef,
-  OnInit,
-  OnChanges,
+    ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild
 } from '@angular/core';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-edit-item-store-property',
@@ -83,7 +75,6 @@ export class EditItemStorePropertyComponent implements OnInit, OnChanges {
   AllowCommitWithSave: any;
   isVerified: boolean = false;
   selected_Company_id: any;
-  private previousDataKey: string = '';
   selectedGridData: any;
   updatedRows: any[] = [];
   selectedId: any;
@@ -120,7 +111,6 @@ export class EditItemStorePropertyComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     if (changes['selectedData']?.currentValue) {
       const newData = changes['selectedData'].currentValue;
-      console.log(this.status, '=================status from log===============');
       if (this.status == 'viewScreen') {
         this.isView = true
       } else {
@@ -179,7 +169,6 @@ export class EditItemStorePropertyComponent implements OnInit, OnChanges {
     this.selectedStoreIds = ids;
 
     if (ids.length > 0) {
-      const firstStore = this.store.find((s: any) => s.ID === ids[0]);
 
     } else {
     }
@@ -230,7 +219,6 @@ export class EditItemStorePropertyComponent implements OnInit, OnChanges {
       }
     });
 
-    // Remove unselected (only from current page)
     const currentPageItems = e.component.getVisibleRows().map((r: any) => r.data.ITEM_ID);
 
     this.selectedRowKeys = this.selectedRowKeys.filter((key: number) => {
@@ -240,19 +228,16 @@ export class EditItemStorePropertyComponent implements OnInit, OnChanges {
       return true; // keep other page selections
     });
 
-    console.log('Global selected keys:', this.selectedRowKeys);
   }
 
   async onSaveButtonClick() {
     await this.dataGrid.instance.saveEditData();
 
     const allRows = this.itemStoresList;
-    console.log(allRows)
 
     const selectedRows = allRows.filter((x: any) =>
       this.selectedRowKeys.includes(x.ITEM_ID) || x.Selected
     );
-    console.log('Selected rows for save:', selectedRows);
 
     if (!selectedRows.length) {
       notify('Please select at least one row', 'error', 2000);
@@ -386,13 +371,8 @@ export class EditItemStorePropertyComponent implements OnInit, OnChanges {
     this.popupClosed.emit();
   }
 
-  // listStoreItemProperty() {
-  //   this.dataservice.getStoreItemPropertyList().subscribe((response: any) => {
-
-  //     this.itemStoresList = (response.data || []).map((item: any) => ({
   //       ...item,
 
-  //       // ✅ ADD NEW FIELDS (IMPORTANT)
   //       IS_NOT_SALE_ITEM_NEW: item.IS_NOT_SALE_ITEM ?? false,
   //       IS_NOT_SALE_RETURN_NEW: item.IS_NOT_SALE_RETURN ?? false,
   //       IS_NOT_DISCOUNTABLE_NEW: item.IS_NOT_DISCOUNTABLE ?? false,
@@ -401,14 +381,8 @@ export class EditItemStorePropertyComponent implements OnInit, OnChanges {
 
   //       // ✅ Ensure Selected exists
   //       Selected: item.Selected ?? false
-  //     }));
 
   //     // ✅ Sync selection
-  //     this.selectedRowKeys = this.itemStoresList
-  //       .filter((x: any) => x.Selected)
-  //       .map((x: any) => x.ITEM_ID);
-  //   });
-  // }
 
   listStoreItemProperty() {
     this.dataservice.getStoreItemPropertyList().subscribe((response: any) => {
@@ -435,7 +409,6 @@ export class EditItemStorePropertyComponent implements OnInit, OnChanges {
           IS_PRICE_REQUIRED: item.IS_PRICE_REQUIRED ?? false,
           IS_INACTIVE: item.IS_INACTIVE ?? false,
 
-          // ✅ NEW values from selectedData (if exists)
           IS_NOT_SALE_ITEM_NEW: matched?.IS_NOT_SALE_ITEM_NEW ?? item.IS_NOT_SALE_ITEM ?? false,
           IS_NOT_SALE_RETURN_NEW: matched?.IS_NOT_SALE_RETURN_NEW ?? item.IS_NOT_SALE_RETURN ?? false,
           IS_NOT_DISCOUNTABLE_NEW: matched?.IS_NOT_DISCOUNTABLE_NEW ?? item.IS_NOT_DISCOUNTABLE ?? false,

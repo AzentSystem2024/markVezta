@@ -353,7 +353,7 @@
             [inputAttr]="{ style: 'text-align: right;' }"
           ></dx-text-box>
           <!-- <dx-text-box
-              [value]="netAmountDisplay | number : '1.2-2'"
+              [value]="(netAmountDisplay | number : '1.2-2') ?? ''"
               label="Net Amount"
               labelMode="floating"
               [width]="200"

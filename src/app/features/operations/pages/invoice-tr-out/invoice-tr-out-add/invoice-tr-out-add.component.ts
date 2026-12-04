@@ -1,40 +1,41 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  ViewChild,
+    AfterViewInit, ChangeDetectorRef,
+    Component,
+    EventEmitter,
+    Input, OnInit, Output,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent, DxTextBoxComponent } from 'devextreme-angular';
-import { AddInvoiceComponent } from 'src/app/features/operations/pages/invoice/add-invoice/add-invoice.component';
 import { confirm } from 'devextreme/ui/dialog';
-import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
+import { AddInvoiceComponent } from 'src/app/features/operations/pages/invoice/add-invoice/add-invoice.component';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-invoice-tr-out-add',
   templateUrl: './invoice-tr-out-add.component.html',
   styleUrls: ['./invoice-tr-out-add.component.scss'],
 })
-export class InvoiceTrOutAddComponent {
+export class InvoiceTrOutAddComponent implements OnInit, AfterViewInit {
   @Input() isEditing: boolean = false;
   @Input() EditingResponseData: any;
   @Input() isReadOnlyMode: boolean = false;
   @Output() popupClosed = new EventEmitter<void>();
   @ViewChild(AddInvoiceComponent) addInvoiceComp!: AddInvoiceComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
 
   @ViewChild('popupGridRef', { static: false })
   popupGridRef!: DxDataGridComponent;
   @ViewChild('itemsGridRef', { static: false })
   itemsGridRef!: DxDataGridComponent;
+
+  @ViewChild('refBoxRef', { static: false }) refBoxRef!: DxTextBoxComponent;
   isApproved: boolean = false;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -42,7 +43,6 @@ export class InvoiceTrOutAddComponent {
   auto: string = 'auto';
   isPopupVisible: boolean = false;
   items: any[] = [];
-  // itemsForInventory: any[] = [];
   barcodeList: any;
   canAdd: any;
   canEdit: any;
@@ -55,12 +55,10 @@ export class InvoiceTrOutAddComponent {
   stores: any;
   reasons: any;
 
-  netAmount: string;
+  netAmount!: string;
   showSGST: boolean = false;
   showCGST: boolean = false;
   showGST: boolean = false;
-
-  @ViewChild('refBoxRef', { static: false }) refBoxRef!: DxTextBoxComponent;
 
   customerType: string = 'Unit';
   selectedTransfers: any[] = [];
@@ -121,7 +119,7 @@ export class InvoiceTrOutAddComponent {
   selectedCustomerType: any;
   selectedCustomerId: any;
   selectedCustomer: any;
-  selectedCustomerName: void;
+  selectedCustomerName!: void;
   HSNCODE: any;
   TAX_PERC: any;
   GST: any;
@@ -139,8 +137,39 @@ export class InvoiceTrOutAddComponent {
     this.sessionData_tax();
   }
 
+  calculateAmount = (row: any) => {
+    return (parseFloat(row.PRICE) || 0) * (parseFloat(row.TOTAL_PAIR_QTY) || 0);
+  };
+
+  calculateGstAmount = (row: any) => {
+    const amt = this.calculateAmount(row);
+
+    const igst = parseFloat(row.GST) || 0; // GST column = GST
+    const cgst = parseFloat(row.CGST) || 0;
+    const sgst = parseFloat(row.SGST) || 0;
+
+    let totalGstPercent = 0;
+
+    // GST case
+    if (igst > 0) {
+      totalGstPercent = igst;
+    }
+    // CGST + SGST case
+    else {
+      totalGstPercent = cgst + sgst;
+    }
+
+    return amt * (totalGstPercent / 100);
+  };
+
+  calculateTotal = (row: any) => {
+    const amt = this.calculateAmount(row);
+    const gst = this.calculateGstAmount(row);
+    return amt + gst;
+  };
+
   sessionData_tax() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
 
     this.selectedCompany = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
@@ -180,8 +209,6 @@ export class InvoiceTrOutAddComponent {
         this.invoiceFormData.FIN_ID = firstFinYear.FIN_ID;
       }
     }
-    // this.getInvoiceListForGrid();
-    // this.getCompanyListDropdown();
     this.getCustomerOrUnitLst();
     if (!this.isEditing) {
       this.getInvoiceNo();
@@ -211,7 +238,6 @@ export class InvoiceTrOutAddComponent {
 
     const data = this.EditingResponseData.Data[0];
 
-    // Track previous customer (used to clear grid on change)
     this.previousCustomerId = data.CUST_ID;
 
     // ---------------- DATE PARSE ----------------
@@ -257,7 +283,6 @@ export class InvoiceTrOutAddComponent {
       // ✅ HSN → keep saved, fallback to session
       HSN_CODE: item.HSN_CODE || this.HSNCODE,
 
-      // ✅ IMPORTANT: KEEP SAVED GST VALUES (NO SESSION OVERRIDE)
       GST: Number(item.GST) || 0,
       CGST: Number(item.CGST) || 0,
       SGST: Number(item.SGST) || 0,
@@ -444,44 +469,13 @@ export class InvoiceTrOutAddComponent {
     });
   }
 
-  calculateAmount = (row: any) => {
-    return (parseFloat(row.PRICE) || 0) * (parseFloat(row.TOTAL_PAIR_QTY) || 0);
-  };
-
-  calculateGstAmount = (row: any) => {
-    const amt = this.calculateAmount(row);
-
-    const igst = parseFloat(row.GST) || 0; // GST column = GST
-    const cgst = parseFloat(row.CGST) || 0;
-    const sgst = parseFloat(row.SGST) || 0;
-
-    let totalGstPercent = 0;
-
-    // GST case
-    if (igst > 0) {
-      totalGstPercent = igst;
-    }
-    // CGST + SGST case
-    else {
-      totalGstPercent = cgst + sgst;
-    }
-
-    return amt * (totalGstPercent / 100);
-  };
-
-  calculateTotal = (row: any) => {
-    const amt = this.calculateAmount(row);
-    const gst = this.calculateGstAmount(row);
-    return amt + gst;
-  };
-
   openTrOutSelector() {
     if (!this.staticTransfers || this.staticTransfers.length === 0) {
       notify('No data found.', 'warning', 2000);
       return; // stop execution here
     }
     const selectedTransferNos =
-      this.mainInvoiceGridList?.map((t) => t.DN_DETAIL_ID) || [];
+      this.mainInvoiceGridList?.map((t: any) => t.DN_DETAIL_ID) || [];
     // Filter the full list before showing in popup
     this.invoiceGridList = this.staticTransfers.filter(
       (item: any) => !selectedTransferNos.includes(item.DN_DETAIL_ID),
@@ -607,7 +601,7 @@ export class InvoiceTrOutAddComponent {
             (r) => r?.data === e.row?.data,
           );
           setTimeout(() => {
-            grid.focus(grid.getCellElement(rowIndex, 'TAX_PERC'));
+            const cellEl = grid.getCellElement(rowIndex, 'TAX_PERC'); if (cellEl) { grid.focus(cellEl); }
           }, 50);
         }
       };

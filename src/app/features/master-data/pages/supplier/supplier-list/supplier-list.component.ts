@@ -1,19 +1,14 @@
 import {
-  Component,
-  OnInit,
-  ViewChild,
-  Output,
-  EventEmitter,
-  NgZone,
+    ChangeDetectorRef, Component, EventEmitter,
+    NgZone, OnInit, Output, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { DataService } from 'src/app/services/index';
-import { SupplierFormComponent } from 'src/app/features/master-data/pages/supplier/supplier-add-form/supplier-form.component';
-import notify from 'devextreme/ui/notify';
-import { ExportService } from 'src/app/services/export.service';
 import { Router } from '@angular/router';
-import { ChangeDetectorRef } from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
+import { SupplierFormComponent } from 'src/app/features/master-data/pages/supplier/supplier-add-form/supplier-form.component';
+import { ExportService } from 'src/app/services/export.service';
+import { DataService } from 'src/app/services/index';
 @Component({
   selector: 'app-supplier-list',
   templateUrl: './supplier-list.component.html',
@@ -123,7 +118,6 @@ export class SupplierListComponent implements OnInit {
     hint: 'Export',
     stylingMode: 'contained',
     elementAttr: { class: 'toolbar-icon-btn export-btn' },
-    // onClick: () => this.exportToExcel(),
     template: () => `
     <div class="export-icon-wrap">
       <span class="iconify"
@@ -425,7 +419,6 @@ export class SupplierListComponent implements OnInit {
   }
 
   onCancelSupplier() {
-    // reset first (child still alive)
     this.supplierForm?.resetPartialForm();
     // then close
     this.isAddSupplierPopupOpened = false;

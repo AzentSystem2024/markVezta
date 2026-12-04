@@ -1,30 +1,18 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  OnInit,
-  ViewChild } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxToolbarModule,
-  DxValidationGroupComponent,
-  DxValidatorModule } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import { CommonModule } from '@angular/common';
-import notify from 'devextreme/ui/notify';
-import { confirm } from 'devextreme/ui/dialog';
+    ChangeDetectorRef,
+    Component,
+    NgZone,
+    OnInit,
+    ViewChild
+} from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
+import {
+    DxDataGridComponent, DxValidationGroupComponent
+} from 'devextreme-angular';
+import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 import { ExportService } from 'src/app/services/export.service';
 
 @Component({

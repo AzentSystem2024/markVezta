@@ -1,29 +1,26 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  NgZone,
-  Output,
-  SimpleChanges,
-  OnChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input,
+    NgZone, OnChanges, OnInit, Output,
+    SimpleChanges, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
-import { AddInvoiceComponent } from '../../../../operations/pages/invoice/add-invoice/add-invoice.component';
-import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { DataService } from 'src/app/services';
+import { AddInvoiceComponent } from '../../../../operations/pages/invoice/add-invoice/add-invoice.component';
 
 @Component({
   selector: 'app-transfer-out-inventory-add',
   templateUrl: './transfer-out-inventory-add.component.html',
   styleUrls: ['./transfer-out-inventory-add.component.scss'],
 })
-export class TransferOutInventoryAddComponent implements OnChanges {
+export class TransferOutInventoryAddComponent implements OnChanges, OnInit {
   @Input() isEditing: boolean = false;
   @Input() EditingResponseData: any;
   @Input() selectedDocStatus: any;
@@ -42,7 +39,7 @@ export class TransferOutInventoryAddComponent implements OnChanges {
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -65,6 +62,48 @@ export class TransferOutInventoryAddComponent implements OnChanges {
 
     return true;
   }
+  barcodeList: any;
+  canAdd: any;
+  canEdit: any;
+  canDelete: any;
+  canPrint: any;
+  canView: any;
+  canApprove: any;
+  hideCost: any;
+  matrix: any;
+  storeFromSession: any;
+  stores: any;
+  reasons: any;
+  departments: any[] = [];
+  transferOutFormData: any = {
+    COMPANY_ID: '',
+    STORE_ID: '',
+    TRANSFER_DATE: new Date(),
+    DEST_STORE_ID: '',
+    NET_AMOUNT: '',
+    FIN_ID: '',
+    USER_ID: '',
+    NARRATION: '',
+    REASON_ID: '',
+    DEPT_ID: '',
+    IS_APPROVED: false,
+    DETAILS: [], // <-- start empty
+  };
+  userID: any;
+  finID: any;
+  companyID: any;
+  storename: any;
+  netamount: any;
+  StoreIDData: any;
+  IS_HQ_App: boolean = false;
+  transferstores: any[] = [];
+  selectedStoreId: any;
+  StoreId: any;
+  constructor(
+    private dataService: DataService,
+    private router: Router,
+    private ngZone: NgZone,
+  ) { }
 
   deleteRow = (e: any) => {
     const rowData = e.row.data;
@@ -79,6 +118,11 @@ export class TransferOutInventoryAddComponent implements OnChanges {
       this.transferOutFormData.DETAILS = [...this.transferOutFormData.DETAILS];
       this.updateNetAmount();
     }
+  };
+  validateQtyIssued = (e: any) => {
+    const available = e.data?.QUANTITY_AVAILABLE || 0;
+    const issued = e.value || 0;
+    return issued <= available;
   };
 
   getSaveButtonText(): string {
@@ -139,57 +183,10 @@ export class TransferOutInventoryAddComponent implements OnChanges {
       }
     }
   }
-  // itemsForInventory: any[] = [];
-  barcodeList: any;
-  canAdd: any;
-  canEdit: any;
-  canDelete: any;
-  canPrint: any;
-  canView: any;
-  canApprove: any;
-  hideCost: any;
-  matrix: any;
-  storeFromSession: any;
-  stores: any;
-  reasons: any;
-  departments: any[] = [];
-  transferOutFormData: any = {
-    COMPANY_ID: '',
-    STORE_ID: '',
-    TRANSFER_DATE: new Date(),
-    DEST_STORE_ID: '',
-    NET_AMOUNT: '',
-    FIN_ID: '',
-    USER_ID: '',
-    NARRATION: '',
-    REASON_ID: '',
-    DEPT_ID: '',
-    IS_APPROVED: false,
-    DETAILS: [], // <-- start empty
-  };
-  userID: any;
-  finID: any;
-  companyID: any;
-  storename: any;
-  netamount: any;
-  StoreIDData: any;
-  IS_HQ_App: boolean = false;
-  transferstores: any[] = [];
-  selectedStoreId: any;
-  StoreId: any;
-  constructor(
-    private dataService: DataService,
-    private router: Router,
-    private ngZone: NgZone,
-  ) { }
 
   ngOnInit() {
-    console.log('--------------Status-------------:', this.ActionStatus);
-    console.log(this.isReadOnlyMode, 'READONLYMODE');
 
     // always fetch fresh number when popup opens
-
-    const currentUrl = this.router.url;
 
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -199,13 +196,12 @@ export class TransferOutInventoryAddComponent implements OnChanges {
     this.userID = menuResponse.USER_ID;
     this.finID = menuResponse.FINANCIAL_YEARS[0].FIN_ID;
     this.companyID = menuResponse.SELECTED_COMPANY.COMPANY_ID;
-    console.log(this.companyID, 'COMPANYIDDDDDDDDDD');
     const menuGroups = menuResponse.MenuGroups || [];
     this.storeFromSession = menuResponse.Configuration[0].STORE_ID;
     this.storename = menuResponse.Configuration[0].STORE_NAME;
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === '/transfer-out-inventory');
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === '/transfer-out-inventory');
     if (!this.isEditing) {
       this.getTransferNo();
     }
@@ -228,8 +224,6 @@ export class TransferOutInventoryAddComponent implements OnChanges {
     this.getReasonsDropdown();
     this.getDepartmentsDropdown();
 
-    // this.items = [];
-    // this.addEmptyRow();
   }
   ngOnChanges(changes: SimpleChanges) {
     if (
@@ -277,7 +271,6 @@ export class TransferOutInventoryAddComponent implements OnChanges {
     setTimeout(() => {
       this.itemsGridRef?.instance.refresh();
     });
-    console.log('Bound transferOutFormData:', this.transferOutFormData);
   }
 
   getMatrixListDropdown() {
@@ -355,7 +348,6 @@ export class TransferOutInventoryAddComponent implements OnChanges {
   }
   onStoreChange(e: any) {
     this.selectedStoreId = e.value;
-    console.log('Selected Store ID:', this.selectedStoreId);
     this.getItemsList();
   }
 
@@ -441,7 +433,6 @@ export class TransferOutInventoryAddComponent implements OnChanges {
     if (e.dataField === 'QUANTITY') {
       e.editorOptions = e.editorOptions || {};
 
-      // Let the editor inherit row height naturally (no fixed height)
       e.editorOptions.elementAttr = {
         style: `
         height: 100%;
@@ -474,7 +465,7 @@ export class TransferOutInventoryAddComponent implements OnChanges {
             (r) => r?.data === e.row?.data,
           );
           setTimeout(() => {
-            grid.focus(grid.getCellElement(rowIndex, 'GST'));
+            const cellEl = grid.getCellElement(rowIndex, 'GST'); if (cellEl) { grid.focus(cellEl); }
           }, 50);
         }
       };
@@ -553,7 +544,6 @@ export class TransferOutInventoryAddComponent implements OnChanges {
       next: (res: any) => {
         if (res) {
           this.transferOutFormData.DOC_NO = res.DOC_NO;
-          console.log('âœ… New Transfer No:', res.DOC_NO);
         }
       },
       error: (err) => {
@@ -561,11 +551,6 @@ export class TransferOutInventoryAddComponent implements OnChanges {
       },
     });
   }
-  validateQtyIssued = (e: any) => {
-    const available = e.data?.QUANTITY_AVAILABLE || 0;
-    const issued = e.value || 0;
-    return issued <= available;
-  };
 
   onRowValidating(e: any) {
     let rowData = e.oldData;
@@ -642,9 +627,7 @@ export class TransferOutInventoryAddComponent implements OnChanges {
       const gridInstance = this.itemsGridRef?.instance;
       if (gridInstance) {
         setTimeout(() => {
-          gridInstance.focus(
-            gridInstance.getCellElement(zeroQtyIndex, 'QUANTITY'),
-          );
+          const cellEl = gridInstance.getCellElement(zeroQtyIndex, 'QUANTITY'); if (cellEl) { gridInstance.focus(cellEl); }
         }, 50);
       }
       return;
@@ -671,8 +654,6 @@ export class TransferOutInventoryAddComponent implements OnChanges {
       STORE_ID: this.transferOutFormData.DEST_STORE_ID,
     };
 
-    console.log('Final payload:', payload);
-
     this.isSaving = true;
 
     // ============================================================
@@ -681,7 +662,6 @@ export class TransferOutInventoryAddComponent implements OnChanges {
 
     // ---------- EDIT MODE ----------
     if (this.isEditing) {
-      console.log(this.selectedDocStatus, '==========');
       if (
         this.selectedDocStatus == 'VERIFY' ||
         this.ActionStatus == 'Approve' ||
@@ -894,7 +874,6 @@ export class TransferOutInventoryAddComponent implements OnChanges {
   }
 
   openPDF() {
-    console.log('Open PDF clicked');
     const returnId = this.EditingResponseData.TRANS_ID;
     // Example:
     this.dataService

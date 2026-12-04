@@ -1,6 +1,5 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
-import { BrowserModule } from '@angular/platform-browser';
 import {
   LoginFormComponent,
   ResetPasswordFormComponent,
@@ -12,7 +11,6 @@ import {
   SideNavOuterToolbarComponent,
   UnauthenticatedContentComponent,
 } from './layouts';
-import { InvoicePdfViewComponent } from './features/operations/pages/invoice/invoice-pdf-view/invoice-pdf-view.component';
 
 const routes: Routes = [
   {
@@ -44,11 +42,11 @@ const routes: Routes = [
         component: ChangePasswordFormComponent,
         canActivate: [AuthGuardService],
       },
-      {
-        path: 'invoice-pdf/:invoiceId',
-        component: InvoicePdfViewComponent,
-        canActivate: [AuthGuardService],
-      },
+      // {
+      //   path: 'invoice-pdf/:invoiceId',
+      //   component: InvoicePdfViewComponent,
+      //   canActivate: [AuthGuardService],
+      // },
       {
         path: '**',
         redirectTo: '/auth/login',
@@ -131,7 +129,7 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes, { useHash: true }), BrowserModule],
+  imports: [RouterModule.forRoot(routes, { useHash: true })],
   providers: [AuthGuardService],
   exports: [RouterModule],
   declarations: [],

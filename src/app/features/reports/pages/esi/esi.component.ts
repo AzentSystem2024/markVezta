@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
@@ -10,15 +10,15 @@ import { DataService } from 'src/app/services/index';
   templateUrl: './esi.component.html',
   styleUrls: ['./esi.component.scss'],
 })
-export class ESIComponent {
+export class ESIComponent implements OnInit {
   gridData: any;
   months: any[] = [];
-  selectedMonth: string;
-  payloadDate: string;
+  selectedMonth!: string;
+  payloadDate!: string;
   pdfData: any;
 
-  formatted_To_date: string;
-  formatted_from_date: string;
+  formatted_To_date!: string;
+  formatted_from_date!: string;
   defaultDate: Date = new Date();
   selected_Company_id: any;
   selected_Company_name: any;
@@ -27,16 +27,16 @@ export class ESIComponent {
 
   pdfSrc: SafeResourceUrl | null = null;
 
-  ngOnInit() {
-    const currentYear = new Date().getFullYear();
-    this.generateMonths(currentYear);
-  }
-
   constructor(
     private dataService: DataService,
     private sanitizer: DomSanitizer,
   ) {
     this.sesstion_Details();
+  }
+
+  ngOnInit() {
+    const currentYear = new Date().getFullYear();
+    this.generateMonths(currentYear);
   }
 
   onMonthChange(e: any) {
@@ -201,7 +201,7 @@ export class ESIComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
 

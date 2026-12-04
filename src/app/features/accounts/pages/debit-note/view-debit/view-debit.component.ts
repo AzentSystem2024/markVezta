@@ -1,47 +1,29 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import {
-  DxSelectBoxComponent,
-  DxTextBoxComponent,
-  DxNumberBoxComponent,
-  DxDataGridComponent,
+    DxDataGridComponent, DxNumberBoxComponent, DxSelectBoxComponent,
+    DxTextBoxComponent
 } from 'devextreme-angular';
-import notify from 'devextreme/ui/notify';
-import { DataService } from 'src/app/services';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-view-debit',
   templateUrl: './view-debit.component.html',
   styleUrls: ['./view-debit.component.scss'],
 })
-export class ViewDebitComponent {
+export class ViewDebitComponent implements OnInit, OnChanges {
   @Output() popupClosed = new EventEmitter<void>();
   @Input() debitFormData: any;
   @Input() DNid!: number;
-  popupVisible = false;
-  readonly allowedPageSizes: any = [5, 10, 'all'];
-  displayMode: any = 'full';
-  showPageSizeSelector = true;
-  showHeaderFilter: true;
-  showFilterRow = true;
-  isFilterOpened = false;
-  filterRowVisible: boolean = false;
-  creditNoteList: any;
-  ledgerList: any;
-  companyList: any;
-  transDate: Date;
-  noteDetails: any;
-  selectedCompanyId: any;
-  dropdownJustOpened: boolean = false;
   @ViewChild('companyRef', { static: false }) companyRef!: DxSelectBoxComponent;
   @ViewChild('invoiceBoxRef', { static: false })
   invoiceBoxRef!: DxTextBoxComponent;
@@ -54,8 +36,23 @@ export class ViewDebitComponent {
   @ViewChild('saveButtonRef', { static: false }) saveButtonRef!: any;
   @ViewChild('itemsGridRef', { static: false })
   itemsGridRef!: DxDataGridComponent;
+  popupVisible = false;
+  readonly allowedPageSizes: any = [5, 10, 'all'];
+  displayMode: any = 'full';
+  showPageSizeSelector = true;
+  showHeaderFilter = true;
+  showFilterRow = true;
+  isFilterOpened = false;
+  filterRowVisible: boolean = false;
+  creditNoteList: any;
+  ledgerList: any;
+  companyList: any;
+  transDate!: Date;
+  noteDetails: any;
+  selectedCompanyId: any;
+  dropdownJustOpened: boolean = false;
 
-  netAmountDisplay: number;
+  netAmountDisplay!: number;
   formattedTransDate: any;
   docNo: any;
   supplierList: any;
@@ -65,8 +62,8 @@ export class ViewDebitComponent {
   showSGST: boolean = false;
   showGST: boolean = false;
   HSNCODE: any;
-  hsnLoaded: boolean;
-  logoBase64: string;
+  hsnLoaded!: boolean;
+  logoBase64!: string;
   isPdfPopupVisible: boolean = false;
   pdfSrc: SafeResourceUrl | null = null;
   GST: any;
@@ -82,7 +79,7 @@ export class ViewDebitComponent {
   vatTilte: any;
   vatTitle: any;
   VatClass: any;
-  showSubType: boolean;
+  showSubType!: boolean;
 
   constructor(
     private dataService: DataService,
@@ -99,8 +96,32 @@ export class ViewDebitComponent {
     this.sessionData_tax();
   }
 
+  getGstDisplayValue = (row: any) => {
+    const gstId = row.GST_PERC; // this is ID (16,17...)
+
+    const match = this.VatClass?.find((v: any) => v.ID === gstId);
+
+    return match ? match.DESCRIPTION : gstId;
+  };
+
+  formatDateColumn = (rowData: any) => {
+    return this.formatAsDDMMYYYY(new Date(rowData.TRANS_DATE));
+  };
+
+  calculateTotal = (row: any) => {
+    const amount = Number(row.Amount) || 0;
+    const gst = Number(row.gstAmount) || 0;
+    return amount + gst;
+  };
+
+  calculateTaxAmount = (rowData: any) => {
+    const amount = Number(rowData.Amount) || 0;
+    const gstPerc = Number(rowData.GST_PERC) || 0;
+    return +((amount * gstPerc) / 100).toFixed(2);
+  };
+
   sessionData_tax() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
 
     this.selectedCompany = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
@@ -130,9 +151,7 @@ export class ViewDebitComponent {
     } else {
       console.warn('No userData found in localStorage');
     }
-    // this.getCompanyListDropdown();
     this.getLedgerCodeDropdown();
-    // this.getDocNo();
     this.getSupplierDropdown();
     this.sessionData_tax();
 
@@ -146,7 +165,6 @@ export class ViewDebitComponent {
     if (!changes['debitFormData'] || !this.debitFormData?.length) return;
 
     const data = this.debitFormData[0];
-    console.log(this.debitFormData[0], 'DEBITFORMDATA=========');
     this.selectedCompanyId = data.COMPANY_ID;
 
     setTimeout(() => {
@@ -164,13 +182,10 @@ export class ViewDebitComponent {
     this.formattedTransDate = this.formatAsDDMMYYYY(this.transDate);
 
     // -----------------------------
-    // GST COLUMN VISIBILITY (FROM SAVED DATA ONLY)
     // -----------------------------
     this.showCGST = false;
     this.showSGST = false;
     this.showGST = false;
-
-    const firstRow = data.NOTE_DETAIL?.[0];
 
     Promise.all([
       this.getLedgerCodeDropdown(),
@@ -182,8 +197,6 @@ export class ViewDebitComponent {
             const match = this.ledgerList.find(
               (l: any) => l.HEAD_ID === item.HEAD_ID,
             );
-
-            let gstPerc = 0;
 
             return {
               SL_NO: index + 1,
@@ -222,14 +235,6 @@ export class ViewDebitComponent {
       });
   }
 
-  getGstDisplayValue = (row: any) => {
-    const gstId = row.GST_PERC; // this is ID (16,17...)
-
-    const match = this.VatClass?.find((v: any) => v.ID === gstId);
-
-    return match ? match.DESCRIPTION : gstId;
-  };
-
   private hasEmptyRow(): boolean {
     return (this.noteDetails || []).some(
       (r: any) =>
@@ -252,7 +257,6 @@ export class ViewDebitComponent {
       row.SGST = half;
       row.GST = 0;
     } else {
-      // Different State → IGST (GST only)
       row.GST = sessionGst;
       row.CGST = 0;
       row.SGST = 0;
@@ -272,7 +276,7 @@ export class ViewDebitComponent {
     }
     const nextSlNo =
       this.noteDetails.length > 0
-        ? Math.max(...this.noteDetails.map((r) => r.SL_NO)) + 1
+        ? Math.max(...this.noteDetails.map((r: any) => r.SL_NO)) + 1
         : 1;
 
     const newRow = {
@@ -295,12 +299,6 @@ export class ViewDebitComponent {
     }, 100);
   }
 
-  // getDocNo() {
-  //   this.dataService.getDocNoForDebit().subscribe((response: any) => {
-  //     this.docNo = response.DOC_NO;
-  //   });
-  // }
-
   getSupplierDropdown() {
     const payload = {
       COMPANY_ID: this.selectedCompany,
@@ -311,10 +309,6 @@ export class ViewDebitComponent {
         this.supplierList = response;
       });
   }
-
-  formatDateColumn = (rowData: any) => {
-    return this.formatAsDDMMYYYY(new Date(rowData.TRANS_DATE));
-  };
 
   private formatAsDDMMYYYY(d: Date): string {
     const day = d.getDate().toString().padStart(2, '0');
@@ -425,7 +419,7 @@ export class ViewDebitComponent {
           );
 
           setTimeout(() => {
-            grid.focus(grid.getCellElement(rowIndex, 'ledgerCode'));
+            const cellEl = grid.getCellElement(rowIndex, 'ledgerCode'); if (cellEl) { grid.focus(cellEl); }
           }, 50);
         }
       };
@@ -540,8 +534,6 @@ export class ViewDebitComponent {
         //  FIND SELECTED VAT
         const selectedVat = this.VatClass.find((v: any) => v.ID === args.value);
 
-        console.log(selectedVat, 'selectedVat--------');
-
         if (selectedVat) {
           const percent = Number(selectedVat.DESCRIPTION);
 
@@ -570,7 +562,6 @@ export class ViewDebitComponent {
           event.event.preventDefault();
 
           const grid = this.itemsGridRef?.instance;
-          const rowIndex = e.row.rowIndex;
 
           // ✅ Force the editor to lose focus and commit its value
           const editorElement = event.event.target as HTMLElement;
@@ -701,7 +692,7 @@ export class ViewDebitComponent {
         IS_APPROVED: false,
         NOTE_DETAIL: this.noteDetails
           .filter(
-            (item) =>
+            (item: any) =>
               item.ledgerCode ||
               item.ledgerName ||
               item.Amount ||
@@ -710,7 +701,7 @@ export class ViewDebitComponent {
           )
           .map((item: any, index: number) => {
             const match = this.ledgerList.find(
-              (l) =>
+              (l: any) =>
                 l.HEAD_CODE === item.ledgerCode ||
                 l.HEAD_NAME === item.ledgerName,
             );
@@ -763,19 +754,6 @@ export class ViewDebitComponent {
       ],
     };
   }
-
-  calculateTotal = (row: any) => {
-    const amount = Number(row.Amount) || 0;
-    // const gst = this.calculateTaxAmount(row) || 0;
-    const gst = Number(row.gstAmount) || 0;
-    return amount + gst;
-  };
-
-  calculateTaxAmount = (rowData: any) => {
-    const amount = Number(rowData.Amount) || 0;
-    const gstPerc = Number(rowData.GST_PERC) || 0;
-    return +((amount * gstPerc) / 100).toFixed(2);
-  };
 
   calculateNetAmount() {
     const details = this.noteDetails || [];
@@ -1099,31 +1077,14 @@ export class ViewDebitComponent {
   //       // ======================================================
   //       // SIGNATURE BOX WITH COMPANY NAME
   //       // ======================================================
-  //       const extraLeft = 20;
-  //       const signBoxX = pageWidth - 70 - extraLeft;
-  //       const signBoxY = y + 34; // 24 + 10 padding
-  //       const signBoxW = 60 + extraLeft;
-  //       const signBoxH = 25;
-
-  //       doc.rect(signBoxX, signBoxY, signBoxW, signBoxH);
 
   //       // Company name inside the box
-  //       doc.setFont('helvetica', 'bold');
-  //       doc.setFontSize(9);
-  //       doc.text(`for ${data.COMPANY_NAME || ''}`, signBoxX + 3, signBoxY + 10);
 
   //       // Authorised Signatory text
-  //       doc.setFont('helvetica', 'normal');
-  //       doc.setFontSize(9);
-  //       doc.text('Authorised Signatory', signBoxX + 3, signBoxY + 20);
 
   //       // ======================================================
   //       // RETURN PDF
   //       // ======================================================
-  //       const pdfBlob = doc.output('blob');
-  //       const pdfUrl = URL.createObjectURL(pdfBlob);
-  //       return this.sanitizer.bypassSecurityTrustResourceUrl(pdfUrl);
-  //     }
 
   get_pdf(data: any): SafeResourceUrl {
     // ------------------------------------------------------
@@ -1292,7 +1253,7 @@ export class ViewDebitComponent {
 
     const rows = [];
 
-    data.NOTE_DETAIL.forEach((item) => {
+    data.NOTE_DETAIL.forEach((item: any) => {
       const totalValue = (item.AMOUNT || 0) + (item.GST_AMOUNT || 0);
 
       rows.push([
@@ -1943,66 +1904,3 @@ export class ViewDebitComponent {
   }
 }
 
-function numberToWordsIndianNumber(num: number) {
-  const a = [
-    '',
-    'One',
-    'Two',
-    'Three',
-    'Four',
-    'Five',
-    'Six',
-    'Seven',
-    'Eight',
-    'Nine',
-    'Ten',
-    'Eleven',
-    'Twelve',
-    'Thirteen',
-    'Fourteen',
-    'Fifteen',
-    'Sixteen',
-    'Seventeen',
-    'Eighteen',
-    'Nineteen',
-  ];
-  const b = [
-    '',
-    '',
-    'Twenty',
-    'Thirty',
-    'Forty',
-    'Fifty',
-    'Sixty',
-    'Seventy',
-    'Eighty',
-    'Ninety',
-  ];
-
-  if (num === 0) return 'Zero';
-
-  let str = '';
-
-  if (num >= 10000000) {
-    str += numberToWordsIndianNumber(Math.floor(num / 10000000)) + ' Crore ';
-    num %= 10000000;
-  }
-  if (num >= 100000) {
-    str += numberToWordsIndianNumber(Math.floor(num / 100000)) + ' Lakh ';
-    num %= 100000;
-  }
-  if (num >= 1000) {
-    str += numberToWordsIndianNumber(Math.floor(num / 1000)) + ' Thousand ';
-    num %= 1000;
-  }
-  if (num >= 100) {
-    str += numberToWordsIndianNumber(Math.floor(num / 100)) + ' Hundred ';
-    num %= 100;
-  }
-  if (num > 0) {
-    if (num < 20) str += a[num];
-    else str += b[Math.floor(num / 10)] + ' ' + a[num % 10];
-  }
-
-  return str.trim();
-}

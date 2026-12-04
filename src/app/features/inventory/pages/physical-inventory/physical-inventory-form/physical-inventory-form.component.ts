@@ -1,27 +1,26 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Input,
-  NgZone,
-  Output,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    EventEmitter,
+    Input,
+    NgZone, OnInit, Output,
+    ViewChild
 } from '@angular/core';
-import { DxDataGridComponent, DxTagBoxComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services/data.service';
 import { Router } from '@angular/router';
-import * as XLSX from 'xlsx';
-import { saveAs } from 'file-saver';
-import notify from 'devextreme/ui/notify';
+import { DxDataGridComponent, DxTagBoxComponent } from 'devextreme-angular';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { saveAs } from 'file-saver';
 import { AddInvoiceComponent } from 'src/app/features/operations/pages/invoice/add-invoice/add-invoice.component';
+import { DataService } from 'src/app/services/data.service';
+import * as XLSX from 'xlsx';
 
 @Component({
   selector: 'app-physical-inventory-form',
   templateUrl: './physical-inventory-form.component.html',
   styleUrls: ['./physical-inventory-form.component.scss'],
 })
-export class PhysicalInventoryFormComponent {
+export class PhysicalInventoryFormComponent implements OnInit {
   @ViewChild('fileInput', { static: false }) fileInput: any;
   @ViewChild('supplierTagBox', { static: false })
   supplierTagBox!: DxTagBoxComponent;
@@ -51,7 +50,7 @@ export class PhysicalInventoryFormComponent {
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -124,8 +123,6 @@ export class PhysicalInventoryFormComponent {
   ngOnInit() {
     this.isEditDataAvailable();
 
-    const currentUrl = this.router.url;
-    console.log('Current URL:', currentUrl);
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
@@ -142,7 +139,6 @@ export class PhysicalInventoryFormComponent {
     this.companyID = menuResponse.Companies[0].COMPANY_ID;
     const menuGroups = menuResponse.MenuGroups || [];
     this.storeFromSession = menuResponse.Configuration[0].STORE_ID;
-    console.log(this.storeFromSession, 'STOREFROMSESSION');
     const packingRights = menuGroups
       .flatMap((group: any) => group.Menus)
       .find((menu: any) => menu.Path === '/quotation');
@@ -156,9 +152,7 @@ export class PhysicalInventoryFormComponent {
       this.canApprove = packingRights.CanApprove;
     }
     if (menuResponse.GeneralSettings.ENABLE_MATRIX_CODE == true) {
-      // this.getItemsList();
     } else {
-      // this.getItemsList();
     }
 
     if (this.filterData) {
@@ -170,8 +164,6 @@ export class PhysicalInventoryFormComponent {
         this.loadFilteredItems(this.filterData);
       }
     }
-    console.log('packingRights', packingRights);
-    console.log(this.canAdd, this.canEdit, this.canDelete);
     this.getInventoryHistoryList();
     this.getVoucherNo();
   }
@@ -183,7 +175,6 @@ export class PhysicalInventoryFormComponent {
     this.dataService
       .getItemsForInventory(payload)
       .subscribe((response: any) => {
-        console.log(response);
         if (response?.Data?.length) {
           this.inventoryFormData.Details = response.Data.map((item: any) => ({
             ITEM_ID: item.ITEM_ID,
@@ -227,12 +218,9 @@ export class PhysicalInventoryFormComponent {
       });
     }
 
-    console.log('Payload for filter:', payload);
-
     // 🚫 If no filter selected → clear grid and stop here
     if (payload.FilterIds.length === 0) {
       this.inventoryFormData.Details = [];
-      console.log('No filters selected → grid cleared.');
       return;
     }
 
@@ -252,10 +240,6 @@ export class PhysicalInventoryFormComponent {
           this.inventoryFormData.Details = [];
         }
 
-        console.log(
-          'Mapped Inventory Details:',
-          this.inventoryFormData.Details,
-        );
       },
       error: (err) => {
         console.error('Error fetching filtered items:', err);
@@ -269,7 +253,6 @@ export class PhysicalInventoryFormComponent {
     if (e.dataField === 'QTY_COUNTED') {
       e.editorOptions = e.editorOptions || {};
 
-      // Let the editor inherit row height naturally (no fixed height)
       e.editorOptions.elementAttr = {
         style: `
         height: 100%;
@@ -345,9 +328,6 @@ export class PhysicalInventoryFormComponent {
       (item: any) => item.ITEM_ID !== deletedItem.ITEM_ID,
     );
 
-    console.log('Row deleted:', deletedItem);
-    console.log('Updated Details:', this.inventoryFormData.Details);
-
     // Refresh grid if needed
     this.itemsGridRef.instance.option('dataSource', [
       ...this.inventoryFormData.Details,
@@ -359,11 +339,9 @@ export class PhysicalInventoryFormComponent {
 
     // 🔹 Check if edit mode is active and data is passed in
     if (this.isEditing && this.EditingResponseData) {
-      console.log('Edit Mode Active:', this.EditingResponseData);
       this.selectedStatus = this.EditingResponseData.STATUS
 
       const editData = this.EditingResponseData;
-      console.log('Raw edit data:', editData.STORE_ID);
       this.StoreIDData = editData.STORE_ID || this.StoreIDData;
 
       // 🧩 Assign header-level data
@@ -415,13 +393,8 @@ export class PhysicalInventoryFormComponent {
       // 🧠 Force Angular to detect changes for bound controls
       this.cdr.detectChanges();
 
-      console.log(
-        '🟢 Inventory Form Data loaded for edit:',
-        this.inventoryFormData,
-      );
     } else {
       // 🚀 Add Mode (initialize defaults)
-      console.log('Add Mode - No edit data available');
       this.inventoryFormData = {
         ...this.inventoryFormData,
         COMPANY_ID: this.companyID,
@@ -570,10 +543,6 @@ export class PhysicalInventoryFormComponent {
             ]);
             this.itemsGridRef.instance.refresh();
 
-            console.log(
-              '✅ Final merged items:',
-              this.inventoryFormData.Details,
-            );
           } else {
             notify(
               'No matching items found for given barcodes.',
@@ -707,7 +676,6 @@ export class PhysicalInventoryFormComponent {
       })),
     };
 
-    console.log('🟢 Payload before save:', payload);
     if (this.isEditing && this.inventoryFormData.ID) {
       payload.ID = this.inventoryFormData.ID;
     }
@@ -834,10 +802,6 @@ export class PhysicalInventoryFormComponent {
         if (response?.Flag === 1 && response.Data?.length > 0) {
           this.inventoryFormData.PHYSICAL_NO = response.Data[0].VOCHERNO;
           this.inventoryFormData.TRANS_ID = response.Data[0].TRANS_ID;
-          console.log(
-            'Voucher number updated:',
-            this.inventoryFormData.PHYSICAL_NO,
-          );
         } else {
           console.warn('No voucher number received.');
         }

@@ -1,32 +1,24 @@
 import {
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  NgZone,
-  Output,
-  ViewChild,
+    AfterViewInit, Component,
+    ElementRef,
+    EventEmitter,
+    Input,
+    NgZone, OnInit, Output,
+    ViewChild
 } from '@angular/core';
 import {
-  DxValidationGroupComponent,
-  DxDataGridComponent,
-  DxTextBoxComponent,
-  DxSelectBoxComponent,
-  DxNumberBoxComponent,
-  DxButtonComponent,
+    DxButtonComponent, DxDataGridComponent, DxNumberBoxComponent, DxSelectBoxComponent, DxTextBoxComponent, DxValidationGroupComponent
 } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import DevExpress from 'devextreme';
-import notify from 'devextreme/ui/notify';
-import dxSelectBox from 'devextreme/ui/select_box';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-add-credit-note',
   templateUrl: './add-credit-note.component.html',
   styleUrls: ['./add-credit-note.component.scss'],
 })
-export class AddCreditNoteComponent {
+export class AddCreditNoteComponent implements OnInit, AfterViewInit {
   @ViewChild('creditNoteGroup') invoiceFormGroup!: DxValidationGroupComponent;
   @ViewChild('invoiceBoxRef', { static: false })
   invoiceBoxRef!: DxTextBoxComponent;
@@ -193,7 +185,6 @@ export class AddCreditNoteComponent {
   }
 
   sessionData_tax() {
-    // [caption]="(selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2) ? ' VAT Amount' : ' GST Amount'"
     this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
   }
@@ -749,152 +740,43 @@ export class AddCreditNoteComponent {
   //     // Let the editor inherit row height naturally (no fixed height)
   //     e.editorOptions.elementAttr = {
   //       style: `
-  //       height: 100%;
-  //       margin: 0;
-  //       padding: 0;
-  //       display: flex;
-  //       align-items: center;
   //     `,
-  //     };
 
   //     // Make sure the input fits snugly inside
-  //     e.editorOptions.inputAttr = {
   //       style: `
-  //       height: 100%;
-  //       padding: 0 4px;
-  //       box-sizing: border-box;
   //     `,
-  //     };
 
   //     // Remove spin buttons to prevent layout changes
-  //     if (e.editorName === 'dxNumberBox') {
-  //       e.editorOptions.showSpinButtons = false;
-  //     }
-  //     e.editorOptions.onKeyDown = (event: any) => {
-  //       if (event.event.key === 'Enter') {
-  //         const grid = this.itemsGridRef?.instance;
-  //         const visibleRows = grid.getVisibleRows();
 
-  //         const rowIndex = visibleRows.findIndex(
-  //           (r) => r?.data === e.row?.data,
-  //         );
-  //         setTimeout(() => {
-  //           grid.focus(grid.getCellElement(rowIndex, 'GST'));
-  //         }, 50);
-  //       }
-  //     };
-  //   }
-  //   if (e.parentType !== 'dataRow') return;
-  //   const rowIndex = e.row?.rowIndex;
-
-  //   if (e.dataField === 'ledgerCode') {
-  //     e.editorOptions.onValueChanged = (args: any) => {
-  //       const selectedLedger = this.ledgerList.find(
   //         (item: any) => item.HEAD_CODE === args.value,
-  //       );
 
-  //       e.setValue(args.value);
-
-  //       if (selectedLedger) {
   //         // 1️⃣ Set ledger name
   //         e.component.cellValue(
   //           rowIndex,
   //           'ledgerName',
   //           selectedLedger.HEAD_NAME,
-  //         );
 
   //         // 2️⃣ Set HSN FROM SELECTED INVOICE
-  //         e.component.cellValue(rowIndex, 'HSN_CODE', this.selectedInvoiceHsn);
 
   //         // 3️⃣ Apply GST FROM SELECTED INVOICE
-  //         this.applyGstForRow(e.row.data);
 
   //         // 4️⃣ Move focus
-  //         setTimeout(() => {
-  //           this.itemsGridRef?.instance?.editCell(rowIndex, 'particulars');
-  //         }, 50);
-  //       }
-  //     };
-  //   }
 
   //   // ➤ ledgerName: move to particulars on Enter
-  //   if (e.dataField === 'ledgerName') {
-  //     e.editorOptions.onKeyDown = (event: any) => {
-  //       if (event.event.key === 'Enter') {
-  //         event.event.preventDefault();
-  //         // setTimeout(() => {
-  //         //   this.itemsGridRef?.instance?.editCell(rowIndex, 'particulars');
-  //         // }, 50);
-  //       }
-  //     };
 
-  //     e.editorOptions.onValueChanged = (args: any) => {
-  //       const selectedLedger = this.ledgerList.find(
   //         (item: any) => item.HEAD_NAME === args.value,
-  //       );
-  //       e.setValue(args.value);
-  //       if (selectedLedger) {
   //         e.component.cellValue(
   //           rowIndex,
   //           'ledgerCode',
   //           selectedLedger.HEAD_CODE,
-  //         );
-  //       }
-  //     };
-  //   }
 
-  //   if (e.dataField === 'particulars') {
-  //     e.editorOptions.onKeyDown = (event: any) => {
-  //       if (event.event.key === 'Enter') {
-  //         const grid = e.component;
-  //         const rowIndex = e.row.rowIndex;
   //         // Move focus to the "ledgerCode" column in the same row
-  //         setTimeout(() => {
-  //           grid.focus(grid.getCellElement(rowIndex, 'Amount'));
-  //         });
-  //       }
-  //     };
-  //   }
-  //   if (e.dataField === 'Amount') {
-  //     e.editorOptions.onKeyDown = (event: any) => {
-  //       if (event.event.key === 'Enter') {
-  //         const grid = e.component;
-  //         const rowIndex = e.row.rowIndex;
   //         // Move focus to the "ledgerCode" column in the same row
-  //         setTimeout(() => {
-  //           grid.focus(grid.getCellElement(rowIndex, 'GST_PERC'));
-  //         });
-  //       }
-  //     };
-  //   }
-  //   if (e.dataField === 'Amount') {
-  //     e.editorOptions.onKeyDown = (event: any) => {
-  //       if (event.event.key === 'Enter') {
-  //         event.event.preventDefault();
-
-  //         const grid = this.itemsGridRef?.instance;
-  //         const rowIndex = e.row.rowIndex;
 
   //         // ✅ Commit value and update totals
-  //         const editorElement = event.event.target as HTMLElement;
-  //         editorElement.blur();
-
-  //         setTimeout(() => {
-  //           grid?.saveEditData();
-  //           const rows = grid.getVisibleRows().map((r) => r.data);
-  //           let netTotal = 0;
-  //           for (const row of rows) {
-  //             const amount = parseFloat(row.Amount) || 0;
-  //             const gst = parseFloat(row.gstAmount) || 0;
-  //             netTotal += amount + gst;
-  //           }
-  //           this.netAmountDisplay = netTotal;
 
   //           // ✅ Add new empty row
 
-  //           if (!this.hasEmptyRow()) {
-  //             const grid = this.itemsGridRef?.instance;
-  //             const newRow = {
   //               SL_NO: this.creditFormData.NOTE_DETAIL.length + 1,
   //               ledgerCode: '',
   //               ledgerName: '',
@@ -906,89 +788,18 @@ export class AddCreditNoteComponent {
   //               SGST: 0,
   //               gstAmount: '',
   //               HEAD_ID: null,
-  //             };
-  //             this.applyGstForRow(newRow);
-  //             this.creditFormData.NOTE_DETAIL.push(newRow);
 
   //             // ✅ Force rebind and refresh the grid
-  //             grid.option('dataSource', [...this.creditFormData.NOTE_DETAIL]);
-  //             grid.refresh();
 
   //             // ✅ Wait a bit longer to ensure row is rendered before focusing
-  //             setTimeout(() => {
-  //               const visibleRows = grid.getVisibleRows();
-  //               const newRowIndex = visibleRows.findIndex(
-  //                 (r) => r.data === newRow,
-  //               );
 
-  //               if (newRowIndex >= 0) {
   //                 // Small extra delay for rendering safety
-  //                 setTimeout(() => {
-  //                   grid.editCell(newRowIndex, 'ledgerCode');
-  //                 }, 50);
-  //               }
-  //             }, 100);
-  //           }
-  //         }, 50);
-  //       }
 
-  //       if (event.event.key === 'Tab') {
-  //         event.event.preventDefault();
-
-  //         const grid = this.itemsGridRef?.instance;
-  //         const editorElement = event.event.target as HTMLElement;
-  //         editorElement.blur();
-
-  //         setTimeout(() => {
-  //           grid?.saveEditData();
-  //           const rows = grid.getVisibleRows().map((r) => r.data);
-  //           let netTotal = 0;
-  //           for (const row of rows) {
-  //             const amount = parseFloat(row.Amount) || 0;
-  //             const gst = parseFloat(row.gstAmount) || 0;
-  //             netTotal += amount + gst;
-  //           }
-  //           this.netAmountDisplay = netTotal;
-  //           setTimeout(() => {
-  //             this.narrationRef?.instance?.focus();
-  //           }, 50);
-  //         }, 50);
-  //       }
-  //     };
-  //   }
-
-  //   if (e.dataField === 'GST_PERC') {
-  //     const originalOnValueChanged = e.editorOptions.onValueChanged;
-
-  //     e.editorOptions.onValueChanged = (args: any) => {
   //       // keep existing behavior
-  //       if (originalOnValueChanged) {
-  //         originalOnValueChanged(args);
-  //       }
-
-  //       e.setValue(args.value);
 
   //       // ✅ CLEAR CGST & SGST WHEN IGST IS ENTERED
-  //       e.row.data.CGST = 0;
-  //       e.row.data.SGST = 0;
-  //     };
-  //   }
-
-  //   if (e.dataField === 'CGST' || e.dataField === 'SGST') {
-  //     const originalOnValueChanged = e.editorOptions.onValueChanged;
-
-  //     e.editorOptions.onValueChanged = (args: any) => {
-  //       if (originalOnValueChanged) {
-  //         originalOnValueChanged(args);
-  //       }
-
-  //       e.setValue(args.value);
 
   //       // ✅ CLEAR IGST WHEN CGST / SGST IS ENTERED
-  //       e.row.data.GST_PERC = 0;
-  //     };
-  //   }
-  // }
 
   onRowInserted(e: any): void {
     if (this.newRowAdded) {
@@ -1012,12 +823,6 @@ export class AddCreditNoteComponent {
     }
   }
 
-  // getCompanyListDropdown() {
-  //   this.dataService.getDropdownData('CUSTOMER').subscribe((response: any) => {
-  //     this.distributorList = response;
-  //   });
-  // }
-
   getCustomerOrUnitLst() {
     const payload = {
       COMPANY_ID: this.selectedCompanyId,
@@ -1027,7 +832,6 @@ export class AddCreditNoteComponent {
       .getCustomerWithState(payload)
       .subscribe((response: any) => {
         this.distributorList = response;
-        // this.cdr.detectChanges();
       });
   }
 
@@ -1050,14 +854,6 @@ export class AddCreditNoteComponent {
       });
   }
 
-  // selectInvoice(e: any) {
-  //   const selected = e.data;
-  //   this.creditFormData.INVOICE_NO = selected.INVOICE_NO;
-  //   this.creditFormData.DUE_AMOUNT = selected.BALANCE_AMOUNT;
-  //   this.creditFormData.INVOICE_ID = selected.INVOICE_ID;
-  //   this.invoicePopupVisible = false;
-  // }
-
   selectInvoice(e: any) {
     const selected = e.data;
 
@@ -1066,13 +862,11 @@ export class AddCreditNoteComponent {
     this.creditFormData.INVOICE_ID = selected.INVOICE_ID;
 
     // ✅ STORE GST & HSN FROM INVOICE
-    // this.selectedInvoiceGst = Number(selected.GST_PERC) || 0;
     this.selectedInvoiceHsn = selected.HSN_CODE || '';
 
     // ✅ APPLY TO ALL EXISTING ROWS
     this.creditFormData.NOTE_DETAIL?.forEach((row: any) => {
       row.HSN_CODE = this.selectedInvoiceHsn;
-      // this.applyGstForRow(row);
     });
 
     this.invoicePopupVisible = false;
@@ -1232,7 +1026,6 @@ export class AddCreditNoteComponent {
 
         const amount = Number(row.Amount) || 0;
 
-        // ✅ ONLY GST_PERC (NO SPLITTING)
         const gstPerc = Number(row.GST_PERC) || 0;
         const gstAmount = Number(((amount * gstPerc) / 100).toFixed(2));
 
@@ -1309,7 +1102,6 @@ export class AddCreditNoteComponent {
       return;
     }
 
-    // Normal flow (Not Approved)
     this.callAPI(this.creditFormData);
   }
   get netAmountString(): string {
@@ -1337,7 +1129,6 @@ export class AddCreditNoteComponent {
       }
     });
 
-    // ⭐ Raw total (before round-off)
     this.netTotal = totalAmount + totalGST;
 
     // ⭐ Apply round-off only if checkbox enabled
@@ -1372,19 +1163,6 @@ export class AddCreditNoteComponent {
       this.netAmount = Number(this.netTotal).toFixed(2);
     }
   }
-
-  // get netAmountString(): string {
-  //   const details = this.creditFormData?.NOTE_DETAIL || [];
-  //   let totalAmount = 0;
-  //   let totalGST = 0;
-
-  //   details.forEach((item: any) => {
-  //     totalAmount += parseFloat(item.Amount || 0);
-  //     totalGST += parseFloat(item.gstAmount || 0);
-  //   });
-
-  //   return (totalAmount + totalGST).toFixed(2); // return string
-  // }
 
   resetCreditNoteForm() {
     this.creditFormData = {

@@ -1,23 +1,21 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  NgZone,
-  Output,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    EventEmitter,
+    NgZone, OnInit, Output,
+    ViewChild
 } from '@angular/core';
-import { DxFormComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services/index';
 import { Router } from '@angular/router';
+import { DxFormComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import DataSource from 'devextreme/data/data_source';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-shift-master-add',
   templateUrl: './shift-master-add.component.html',
   styleUrls: ['./shift-master-add.component.scss']
 })
-export class ShiftMasterAddComponent {
+export class ShiftMasterAddComponent implements OnInit {
   @ViewChild('shiftForm', { static: false })
   shiftForm!: DxFormComponent;
 
@@ -162,7 +160,6 @@ export class ShiftMasterAddComponent {
       BREAKS: breaks
     };
 
-    console.log('Shift Master Payload:', payload);
 
     this.dataService.InsertShiftMasterReport(payload).subscribe({
       next: (response: any) => {

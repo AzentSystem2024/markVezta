@@ -1,19 +1,19 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { AuthGuardService } from 'src/app/services';
-import { PayrollListComponent } from './pages/payroll/payroll-list/payroll-list.component';
-import { EmployeeSalarySettingsComponent } from './pages/employee-salary-settings/employee-salary-settings/employee-salary-settings.component';
-import { AdvanceComponent } from './pages/salary-advance/advance/advance.component';
-import { ListSalaryPaymentComponent } from './pages/salary-payment/list-salary-payment/list-salary-payment.component';
-import { EmployeeComponent } from './pages/employee/employee-list/employee.component';
-import { TimesheetListComponent } from './pages/timesheet/timesheet-list/timesheet-list.component';
-import { SalaryHeadListComponent } from './pages/salary-head/salary-head-list/salary-head-list.component';
-import { PaytimeEntryComponent } from './pages/pay-time-entry/paytime-entry/paytime-entry.component';
-import { EOSComponent } from './pages/eos/eos/eos.component';
-import { StaffEOSComponent } from './pages/staff-eos/staff-eos/staff-eos.component';
 import { EmployeeLeaveComponent } from './pages/employee-leave/employee-leave/employee-leave.component';
+import { EmployeeSalarySettingsComponent } from './pages/employee-salary-settings/employee-salary-settings/employee-salary-settings.component';
+import { EmployeeComponent } from './pages/employee/employee-list/employee.component';
+import { EOSComponent } from './pages/eos/eos/eos.component';
 import { LeaveSalaryComponent } from './pages/leave-type/leave-type/leave-salary.component';
 import { PaySettingsComponent } from './pages/pay-settings/pay-settings/pay-settings.component';
+import { PaytimeEntryComponent } from './pages/pay-time-entry/paytime-entry/paytime-entry.component';
+import { PayrollListComponent } from './pages/payroll/payroll-list/payroll-list.component';
+import { AdvanceComponent } from './pages/salary-advance/advance/advance.component';
+import { SalaryHeadListComponent } from './pages/salary-head/salary-head-list/salary-head-list.component';
+import { ListSalaryPaymentComponent } from './pages/salary-payment/list-salary-payment/list-salary-payment.component';
+import { StaffEOSComponent } from './pages/staff-eos/staff-eos/staff-eos.component';
+import { TimesheetListComponent } from './pages/timesheet/timesheet-list/timesheet-list.component';
 
 const routes: Routes = [
   {

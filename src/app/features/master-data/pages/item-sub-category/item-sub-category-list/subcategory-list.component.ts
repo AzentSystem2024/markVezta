@@ -1,34 +1,33 @@
 import {
-  Component,
-  NgZone,
-  ViewChild,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
+import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
 import { SubcategoryFormComponent } from 'src/app/features/master-data/pages/item-sub-category/item-sub-category-add-form/subcategory-form.component';
 import { DataService } from 'src/app/services/index';
-import { DepartmentListComponent } from '../../item-department/item-department-list/department-list.component';
-import notify from 'devextreme/ui/notify';
 import { CategoryListComponent } from '../../category/category-list/category-list.component';
-import DataSource from 'devextreme/data/data_source';
-import { Router } from '@angular/router';
+import { DepartmentListComponent } from '../../item-department/item-department-list/department-list.component';
 
 @Component({
   selector: 'app-subcategory-list',
   templateUrl: './subcategory-list.component.html',
   styleUrls: ['./subcategory-list.component.scss'],
 })
-export class SubcategoryListComponent {
+export class SubcategoryListComponent implements OnInit {
   @ViewChild(SubcategoryFormComponent)
-  subcategorycomponent: SubcategoryFormComponent;
+  subcategorycomponent!: SubcategoryFormComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   @ViewChild(DepartmentListComponent)
-  departmentComponent: DepartmentListComponent;
-  @ViewChild(CategoryListComponent) categoryComponent: CategoryListComponent;
+  departmentComponent!: DepartmentListComponent;
+  @ViewChild(CategoryListComponent) categoryComponent!: CategoryListComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  SubCategoryDataSource: DataSource;
+  SubCategoryDataSource!: DataSource;
   subCategoryArray: any[] = [];
   subCategoryCount = 0;
   departmentDropdownData: any;
@@ -46,11 +45,55 @@ export class SubcategoryListComponent {
   canApprove = false;
   canPrint = false;
 
+  searchButtonOptions = {
+    icon: 'search',
+    hint: 'Show / Hide Filters',
+    elementAttr: { class: 'toolbar-icon-btn' }, // 🔑 global style
+    onClick: () => this.toggleFilters(),
+  };
+
+  refreshButtonOptions = {
+    icon: 'refresh',
+    hint: 'Refresh',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => {
+      this.ngZone.run(() => this.refreshGrid());
+    },
+    text: '',
+  };
+
+  addButtonOptions = {
+    type: 'default',
+    stylingMode: 'contained',
+    hint: 'Add new entry',
+    onClick: () => {
+      this.ngZone.run(() => this.addSubCategory());
+    },
+    elementAttr: { class: 'add-button' },
+
+    template: () => {
+      return `
+      <div class="add-btn-content">
+        <span class="iconify"
+              data-icon="formkit:add"
+              data-width="20"
+              data-height="20"></span>
+        <span class="add-text">New</span>
+      </div>
+    `;
+    },
+  };
+
   constructor(
     private dataService: DataService,
     private ngZone: NgZone,
     private router: Router,
   ) {}
+
+  refresh = () => {
+    this.dataGrid.instance.refresh();
+    this.getSubCategory();
+  };
 
   ngOnInit() {
     const currentUrl = this.router.url;
@@ -80,19 +123,11 @@ export class SubcategoryListComponent {
     this.getDepartmentDropDown();
     this.getCategoryDropdown();
     this.getCategoryDropDown();
-    // this.getDropdownOptions();
   }
 
   addSubCategory() {
     this.isAddSubcategoryPopupOpened = true;
   }
-
-  searchButtonOptions = {
-    icon: 'search',
-    hint: 'Show / Hide Filters',
-    elementAttr: { class: 'toolbar-icon-btn' }, // 🔑 global style
-    onClick: () => this.toggleFilters(),
-  };
 
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
@@ -105,44 +140,12 @@ export class SubcategoryListComponent {
     }
   }
 
-  refreshButtonOptions = {
-    icon: 'refresh',
-    hint: 'Refresh',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => {
-      this.ngZone.run(() => this.refreshGrid());
-    },
-    text: '',
-  };
-
   refreshGrid() {
     if (this.dataGrid?.instance) {
       this.dataGrid.instance.refresh(); // Or reload data from API if needed
     }
     this.getSubCategory();
   }
-
-  addButtonOptions = {
-    type: 'default',
-    stylingMode: 'contained',
-    hint: 'Add new entry',
-    onClick: () => {
-      this.ngZone.run(() => this.addSubCategory());
-    },
-    elementAttr: { class: 'add-button' },
-
-    template: () => {
-      return `
-      <div class="add-btn-content">
-        <span class="iconify"
-              data-icon="formkit:add"
-              data-width="20"
-              data-height="20"></span>
-        <span class="add-text">New</span>
-      </div>
-    `;
-    },
-  };
 
   getSubCategory() {
     const payload = {
@@ -187,8 +190,6 @@ export class SubcategoryListComponent {
     this.dataService
       .getDropdownData(dropdownCategory)
       .subscribe((data: any) => {
-        // this.categoryList = data;
-        console.log(data, '}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}');
         this.refresh();
       });
   }
@@ -245,7 +246,6 @@ export class SubcategoryListComponent {
     this.dataService
       .postSubCategoryData(CODE, SUBCAT_NAME, CAT_ID, DEPT_ID, COMPANY_ID)
       .subscribe((response) => {
-        console.log(response, '}}}}}}}}}}}}}}}}}}]]]]]]]]');
         this.getSubCategory();
         this.isAddSubcategoryPopupOpened = false;
         notify(
@@ -258,12 +258,7 @@ export class SubcategoryListComponent {
         );
       });
   }
-
-  refresh = () => {
-    this.dataGrid.instance.refresh();
-    this.getSubCategory();
-  };
-  onRowUpdating(event) {
+  onRowUpdating(event: any) {
     const updatedData = { ...event.oldData, ...event.newData };
     const { ID, CODE, SUBCAT_NAME, CAT_ID, DEPT_ID } = updatedData;
     this.dataService
@@ -321,7 +316,7 @@ export class SubcategoryListComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
@@ -331,7 +326,6 @@ export class SubcategoryListComponent {
       COMPANY_ID: this.selected_Company_id,
     };
     this.dataService.getCategoryData(payload).subscribe((response: any) => {
-      console.log(response, 'categories!!!!!!!!!!!!!!!!!!!!!!!!!!!!??????');
     });
   }
 

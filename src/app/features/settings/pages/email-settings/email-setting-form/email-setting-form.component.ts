@@ -1,9 +1,9 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  OnInit,
-  Output,
+    Component,
+    EventEmitter,
+    Input,
+    OnInit,
+    Output
 } from '@angular/core';
 import { DataService } from 'src/app/services';
 
@@ -143,7 +143,6 @@ export class EmailSettingFormComponent implements OnInit {
     }
     this.dataService.getDropdownData(payload).subscribe((response: any) => {
       this.emailTypeList = response
-      console.log(response)
     })
   }
 
@@ -177,7 +176,6 @@ export class EmailSettingFormComponent implements OnInit {
     };
 
     if (this.isEditing) {
-      console.log('Email Settings Update Payload:', payload);
       this.dataService.updateEmailSettings(payload).subscribe({
         next: (response: any) => {
           notify('Email settings updated successfully', 'success', 2000);
@@ -189,7 +187,6 @@ export class EmailSettingFormComponent implements OnInit {
         }
       });
     } else {
-      console.log('Email Settings Insert Payload:', payload);
       this.dataService.insertEmailSettings(payload).subscribe({
         next: (response: any) => {
           notify('Email settings saved successfully', 'success', 2000);
@@ -237,7 +234,6 @@ export class EmailSettingFormComponent implements OnInit {
       ENABLE_SSL: true,
     };
 
-    console.log('Test Email Payload:', payload);
     this.isTestingEmail = true;
     this.dataService.testEmail(payload).subscribe({
       next: (response: any) => {

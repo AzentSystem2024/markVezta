@@ -1,29 +1,26 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  NgZone,
-  Output,
-  SimpleChanges,
-  OnChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input,
+    NgZone, OnChanges, OnInit, Output,
+    SimpleChanges, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
-import { AddInvoiceComponent } from '../../../../operations/pages/invoice/add-invoice/add-invoice.component';
-import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { DataService } from 'src/app/services';
+import { AddInvoiceComponent } from '../../../../operations/pages/invoice/add-invoice/add-invoice.component';
 
 @Component({
   selector: 'app-transfer-out-inventory-add-mark',
   templateUrl: './transfer-out-inventory-add-mark.component.html',
   styleUrls: ['./transfer-out-inventory-add-mark.component.scss']
 })
-export class TransferOutInventoryAddMarkComponent implements OnChanges {
+export class TransferOutInventoryAddMarkComponent implements OnChanges, OnInit {
   @Input() isEditing: boolean = false;
   @Input() EditingResponseData: any;
   @Input() selectedDocStatus: any;
@@ -42,7 +39,7 @@ export class TransferOutInventoryAddMarkComponent implements OnChanges {
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -72,165 +69,6 @@ export class TransferOutInventoryAddMarkComponent implements OnChanges {
 
     return true;
   }
-
-  deleteRow = (e: any) => {
-    const rowData = e.row.data;
-    const index = this.transferOutFormData.DETAILS.findIndex(
-      (item: any) => item.BARCODE === rowData.BARCODE,
-    );
-    if (index !== -1) {
-      this.transferOutFormData.DETAILS.splice(index, 1);
-      this.transferOutFormData.DETAILS.forEach((row: any, i: number) => {
-        row.SL_NO = i + 1;
-      });
-      this.transferOutFormData.DETAILS = [...this.transferOutFormData.DETAILS];
-      this.updateNetAmount();
-    }
-  };
-
-  getSaveButtonText(): string {
-    if (this.isReadOnlyMode) {
-      return 'PDF';
-    }
-
-    if (this.isSaving) {
-      if (
-        this.selectedDocStatus === 'VERIFY' ||
-        this.ActionStatus === 'Approve'
-      ) {
-        return 'Approving...';
-      }
-      if (
-        this.selectedDocStatus === 'OPEN' &&
-        (this.status === 'VerifyScreen' || this.ActionStatus === 'VerifyScreen')
-      ) {
-        return 'Verifying...';
-      }
-      if (this.isEditing) {
-        return this.transferOutFormData.IS_APPROVED
-          ? 'Committing...'
-          : 'Updating...';
-      }
-      return this.transferOutFormData.IS_APPROVED
-        ? 'Committing...'
-        : 'Saving...';
-    }
-
-    if (
-      this.selectedDocStatus === 'VERIFY' ||
-      this.ActionStatus === 'Approve'
-    ) {
-      return 'Approve';
-    }
-    if (
-      this.selectedDocStatus === 'OPEN' &&
-      (this.status === 'VerifyScreen' || this.ActionStatus === 'VerifyScreen')
-    ) {
-      return 'Verify';
-    }
-    if (this.isEditing) {
-      return this.transferOutFormData.IS_APPROVED
-        ? 'Update & Commit'
-        : 'Update';
-    }
-    return this.transferOutFormData.IS_APPROVED ? 'Save & Commit' : 'Save';
-  }
-
-  onCellValueChanged(e: any) {
-
-    if (e.column?.dataField !== 'ITEM_ID') {
-      return;
-    }
-
-    const selectedItemId = e.value;
-
-    console.log('Selected Item ID:', selectedItemId);
-    console.log('Grid Row:', e.data);
-
-    if (!selectedItemId) {
-      return;
-    }
-
-    const payload = {
-      ITEM_ID: selectedItemId
-    };
-
-    console.log('Item Details Payload:', payload);
-
-    this.dataService.getItemBind(payload).subscribe({
-      next: (response: any) => {
-
-        console.log('Item Details Response:', response);
-
-        const itemDetails = response?.Data
-          ? Array.isArray(response.Data)
-            ? response.Data[0]
-            : response.Data
-          : response;
-
-        console.log('Extracted Item Details:', itemDetails);
-
-        if (!itemDetails) {
-          console.warn('Item details are empty');
-          return;
-        }
-
-        // Get selected row
-        const rowData = e.data;
-
-        // Bind API response values
-        rowData.ITEM_ID = selectedItemId;
-        rowData.BARCODE = itemDetails.BARCODE ?? '';
-        rowData.DESCRIPTION = itemDetails.DESCRIPTION ?? '';
-        rowData.UOM = itemDetails.UOM ?? '';
-        rowData.COST = Number(itemDetails.COST) || 0;
-
-        rowData.QUANTITY_AVAILABLE =
-          Number(
-            itemDetails.QUANTITY_AVAILABLE ??
-            itemDetails.QTY_AVAILABLE
-          ) || 0;
-
-        rowData.QUANTITY = 0;
-        rowData.netAmount = 0;
-
-        // Refresh Angular datasource
-        this.transferOutFormData.DETAILS = [
-          ...this.transferOutFormData.DETAILS
-        ];
-
-        // Refresh DevExtreme grid
-        this.itemsGridRef?.instance.refresh();
-
-        // Recalculate total
-        this.updateNetAmount();
-
-        console.log(
-          'Final Updated Row:',
-          rowData
-        );
-      },
-
-      error: (error: any) => {
-        console.error(
-          'Get Item Details API Error:',
-          error
-        );
-      }
-    });
-  }
-
-  onCellPrepared(e: any) {
-    if (e.rowType === 'data' && e.column.dataField === 'QUANTITY') {
-      const val = Number(e.value) || 0;
-      if (val <= 0) {
-        e.cellElement.classList.add('invalid-zero-qty-cell');
-      } else {
-        e.cellElement.classList.add('editable-qty-cell');
-      }
-    }
-  }
-  // itemsForInventory: any[] = [];
   barcodeList: any;
   canAdd: any;
   canEdit: any;
@@ -289,13 +127,159 @@ export class TransferOutInventoryAddMarkComponent implements OnChanges {
     private ngZone: NgZone,
   ) { }
 
+  deleteRow = (e: any) => {
+    const rowData = e.row.data;
+    const index = this.transferOutFormData.DETAILS.findIndex(
+      (item: any) => item.BARCODE === rowData.BARCODE,
+    );
+    if (index !== -1) {
+      this.transferOutFormData.DETAILS.splice(index, 1);
+      this.transferOutFormData.DETAILS.forEach((row: any, i: number) => {
+        row.SL_NO = i + 1;
+      });
+      this.transferOutFormData.DETAILS = [...this.transferOutFormData.DETAILS];
+      this.updateNetAmount();
+    }
+  };
+  validateQtyIssued = (e: any) => {
+    const available = e.data?.QUANTITY_AVAILABLE || 0;
+    const issued = e.value || 0;
+    return issued <= available;
+  };
+
+  getSaveButtonText(): string {
+    if (this.isReadOnlyMode) {
+      return 'PDF';
+    }
+
+    if (this.isSaving) {
+      if (
+        this.selectedDocStatus === 'VERIFY' ||
+        this.ActionStatus === 'Approve'
+      ) {
+        return 'Approving...';
+      }
+      if (
+        this.selectedDocStatus === 'OPEN' &&
+        (this.status === 'VerifyScreen' || this.ActionStatus === 'VerifyScreen')
+      ) {
+        return 'Verifying...';
+      }
+      if (this.isEditing) {
+        return this.transferOutFormData.IS_APPROVED
+          ? 'Committing...'
+          : 'Updating...';
+      }
+      return this.transferOutFormData.IS_APPROVED
+        ? 'Committing...'
+        : 'Saving...';
+    }
+
+    if (
+      this.selectedDocStatus === 'VERIFY' ||
+      this.ActionStatus === 'Approve'
+    ) {
+      return 'Approve';
+    }
+    if (
+      this.selectedDocStatus === 'OPEN' &&
+      (this.status === 'VerifyScreen' || this.ActionStatus === 'VerifyScreen')
+    ) {
+      return 'Verify';
+    }
+    if (this.isEditing) {
+      return this.transferOutFormData.IS_APPROVED
+        ? 'Update & Commit'
+        : 'Update';
+    }
+    return this.transferOutFormData.IS_APPROVED ? 'Save & Commit' : 'Save';
+  }
+
+  onCellValueChanged(e: any) {
+
+    if (e.column?.dataField !== 'ITEM_ID') {
+      return;
+    }
+
+    const selectedItemId = e.value;
+
+    if (!selectedItemId) {
+      return;
+    }
+
+    const payload = {
+      ITEM_ID: selectedItemId
+    };
+
+    this.dataService.getItemBind(payload).subscribe({
+      next: (response: any) => {
+
+        const itemDetails = response?.Data
+          ? Array.isArray(response.Data)
+            ? response.Data[0]
+            : response.Data
+          : response;
+
+        if (!itemDetails) {
+          console.warn('Item details are empty');
+          return;
+        }
+
+        // Get selected row
+        const rowData = e.data;
+
+        // Bind API response values
+        rowData.ITEM_ID = selectedItemId;
+        rowData.BARCODE = itemDetails.BARCODE ?? '';
+        rowData.DESCRIPTION = itemDetails.DESCRIPTION ?? '';
+        rowData.UOM = itemDetails.UOM ?? '';
+        rowData.COST = Number(itemDetails.COST) || 0;
+
+        rowData.QUANTITY_AVAILABLE =
+          Number(
+            itemDetails.QUANTITY_AVAILABLE ??
+            itemDetails.QTY_AVAILABLE
+          ) || 0;
+
+        rowData.QUANTITY = 0;
+        rowData.netAmount = 0;
+
+        // Refresh Angular datasource
+        this.transferOutFormData.DETAILS = [
+          ...this.transferOutFormData.DETAILS
+        ];
+
+        // Refresh DevExtreme grid
+        this.itemsGridRef?.instance.refresh();
+
+        // Recalculate total
+        this.updateNetAmount();
+
+      },
+
+      error: (error: any) => {
+        console.error(
+          'Get Item Details API Error:',
+          error
+        );
+      }
+    });
+  }
+
+  onCellPrepared(e: any) {
+    if (e.rowType === 'data' && e.column.dataField === 'QUANTITY') {
+      const val = Number(e.value) || 0;
+      if (val <= 0) {
+        e.cellElement.classList.add('invalid-zero-qty-cell');
+      } else {
+        e.cellElement.classList.add('editable-qty-cell');
+      }
+    }
+  }
+
   ngOnInit() {
-    console.log('--------------Status-------------:', this.ActionStatus);
-    console.log(this.isReadOnlyMode, 'READONLYMODE');
 
     // always fetch fresh number when popup opens
-
-    const currentUrl = this.router.url;
 
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -305,13 +289,12 @@ export class TransferOutInventoryAddMarkComponent implements OnChanges {
     this.userID = menuResponse.USER_ID;
     this.finID = menuResponse.FINANCIAL_YEARS[0].FIN_ID;
     this.companyID = menuResponse.SELECTED_COMPANY.COMPANY_ID;
-    console.log(this.companyID, 'COMPANYIDDDDDDDDDD');
     const menuGroups = menuResponse.MenuGroups || [];
     this.storeFromSession = menuResponse.Configuration[0].STORE_ID;
     this.storename = menuResponse.Configuration[0].STORE_NAME;
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === '/transfer-out-inventory');
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === '/transfer-out-inventory');
     if (!this.isEditing) {
       this.getTransferNoMark();
     }
@@ -335,8 +318,6 @@ export class TransferOutInventoryAddMarkComponent implements OnChanges {
     this.getCustomerOrUnitLst();
     this.getItemDropdown();
 
-    // this.items = [];
-    // this.addEmptyRow();
   }
   ngOnChanges(changes: SimpleChanges) {
     if (
@@ -384,7 +365,6 @@ export class TransferOutInventoryAddMarkComponent implements OnChanges {
     setTimeout(() => {
       this.itemsGridRef?.instance.refresh();
     });
-    console.log('Bound transferOutFormData:', this.transferOutFormData);
   }
 
   sesstion_Details() {
@@ -441,7 +421,6 @@ export class TransferOutInventoryAddMarkComponent implements OnChanges {
 
     this.dataService.getDropdownData(payload).subscribe({
       next: (response: any) => {
-        console.log('Item Dropdown API Response:', response);
 
         if (Array.isArray(response?.Data)) {
           this.item = response.Data;
@@ -453,7 +432,6 @@ export class TransferOutInventoryAddMarkComponent implements OnChanges {
           this.item = [];
         }
 
-        console.log('Final Item Dropdown:', this.item);
       },
       error: (error: any) => {
         console.error('Item Dropdown Error:', error);
@@ -473,7 +451,6 @@ export class TransferOutInventoryAddMarkComponent implements OnChanges {
   }
   onStoreChange(e: any) {
     this.selectedStoreId = e.value;
-    console.log('Selected Store ID:', this.selectedStoreId);
     this.getItemsList();
   }
 
@@ -555,64 +532,21 @@ export class TransferOutInventoryAddMarkComponent implements OnChanges {
     }
   }
 
-  // onEditorPreparing(e: any) {
-  //   if (e.dataField === 'QUANTITY') {
-  //     e.editorOptions = e.editorOptions || {};
-
-  //     // Let the editor inherit row height naturally (no fixed height)
-  //     e.editorOptions.elementAttr = {
   //       style: `
-  //       height: 100%;
-  //       margin: 0;
-  //       padding: 0;
-  //       display: flex;
-  //       align-items: center;
   //     `,
-  //     };
 
   //     // Make sure the input fits snugly inside
-  //     e.editorOptions.inputAttr = {
   //       style: `
-  //       height: 100%;
-  //       padding: 0 4px;
-  //       box-sizing: border-box;
   //     `,
-  //     };
 
   //     // Remove spin buttons to prevent layout changes
-  //     if (e.editorName === 'dxNumberBox') {
-  //       e.editorOptions.showSpinButtons = false;
-  //     }
-  //     e.editorOptions.onKeyDown = (event: any) => {
-  //       if (event.event.key === 'Enter') {
-  //         const grid = this.itemsGridRef?.instance;
-  //         const visibleRows = grid.getVisibleRows();
 
-  //         const rowIndex = visibleRows.findIndex(
-  //           (r) => r?.data === e.row?.data,
-  //         );
-  //         setTimeout(() => {
-  //           grid.focus(grid.getCellElement(rowIndex, 'GST'));
-  //         }, 50);
-  //       }
-  //     };
-  //   }
-  //   if (e.dataField === 'QUANTITY' && e.parentType === 'dataRow') {
-  //     e.editorOptions.onValueChanged = (args: any) => {
   //       e.setValue(args.value); // commit to grid
 
   //       // update net amount using current value + grid data
-  //       this.updateNetAmount(e.row.rowIndex, args.value);
-  //     };
-  //   }
 
-  //   if (e.parentType === 'dataRow' && e.dataField === 'QUANTITY') {
   //     e.editorOptions.focusStateEnabled = true; // allow focus
-  //     setTimeout(() => {
   //       e.component.focus(e.row.rowIndex, e.column.index); // move cursor inside cell
-  //     });
-  //   }
-  // }
 
   onEditorPreparing(e: any) {
 
@@ -637,13 +571,8 @@ export class TransferOutInventoryAddMarkComponent implements OnChanges {
           ITEM_ID: selectedItemId
         };
 
-        console.log('Selected Item ID:', selectedItemId);
-        console.log('Item Details Payload:', payload);
-
         this.dataService.getItemBind(payload).subscribe({
           next: (response: any) => {
-
-            console.log('Item Details Response:', response);
 
             // Response direct object / Data wrapper support
             const itemDetails = response?.Data
@@ -685,7 +614,6 @@ export class TransferOutInventoryAddMarkComponent implements OnChanges {
             // Recalculate amount
             this.updateNetAmount();
 
-            console.log('Updated Grid Row:', rowData);
           },
 
           error: (error: any) => {
@@ -773,7 +701,6 @@ export class TransferOutInventoryAddMarkComponent implements OnChanges {
       next: (res: any) => {
         if (res) {
           this.transferOutFormData.DOC_NO = res.DOC_NO;
-          console.log('âœ… New Transfer No:', res.DOC_NO);
         }
       },
       error: (err) => {
@@ -781,11 +708,6 @@ export class TransferOutInventoryAddMarkComponent implements OnChanges {
       },
     });
   }
-  validateQtyIssued = (e: any) => {
-    const available = e.data?.QUANTITY_AVAILABLE || 0;
-    const issued = e.value || 0;
-    return issued <= available;
-  };
 
   onRowValidating(e: any) {
     let rowData = e.oldData;
@@ -855,9 +777,7 @@ export class TransferOutInventoryAddMarkComponent implements OnChanges {
       const gridInstance = this.itemsGridRef?.instance;
       if (gridInstance) {
         setTimeout(() => {
-          gridInstance.focus(
-            gridInstance.getCellElement(zeroQtyIndex, 'QUANTITY'),
-          );
+          const cellEl = gridInstance.getCellElement(zeroQtyIndex, 'QUANTITY'); if (cellEl) { gridInstance.focus(cellEl); }
         }, 50);
       }
       return;
@@ -884,8 +804,6 @@ export class TransferOutInventoryAddMarkComponent implements OnChanges {
       STORE_ID: this.transferOutFormData.DEST_STORE_ID,
     };
 
-    console.log('Final payload:', payload);
-
     this.isSaving = true;
 
     // ============================================================
@@ -894,7 +812,6 @@ export class TransferOutInventoryAddMarkComponent implements OnChanges {
 
     // ---------- EDIT MODE ----------
     if (this.isEditing) {
-      console.log(this.selectedDocStatus, '==========');
       if (
         this.selectedDocStatus == 'VERIFY' ||
         this.ActionStatus == 'Approve' ||
@@ -1107,7 +1024,6 @@ export class TransferOutInventoryAddMarkComponent implements OnChanges {
   }
 
   openPDF() {
-    console.log('Open PDF clicked');
     const returnId = this.EditingResponseData.TRANS_ID;
     // Example:
     this.dataService

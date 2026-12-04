@@ -1,30 +1,29 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    EventEmitter,
+    Input, OnInit, Output,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { AddInvoiceComponent } from '../../invoice/add-invoice/add-invoice.component';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
+import { AddInvoiceComponent } from '../../invoice/add-invoice/add-invoice.component';
 
 @Component({
   selector: 'app-invoice-delivery-form',
   templateUrl: './invoice-delivery-form.component.html',
   styleUrls: ['./invoice-delivery-form.component.scss'],
 })
-export class InvoiceDeliveryFormComponent {
+export class InvoiceDeliveryFormComponent implements OnInit {
   @Input() isEditing: boolean = false;
   @Input() EditingResponseData: any;
   @Input() isReadOnlyMode: boolean = false;
   @Output() popupClosed = new EventEmitter<void>();
   @ViewChild(AddInvoiceComponent) addInvoiceComp!: AddInvoiceComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
 
   @ViewChild('popupGridRef', { static: false })
   popupGridRef!: DxDataGridComponent;
@@ -34,7 +33,7 @@ export class InvoiceDeliveryFormComponent {
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -42,7 +41,6 @@ export class InvoiceDeliveryFormComponent {
   auto: string = 'auto';
   isPopupVisible: boolean = false;
   items: any[] = [];
-  // itemsForInventory: any[] = [];
   barcodeList: any;
   canAdd: any;
   canEdit: any;
@@ -57,12 +55,11 @@ export class InvoiceDeliveryFormComponent {
   sessionData: any;
   selected_vat_id: any;
   selectedCompanyId: any;
-  companyList: any[];
+  companyList: any[] = [];
 
   selectedCustomerId: any;
   customer: any;
   pendingDeliveries: any;
-  // invoiceFormData: any = {}
   invoiceFormData: any = {
     TRANS_TYPE: 25,
     COMPANY_ID: 0,
@@ -80,7 +77,6 @@ export class InvoiceDeliveryFormComponent {
     REF_NO: '',
     NARRATION: '',
     SALE_DETAILS: [
-      // {
       //   TRANSFER_SUMMARY_ID: '',
       //   QUANTITY: '',
       //   PRICE: '',
@@ -231,11 +227,10 @@ export class InvoiceDeliveryFormComponent {
     this.popupGridRef.instance.clearSelection(); // optional: clear selection in popup
   }
   onPopupHiding() {
-    // this.popupClosed.emit();
   }
   getInvoiceNo() {}
   sessionData_tax() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
   }
 
@@ -408,7 +403,7 @@ export class InvoiceDeliveryFormComponent {
           );
         }
       },
-      error: (err) => {
+      error: (err: any) => {
         console.error('Save error:', err);
         notify(
           {

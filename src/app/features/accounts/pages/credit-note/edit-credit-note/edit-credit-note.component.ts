@@ -1,44 +1,44 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnInit,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    AfterViewInit, ChangeDetectorRef,
+    Component,
+    ElementRef,
+    EventEmitter,
+    Input,
+    OnChanges,
+    OnInit,
+    Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import {
-  DxDataGridComponent,
-  DxValidationGroupComponent,
-  DxTextBoxComponent,
-  DxSelectBoxComponent,
-  DxNumberBoxComponent,
-  DxButtonComponent,
+    DxButtonComponent, DxDataGridComponent, DxNumberBoxComponent, DxSelectBoxComponent, DxTextBoxComponent, DxValidationGroupComponent
 } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-edit-credit-note',
   templateUrl: './edit-credit-note.component.html',
   styleUrls: ['./edit-credit-note.component.scss'],
 })
-export class EditCreditNoteComponent implements OnInit, OnChanges {
+export class EditCreditNoteComponent implements OnInit, OnChanges, AfterViewInit {
   @Output() popupClosed = new EventEmitter<void>();
-  // @Input() creditFormData: any;
-  private _creditFormData: any;
   @Input() canApprove: boolean = false;
-  creditHeader!: any;
-  vatTitle: any;
-  showSubType!: boolean;
-  VatClass: any;
   @Input() boolean = false;
   @Input() isVerifyCreditNote: boolean = false;
   @Input() isApproveMode: boolean = false;
+
+  @ViewChild('itemsGridRef', { static: false })
+  itemsGridRef!: DxDataGridComponent;
+
+  @ViewChild('creditNoteGroup') invoiceFormGroup!: DxValidationGroupComponent;
+  @ViewChild('invoiceBoxRef', { static: false })
+  invoiceBoxRef!: DxTextBoxComponent;
+  @ViewChild('customerRef', { static: false })
+  customerRef!: DxSelectBoxComponent;
+  @ViewChild('customerTypeRef', { static: false, read: ElementRef })
+  customerTypeElementRef!: ElementRef;
   @Input()
   set creditFormData(value: any) {
     if (!value || !value.length) return;
@@ -50,18 +50,6 @@ export class EditCreditNoteComponent implements OnInit, OnChanges {
   get creditFormData() {
     return this._creditFormData;
   }
-
-  // @ViewChild(DxDataGridComponent, { static: true })
-  @ViewChild('itemsGridRef', { static: false })
-  itemsGridRef!: DxDataGridComponent;
-
-  @ViewChild('creditNoteGroup') invoiceFormGroup!: DxValidationGroupComponent;
-  @ViewChild('invoiceBoxRef', { static: false })
-  invoiceBoxRef!: DxTextBoxComponent;
-  @ViewChild('customerRef', { static: false })
-  customerRef!: DxSelectBoxComponent;
-  @ViewChild('customerTypeRef', { static: false, read: ElementRef })
-  customerTypeElementRef!: ElementRef;
   @ViewChild('distributorRef', { static: false })
   distributorRef!: DxSelectBoxComponent;
   @ViewChild('dueAmountRef', { static: false })
@@ -70,6 +58,11 @@ export class EditCreditNoteComponent implements OnInit, OnChanges {
   narrationRef!: DxTextBoxComponent;
   @ViewChild('saveButtonRef', { static: false })
   saveButtonRef!: DxButtonComponent;
+  private _creditFormData: any;
+  creditHeader!: any;
+  vatTitle: any;
+  showSubType!: boolean;
+  VatClass: any;
   popupVisible = false;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
@@ -136,6 +129,49 @@ export class EditCreditNoteComponent implements OnInit, OnChanges {
     private dataService: DataService,
     private cdr: ChangeDetectorRef,
   ) {}
+
+  getGstDisplayValue = (row: any) => {
+    const percent = row.GST_PERC ?? 0;
+    return `${percent} %`;
+  };
+
+  calculateTaxAmount = (row: any) => {
+    const amount = Number(row.Amount) || 0;
+    const gstPerc = Number(row.GST_PERC) || 0;
+
+    return (amount * gstPerc) / 100;
+  };
+
+  // calculateTaxAmount = (row: any) => {
+  //   // âœ… existing DB rows
+  //   if (row._isExisting && row.gstAmount != null) {
+  //     return Number(row.gstAmount) || 0;
+  //   }
+
+  //   const amount = Number(row.Amount) || 0;
+  //   let gst = 0;
+
+  //   if (this.companyStateID === this.selectedCustomer?.STATE_ID) {
+  //     gst =
+  //       (amount * ((Number(row.CGST) || 0) + (Number(row.SGST) || 0))) / 100;
+  //   } else {
+  //     gst = (amount * (Number(row.GST_PERC) || 0)) / 100;
+  //   }
+
+  //   //  THIS IS MANDATORY
+  //   row.gstAmount = +gst.toFixed(2);
+
+  //   return row.gstAmount;
+  // };
+
+  calculateTotalAmount = (row: any) => {
+    const amount = Number(row.Amount) || 0;
+    const gstPerc = Number(row.GST_PERC) || 0;
+
+    const gstAmount = (amount * gstPerc) / 100;
+
+    return +(amount + gstAmount).toFixed(2);
+  };
 
   ngOnInit() {
     const userDataString = localStorage.getItem('userData');
@@ -263,11 +299,6 @@ export class EditCreditNoteComponent implements OnInit, OnChanges {
       }, 50);
     }
   }
-
-  getGstDisplayValue = (row: any) => {
-    const percent = row.GST_PERC ?? 0;
-    return `${percent} %`;
-  };
 
   ngAfterViewInit(): void {
     // Wait for the grid and everything else to stabilize
@@ -570,13 +601,6 @@ export class EditCreditNoteComponent implements OnInit, OnChanges {
     });
   }
 
-  calculateTaxAmount = (row: any) => {
-    const amount = Number(row.Amount) || 0;
-    const gstPerc = Number(row.GST_PERC) || 0;
-
-    return (amount * gstPerc) / 100;
-  };
-
   onEditorPreparing(e: any) {
     if (
       e.dataField === 'ledgerCode' ||
@@ -865,234 +889,51 @@ export class EditCreditNoteComponent implements OnInit, OnChanges {
   //     // Let the editor inherit row height naturally (no fixed height)
   //     e.editorOptions.elementAttr = {
   //       style: `
-  //       height: 100%;
-  //       margin: 0;
-  //       padding: 0;
-  //       display: flex;
-  //       align-items: center;
   //     `,
-  //     };
 
   //     // Make sure the input fits snugly inside
-  //     e.editorOptions.inputAttr = {
   //       style: `
-  //       height: 100%;
-  //       padding: 0 4px;
-  //       box-sizing: border-box;
   //     `,
-  //     };
 
   //     // Remove spin buttons to prevent layout changes
-  //     if (e.editorName === 'dxNumberBox') {
-  //       e.editorOptions.showSpinButtons = false;
-  //     }
-  //     e.editorOptions.onKeyDown = (event: any) => {
   //       // âœ… ADD THIS CONDITION
-  //       if (e.dataField === 'GST_PERC') return;
 
-  //       if (event.event.key === 'Enter') {
-  //         const grid = this.itemsGridRef?.instance;
-  //         const visibleRows = grid.getVisibleRows();
-
-  //         const rowIndex = visibleRows.findIndex(
-  //           (r) => r?.data === e.row?.data,
-  //         );
-
-  //         setTimeout(() => {
-  //           grid.focus(grid.getCellElement(rowIndex, 'GST_PERC'));
-  //         }, 50);
-  //       }
-  //     };
-  //   }
-  //   if (e.parentType !== 'dataRow') return;
-  //   const rowIndex = e.row?.rowIndex;
-
-  //   if (e.dataField === 'ledgerCode') {
   //     // âœ… AUTO OPEN DROPDOWN ON FOCUS
-  //     e.editorOptions.onFocusIn = (args: any) => {
-  //       setTimeout(() => {
-  //         args.component.open();
-  //       }, 0);
-  //     };
 
   //     // âœ… VALUE CHANGE
-  //     e.editorOptions.onValueChanged = (args: any) => {
-  //       const selectedLedger = this.ledgerList.find(
   //         (item: any) => item.HEAD_CODE === args.value,
-  //       );
 
-  //       e.setValue(args.value);
-
-  //       if (selectedLedger) {
   //         e.component.cellValue(
   //           rowIndex,
   //           'ledgerName',
   //           selectedLedger.HEAD_NAME,
-  //         );
-  //         e.component.cellValue(rowIndex, 'HEAD_ID', selectedLedger.HEAD_ID);
-
-  //         setTimeout(() => {
-  //           this.itemsGridRef?.instance?.editCell(rowIndex, 'particulars');
-  //         }, 50);
-  //       }
-  //     };
-  //   }
 
   //   // âž¤ ledgerName: move to particulars on Enter
-  //   if (e.dataField === 'ledgerName') {
-  //     e.editorOptions.onKeyDown = (event: any) => {
-  //       if (event.event.key === 'Enter') {
-  //         event.event.preventDefault();
-  //         // setTimeout(() => {
-  //         //   this.itemsGridRef?.instance?.editCell(rowIndex, 'particulars');
-  //         // }, 50);
-  //       }
-  //     };
 
-  //     e.editorOptions.onValueChanged = (args: any) => {
-  //       const selectedLedger = this.ledgerList.find(
   //         (item: any) => item.HEAD_NAME === args.value,
-  //       );
-  //       e.setValue(args.value);
-  //       if (selectedLedger) {
   //         e.component.cellValue(
   //           rowIndex,
   //           'ledgerCode',
   //           selectedLedger.HEAD_CODE,
-  //         );
-  //       }
-  //     };
-  //   }
 
-  //   if (e.dataField === 'particulars') {
-  //     e.editorOptions.onKeyDown = (event: any) => {
-  //       if (event.event.key === 'Enter') {
-  //         const grid = e.component;
-  //         const rowIndex = e.row.rowIndex;
   //         // Move focus to the "ledgerCode" column in the same row
-  //         setTimeout(() => {
-  //           grid.focus(grid.getCellElement(rowIndex, 'Amount'));
-  //         });
-  //       }
-  //     };
-  //   }
 
-  //   if (e.dataField === 'Amount') {
   //     //  ENTER KEY HANDLING
-  //     e.editorOptions.onKeyDown = (event: any) => {
-  //       if (event.event.key === 'Enter') {
-  //         event.event.preventDefault();
-
-  //         const grid = this.itemsGridRef?.instance;
-  //         const rowIndex = e.row.rowIndex;
 
   //         // Commit editor value
-  //         const editorElement = event.event.target as HTMLElement;
-  //         editorElement.blur();
-
-  //         setTimeout(() => {
-  //           grid?.saveEditData();
 
   //           // Move to GST_PERC column
-  //           setTimeout(() => {
-  //             grid?.editCell(rowIndex, 'GST_PERC');
-  //           }, 50);
-  //         }, 50);
-  //       }
-  //     };
-
-  //     // if (e.dataField === 'GST_PERC') {
-  //     //   e.editorOptions.onValueChanged = (args: any) => {
-  //     //     e.setValue(args.value);
-
-  //     //     const row = e.row.data;
-  //     //     const amount = Number(row.Amount) || 0;
-  //     //     const gstPerc = Number(args.value) || 0;
-
-  //     //     const gst = (amount * gstPerc) / 100;
-
-  //     //     const grid = this.itemsGridRef.instance;
-  //     //     const rowIndex = e.row.rowIndex;
-
-  //     //     grid.cellValue(rowIndex, 'gstAmount', +gst.toFixed(2));
 
   //     //     //  refresh total column
-  //     //     grid.refresh();
-  //     //   };
-  //     // }
-
-  //     // VALUE CHANGE HANDLING (GST CALCULATION GOES HERE )
-  //     e.editorOptions.onValueChanged = (args: any) => {
-  //       e.setValue(args.value);
-
-  //       const row = e.row.data;
-  //       const amount = Number(args.value) || 0;
-
-  //       const cgst = Number(row.CGST) || 0;
-  //       const sgst = Number(row.SGST) || 0;
-  //       const igst = Number(row.GST_PERC) || 0;
-
-  //       let gst = 0;
-
-  //       if (cgst > 0 || sgst > 0) {
-  //         gst = (amount * (cgst + sgst)) / 100;
-  //       } else if (igst > 0) {
-  //         gst = (amount * igst) / 100;
-  //       }
-
-  //       const grid = this.itemsGridRef.instance;
-  //       const gstValue = +gst.toFixed(2);
-
-  //       grid.cellValue(rowIndex, 'gstAmount', gstValue);
-  //     };
-  //   }
-
-  //   if (e.dataField === 'GST_PERC') {
-  //     const original = e.editorOptions.onValueChanged;
-
-  //     e.editorOptions.onValueChanged = (args: any) => {
-  //       if (original) original(args);
-
-  //       e.setValue(args.value);
-
-  //       const selectedVat = this.VatClass.find((v: any) => v.ID === args.value);
-
-  //       if (selectedVat) {
-  //         e.component.cellValue(rowIndex, 'GST_ID', selectedVat.ID);
 
   //         e.component.cellValue(
   //           rowIndex,
   //           'GST_PERC',
-  //           Number(selectedVat.DESCRIPTION),
-  //         );
-  //       }
-
-  //       e.row.data.CGST = 0;
-  //       e.row.data.SGST = 0;
-  //     };
 
   //     // âœ… auto open dropdown
-  //     e.editorOptions.onFocusIn = (args: any) => {
-  //       setTimeout(() => {
-  //         args.component.open();
-  //       }, 50);
-  //     };
 
   //     // âœ… ENTER â†’ add row
-  //     e.editorOptions.onKeyDown = (event: any) => {
-  //       if (event.event.key === 'Enter') {
-  //         event.event.preventDefault();
 
-  //         const grid = this.itemsGridRef?.instance;
-
-  //         setTimeout(() => {
-  //           grid.saveEditData();
-
-  //           if (this.hasEmptyRow()) return;
-
-  //           const baseRow = this.creditFormData.NOTE_DETAIL[0] || {};
-
-  //           const newRow = {
   //             SL_NO: this.creditFormData.NOTE_DETAIL.length + 1,
   //             ledgerCode: '',
   //             ledgerName: '',
@@ -1103,74 +944,25 @@ export class EditCreditNoteComponent implements OnInit, OnChanges {
   //             SGST: baseRow.SGST || 0,
   //             gstAmount: '',
   //             HEAD_ID: null,
-  //           };
 
   //           // âœ… CORRECT ARRAY
-  //           this.creditFormData.NOTE_DETAIL = [
   //             ...this.creditFormData.NOTE_DETAIL,
   //             newRow,
-  //           ];
 
   //           // refresh
-  //           grid.option('dataSource', [...this.creditFormData.NOTE_DETAIL]);
-  //           grid.refresh();
 
   //           // focus new row
-  //           setTimeout(() => {
-  //             const visibleRows = grid.getVisibleRows();
 
-  //             const newRowIndex = visibleRows.findIndex(
   //               (r: any) => r.data === newRow,
-  //             );
 
-  //             if (newRowIndex >= 0) {
-  //               grid.editCell(newRowIndex, 'ledgerCode');
-  //             }
-  //           }, 150);
-  //         }, 50);
-  //       }
-  //     };
-  //   }
-
-  //   // if (e.dataField === 'Amount') {
-  //   //   e.editorOptions.onKeyDown = (event: any) => {
-  //   //     if (event.event.key === 'Enter') {
-  //   //       const grid = e.component;
-  //   //       const rowIndex = e.row.rowIndex;
   //   //       // Move focus to the "ledgerCode" column in the same row
-  //   //       setTimeout(() => {
-  //   //         grid.focus(grid.getCellElement(rowIndex, 'GST_PERC'));
-  //   //       });
-  //   //     }
-  //   //   };
-  //   //   e.editorOptions.onValueChanged = (args: any) => {
-  //   //     e.setValue(args.value);
-  //   //     setTimeout(() => {
-  //   //       this.updateNetAmount();
-  //   //     }, 0);
-  //   //   };
-  //   // }
-  //   // if (e.dataField === 'Amount') {
-  //   //   e.editorOptions.onKeyDown = (event: any) => {
-  //   //     if (event.event.key === 'Enter') {
-  //   //       event.event.preventDefault();
-
-  //   //       const grid = this.itemsGridRef?.instance;
-  //   //       const rowIndex = e.row.rowIndex;
 
   //   //       // âœ… Force the editor to lose focus and commit its value
-  //   //       const editorElement = event.event.target as HTMLElement;
-  //   //       editorElement.blur();
 
   //   //       // âœ… Delay to let grid register the committed value
-  //   //       setTimeout(() => {
   //   //         grid?.saveEditData(); // Now the value is committed
 
   //   //         // âœ… Add new row manually
-  //   //         if (!this.hasEmptyRow()) {
-  //   //           const grid = this.itemsGridRef?.instance;
-  //   //           const baseRow = this.noteDetails[0] || {};
-  //   //           const newRow = {
   //   //             SL_NO: this.noteDetails.length + 1,
   //   //             ledgerCode: '',
   //   //             ledgerName: '',
@@ -1181,40 +973,15 @@ export class EditCreditNoteComponent implements OnInit, OnChanges {
   //   //             SGST: baseRow.SGST || 0,
   //   //             gstAmount: '',
   //   //             HEAD_ID: null,
-  //   //           };
-  //   //           this.applyGstForRow(newRow);
-  //   //           this.noteDetails.push(newRow);
 
   //   //           // âœ… Force rebind and refresh the grid
-  //   //           grid.option('dataSource', [...this.noteDetails]);
-  //   //           grid.refresh();
 
   //   //           // âœ… Wait a bit longer to ensure row is rendered before focusing
-  //   //           setTimeout(() => {
-  //   //             const visibleRows = grid.getVisibleRows();
   //   //             const newRowIndex = visibleRows.findIndex(
   //   //               (r) => r.data === newRow
-  //   //             );
 
-  //   //             if (newRowIndex >= 0) {
   //   //               // Small extra delay for rendering safety
-  //   //               setTimeout(() => {
-  //   //                 grid.editCell(newRowIndex, 'ledgerCode');
-  //   //               }, 50);
-  //   //             }
-  //   //           }, 100);
-  //   //         }
   //   //       }, 50); // Let blur + commit happen
-  //   //     }
-  //   //   };
-  //   //   e.editorOptions.onValueChanged = (args: any) => {
-  //   //     e.setValue(args.value);
-  //   //     setTimeout(() => {
-  //   //       this.updateNetAmount();
-  //   //     }, 0);
-  //   //   };
-  //   // }
-  // }
 
   updateNetAmount() {}
 
@@ -1224,43 +991,6 @@ export class EditCreditNoteComponent implements OnInit, OnChanges {
 
     return +((amount * gstPerc) / 100).toFixed(2);
   }
-
-  // calculateTaxAmount = (row: any) => {
-  //   // âœ… existing DB rows
-  //   if (row._isExisting && row.gstAmount != null) {
-  //     return Number(row.gstAmount) || 0;
-  //   }
-
-  //   const amount = Number(row.Amount) || 0;
-  //   let gst = 0;
-
-  //   if (this.companyStateID === this.selectedCustomer?.STATE_ID) {
-  //     gst =
-  //       (amount * ((Number(row.CGST) || 0) + (Number(row.SGST) || 0))) / 100;
-  //   } else {
-  //     gst = (amount * (Number(row.GST_PERC) || 0)) / 100;
-  //   }
-
-  //   //  THIS IS MANDATORY
-  //   row.gstAmount = +gst.toFixed(2);
-
-  //   return row.gstAmount;
-  // };
-
-  calculateTotalAmount = (row: any) => {
-    const amount = Number(row.Amount) || 0;
-    const gstPerc = Number(row.GST_PERC) || 0;
-
-    const gstAmount = (amount * gstPerc) / 100;
-
-    return +(amount + gstAmount).toFixed(2);
-  };
-
-  // calculateTotalAmount = (row: any) => {
-  //   const amount = Number(row.Amount) || 0;
-  //   const gstAmount = this.calculateTaxAmount(row); // IGST or CGST+SGST
-  //   return +(amount + gstAmount).toFixed(2);
-  // };
 
   get calculatedNetAmount(): string {
     const details = this.noteDetails || [];
@@ -1357,7 +1087,6 @@ export class EditCreditNoteComponent implements OnInit, OnChanges {
   onInitNewRow(e: any): void {
     this.newRowIndex = e.component.getRowIndexByKey(e.key);
   }
-  // onCompanySelected(event: any){}
 
   openInvoicePopup() {
     this.getPendingInvoices(); // Ensure you load fresh data

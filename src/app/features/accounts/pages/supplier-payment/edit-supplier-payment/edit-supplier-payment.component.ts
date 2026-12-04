@@ -1,25 +1,24 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-edit-supplier-payment',
   templateUrl: './edit-supplier-payment.component.html',
   styleUrls: ['./edit-supplier-payment.component.scss'],
 })
-export class EditSupplierPaymentComponent {
+export class EditSupplierPaymentComponent implements OnInit, OnChanges {
   @ViewChild('itemsGridRef', { static: false }) itemsGridRef: any;
   @ViewChild('popupGridRef', { static: false })
   popupGridRef!: DxDataGridComponent;
@@ -35,7 +34,7 @@ export class EditSupplierPaymentComponent {
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -65,7 +64,7 @@ export class EditSupplierPaymentComponent {
   showCommitConfirmPopup = false;
   receiptNo: any;
   filteredLedgerList: any;
-  pendingInvoicelist: any[];
+  pendingInvoicelist: any[] = [];
   supplierList: any;
   selectedSupplierId: any;
   paymentFormData: any;
@@ -83,20 +82,69 @@ export class EditSupplierPaymentComponent {
   isApproved: boolean = false;
   totalPending: any;
   pdcList: any;
-  pdcPopupVisible: boolean;
+  pdcPopupVisible!: boolean;
   selectedLedger: any;
-  payHeadTouched: boolean;
+  payHeadTouched!: boolean;
   voucherNo: any;
   sessionData: any;
   isInitialLoad = true;
   companyState: any;
   companyStateID: any;
   finID: any;
-  isSaving: boolean;
+  isSaving!: boolean;
   settings: any;
   BankID: any;
   CashID: any;
   userId: any;
+
+  initialSelectionDone = false;
+
+  constructor(
+    private dataService: DataService,
+    private cdRef: ChangeDetectorRef,
+    private sanitizer: DomSanitizer,
+  ) {
+    this.sessionData_tax();
+    this.AC_Default();
+  }
+
+  validateReceivedAmount = (e: any) => {
+    if (!e || !e.data) return true;
+
+    const value = Number(e.value); // entered amount
+    const pending = Number(e.data.PENDING_AMOUNT); // balance
+
+    // allow empty or 0
+    if (!e.value || value === 0) {
+      return true;
+    }
+
+    // validate: amount must be <= pending
+    return value <= pending;
+  };
+
+  formatPending = (value: any) => {
+    return new Intl.NumberFormat('en-IN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(Number(value) || 0);
+  };
+
+  calculateSelectedPendingSummary = (options: any) => {
+    if (options.name === 'selectedPendingTotal') {
+      switch (options.summaryProcess) {
+        case 'start':
+          options.totalValue = 0;
+          break;
+
+        case 'calculate':
+          if (options.component.isRowSelected(options.value.BILL_ID)) {
+            options.totalValue += Number(options.value.PENDING_AMOUNT) || 0;
+          }
+          break;
+      }
+    }
+  };
 
   getFormMode(): string {
     if (this.isReadOnlyMode) {
@@ -138,41 +186,22 @@ export class EditSupplierPaymentComponent {
     return 'Save';
   }
 
-  constructor(
-    private dataService: DataService,
-    private cdRef: ChangeDetectorRef,
-    private sanitizer: DomSanitizer,
-  ) {
-    this.sessionData_tax();
-    this.AC_Default();
-  }
-
   ngOnInit() {
-    console.log(this.isApproveMode, 'ISAPPROVEMODE');
-    console.log(this.isVerifyMode, 'ISVERIFYMODE');
     const userDataString = localStorage.getItem('userData');
     if (userDataString) {
       const userData = JSON.parse(userDataString);
       const selectedCompany = userData?.SELECTED_COMPANY;
-      console.log(userData, selectedCompany, 'USERDATAAAAAAAAAAAAAAAAA');
       this.companyState = selectedCompany.STATE_NAME;
       this.companyStateID = selectedCompany.STATE_ID;
-      console.log(this.companyStateID, 'COMPANYSTATE');
       this.finID = userData.FINANCIAL_YEARS?.[0].FIN_ID;
-      console.log(userData.FINANCIAL_YEARS?.[0].FIN_ID, 'FINIDDDDDDDDDDDDDDDD');
       if (selectedCompany?.COMPANY_ID) {
         this.selectedCompanyId = selectedCompany.COMPANY_ID;
-        console.log(
-          this.selectedCompanyId,
-          'SELECTEDCOMPANYIDDDDDDDDDDDDDDDDDDDDDDD',
-        );
         this.companyList = [selectedCompany]; // Show only selected company
       }
     }
     this.getLedgerCodeDropdown();
     this.getSupplierDropdown();
     this.AC_Default();
-    // this.getReceiptNo();
   }
 
   AC_Default() {
@@ -180,23 +209,17 @@ export class EditSupplierPaymentComponent {
       CompanyID: this.selectedCompanyId,
     };
     this.dataService.AC_Default_Settings_Api(payload).subscribe((res: any) => {
-      console.log(res);
       this.settings = res.Data;
       this.CashID = this.settings.GP_CASH_ID;
-      console.log(this.CashID);
       this.BankID = this.settings.GP_BANK_ID;
-      console.log(this.BankID);
     });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['paymentData']) {
       this.initialSelectionDone = false;
-      console.log('Changed paymentData:', this.paymentData);
       this.paymentFormData = this.paymentData[0];
-      console.log(this.paymentFormData, 'PAYMENTFORMDATA');
       this.voucherNo = this.paymentData[0].DOC_NO;
-      console.log(this.voucherNo, 'VOUCHERNOOOOOOOOOOOOOO');
 
       if (
         this.paymentFormData?.TRANS_STATUS === 5 ||
@@ -212,7 +235,6 @@ export class EditSupplierPaymentComponent {
       }, 0);
 
       this.mainGridData = this.paymentFormData.PAY_DETAIL || [];
-      // this.mainGridData = [...(this.paymentFormData.PAY_DETAIL || [])];
 
       if (this.paymentFormData.PAY_DATE) {
         if (typeof this.paymentFormData.PAY_DATE === 'string') {
@@ -235,8 +257,6 @@ export class EditSupplierPaymentComponent {
           this.paymentDate = `${p.getFullYear()}-${String(p.getMonth() + 1).padStart(2, '0')}-${String(p.getDate()).padStart(2, '0')}`;
         }
       }
-      console.log(this.paymentDate, 'PAYMENTDATEEEEEEEEE');
-      console.log(this.paymentFormData.PDC_AMOUNT, 'PDCAMOUNTTTTTTTTTTTTTTTTT');
       this.narration = this.paymentData.NARRATION;
       this.ledger = this.paymentFormData.PAY_HEAD_ID;
       this.narration = this.paymentFormData.NARRATION;
@@ -249,14 +269,8 @@ export class EditSupplierPaymentComponent {
       }
 
       this.chequeNo = this.paymentFormData.CHEQUE_NO;
-      console.log(this.chequeDate, 'CHEQUNOOOOOOOOOOOOOOOOOOOOOOO');
       this.selectedSupplierId = this.paymentFormData.SUPP_ID;
-      console.log(
-        this.selectedSupplierId,
-        'SUPPLIERIDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD',
-      );
       // Map PAY_TYPE_ID to mode string
-      console.log(this.paymentFormData.PAY_TYPE_ID, 'PAYTYPEIDDDDDD');
       switch (this.paymentFormData.PAY_TYPE_ID) {
         case 1:
           this.selectedPaymentMode = 'Cash';
@@ -287,7 +301,6 @@ export class EditSupplierPaymentComponent {
       // manually trigger pending invoice loading
       this.onSupplierChanged({ value: this.selectedSupplierId });
 
-      console.log('SUPP_ID:', this.paymentFormData.SUPP_ID);
     }
   }
   clearBankAndPdcFields() {
@@ -314,21 +327,6 @@ export class EditSupplierPaymentComponent {
     return `${year}-${month}-${day}`;
   }
 
-  validateReceivedAmount = (e: any) => {
-    if (!e || !e.data) return true;
-
-    const value = Number(e.value); // entered amount
-    const pending = Number(e.data.PENDING_AMOUNT); // balance
-
-    // allow empty or 0
-    if (!e.value || value === 0) {
-      return true;
-    }
-
-    // validate: amount must be <= pending
-    return value <= pending;
-  };
-
   sessionData_tax() {
     this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     const userData = JSON.parse(localStorage.getItem('userData') || '{}');
@@ -349,8 +347,6 @@ export class EditSupplierPaymentComponent {
         const pendingList = response.Data || [];
         const payDetails = this.paymentFormData?.PAY_DETAIL || [];
 
-        console.log('pendingList:', pendingList);
-        console.log('payDetails:', payDetails);
         // READ-ONLY MODE → SHOW ONLY SAVED ROWS
         if (this.isReadOnlyMode) {
           this.mainGridData = payDetails.map((item: any) => ({
@@ -420,18 +416,6 @@ export class EditSupplierPaymentComponent {
       }
     });
   }
-
-  // onGridContentReady(e: any) {
-  //   if (e.component) {
-  //     this.totalPending = e.component.getTotalSummaryValue('PENDING_AMOUNT');
-  //     console.log('Total Pending Amount:', this.totalPending);
-  //   }
-  //   if (this.selectedBillIds.length > 0) {
-  //     this.itemsGridRef.instance.selectRows(this.selectedBillIds, true);
-  //   }
-  // }
-
-  initialSelectionDone = false;
   onGridContentReady(e: any) {
     if (e.component) {
       this.totalPendingAmount =
@@ -445,9 +429,7 @@ export class EditSupplierPaymentComponent {
   }
 
   onCustomerChanged(event: any): void {
-    console.log(event, "==============='''");
     const selectedId = event.value;
-    console.log(selectedId, "==============='''");
     if (selectedId) {
       this.getPendingInvoiceList(selectedId);
     }
@@ -456,18 +438,15 @@ export class EditSupplierPaymentComponent {
   getCompanyListDropdown() {
     this.dataService.getDropdownData('CUSTOMER').subscribe((response: any) => {
       this.distributorList = response;
-      console.log(this.distributorList, 'distributorList');
     });
   }
 
   getLedgerCodeDropdown() {
     this.dataService.getActiveLedger().subscribe({
       next: (response: any) => {
-        console.log('API Response:', response);
         this.ledgerList = response?.Data || [];
         this.filteredLedgerList = [...this.ledgerList]; // <-- BIND IT HERE
         this.onReceiptModeChange({ value: this.receiptMode });
-        console.log('Ledger List Loaded:', this.filteredLedgerList);
       },
       error: (err) => {
         console.error('Ledger API Error:', err);
@@ -490,10 +469,6 @@ export class EditSupplierPaymentComponent {
   }
 
   applyReceiptModeFilter() {
-    console.log(
-      this.filteredLedgerList,
-      '{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{',
-    );
     if (this.receiptMode === 'Cash') {
       this.filteredLedgerList = this.ledgerList.filter(
         (item: any) => item.GROUP_ID === this.CashID,
@@ -514,7 +489,6 @@ export class EditSupplierPaymentComponent {
       this.filteredLedgerList = this.ledgerList.filter(
         (item: any) => item.GROUP_ID === this.BankID,
       );
-      console.log(this.filteredLedgerList, 'FILTEREDLEDGERLIST');
     } else {
       this.filteredLedgerList = [...this.ledgerList]; // For 'PDC' or others
     }
@@ -527,10 +501,6 @@ export class EditSupplierPaymentComponent {
     };
     this.dataService.getPdcList(payload).subscribe({
       next: (response: any) => {
-        console.log(
-          response,
-          'PDC List Response=============================-----------',
-        );
         this.pdcList = response?.Data || []; // store it in a variable
       },
       error: (err) => {
@@ -542,7 +512,6 @@ export class EditSupplierPaymentComponent {
   onLedgerChanged(e: any) {
     // This gives full object
     this.selectedLedger = e.value;
-    console.log('Selected PAY_HEAD_ID:', this.selectedLedger);
     if (this.receiptMode === 'PDC' && this.selectedSupplierId) {
       this.getPdcofSelectedSupplier();
     }
@@ -558,7 +527,6 @@ export class EditSupplierPaymentComponent {
 
   onPdcSelected(e: any) {
     const selectedCheque = e.data;
-    console.log('Selected Cheque:', selectedCheque.ID);
 
     // Example: assign selected cheque to form
     this.chequeNo = selectedCheque.CHEQUE_NO;
@@ -581,16 +549,13 @@ export class EditSupplierPaymentComponent {
   }
 
   onSelectionChanged(e: any) {
-    console.log("======================================'''''");
     this.selectedRowsCount = e.selectedRowsData.length;
-    console.log(e);
     const selectedKeys = e.selectedRowKeys || [];
 
     this.totalPending = e.selectedRowsData.reduce(
       (sum: number, row: any) => sum + (Number(row.PENDING_AMOUNT) || 0),
       0,
     );
-    console.log(this.totalPending);
     this.cdRef.detectChanges();
     // this.totalPending = this.totalPending.toFixed(2);
     this.mainGridData.forEach((row: any) => {
@@ -602,13 +567,6 @@ export class EditSupplierPaymentComponent {
     // refresh summary only
     e.component.refresh(true);
   }
-
-  formatPending = (value: any) => {
-    return new Intl.NumberFormat('en-IN', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(Number(value) || 0);
-  };
 
   onFillAmountClick() {
     if (this.selectedRowsCount === 0) {
@@ -667,22 +625,6 @@ export class EditSupplierPaymentComponent {
     this.mainGridData = [...this.mainGridData];
     grid.refresh();
   }
-
-  calculateSelectedPendingSummary = (options: any) => {
-    if (options.name === 'selectedPendingTotal') {
-      switch (options.summaryProcess) {
-        case 'start':
-          options.totalValue = 0;
-          break;
-
-        case 'calculate':
-          if (options.component.isRowSelected(options.value.BILL_ID)) {
-            options.totalValue += Number(options.value.PENDING_AMOUNT) || 0;
-          }
-          break;
-      }
-    }
-  };
 
   handleCancel() {
     this.popupClosed.emit();
@@ -784,42 +726,13 @@ export class EditSupplierPaymentComponent {
   //     // Let the editor inherit row height naturally (no fixed height)
   //     e.editorOptions.elementAttr = {
   //       style: `
-  //       height: 100%;
-  //       margin: 0;
-  //       padding: 0;
-  //       display: flex;
-  //       align-items: center;
   //     `,
-  //     };
 
   //     // Make sure the input fits snugly inside
-  //     e.editorOptions.inputAttr = {
   //       style: `
-  //       height: 100%;
-  //       padding: 0 4px;
-  //       box-sizing: border-box;
   //     `,
-  //     };
 
   //     // Remove spin buttons to prevent layout changes
-  //     if (e.editorName === 'dxNumberBox') {
-  //       e.editorOptions.showSpinButtons = false;
-  //     }
-  //     e.editorOptions.onKeyDown = (event: any) => {
-  //       if (event.event.key === 'Enter') {
-  //         const grid = this.itemsGridRef?.instance;
-  //         const visibleRows = grid.getVisibleRows();
-
-  //         const rowIndex = visibleRows.findIndex(
-  //           (r) => r?.data === e.row?.data,
-  //         );
-  //         setTimeout(() => {
-  //           grid.focus(grid.getCellElement(rowIndex, 'GST'));
-  //         }, 50);
-  //       }
-  //     };
-  //   }
-  // }
 
   onEditorPreparing(e: any) {
     if (e.parentType === 'dataRow' && e.dataField === 'AMOUNT') {
@@ -865,7 +778,7 @@ export class EditSupplierPaymentComponent {
           const visibleRows = grid.getVisibleRows();
 
           const rowIndex = visibleRows.findIndex(
-            (r) => r?.data === e.row?.data,
+            (r: any) => r?.data === e.row?.data,
           );
 
           setTimeout(() => {
@@ -908,7 +821,6 @@ export class EditSupplierPaymentComponent {
         BILL_ID: row.BILL_ID,
         AMOUNT: Number(row.AMOUNT),
       }));
-    console.log(validSuppDetails, 'VALIDSUPPDETAILLLLLLLLLLLLLLLLLLLLL');
     if (validSuppDetails.length === 0) {
       notify(
         'Please select at least one row with a valid amount.',
@@ -1033,7 +945,6 @@ export class EditSupplierPaymentComponent {
   }
 
   viewPdf(): void {
-    console.log(this.supplierPaymentId, 'SUPPLIERPAYMENTIDDDDDDDDDDDDDDDDD');
     this.isPdfPopupVisible = true;
 
     this.dataService
@@ -1047,9 +958,6 @@ export class EditSupplierPaymentComponent {
 
   get_pdf(data: any): SafeResourceUrl {
     const doc = new jsPDF('p', 'mm', 'a4');
-    const pageWidth = doc.internal.pageSize.width;
-    const margin = 12;
-    let y = 12;
 
     // ===========================
     //  RETURN PDF

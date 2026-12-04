@@ -1,16 +1,14 @@
 import {
-  Component,
-  OnInit,
-  ViewChild,
-  NgZone,
+    Component, NgZone, OnInit,
+    ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { DataService } from 'src/app/services/index';
-import { StoresFormComponent } from 'src/app/features/master-data/pages/stores/stores-add-form/stores-form.component';
-import notify from 'devextreme/ui/notify';
-import { ExportService } from 'src/app/services/export.service';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
+import { StoresFormComponent } from 'src/app/features/master-data/pages/stores/stores-add-form/stores-form.component';
+import { ExportService } from 'src/app/services/export.service';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-stores-list',
@@ -110,7 +108,6 @@ export class StoresListComponent implements OnInit {
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
-    // this.sessionData_tax()
     const menuGroups = menuResponse.MenuGroups || [];
 
     const packingRights = menuGroups
@@ -448,7 +445,6 @@ export class StoresListComponent implements OnInit {
 
   onEditStore(event: any) {
     event.cancel = true; // prevent default DevExtreme editing
-    // this.selectedStore = event.data; // send row data to the form
     this.selectedStore = { ...event.data }; // 🔥 force new reference
     this.isAddStoresPopupOpened = true; // open the same popup
   }

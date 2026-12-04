@@ -1,19 +1,18 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges
 } from '@angular/core';
-import { DataService } from '../../../../../services/index';
 import notify from 'devextreme/ui/notify';
+import { DataService } from '../../../../../services/index';
 
 @Component({
   selector: 'app-state-edit',
   templateUrl: './state-edit.component.html',
   styleUrls: ['./state-edit.component.scss'],
 })
-export class StateEditComponent {
+export class StateEditComponent implements OnChanges, OnInit {
   @Input() selectState: any;
   @Input() stateDataList: any;
   @Output() formClosed = new EventEmitter<void>();
@@ -58,7 +57,6 @@ export class StateEditComponent {
   }
 
   sessionData_tax() {
-    // [caption]="(selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2) ? ' VAT Amount' : ' GST Amount'"
     this.sessionData = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
@@ -92,16 +90,11 @@ export class StateEditComponent {
       return;
     }
 
-    // const STATE_CODE = payload.STATE_CODE;
     const STATE_NAME = payload.STATE_NAME;
     const currentId = payload.ID;
 
-    // DUPLICATE CHECK (IGNORE CURRENT ID)
-    // const isDuplicateCode = this.stateDataList.some(
     //   (x: any) =>
     //     x.ID !== currentId &&
-    //     x.STATE_CODE?.toLowerCase().trim() === STATE_CODE?.toLowerCase().trim(),
-    // );
 
     const isDuplicateName = this.stateDataList.some(
       (x: any) =>
@@ -109,17 +102,11 @@ export class StateEditComponent {
         x.STATE_NAME?.toLowerCase().trim() === STATE_NAME?.toLowerCase().trim(),
     );
 
-    // if (isDuplicateCode || isDuplicateName) {
-    //   notify(
-    //     {
     //       message: `${isDuplicateCode ? 'State Code already exists. ' : ''
     //         }${isDuplicateName ? 'State Name already exists.' : ''}`,
     //       position: { at: 'top right', my: 'top right' },
     //     },
     //     'warning',
-    //   );
-    //   return;
-    // }
 
     // API CALL
     this.service.UpdateState(payload).subscribe((data: any) => {

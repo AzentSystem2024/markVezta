@@ -1,24 +1,23 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  ViewChild,
+    ChangeDetectorRef,
+    Component, OnInit, ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-pay-revision',
   templateUrl: './pay-revision.component.html',
   styleUrls: ['./pay-revision.component.scss'],
 })
-export class PayRevisionComponent {
+export class PayRevisionComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   GridSource: any;
@@ -43,27 +42,26 @@ export class PayRevisionComponent {
       hint: 'Delete',
       icon: 'trash',
       text: 'Delete',
-      // onClick: (e) => this.onDeleteClick(e),
-      visible: (e) => e.row.data.STATUS !== 'Approved',
+      visible: (e: any) => e.row.data.STATUS !== 'Approved',
     },
     {
       hint: 'Verify',
       icon: 'check',
       text: 'Verify',
-      onClick: (e) => {
+      onClick: (e: any) => {
         setTimeout(() => this.onVerifyClick(e));
       },
-      visible: (e) =>
+      visible: (e: any) =>
         e.row.data.STATUS !== 'Approved' && e.row.data.STATUS !== 'Verified',
     },
     {
       hint: 'Approve',
       icon: 'check',
       text: 'Approve',
-      onClick: (e) => {
+      onClick: (e: any) => {
         setTimeout(() => this.onApproveClick(e));
       },
-      visible: (e) => e.row.data.STATUS === 'Verified',
+      visible: (e: any) => e.row.data.STATUS === 'Verified',
     },
   ];
 

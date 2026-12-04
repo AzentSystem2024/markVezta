@@ -1,34 +1,22 @@
-import { CommonModule } from '@angular/common';
-import { Component, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators } from '@angular/forms';
+    FormBuilder,
+    FormGroup, Validators
+} from '@angular/forms';
 import { Router } from '@angular/router';
 import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxFormModule,
-  DxHtmlEditorModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxTextBoxModule } from 'devextreme-angular';
-import { DxoEditingModule } from 'devextreme-angular/ui/nested';
+    DxDataGridComponent
+} from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { get } from 'http';
 import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-pay-settings',
   templateUrl: './pay-settings.component.html',
   styleUrls: ['./pay-settings.component.scss'] })
-export class PaySettingsComponent {
+export class PaySettingsComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   formsource: FormGroup;
   Ledger: any;
   isLoading: boolean = false;
@@ -57,6 +45,11 @@ export class PaySettingsComponent {
   canApprove = false;
   canPrint = false;
 
+  formData = {};
+
+  showFilterRow: boolean = true;
+  currentFilter: string = 'auto';
+
   constructor(
     private fb: FormBuilder,
     private dataservice: DataService,
@@ -83,6 +76,10 @@ export class PaySettingsComponent {
     this.get_DropDown_List();
 
   }
+
+  refresh = () => {
+    this.dataGrid.instance.refresh();
+  };
   ngOnInit() {
     const currentUrl = this.router.url;
     const menuResponse = JSON.parse(
@@ -90,8 +87,8 @@ export class PaySettingsComponent {
     );
     const menuGroups = menuResponse.MenuGroups || [];
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === currentUrl);
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === currentUrl);
 
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
@@ -103,8 +100,6 @@ export class PaySettingsComponent {
     }
   }
 
-  formData = {};
-
   //===============get Dropdown List=======================
   get_DropDown_List() {
     const payload = {
@@ -112,13 +107,11 @@ export class PaySettingsComponent {
     }
     this.dataservice.get_Ledger_Api(payload).subscribe((response: any) => {
       this.Ledger = response;
-      console.log(this.Ledger)
-      // this.Ledger = response.Hospitals;
     });
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
@@ -133,17 +126,8 @@ export class PaySettingsComponent {
     });
   }
 
-  showFilterRow: boolean = true;
-  currentFilter: string = 'auto';
-
-  refresh = () => {
-    this.dataGrid.instance.refresh();
-  };
-
   editData() {
-    console.log("Button clicked");
 
-    console.log("Payload:", this.PaySettings);
     const payload = {
       ...this.PaySettings,
       COMPANY_ID: this.selected_Company_id,
@@ -161,7 +145,6 @@ export class PaySettingsComponent {
       )
       .subscribe({
         next: (res: any) => {
-          console.log("Success:", res);
 
           notify(
             {

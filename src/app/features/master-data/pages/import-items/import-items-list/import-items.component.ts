@@ -1,18 +1,17 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  OnInit,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone,
+    OnInit,
+    ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { DataService } from 'src/app/services/index';
-import notify from 'devextreme/ui/notify';
-import * as XLSX from 'xlsx'; // Import xlsx library
-import Validator from 'devextreme/ui/validator';
-import { ImportItemTemplateFormComponent } from 'src/app/features/master-data/pages/import-items-template/import-items-template-add-form/import-item-template-form.component';
-import DataSource from 'devextreme/data/data_source';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
+import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
+import { ImportItemTemplateFormComponent } from 'src/app/features/master-data/pages/import-items-template/import-items-template-add-form/import-item-template-form.component';
+import { DataService } from 'src/app/services/index';
+import * as XLSX from 'xlsx'; // Import xlsx library
 @Component({
   selector: 'app-import-items',
   templateUrl: './import-items.component.html',
@@ -25,13 +24,13 @@ import { Router } from '@angular/router';
 })
 export class ImportItemsComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   @ViewChild(ImportItemTemplateFormComponent)
   itemComponent!: ImportItemTemplateFormComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -41,7 +40,7 @@ export class ImportItemsComponent implements OnInit {
   rawData: any[] = [];
   itemTemplateData: any;
   selectedData: any;
-  columns: any[];
+  columns: any[] = [];
   isDatasourceLoaded: boolean = false;
   errorCells: Set<string> = new Set(); // To track cells with validation errors
   flag = 0;
@@ -56,7 +55,7 @@ export class ImportItemsComponent implements OnInit {
   GST: any;
   HSNCODE: any;
   selectedCompanyId: any;
-  companyList: any[];
+  companyList: any[] = [];
   userID: any;
   finID: any;
   popupReady = false;
@@ -253,7 +252,6 @@ export class ImportItemsComponent implements OnInit {
         // Check for mandatory fields
         if (col.isMandatory && !value) {
           hasErrors = true; // Set flag to indicate error
-          console.log(`Error: ${col.dataField} is mandatory but empty`);
           this.dataGrid.instance.columnOption(
             col.dataField,
             'cssClass',
@@ -263,9 +261,6 @@ export class ImportItemsComponent implements OnInit {
         // Check for max length
         if (value && value.length > col.maxLength) {
           hasErrors = true; // Set flag to indicate error
-          console.log(
-            `Error: Value for ${col.dataField} exceeds max length of ${col.maxLength}`,
-          );
           this.dataGrid.instance.columnOption(
             col.dataField,
             'cssClass',
@@ -314,7 +309,6 @@ export class ImportItemsComponent implements OnInit {
     }));
 
     // Now you can send transformedData to your API or wherever needed
-    console.log(transformedData);
 
     this.service.saveImportedData(transformedData).subscribe(
       (response) => {
@@ -355,21 +349,6 @@ export class ImportItemsComponent implements OnInit {
   close() { }
 
   // Helper method to create and show tooltips
-  private createTooltip(cellElement: HTMLElement, message: string) {
-    const tooltip = document.createElement('div');
-    tooltip.innerText = message;
-    tooltip.classList.add('error-tooltip');
-    tooltip.style.display = 'none'; // Hide by default
-    cellElement.appendChild(tooltip);
-
-    // Show the tooltip on hover
-    cellElement.addEventListener('mouseenter', () => {
-      tooltip.style.display = 'block'; // Show tooltip
-    });
-    cellElement.addEventListener('mouseleave', () => {
-      tooltip.style.display = 'none'; // Hide tooltip
-    });
-  }
 
   triggerFileInput() {
     document.getElementById('fileInput')!.click();
@@ -402,7 +381,6 @@ export class ImportItemsComponent implements OnInit {
         const headerData: any[][] = XLSX.utils.sheet_to_json(ws, { header: 1 });
         const rowData: any[] = XLSX.utils.sheet_to_json(ws);
 
-        console.log('Row Data Length:', rowData.length);
 
         if (!Array.isArray(headerData[0])) {
           notify(
@@ -418,16 +396,12 @@ export class ImportItemsComponent implements OnInit {
         }
 
         const excelColumnCount = headerData[0].length;
-        console.log('Excel Column Count:', excelColumnCount);
 
         const gridColumnCount = this.columns.length;
-        console.log('DataGrid Column Count:', gridColumnCount);
 
         const excelHeaders = headerData[0];
-        console.log('Excel Headers:', excelHeaders);
 
         const gridColumnHeaders = this.columns.map((col) => col.dataField);
-        console.log('DataGrid Headers:', gridColumnHeaders);
         if (
           excelColumnCount == gridColumnCount &&
           this.arraysMatch(excelHeaders, gridColumnHeaders)
@@ -478,7 +452,6 @@ export class ImportItemsComponent implements OnInit {
         }
 
         if (excelColumnCount !== gridColumnCount) {
-          console.log('Column counts do not match.');
           notify(
             {
               message:
@@ -498,7 +471,6 @@ export class ImportItemsComponent implements OnInit {
         this.rawData = rowData;
         this.loadData();
 
-        console.log('Datasource loaded:', this.datasource);
       } catch (error) {
         notify(
           {
@@ -517,7 +489,6 @@ export class ImportItemsComponent implements OnInit {
   }
   loadData() {
     this.isDatasourceLoaded = true;
-    console.log(this.isDatasourceLoaded, 'boolean value');
     this.cd.detectChanges();
   }
   arraysMatch(arr1: any[], arr2: any[]): boolean {
@@ -534,23 +505,20 @@ export class ImportItemsComponent implements OnInit {
     }
   }
 
-  onTemplateValueChanged(event) {
-    console.log('event', event);
+  onTemplateValueChanged(event: any) {
     // Clear the current data grid data
     this.clearDataGrid();
     this.resetFileInput();
 
     this.service.selectImportTemplateData(event.value).subscribe((res) => {
       this.selectedData = res.data[0];
-      console.log(this.selectedData, 'selected data in update columns');
       this.columns = this.selectedData.import_entry
-        .filter((entry) => entry.SELECTED)
-        .map((entry) => ({
+        .filter((entry: any) => entry.SELECTED)
+        .map((entry: any) => ({
           dataField: entry.COLUMN_TITLE,
           maxLength: entry.MAX_LENGTH,
           isMandatory: entry.IS_MANDATORY,
         }));
-      console.log(this.columns, 'COLUMNSSSSS');
     });
   }
 
@@ -626,10 +594,8 @@ export class ImportItemsComponent implements OnInit {
     if (userDataString) {
       const userData = JSON.parse(userDataString);
       const selectedCompany = userData?.SELECTED_COMPANY;
-      console.log(userData, selectedCompany, 'USERDATAAAAAAAAAAAAAAAAA');
       this.companyState = selectedCompany.STATE_NAME;
       this.companyStateID = selectedCompany.STATE_ID;
-      console.log(this.companyStateID, 'COMPANYSTATE');
       this.HSNCODE = userData.GeneralSettings.HSN_CODE;
       this.GST = userData.GeneralSettings.GST_PERC;
       if (selectedCompany?.COMPANY_ID) {

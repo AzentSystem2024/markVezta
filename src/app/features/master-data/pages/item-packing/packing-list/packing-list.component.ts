@@ -1,7 +1,7 @@
 import {
-  Component,
-  OnInit,
-  ViewChild,
+    Component,
+    OnInit,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
@@ -15,11 +15,11 @@ import { DataService } from 'src/app/services';
 })
 export class PackingListComponent implements OnInit {
 
-  @ViewChild(PackingAddFormComponent) PackingAddFormComponent: PackingAddFormComponent;
-  @ViewChild(DxDataGridComponent,{ static: true }) dataGrid: DxDataGridComponent;
+  @ViewChild(PackingAddFormComponent) PackingAddFormComponent!: PackingAddFormComponent;
+  @ViewChild(DxDataGridComponent,{ static: true }) dataGrid!: DxDataGridComponent;
 
   isAddPackingPopupOpened=false;
-  storedUserData: string;
+  storedUserData!: string;
   packing : any;
   constructor(private dataservice:DataService){}
 
@@ -27,7 +27,6 @@ export class PackingListComponent implements OnInit {
     this.packingList()
  
     this.storedUserData = sessionStorage.getItem('userData');
-    console.log(this.storedUserData, 'STOREDUSERDATA');
 
   }
 
@@ -38,7 +37,6 @@ export class PackingListComponent implements OnInit {
   packingList(){
     this.dataservice.getPackingList().subscribe((data:any) => {
       this.packing = data;
-      console.log(data,"PACKING")
     })
   }
 
@@ -68,7 +66,7 @@ export class PackingListComponent implements OnInit {
     })
   }
 
-  onRowUpdating(event){
+  onRowUpdating(event: any){
     const updataDate = event.newData;
     const oldData = event.oldData;
     const combinedData =  { ...oldData, ...updataDate };
@@ -98,7 +96,7 @@ export class PackingListComponent implements OnInit {
       }
     })
   }
-  onRowRemoving(event){
+  onRowRemoving(event: any){
     const selectedRow = event.data;
     const { ID,DESCRIPTION,NO_OF_UNITS } = selectedRow;
     this.dataservice.removePacking(ID,DESCRIPTION,NO_OF_UNITS).subscribe(() => {

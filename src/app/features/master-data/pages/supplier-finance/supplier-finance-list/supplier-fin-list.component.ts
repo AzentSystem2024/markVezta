@@ -1,24 +1,20 @@
 import {
-  Component,
-  ViewChild,
-  Output,
-  EventEmitter,
-  NgZone,
+    ChangeDetectorRef, Component, EventEmitter,
+    NgZone, OnInit, Output, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
-import { ExportService } from 'src/app/services/export.service';
 import { Router } from '@angular/router';
-import { ChangeDetectorRef } from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
+import { ExportService } from 'src/app/services/export.service';
 import { SupplierFinFormComponent } from '../supplier-finance-add-form/supplier-fin-form.component';
 @Component({
   selector: 'app-supplier-fin-list',
   templateUrl: './supplier-fin-list.component.html',
   styleUrls: ['./supplier-fin-list.component.scss']
 })
-export class SupplierFinListComponent {
+export class SupplierFinListComponent implements OnInit {
 
   @ViewChild(SupplierFinFormComponent) supplierComponent:
     | SupplierFinFormComponent
@@ -34,7 +30,6 @@ export class SupplierFinListComponent {
   company_list: any = [];
   isFilterRowVisible: boolean = false;
   isFilterOpened = false;
-  // dataGrid: DxDataGridComponent;
   width = '100vw';
   height = '100vh';
   SupplierDataSource: DataSource | undefined;
@@ -105,7 +100,6 @@ export class SupplierFinListComponent {
     hint: 'Export',
     stylingMode: 'contained',
     elementAttr: { class: 'toolbar-icon-btn export-btn' },
-    // onClick: () => this.exportToExcel(),
     template: () => `
       <div class="export-icon-wrap">
         <span class="iconify"
@@ -121,65 +115,7 @@ export class SupplierFinListComponent {
       </div>
     `,
   };
-  defaultVatRuleId: number;
-
-  refreshGrid() {
-    if (this.dataGrid?.instance) {
-      this.dataGrid.instance.refresh();
-      // Or reload data from API if needed
-      this.showSupplier();
-    }
-  }
-
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
-  toggleFilters() {
-    this.isFilterOpened = !this.isFilterOpened;
-
-    const grid = this.dataGrid?.instance; // Assuming you have @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
-
-    if (grid) {
-      grid.option('filterRow.visible', this.isFilterOpened);
-      grid.option('headerFilter.visible', this.isFilterOpened);
-     grid.option('filterPanel.visible', this.isFilterOpened);
-    }
-  }
-
-  constructor(
-    private dataservice: DataService,
-    private exportService: ExportService,
-    private router: Router,
-    private cdr: ChangeDetectorRef,
-    private ngZone: NgZone,
-  ) {
-    this.sesstion_Details();
-    dataservice.getCurrencyData().subscribe((data) => {
-      this.currency = data;
-    });
-    const payload = {
-      NAME: 'VATRULE',
-      COMPANY_ID: this.selected_Company_id,
-    };
-    dataservice.getDropdownData(payload).subscribe((data) => {
-      this.vatrule = data;
-    });
-  }
-  // onExporting(event: any) {
-  //   this.exportService.onExporting(event, 'Supplier-list');
-  // }
-
-  onExporting(event: any) {
-    const fileName = 'supplier-list';
-    this.dataservice.exportDataGrid(event, fileName);
-  }
-
-  private loadDropdownData(): void {
-    this.dataservice.getDropdownData('LANDED_COST').subscribe((data) => {
-      this.landedcost = data;
-    });
-  }
+  defaultVatRuleId!: number;
 
   addButtonOptions = {
     type: 'default',
@@ -202,6 +138,61 @@ export class SupplierFinListComponent {
       `;
     },
   };
+
+  constructor(
+    private dataservice: DataService,
+    private exportService: ExportService,
+    private router: Router,
+    private cdr: ChangeDetectorRef,
+    private ngZone: NgZone,
+  ) {
+    this.sesstion_Details();
+    dataservice.getCurrencyData().subscribe((data) => {
+      this.currency = data;
+    });
+    const payload = {
+      NAME: 'VATRULE',
+      COMPANY_ID: this.selected_Company_id,
+    };
+    dataservice.getDropdownData(payload).subscribe((data) => {
+      this.vatrule = data;
+    });
+  }
+
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+
+  refreshGrid() {
+    if (this.dataGrid?.instance) {
+      this.dataGrid.instance.refresh();
+      // Or reload data from API if needed
+      this.showSupplier();
+    }
+  }
+  toggleFilters() {
+    this.isFilterOpened = !this.isFilterOpened;
+
+    const grid = this.dataGrid?.instance; // Assuming you have @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
+
+    if (grid) {
+      grid.option('filterRow.visible', this.isFilterOpened);
+      grid.option('headerFilter.visible', this.isFilterOpened);
+     grid.option('filterPanel.visible', this.isFilterOpened);
+    }
+  }
+
+  onExporting(event: any) {
+    const fileName = 'supplier-list';
+    this.dataservice.exportDataGrid(event, fileName);
+  }
+
+  private loadDropdownData(): void {
+    this.dataservice.getDropdownData('LANDED_COST').subscribe((data) => {
+      this.landedcost = data;
+    });
+  }
 
   addSupplier() {
     this.defaultVatRuleId = 1;
@@ -250,7 +241,6 @@ export class SupplierFinListComponent {
 
   onClickSaveSupplier(): void {
     const newSupplierData = this.supplierComponent?.getNewSupplierData();
-    console.log(newSupplierData)
 
     if (!newSupplierData) {
       notify(
@@ -306,9 +296,7 @@ export class SupplierFinListComponent {
   }
 
   onRowRemoving(event: any) {
-    console.log(event)
     const id = event.data.ID;
-    console.log(id)
     event.cancel = new Promise((resolve, reject) => {
       this.dataservice.removeSupplier(id).subscribe({
         next: () => {
@@ -421,7 +409,6 @@ export class SupplierFinListComponent {
   }
 
   onCancelSupplier() {
-    // reset first (child still alive)
     this.supplierForm?.resetPartialForm();
     // then close
     this.isAddSupplierPopupOpened = false;

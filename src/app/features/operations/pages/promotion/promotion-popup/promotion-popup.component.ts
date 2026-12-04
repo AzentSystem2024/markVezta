@@ -1,8 +1,8 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
+    Component,
+    EventEmitter,
+    Input,
+    Output
 } from '@angular/core';
 import { DataService } from 'src/app/services';
 
@@ -17,8 +17,6 @@ export class PromotionPopupComponent {
   @Output() applyPromotion = new EventEmitter<void>();
 
   constructor(private dataservice:DataService){}
-
-  ngOnInit(){}
 
   close() {
     this.closePopup.emit();  // Emit close event

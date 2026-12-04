@@ -1,21 +1,11 @@
 import {
-  Component,
-  EventEmitter,
-  Output,
-  ViewChild,
-  OnInit } from '@angular/core';
+    Component,
+    EventEmitter, OnInit, Output,
+    ViewChild
+} from '@angular/core';
 import {
-  DxButtonModule,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxValidationGroupComponent,
-  DxValidationGroupModule,
-  DxValidatorModule } from 'devextreme-angular';
+    DxValidationGroupComponent
+} from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
 

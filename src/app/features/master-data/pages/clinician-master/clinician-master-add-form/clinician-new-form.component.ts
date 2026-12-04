@@ -150,7 +150,6 @@ export class ClinicianNewFormComponent {
   getCliniciansData() {
     this.srvce.get_Clinian_Table_Data().subscribe((res: any) => {
       this.cliniciansList = res.data||[];
-      console.log('datasource', this.cliniciansList);
     });
   }
 }

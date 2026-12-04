@@ -1,9 +1,8 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
+    Component,
+    EventEmitter,
+    Input, OnChanges, Output,
+    SimpleChanges
 } from '@angular/core';
 import { DataService } from 'src/app/services';
 
@@ -12,7 +11,7 @@ import { DataService } from 'src/app/services';
   templateUrl: './pay-revision-view.component.html',
   styleUrls: ['./pay-revision-view.component.scss'],
 })
-export class PayRevisionViewComponent {
+export class PayRevisionViewComponent implements OnChanges {
   @Output() popupClosed = new EventEmitter<void>();
   @Input() revisionData: any;
   verifyPayRevisionPopupOpened = false;
@@ -42,9 +41,6 @@ export class PayRevisionViewComponent {
   revisionGridData: any[] = [];
   constructor(private dataService: DataService) {}
 
-  ngOnInit() {
-    // this.getSalaryHead();
-  }
   ngOnChanges(changes: SimpleChanges) {
     if (changes['revisionData'] && changes['revisionData'].currentValue) {
       // Deep copy to avoid reference issues
@@ -56,7 +52,7 @@ export class PayRevisionViewComponent {
       // If REV_DETAIL needs to be replaced entirely
       if (changes['revisionData'].currentValue.REV_DETAIL) {
         this.revisionGridData = this.revisionFormData.REV_DETAIL.map(
-          (item) => ({
+          (item: any) => ({
             code: item.HEAD_ID,
             description: item.HEAD_NAME,
             presentAmount: item.PRESENT_AMOUNT,

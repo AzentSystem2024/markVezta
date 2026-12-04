@@ -1,22 +1,21 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnInit, Output,
+    ViewChild
 } from '@angular/core';
-import { DxDataGridComponent, DxValidationGroupComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
-import notify from 'devextreme/ui/notify';
+import { DxDataGridComponent, DxValidationGroupComponent } from 'devextreme-angular';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-stock-adjustment-add',
   templateUrl: './stock-adjustment-add.component.html',
   styleUrls: ['./stock-adjustment-add.component.scss'],
 })
-export class StockAdjustmentAddComponent {
+export class StockAdjustmentAddComponent implements OnInit {
   @ViewChild('popupGridRef', { static: false })
   popupGridRef!: DxDataGridComponent;
   @ViewChild('validationGroup', { static: false })
@@ -30,7 +29,7 @@ export class StockAdjustmentAddComponent {
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -40,34 +39,7 @@ export class StockAdjustmentAddComponent {
   isPopupGridLoading: boolean = false;
   isSaving: boolean = false;
   items: any[] = [];
-
-  deleteRow = (e: any) => {
-    const rowData = e.row.data;
-    const targetId = rowData.ITEM_ID || rowData.ID;
-    const index = this.adjustmentFormData.Details.findIndex(
-      (item: any) =>
-        (item.ITEM_ID || item.ID) === targetId || item.ITEM_CODE === rowData.ITEM_CODE,
-    );
-    if (index !== -1) {
-      this.adjustmentFormData.Details.splice(index, 1);
-      this.adjustmentFormData.Details.forEach((row: any, i: number) => {
-        row.SL_NO = i + 1;
-      });
-      this.adjustmentFormData.Details = [...this.adjustmentFormData.Details];
-      this.selectedItemKeys = this.adjustmentFormData.Details.map(
-        (item: any) => item.ITEM_ID || item.ID,
-      );
-    }
-  };
   appType: any;
-
-  getSaveButtonText(): string {
-    if (this.isSaving) {
-      return 'Saving...';
-    }
-    return 'Save';
-  }
-  // itemsForInventory: any[] = [];
   barcodeList: any;
   canAdd: any;
   canEdit: any;
@@ -106,37 +78,56 @@ export class StockAdjustmentAddComponent {
   StoreIDData: any;
   selectedItemKeys: number[] = [];
   Department: any;
+
+  private storeItemsCache: { [key: string]: any[] } = {};
   constructor(
     private dataService: DataService,
     private router: Router,
   ) { }
+
+  deleteRow = (e: any) => {
+    const rowData = e.row.data;
+    const targetId = rowData.ITEM_ID || rowData.ID;
+    const index = this.adjustmentFormData.Details.findIndex(
+      (item: any) =>
+        (item.ITEM_ID || item.ID) === targetId || item.ITEM_CODE === rowData.ITEM_CODE,
+    );
+    if (index !== -1) {
+      this.adjustmentFormData.Details.splice(index, 1);
+      this.adjustmentFormData.Details.forEach((row: any, i: number) => {
+        row.SL_NO = i + 1;
+      });
+      this.adjustmentFormData.Details = [...this.adjustmentFormData.Details];
+      this.selectedItemKeys = this.adjustmentFormData.Details.map(
+        (item: any) => item.ITEM_ID || item.ID,
+      );
+    }
+  };
+
+  getSaveButtonText(): string {
+    if (this.isSaving) {
+      return 'Saving...';
+    }
+    return 'Save';
+  }
   ngOnInit() {
     this.isEditDataAvailable();
     this.get_item_list_Data();
-    // this.getTransferNo(); // always fetch fresh number when popup opens
 
-    const currentUrl = this.router.url;
-    console.log('Current URL:', currentUrl);
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
     this.IS_HQ_App = menuResponse.GeneralSettings.IS_HQ_APP;
 
     this.getStockAdjustNo();
-    console.log('Parsed ObjectData==================:', menuResponse);
-    console.log(menuResponse.GeneralSettings.ENABLE_MATRIX_CODE);
     this.userID = menuResponse.USER_ID;
     this.finID = menuResponse.FINANCIAL_YEARS[0].FIN_ID;
     this.companyID = menuResponse.SELECTED_COMPANY.COMPANY_ID;
-    const menuGroups = menuResponse.MenuGroups || [];
-    console.log('MenuGroups:', menuResponse.Configuration[0].STORE_ID);
     this.storeFromSession = menuResponse.Configuration[0].STORE_ID;
     this.storename = menuResponse.Configuration[0].STORE_NAME;
-    console.log(this.storeFromSession);
-    console.log(menuResponse.MenuGroups);
     const packingRights = menuResponse.MenuGroups.flatMap(
-      (group) => group.Menus,
-    ).find((menu) => menu.Path === '/stock-adjustment');
+      (group: any) => group.Menus,
+    ).find((menu: any) => menu.Path === '/stock-adjustment');
 
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
@@ -147,21 +138,13 @@ export class StockAdjustmentAddComponent {
       this.hidecost = packingRights.HideCost;
       this.canApprove = packingRights.CanApprove;
     }
-    console.log(this.canApprove, '==============');
     if (menuResponse.GeneralSettings.ENABLE_MATRIX_CODE == true) {
-      // this.getItemsList();
     } else {
-      // this.getItemsList();
     }
     this.getStoreDropdown();
     this.department_dropdown();
     this.getReasonsDropdown();
-    console.log('packingRights', packingRights);
-    console.log(this.canAdd, this.canEdit, this.canDelete, this.canApprove);
-    // this.items = [];
-    // this.addEmptyRow();
     this.ENABLE_Matrix_Code = menuResponse.GeneralSettings.ENABLE_MATRIX_CODE;
-    console.log(this.ENABLE_Matrix_Code);
   }
   onSelectItems() {
     const selectedRows = this.popupGridRef?.instance?.getSelectedRowsData() || [];
@@ -236,7 +219,6 @@ export class StockAdjustmentAddComponent {
       COMPANY_ID: this.companyID,
       NAME: 'REASONS',
     };
-    console.log(payload);
     this.dataService.getDropdownData(payload).subscribe((response: any) => {
       this.reasons = response;
     });
@@ -270,7 +252,6 @@ export class StockAdjustmentAddComponent {
       next: (res: any) => {
         if (res) {
           this.adjustmentFormData.ADJ_NO = res.DOC_NO;
-          console.log('New Transfer No:', res.DOC_NO);
         }
       },
       error: (err) => {
@@ -283,22 +264,15 @@ export class StockAdjustmentAddComponent {
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
-    console.log('Parsed ObjectData==================:', menuResponse);
-    console.log(menuResponse.GeneralSettings.ENABLE_MATRIX_CODE);
     this.userID = menuResponse.USER_ID;
     this.finID = menuResponse.FINANCIAL_YEARS[0].FIN_ID;
     this.companyID = menuResponse.Companies[0].COMPANY_ID;
     this.appType = menuResponse.Configuration[0]?.APP_TYPE || '';
-    const menuGroups = menuResponse.MenuGroups || [];
-    console.log('MenuGroups:', menuResponse.Configuration[0].STORE_ID);
     this.storeFromSession = menuResponse.Configuration[0].STORE_ID;
-    console.log(this.storeFromSession);
   }
   cancel() {
     this.popupClosed.emit();
   }
-
-  private storeItemsCache: { [key: string]: any[] } = {};
 
   onAddItems() {
     const storeId = Number(this.adjustmentFormData.STORE_ID);
@@ -419,9 +393,7 @@ export class StockAdjustmentAddComponent {
 
     if (invalidIndex !== -1) {
       const invalidItem = this.adjustmentFormData.Details[invalidIndex];
-      this.itemsGridRef?.instance?.focus(
-        this.itemsGridRef?.instance?.getCellElement(invalidIndex, 'NEW_QTY'),
-      );
+      const cellEl = this.itemsGridRef?.instance?.getCellElement(invalidIndex, 'NEW_QTY'); if (cellEl) { this.itemsGridRef?.instance?.focus(cellEl); }
       this.itemsGridRef?.instance?.editCell(invalidIndex, 'NEW_QTY');
       notify(
         `Please enter New Stock for item: ${invalidItem.DESCRIPTION || invalidItem.ITEM_NAME || invalidItem.ITEM_CODE || ''}`,
@@ -504,7 +476,6 @@ export class StockAdjustmentAddComponent {
   isEditDataAvailable() {
     if (!this.isEditing || !this.EditingResponseData) return;
     const data = this.EditingResponseData;
-    console.log(data);
 
     this.adjustmentFormData = {
       ID: data.ID,
@@ -522,7 +493,6 @@ export class StockAdjustmentAddComponent {
       });
     }
 
-    console.log(this.adjustmentFormData, '================edit==============');
   }
 
   onEditorPreparing(event: any) {
@@ -582,13 +552,6 @@ export class StockAdjustmentAddComponent {
 
       this.adjustmentFormData.NET_AMOUNT = this.totalAmount;
 
-      console.log('Stock Qty:', stockQty);
-      console.log('New Qty:', newQty);
-      console.log('Adjusted Qty:', adjQty);
-      console.log('Cost:', cost);
-      console.log('Amount:', amount);
-      console.log('Total Amount:', this.totalAmount);
-
       // Refresh the grid
       event.component.refresh();
     };
@@ -621,113 +584,37 @@ export class StockAdjustmentAddComponent {
 
   //     event.editorOptions.elementAttr = {
   //       style: `
-  //       height: 100%;
-  //       margin: 0;
-  //       padding: 0;
-  //       display: flex;
-  //       align-items: center;
   //     `,
-  //     };
 
-  //     event.editorOptions.inputAttr = {
   //       style: `
-  //       height: 100%;
-  //       padding: 0 4px;
-  //       box-sizing: border-box;
   //     `,
-  //     };
 
-  //     if (event) {
-  //       event.editorOptions.showSpinButtons = false;
-  //     }
-
-  //     event.editorOptions.onKeyDown = (event: any) => {
-  //       if (event.event.key === 'Enter') {
-  //         const grid = this.itemsGridRef?.instance;
-  //         const visibleRows = grid.getVisibleRows();
-
-  //         const rowIndex = visibleRows.findIndex(
-  //           (r) => r?.data === event.row?.data,
-  //         );
-
-  //         setTimeout(() => {
   //           // existing logic untouched
-  //         }, 50);
-  //       }
-  //     };
-  //   }
-  //   // const rowData = event.row.data;
   //   // // calculate adj_qty only for this row
-  //   // rowData.ADJ_QTY = rowData.NEW_QTY - rowData.STOCK_QTY;
-  //   // console.log('Updated row:', rowData);
-  //   // rowData.AMOUNT = rowData.ADJ_QTY * rowData.COST;
-  //   // rowData.REASON_ID = this.adjustmentFormData.REASON_ID;
   //   // // 🔥 calculate total amount across all rows
   //   // this.totalAmount = this.adjustmentFormData.Details.reduce(
-  //   //   (sum, item) => sum + (item.AMOUNT || 0),
   //   //   0,
-  //   // );
-
-  //   // console.log('Updated row:', rowData);
-  //   // console.log('Total Amount:', this.totalAmount);
-  //   // this.adjustmentFormData.NET_AMOUNT = this.totalAmount;
-  // }
 
   onSelectPackAdd(e: any) { }
 
   onEditPackUpdate(e: any) { }
 
   onCellValueChanged(e: any) {
-    // console.log('Cell Value Changed:', e);
-
-    // if (e.dataField !== 'NEW_QTY') {
-    //   return;
-    // }
-
-    // const row = e.data;
-
-    // const stockQty = Number(row.STOCK_QTY) || 0;
-    // const newQty = Number(e.value) || 0;
-    // const cost = Number(row.COST) || 0;
 
     // // Calculate adjusted stock
-    // row.ADJ_QTY = newQty - stockQty;
 
     // // Calculate amount
-    // row.AMOUNT = row.ADJ_QTY * cost;
 
     // // Update total amount
-    // this.totalAmount = this.adjustmentFormData.Details.reduce(
-    //   (sum: number, item: any) => {
-    //     return sum + (Number(item.AMOUNT) || 0);
     //   },
     //   0
-    // );
-
-    // this.adjustmentFormData.NET_AMOUNT = this.totalAmount;
-
-    // console.log('Stock:', stockQty);
-    // console.log('New Qty:', newQty);
-    // console.log('Adjusted Qty:', row.ADJ_QTY);
-    // console.log('Amount:', row.AMOUNT);
-    // console.log('Total Amount:', this.totalAmount);
 
     // // Refresh grid so summary updates
-    // e.component.refresh();
   }
 
-  // onCellValueChanged(e: any) {
-  //   console.log(e, '===============pppppppppp==============  ');
-
-  //   const row = e.row.data;
-
   //   // calculate Adjustment Stock
-  //   row.ADJ_QTY = (row.NEW_QTY || 0) - (row.STOCK_QTY || row.STOCK_QTY || 0);
 
   //   // calculate Amount also
-  //   row.AMOUNT = (row.ADJ_QTY || 0) * (row.COST || 0);
 
   //   // force UI refresh
-  //   e.component.refresh(true);
-  // }
 }

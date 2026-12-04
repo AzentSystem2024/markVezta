@@ -1,23 +1,22 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    AfterViewInit, ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services/index';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services/index';
 @Component({
   selector: 'app-supplierwise-sales',
   templateUrl: './supplierwise-sales.component.html',
   styleUrls: ['./supplierwise-sales.component.scss']
 })
-export class SupplierwiseSalesComponent {
+export class SupplierwiseSalesComponent implements OnInit, AfterViewInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
-  JournalBookDataSource: DataSource; // ONLY for dx-data-grid
+  dataGrid!: DxDataGridComponent;
+  JournalBookDataSource!: DataSource; // ONLY for dx-data-grid
   journalBookArray: any[] = []; // ONLY for logic / checks
   journalBookCount = 0;
   readonly allowedPageSizes: any = [5, 10, 'all'];
@@ -34,8 +33,8 @@ export class SupplierwiseSalesComponent {
   selected_fin_id: any;
   isEditReadOnly: boolean = true;
   isViewJournalVoucher: boolean = false;
-  formatted_from_date: string;
-  formatted_To_date: string;
+  formatted_from_date!: string;
+  formatted_To_date!: string;
   editLedgerPopup: boolean = false;
   isViewDebitNote: boolean = false;
   isViewCreditNote: boolean = false;
@@ -69,7 +68,6 @@ export class SupplierwiseSalesComponent {
   editMiscPopupOpened: boolean = false;
   isReadOnlyPurchaseReturn: boolean = true;
   isEditPurchaseReturn: boolean = false;
-  // @Input() MiscReceiptId : any;
   isFilterOpened = false;
   defaultDate: Date = new Date();
   selectedmiscellaneousData: any;
@@ -98,7 +96,7 @@ export class SupplierwiseSalesComponent {
     text: '',
   };
   selectedProduction: any;
-  isViewProduction: boolean;
+  isViewProduction!: boolean;
   selectedPayroll: any;
   Store: any;
   selectedStoreid: any;
@@ -140,335 +138,12 @@ export class SupplierwiseSalesComponent {
   itemProperty1: any;
   today: Date = new Date();
 
-  //  Toggle function
-  toggleFiltersPanel() {
-    this.isFilterVisible = !this.isFilterVisible;
-  }
-  constructor(
-    private dataService: DataService,
-    private router: Router,
-    private zone: NgZone,
-    private cdr: ChangeDetectorRef,
-  ) {
-    // this.get_sessionstorage_data();
-    // this.get_fin_id();
-    // this.sesstion_Details();
-
-    //============Year field dataSource===============
-    const currentYear = new Date().getFullYear();
-    for (let year = currentYear; year >= 2015; year--) {
-      this.years.push(year);
-    }
-    this.selectedYear = currentYear;
-    //============Month field dataSource===============
-    this.monthDataSource = this.dataService.getMonths();
-    const currentMonth = new Date().getMonth(); // 0 = Jan, 6 = Jul, 11 = Dec
-    this.selectedmonth = currentMonth;
-  }
-
-  ngOnInit() {
-    this.resetPopups();
-    const raw = sessionStorage.getItem('savedUserData');
-
-    // if (!raw) {
-    //   // delay navigation until routing is ready
-    //   setTimeout(() => {
-    //     this.router.navigate(['/login']);
-    //   });
-    //   return;
-    // }
-
-    this.savedUserData = JSON.parse(raw);
-
-    this.company_list = this.savedUserData?.Companies ?? [];
-    this.fin_id = this.savedUserData?.FINANCIAL_YEARS ?? [];
-
-    this.selected_Company_id =
-      this.savedUserData?.SELECTED_COMPANY?.COMPANY_ID ?? null;
-
-    this.selected_fin_id =
-      this.savedUserData?.FINANCIAL_YEARS?.[0]?.FIN_ID ?? null;
-
-    if (!this.selected_Company_id || !this.selected_fin_id) return;
-
-    // this.onFromDateChange({ value: this.defaultDate });
-    // this.onToDateChange({ value: this.defaultDate });
-
-    const today = new Date();
-    const SystemDate =
-      today.getFullYear() +
-      '-' +
-      String(today.getMonth() + 1).padStart(2, '0') +
-      '-' +
-      String(today.getDate()).padStart(2, '0');
-
-    this.selected_from_date = SystemDate;
-    this.selected_To_date = SystemDate;
-
-    // this.load_JournalBook_data();
-    this.store_dropdown();
-    this.item_dropdown();
-    this.getCustomerOrUnitLst();
-    this.department_dropdown();
-    this.Catgeory_dropdown();
-    this.SubCatgeory_dropdown();
-    this.Brand_dropdown();
-    this.Salesman_dropdown();
-    this.ItemProperty1_dropdown();
-    this.ItemProperty2_dropdown();
-  }
-
-  ngAfterViewInit() {
-    setTimeout(() => this.resetPopups());
-  }
-  private reloadJournalBook() {
-    if (!this.dataGrid?.instance) return;
-
-    this.load_JournalBook_data();
-  }
-  //================ Year value change ===================
-  onYearChanged(e: any): void {
-    this.selectedYear = e.value;
-    this.selectedmonth = '';
-    const currentYear = new Date().getFullYear();
-    const today = new Date();
-    if (this.selectedYear === currentYear) {
-      // Set from date to the start of the year and to date to today
-      this.selected_from_date = new Date(this.selectedYear, 0, 1); // January 1 of the current year
-      this.selected_To_date = today; // Today's date
-    } else {
-      this.selected_from_date = new Date(this.selectedYear, 0, 1); // January 1
-      this.selected_To_date = new Date(this.selectedYear, 11, 31); // December 31
-    }
-    // this.reloadJournalBook();
-  }
-
-  //================Month value change ===================
-  onMonthValueChanged(e: any) {
-    this.selectedmonth = e.value ?? '';
-    if (this.selectedmonth === '') {
-      this.selected_from_date = new Date(this.selectedYear, 0, 1); // January 1 of the selected year
-      this.selected_To_date = new Date(this.selectedYear, 11, 31); // December 31 of the selected year
-    } else {
-      this.selected_from_date = new Date(
-        this.selectedYear,
-        this.selectedmonth,
-        1,
-      );
-      this.selected_To_date = new Date(
-        this.selectedYear,
-        this.selectedmonth + 1,
-        0,
-      );
-    }
-    // this.reloadJournalBook();
-  }
-
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
     elementAttr: { class: 'toolbar-icon-btn' }, // 🔑 global style
     onClick: () => this.toggleFilters(),
   };
-
-  toggleFilters() {
-    this.isFilterOpened = !this.isFilterOpened;
-
-    const grid = this.dataGrid?.instance; // Assuming you have @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
-
-    if (grid) {
-      grid.option('filterRow.visible', this.isFilterOpened);
-      grid.option('headerFilter.visible', this.isFilterOpened);
-    }
-  }
-
-  resetPopups() {
-    this.isViewJournalVoucher = false;
-    this.isViewDebitNote = false;
-    this.isViewCreditNote = false;
-    this.isViewInvoice = false;
-    this.isEditInvoice = false;
-    this.isEditCustomerReceipt = false;
-    this.editMiscPopup = false;
-    this.editMiscPopupOpened = false;
-    this.editPrePaymentPopupOpened = false;
-    this.isEditReceipt = false;
-    this.isEditPurchaseReturn = false;
-    this.isEditTransferOut = false;
-    this.isEditTransferIn = false;
-    this.isEditPopupPrepaymentPosting = false;
-  }
-  refreshGrid() {
-    if (this.dataGrid?.instance) {
-      this.dataGrid.instance.refresh(); // Or reload data from API if needed
-    }
-    this.load_JournalBook_data();
-  }
-  getSessionData(key: string) {
-    const data = sessionStorage.getItem(key);
-    return data ? JSON.parse(data) : null;
-  }
-
-  sesstion_Details() {
-    const sessionDataRaw = sessionStorage.getItem('savedUserData');
-
-    const sessionData = JSON.parse(sessionDataRaw);
-
-    this.selected_Company_id =
-      sessionData?.SELECTED_COMPANY?.COMPANY_ID ?? null;
-
-    this.selected_fin_id = sessionData?.FINANCIAL_YEARS?.[0]?.FIN_ID ?? null;
-  }
-
-  get_sessionstorage_data() {
-    this.savedUserData = this.getSessionData('savedUserData');
-    if (this.savedUserData) {
-      this.company_list = this.savedUserData.Companies || [];
-    }
-  }
-
-  get_fin_id() {
-    this.fin_id = this.savedUserData?.FINANCIAL_YEARS || [];
-    if (this.fin_id.length) {
-      this.selected_fin_id = this.fin_id[0].FIN_ID;
-    }
-    console.log(this.selected_fin_id, '========financial year');
-  }
-
-  onCompanyChange(event: any) {
-    this.company_id = event.value;
-    this.dataService
-      .HeadId_Dropdown_api(this.selected_fin_id)
-      .subscribe((res: any) => {
-        this.HEAD_ID_LIST = res.LEDGER_HEADS || [];
-      });
-    this.reloadJournalBook();
-  }
-
-  onFromDateChange(event: any) {
-    const rawDate: Date = new Date(event.value);
-    const today = new Date();
-
-    // if (rawDate > today) {
-    //   notify('To Date cannot be greater than today', 'error', 2000);
-    //   this.selected_To_date = today;
-    //   return;
-    // }
-    this.formatted_from_date = this.formatDate(rawDate);
-    // this.reloadJournalBook();
-  }
-
-  onToDateChange(event: any) {
-    const rawDate: Date = new Date(event.value);
-    const today = new Date();
-
-    // if (rawDate > today) {
-    //   notify('To Date cannot be greater than today', 'error', 2000);
-    //   this.selected_To_date = today;
-    //   return;
-    // }
-    this.formatted_To_date = this.formatDate(rawDate);
-    // this.reloadJournalBook();
-  }
-
-  formatDate(date: Date): string {
-    const year = date.getFullYear();
-    const month = ('0' + (date.getMonth() + 1)).slice(-2);
-    const day = ('0' + date.getDate()).slice(-2);
-    return `${year}-${month}-${day}`;
-  }
-
-  onHeadIdChange(event: any) {
-    // Optional: Update sessionStorage if needed
-  }
-
-  load_JournalBook_data() {
-    const payload = {
-      COMPANY_ID: this.selected_Company_id,
-      FIN_ID: this.selected_fin_id,
-      DATE_FROM: this.formatted_from_date ?? this.selected_from_date,
-      DATE_TO: this.formatted_To_date ?? this.selected_To_date,
-      STORE_ID: this.selectedStoreid?.length
-        ? this.selectedStoreid.join(',') // FINAL FIX
-        : '',
-      SUPP_ID:
-        this.selectedCustomer != null ? String(this.selectedCustomer) : '',
-      SALE_TYPE:
-        this.selectedSaletype != null ? Number(this.selectedSaletype) : 0,
-      BRAND_ID: this.selectedBrand != null ? String(this.selectedBrand) : '',
-      STATUS_ID: '',
-      ITEM_ID: '',
-      SALESMAN_ID:
-        this.selectedSalesman != null ? String(this.selectedSalesman) : '',
-      DEPT_ID:
-        this.selectedDepartment != null ? Number(this.selectedDepartment) : '',
-      CAT_ID:
-        this.selectedCategory != null ? Number(this.selectedCategory) : '',
-      SUBCAT_ID:
-        this.selectedSubcategory != null
-          ? Number(this.selectedSubcategory)
-          : '',
-      DISCOUNTED_ITEMS_ONLY: 0,
-      CUSTOM1:
-        this.selectedItemProperty1 != null
-          ? Number(this.selectedItemProperty1)
-          : '',
-      CUSTOM2:
-        this.selectedItemProperty2 != null
-          ? Number(this.selectedItemProperty2)
-          : '',
-      INCLUDE_SUMMARY: 0,
-    };
-
-    this.JournalBookDataSource = new DataSource({
-      load: () =>
-        new Promise((resolve) => {
-          this.dataService.SupplierwiseSales_Report(payload).subscribe({
-            next: (res: any) => {
-              const list = res?.data || [];
-
-              // 🔑 cache for logic
-              this.journalBookArray = list;
-              this.journalBookCount = list.length;
-
-              this.ledgerSummaryData = list;
-              if (list.length === 0) {
-                notify({
-                  message: 'No data available',
-                  type: 'warning',
-                  displayTime: 2000,
-                  position: {
-                    at: 'top center',
-                    my: 'top center',
-                  },
-                });
-              }
-              this.isFilterVisible = false;
-              resolve(list); // 🔑 grid gets data
-            },
-            error: () => {
-              this.journalBookArray = [];
-              this.journalBookCount = 0;
-              this.ledgerSummaryData = [];
-              resolve([]);
-            },
-          });
-        }),
-    });
-  }
-
-  onViewClick(e: any) {
-    console.log(e, 'eventinitemwisesale');
-    const trans_id = e.row.data.TRANS_ID;
-
-    this.dataService
-      .selectInvoiceRetail(trans_id)
-      .subscribe((response: any) => {
-        this.selectedInvoice = response.Data;
-
-        this.isViewInvoice = true;
-      });
-  }
 
   summaryColumnsData = {
     totalItems: [
@@ -562,6 +237,300 @@ export class SupplierwiseSalesComponent {
     },
   };
 
+  storeHint: string = '';
+  constructor(
+    private dataService: DataService,
+    private router: Router,
+    private zone: NgZone,
+    private cdr: ChangeDetectorRef,
+  ) {
+
+    //============Year field dataSource===============
+    const currentYear = new Date().getFullYear();
+    for (let year = currentYear; year >= 2015; year--) {
+      this.years.push(year);
+    }
+    this.selectedYear = currentYear;
+    //============Month field dataSource===============
+    this.monthDataSource = this.dataService.getMonths();
+    const currentMonth = new Date().getMonth(); // 0 = Jan, 6 = Jul, 11 = Dec
+    this.selectedmonth = currentMonth;
+  }
+
+  //  Toggle function
+  toggleFiltersPanel() {
+    this.isFilterVisible = !this.isFilterVisible;
+  }
+
+  ngOnInit() {
+    this.resetPopups();
+    const raw = sessionStorage.getItem('savedUserData');
+
+    //   // delay navigation until routing is ready
+
+    this.savedUserData = JSON.parse(raw || '{}');
+
+    this.company_list = this.savedUserData?.Companies ?? [];
+    this.fin_id = this.savedUserData?.FINANCIAL_YEARS ?? [];
+
+    this.selected_Company_id =
+      this.savedUserData?.SELECTED_COMPANY?.COMPANY_ID ?? null;
+
+    this.selected_fin_id =
+      this.savedUserData?.FINANCIAL_YEARS?.[0]?.FIN_ID ?? null;
+
+    if (!this.selected_Company_id || !this.selected_fin_id) return;
+
+    const today = new Date();
+    const SystemDate =
+      today.getFullYear() +
+      '-' +
+      String(today.getMonth() + 1).padStart(2, '0') +
+      '-' +
+      String(today.getDate()).padStart(2, '0');
+
+    this.selected_from_date = SystemDate;
+    this.selected_To_date = SystemDate;
+
+    this.store_dropdown();
+    this.item_dropdown();
+    this.getCustomerOrUnitLst();
+    this.department_dropdown();
+    this.Catgeory_dropdown();
+    this.SubCatgeory_dropdown();
+    this.Brand_dropdown();
+    this.Salesman_dropdown();
+    this.ItemProperty1_dropdown();
+    this.ItemProperty2_dropdown();
+  }
+
+  ngAfterViewInit() {
+    setTimeout(() => this.resetPopups());
+  }
+  private reloadJournalBook() {
+    if (!this.dataGrid?.instance) return;
+
+    this.load_JournalBook_data();
+  }
+  //================ Year value change ===================
+  onYearChanged(e: any): void {
+    this.selectedYear = e.value;
+    this.selectedmonth = '';
+    const currentYear = new Date().getFullYear();
+    const today = new Date();
+    if (this.selectedYear === currentYear) {
+      // Set from date to the start of the year and to date to today
+      this.selected_from_date = new Date(this.selectedYear, 0, 1); // January 1 of the current year
+      this.selected_To_date = today; // Today's date
+    } else {
+      this.selected_from_date = new Date(this.selectedYear, 0, 1); // January 1
+      this.selected_To_date = new Date(this.selectedYear, 11, 31); // December 31
+    }
+  }
+
+  //================Month value change ===================
+  onMonthValueChanged(e: any) {
+    this.selectedmonth = e.value ?? '';
+    if (this.selectedmonth === '') {
+      this.selected_from_date = new Date(this.selectedYear, 0, 1); // January 1 of the selected year
+      this.selected_To_date = new Date(this.selectedYear, 11, 31); // December 31 of the selected year
+    } else {
+      this.selected_from_date = new Date(
+        this.selectedYear,
+        this.selectedmonth,
+        1,
+      );
+      this.selected_To_date = new Date(
+        this.selectedYear,
+        this.selectedmonth + 1,
+        0,
+      );
+    }
+  }
+
+  toggleFilters() {
+    this.isFilterOpened = !this.isFilterOpened;
+
+    const grid = this.dataGrid?.instance; // Assuming you have @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
+
+    if (grid) {
+      grid.option('filterRow.visible', this.isFilterOpened);
+      grid.option('headerFilter.visible', this.isFilterOpened);
+    }
+  }
+
+  resetPopups() {
+    this.isViewJournalVoucher = false;
+    this.isViewDebitNote = false;
+    this.isViewCreditNote = false;
+    this.isViewInvoice = false;
+    this.isEditInvoice = false;
+    this.isEditCustomerReceipt = false;
+    this.editMiscPopup = false;
+    this.editMiscPopupOpened = false;
+    this.editPrePaymentPopupOpened = false;
+    this.isEditReceipt = false;
+    this.isEditPurchaseReturn = false;
+    this.isEditTransferOut = false;
+    this.isEditTransferIn = false;
+    this.isEditPopupPrepaymentPosting = false;
+  }
+  refreshGrid() {
+    if (this.dataGrid?.instance) {
+      this.dataGrid.instance.refresh(); // Or reload data from API if needed
+    }
+    this.load_JournalBook_data();
+  }
+  getSessionData(key: string) {
+    const data = sessionStorage.getItem(key);
+    return data ? JSON.parse(data) : null;
+  }
+
+  sesstion_Details() {
+    const sessionDataRaw = sessionStorage.getItem('savedUserData');
+
+    const sessionData = JSON.parse(sessionDataRaw || '{}');
+
+    this.selected_Company_id =
+      sessionData?.SELECTED_COMPANY?.COMPANY_ID ?? null;
+
+    this.selected_fin_id = sessionData?.FINANCIAL_YEARS?.[0]?.FIN_ID ?? null;
+  }
+
+  get_sessionstorage_data() {
+    this.savedUserData = this.getSessionData('savedUserData');
+    if (this.savedUserData) {
+      this.company_list = this.savedUserData.Companies || [];
+    }
+  }
+
+  get_fin_id() {
+    this.fin_id = this.savedUserData?.FINANCIAL_YEARS || [];
+    if (this.fin_id.length) {
+      this.selected_fin_id = this.fin_id[0].FIN_ID;
+    }
+  }
+
+  onCompanyChange(event: any) {
+    this.company_id = event.value;
+    this.dataService
+      .HeadId_Dropdown_api(this.selected_fin_id)
+      .subscribe((res: any) => {
+        this.HEAD_ID_LIST = res.LEDGER_HEADS || [];
+      });
+    this.reloadJournalBook();
+  }
+
+  onFromDateChange(event: any) {
+    const rawDate: Date = new Date(event.value);
+
+    this.formatted_from_date = this.formatDate(rawDate);
+  }
+
+  onToDateChange(event: any) {
+    const rawDate: Date = new Date(event.value);
+
+    this.formatted_To_date = this.formatDate(rawDate);
+  }
+
+  formatDate(date: Date): string {
+    const year = date.getFullYear();
+    const month = ('0' + (date.getMonth() + 1)).slice(-2);
+    const day = ('0' + date.getDate()).slice(-2);
+    return `${year}-${month}-${day}`;
+  }
+
+  onHeadIdChange(event: any) {
+    // Optional: Update sessionStorage if needed
+  }
+
+  load_JournalBook_data() {
+    const payload = {
+      COMPANY_ID: this.selected_Company_id,
+      FIN_ID: this.selected_fin_id,
+      DATE_FROM: this.formatted_from_date ?? this.selected_from_date,
+      DATE_TO: this.formatted_To_date ?? this.selected_To_date,
+      STORE_ID: this.selectedStoreid?.length
+        ? this.selectedStoreid.join(',') // FINAL FIX
+        : '',
+      SUPP_ID:
+        this.selectedCustomer != null ? String(this.selectedCustomer) : '',
+      SALE_TYPE:
+        this.selectedSaletype != null ? Number(this.selectedSaletype) : 0,
+      BRAND_ID: this.selectedBrand != null ? String(this.selectedBrand) : '',
+      STATUS_ID: '',
+      ITEM_ID: '',
+      SALESMAN_ID:
+        this.selectedSalesman != null ? String(this.selectedSalesman) : '',
+      DEPT_ID:
+        this.selectedDepartment != null ? Number(this.selectedDepartment) : '',
+      CAT_ID:
+        this.selectedCategory != null ? Number(this.selectedCategory) : '',
+      SUBCAT_ID:
+        this.selectedSubcategory != null
+          ? Number(this.selectedSubcategory)
+          : '',
+      DISCOUNTED_ITEMS_ONLY: 0,
+      CUSTOM1:
+        this.selectedItemProperty1 != null
+          ? Number(this.selectedItemProperty1)
+          : '',
+      CUSTOM2:
+        this.selectedItemProperty2 != null
+          ? Number(this.selectedItemProperty2)
+          : '',
+      INCLUDE_SUMMARY: 0,
+    };
+
+    this.JournalBookDataSource = new DataSource({
+      load: () =>
+        new Promise((resolve) => {
+          this.dataService.SupplierwiseSales_Report(payload).subscribe({
+            next: (res: any) => {
+              const list = res?.data || [];
+
+              // 🔑 cache for logic
+              this.journalBookArray = list;
+              this.journalBookCount = list.length;
+
+              this.ledgerSummaryData = list;
+              if (list.length === 0) {
+                notify({
+                  message: 'No data available',
+                  type: 'warning',
+                  displayTime: 2000,
+                  position: {
+                    at: 'top center',
+                    my: 'top center',
+                  },
+                });
+              }
+              this.isFilterVisible = false;
+              resolve(list); // 🔑 grid gets data
+            },
+            error: () => {
+              this.journalBookArray = [];
+              this.journalBookCount = 0;
+              this.ledgerSummaryData = [];
+              resolve([]);
+            },
+          });
+        }),
+    });
+  }
+
+  onViewClick(e: any) {
+    const trans_id = e.row.data.TRANS_ID;
+
+    this.dataService
+      .selectInvoiceRetail(trans_id)
+      .subscribe((response: any) => {
+        this.selectedInvoice = response.Data;
+
+        this.isViewInvoice = true;
+      });
+  }
+
   handleClose() {
     this.editLedgerPopup = false;
     this.isViewJournalVoucher = false;
@@ -575,17 +544,15 @@ export class SupplierwiseSalesComponent {
     this.viewPayrollPopupOpened = false;
   }
 
-  storeHint: string = '';
-
   updateStoreHint() {
     if (!this.selectedStoreid || this.selectedStoreid.length === 0) {
       this.storeHint = 'No store selected';
       return;
     }
 
-    const selectedNames = this.Store.filter((x) =>
+    const selectedNames = this.Store.filter((x: any) =>
       this.selectedStoreid.includes(x.ID),
-    ).map((x) => x.DESCRIPTION);
+    ).map((x: any) => x.DESCRIPTION);
 
     this.storeHint = selectedNames.join(', ');
   }
@@ -686,8 +653,8 @@ export class SupplierwiseSalesComponent {
     }
 
     const selectedNames = this.items
-      .filter((x) => this.selectedItem.includes(x.ID))
-      .map((x) => x.DESCRIPTION);
+      .filter((x: any) => this.selectedItem.includes(x.ID))
+      .map((x: any) => x.DESCRIPTION);
 
     this.itemHint = selectedNames.join(', ');
   }

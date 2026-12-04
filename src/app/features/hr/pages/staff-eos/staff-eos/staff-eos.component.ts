@@ -1,38 +1,25 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild } from '@angular/core';
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
+} from '@angular/core';
 import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators } from '@angular/forms';
-import { CommonModule } from '@angular/common';
-import {
-  DxButtonModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxTextBoxModule,
-  DxToolbarModule,
-  DxValidatorModule,
-  DxLoadPanelModule } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
+    FormBuilder,
+    FormGroup
+} from '@angular/forms';
 import { Router } from '@angular/router';
+import {
+    DxDataGridComponent
+} from 'devextreme-angular';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 import { ExportService } from 'src/app/services/export.service';
 
 @Component({
   selector: 'app-staff-eos',
   templateUrl: './staff-eos.component.html',
   styleUrls: ['./staff-eos.component.scss'] })
-export class StaffEOSComponent {
+export class StaffEOSComponent implements OnInit {
   // VIEW CHILD & UI COMPONENTS
   // ==========================================
   @ViewChild(DxDataGridComponent, { static: true })
@@ -737,58 +724,11 @@ export class StaffEOSComponent {
     this.select_Data_EOS(event);
   }
 
-  // onVerifyAction(data: any): void {
-  //   if (!data) return;
-
-  //   if (data.STATUS === 'Open' && this.canVerify) {
-  //     this.onVerifyClick({ row: { data } });
-  //     return;
-  //   }
-
-  //   if (data.STATUS === 'Verified') {
-  //     this.editpopup = false;
-  //     this.verifypopup = false;
-  //     this.Approvepopup = false;
-  //     this.isviewpopup = false;
-
-  //     this.isLoading = true;
-  //     this.dataService.select_Api_eos(data.ID).subscribe({
-  //       next: (res: any) => {
-  //         this.selected_data = res;
-  //         this.select_Data_EOS({ data: { ID: data.ID } });
-  //         if (this.canApprove) {
-  //           this.Approvepopup = true;
-  //         } else {
-  //           this.verifypopup = true;
-  //         }
-  //         this.isLoading = false;
   //       },
-  //       error: () => {
-  //         this.isLoading = false;
   //       },
-  //     });
-  //     return;
-  //   }
 
-  //   if ((data.STATUS === 'Left Service' || data.STATUS === 'Approved') && !this.canEdit) {
-  //     this.editpopup = false;
-  //     this.verifypopup = false;
-  //     this.Approvepopup = false;
-  //     this.isviewpopup = false;
-
-  //     this.isLoading = true;
-  //     this.dataService.select_Api_eos(data.ID).subscribe({
-  //       next: (res: any) => {
-  //         this.selected_data = res;
-  //         this.isviewpopup = true;
-  //         this.isLoading = false;
   //       },
-  //       error: () => {
-  //         this.isLoading = false;
   //       },
-  //     });
-  //   }
-  // }
 
   onVerifyAction(data: any): void {
     if (!data) return;

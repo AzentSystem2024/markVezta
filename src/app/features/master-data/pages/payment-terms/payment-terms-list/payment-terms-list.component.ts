@@ -1,26 +1,23 @@
 import {
-  Component,
-  ViewChild,
-  ChangeDetectorRef,
-  NgZone,
+    ChangeDetectorRef, Component, NgZone, OnInit, ViewChild
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
 import { PaymentTermsFormComponent } from 'src/app/features/master-data/pages/payment-terms/payment-terms-add-form/payment-terms-form.component';
+import { DataService } from 'src/app/services';
 import { ExportService } from 'src/app/services/export.service';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-payment-terms-list',
   templateUrl: './payment-terms-list.component.html',
   styleUrls: ['./payment-terms-list.component.scss'],
 })
-export class PaymentTermsListComponent {
+export class PaymentTermsListComponent implements OnInit {
   @ViewChild(PaymentTermsFormComponent)
-  paymenttermsComponent: PaymentTermsFormComponent;
+  paymenttermsComponent!: PaymentTermsFormComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   payment_terms: any;
   isAddPaymentTermsPopupOpened = false;
   isEditPaymentTermsPopupOpened = false;
@@ -41,21 +38,6 @@ export class PaymentTermsListComponent {
   canDelete = false;
   canApprove = false;
   canPrint = false;
-
-  constructor(
-    private dataservice: DataService,
-    private exportService: ExportService,
-    private cdr: ChangeDetectorRef,
-    private ngZone: NgZone,
-    private router: Router
-
-  ) { }
-  onExporting(event: any) {
-    this.exportService.onExporting(event, 'Payment_terms-list');
-  }
-  addPaymentTerms() {
-    this.isAddPaymentTermsPopupOpened = true;
-  }
 
   addButtonOptions = {
     type: 'default',
@@ -94,160 +76,19 @@ export class PaymentTermsListComponent {
     onClick: () => this.refreshGrid(),
     text: '',
   };
+  constructor(
+    private dataservice: DataService,
+    private exportService: ExportService,
+    private cdr: ChangeDetectorRef,
+    private ngZone: NgZone,
+    private router: Router
 
-  refreshGrid() {
-    this.showPaymentTerms();
-  }
+  ) { }
 
   toggleFilterRow = () => {
     this.isFilterRowVisible = !this.isFilterRowVisible;
     this.cdr.detectChanges();
   };
-  toggleFilters() {
-    this.isFilterOpened = !this.isFilterOpened;
-
-    const grid = this.dataGrid?.instance; // Assuming you have @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
-
-    if (grid) {
-      grid.option('filterRow.visible', this.isFilterOpened);
-      grid.option('headerFilter.visible', this.isFilterOpened);
-      grid.option('filterPanel.visible', this.isFilterOpened);
-    }
-  }
-
-  showPaymentTerms() {
-    this.dataservice.getPaymentTermsData().subscribe((response) => {
-      this.payment_terms = response;
-    });
-  }
-  onClickSavePaymentTerms() {
-    const { CODE, DESCRIPTION } =
-      this.paymenttermsComponent.getNewPaymentTerms();
-    console.log('inserted data', CODE, DESCRIPTION);
-    this.dataservice
-      .postPaymentTermsData(CODE, DESCRIPTION)
-      .subscribe((response) => {
-        if (response) {
-          this.isAddPaymentTermsPopupOpened = false;
-          this.showPaymentTerms();
-        }
-      });
-  }
-
-  // selectPaymentTerms(e:any){
-  //   console.log(e,'event  ')
-  //    e.cancel = true;
-  //   const paymenttermId = e.data.ID;
-  //   this.selectedpaymenttermId = e.data.ID;
-  //   this.selectedId = paymenttermId;
-
-  //   this.dataservice.selectPaymentTerms(paymenttermId).subscribe({
-  //     next: (response: any) => {
-  //       console.log(response)
-  //       this.selectedPaymentTerms = response;
-  //       console.log(this.selectedPaymentTerms)
-  //       this.isEditPaymentTermsPopupOpened = true;
-
-  //       this.cdr.detectChanges();
-  //     },
-  //     error: (err) => {
-  //       console.error('Failed to fetch salary revision:', err);
-  //     },
-  //   });
-  // }
-  onRowRemoving(event: any) {
-    const id = event.data.ID;
-    this.dataservice.removePaymentTerms(id).subscribe(() => {
-      try {
-        // Your delete logic here
-        notify(
-          {
-            message: 'Delete operation successful',
-            position: { at: 'top right', my: 'top right' },
-          },
-          'success',
-        );
-        this.dataGrid.instance.refresh();
-        this.showPaymentTerms();
-      } catch (error) {
-        notify(
-          {
-            message: 'Delete operation failed',
-            position: { at: 'top right', my: 'top right' },
-          },
-          'error',
-        );
-      }
-    });
-  }
-  onRowUpdating(event: any) {
-
-    console.log("🔥 UPDATE TRIGGERED");
-
-    const oldData = event.oldData;
-    const newData = event.newData;
-
-    const combinedData = { ...oldData, ...newData };
-
-    const id = combinedData.ID;
-    const code = combinedData.CODE;
-    const description = combinedData.DESCRIPTION;
-
-    this.dataservice
-      .updatePaymentTerms(id, code, description)
-      .subscribe((data: any) => {
-
-        if (data) {
-          notify(
-            {
-              message: 'Payments Terms Updated Successfully',
-              position: { at: 'top center', my: 'top center' },
-            },
-            'success',
-            2000
-          );
-          this.showPaymentTerms();
-        } else {
-          notify('Your Data Not Saved', 'error', 2000);
-        }
-
-        // 🔥 CRITICAL PART (from your reference)
-        event.component.cancelEditData(); // ✅ CLOSE POPUP
-
-        this.dataGrid.instance.refresh();
-      });
-
-    event.cancel = true; // keep this
-  }
-  ngOnInit(): void {
-
-    const currentUrl = this.router.url;
-    const menuResponse = JSON.parse(
-      sessionStorage.getItem('savedUserData') || '{}',
-    );
-
-    const menuGroups = menuResponse.MenuGroups || [];
-    const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === currentUrl);
-
-    if (packingRights) {
-      this.canAdd = packingRights.CanAdd;
-      this.canEdit = packingRights.CanEdit;
-      this.canDelete = packingRights.CanDelete;
-      this.canPrint = packingRights.CanPrint;
-      this.canView = packingRights.canView;
-      this.canApprove = packingRights.CanApprove;
-    }
-
-    this.showPaymentTerms();
-  }
-
-  handleClose() {
-    this.isAddPaymentTermsPopupOpened = false;
-    this.isEditPaymentTermsPopupOpened = false;
-    this.showPaymentTerms();
-  }
 
   validateGridCode = (e: any): boolean => {
     const value = (e.value || '').trim().toLowerCase();
@@ -278,4 +119,137 @@ export class PaymentTermsListComponent {
       return sameCode && !isSameId;
     });
   };
+  onExporting(event: any) {
+    this.exportService.onExporting(event, 'Payment_terms-list');
+  }
+  addPaymentTerms() {
+    this.isAddPaymentTermsPopupOpened = true;
+  }
+
+  refreshGrid() {
+    this.showPaymentTerms();
+  }
+  toggleFilters() {
+    this.isFilterOpened = !this.isFilterOpened;
+
+    const grid = this.dataGrid?.instance; // Assuming you have @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
+
+    if (grid) {
+      grid.option('filterRow.visible', this.isFilterOpened);
+      grid.option('headerFilter.visible', this.isFilterOpened);
+      grid.option('filterPanel.visible', this.isFilterOpened);
+    }
+  }
+
+  showPaymentTerms() {
+    this.dataservice.getPaymentTermsData().subscribe((response) => {
+      this.payment_terms = response;
+    });
+  }
+  onClickSavePaymentTerms() {
+    const { CODE, DESCRIPTION } =
+      this.paymenttermsComponent.getNewPaymentTerms();
+    this.dataservice
+      .postPaymentTermsData(CODE, DESCRIPTION)
+      .subscribe((response) => {
+        if (response) {
+          this.isAddPaymentTermsPopupOpened = false;
+          this.showPaymentTerms();
+        }
+      });
+  }
+
+  //     },
+  //     },
+  onRowRemoving(event: any) {
+    const id = event.data.ID;
+    this.dataservice.removePaymentTerms(id).subscribe(() => {
+      try {
+        // Your delete logic here
+        notify(
+          {
+            message: 'Delete operation successful',
+            position: { at: 'top right', my: 'top right' },
+          },
+          'success',
+        );
+        this.dataGrid.instance.refresh();
+        this.showPaymentTerms();
+      } catch (error) {
+        notify(
+          {
+            message: 'Delete operation failed',
+            position: { at: 'top right', my: 'top right' },
+          },
+          'error',
+        );
+      }
+    });
+  }
+  onRowUpdating(event: any) {
+
+    const oldData = event.oldData;
+    const newData = event.newData;
+
+    const combinedData = { ...oldData, ...newData };
+
+    const id = combinedData.ID;
+    const code = combinedData.CODE;
+    const description = combinedData.DESCRIPTION;
+
+    this.dataservice
+      .updatePaymentTerms(id, code, description)
+      .subscribe((data: any) => {
+
+        if (data) {
+          notify(
+            {
+              message: 'Payments Terms Updated Successfully',
+              position: { at: 'top center', my: 'top center' },
+            },
+            'success',
+            2000
+          );
+          this.showPaymentTerms();
+        } else {
+          notify('Your Data Not Saved', 'error', 2000);
+        }
+
+        event.component.cancelEditData(); // ✅ CLOSE POPUP
+
+        this.dataGrid.instance.refresh();
+      });
+
+    event.cancel = true; // keep this
+  }
+  ngOnInit(): void {
+
+    const currentUrl = this.router.url;
+    const menuResponse = JSON.parse(
+      sessionStorage.getItem('savedUserData') || '{}',
+    );
+
+    const menuGroups = menuResponse.MenuGroups || [];
+    const packingRights = menuGroups
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === currentUrl);
+
+    if (packingRights) {
+      this.canAdd = packingRights.CanAdd;
+      this.canEdit = packingRights.CanEdit;
+      this.canDelete = packingRights.CanDelete;
+      this.canPrint = packingRights.CanPrint;
+      this.canView = packingRights.canView;
+      this.canApprove = packingRights.CanApprove;
+    }
+
+    this.showPaymentTerms();
+  }
+
+  handleClose() {
+    this.isAddPaymentTermsPopupOpened = false;
+    this.isEditPaymentTermsPopupOpened = false;
+    this.showPaymentTerms();
+  }
+
 }

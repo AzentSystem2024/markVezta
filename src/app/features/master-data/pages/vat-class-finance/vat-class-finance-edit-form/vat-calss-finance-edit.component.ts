@@ -1,10 +1,9 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DxValidationGroupComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
@@ -15,7 +14,7 @@ import { DataService } from 'src/app/services';
   templateUrl: './vat-calss-finance-edit.component.html',
   styleUrls: ['./vat-calss-finance-edit.component.scss'],
 })
-export class VatCalssFinanceEditComponent {
+export class VatCalssFinanceEditComponent implements OnInit, OnChanges {
   @ViewChild('departmentValidationGroup', { static: false })
   validationGroup!: DxValidationGroupComponent;
 
@@ -40,13 +39,26 @@ export class VatCalssFinanceEditComponent {
 
   newVatclass = this.formVatclassData;
 
+  isLedgerLoaded = false;
   constructor(private dataservice: DataService) {
     this.sessionDetails();
   }
 
   getNewVatclassData = () => ({ ...this.newVatclass });
 
-  isLedgerLoaded = false;
+  validateVatClassCode = (e: any): boolean => {
+    const value = (e.value || '').trim().toLowerCase();
+
+    if (!value || !this.vatClass?.length) return true;
+
+    const currentId = this.formVatclassData?.ID; //  current editing ID
+
+    return !this.vatClass.some((item: any) => {
+      const code = (item.CODE || '').trim().toLowerCase();
+
+      return code === value && item.ID !== currentId; //  ignore same record
+    });
+};
 
   ngOnInit(): void {
     this.sessionDetails();
@@ -75,7 +87,6 @@ export class VatCalssFinanceEditComponent {
 
     this.dataservice.getVatclassData(payload).subscribe(res=>{
       this.vatClass = res;
-      console.log(this.vatClass,"this.vatClass")
     })
 
   }
@@ -104,7 +115,6 @@ export class VatCalssFinanceEditComponent {
 
   keyPressCode(event: any) {
     const charCode = event.which ? event.which : event.keyCode;
-    // Allow alphanumeric characters (A-Z, a-z, 0-9)
     if (
       (charCode >= 65 && charCode <= 90) || // A-Z
       (charCode >= 97 && charCode <= 122) || // a-z
@@ -119,7 +129,6 @@ export class VatCalssFinanceEditComponent {
   }
 
   keyPressVatname(event: any) {
-    console.log('key pressed');
     var charCode = event.which ? event.which : event.keyCode;
     var inputValue = event.target.value;
 
@@ -148,33 +157,20 @@ export class VatCalssFinanceEditComponent {
       sessionStorage.getItem('savedUserData') || '{}',
     );
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
-    // this.selected_Company_id = 0;
   }
 
-  // UpdateData() {
-  //   const {
   //     ID,
   //     CODE,
   //     VAT_NAME,
   //     VAT_PERC,
   //     IGST_INPUT_HEAD_ID,
   //     IGST_OUTPUT_HEAD_ID,
-  //   } = this.formVatclassData;
-  //   this.dataservice
-  //     .updateVatclass_Finance(
   //       ID,
   //       CODE,
   //       VAT_NAME,
   //       VAT_PERC,
   //       IGST_INPUT_HEAD_ID,
   //       IGST_OUTPUT_HEAD_ID,
-  //       this.selected_Company_id,
-  //     )
-  //     .subscribe((response) => {
-  //       console.log(response);
-  //       this.formClosed.emit();
-  //     });
-  // }
 
   UpdateData() {
   const {
@@ -247,17 +243,4 @@ export class VatCalssFinanceEditComponent {
     this.formClosed.emit();
   }
 
-  validateVatClassCode = (e: any): boolean => {
-    const value = (e.value || '').trim().toLowerCase();
-
-    if (!value || !this.vatClass?.length) return true;
-
-    const currentId = this.formVatclassData?.ID; //  current editing ID
-
-    return !this.vatClass.some((item: any) => {
-      const code = (item.CODE || '').trim().toLowerCase();
-
-      return code === value && item.ID !== currentId; //  ignore same record
-    });
-};
 }

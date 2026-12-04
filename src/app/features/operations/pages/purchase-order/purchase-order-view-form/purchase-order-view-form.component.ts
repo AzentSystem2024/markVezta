@@ -1,21 +1,20 @@
-import {
-  Component,
-  EventEmitter,
-  Input,
-  OnChanges,
-  Output,
-  SimpleChanges,
-  ViewChild,
-} from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import notify from 'devextreme/ui/notify';
+import {
+    Component,
+    EventEmitter,
+    Input,
+    OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
+} from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import jsPDF from 'jspdf';
-import autoTable, {  } from 'jspdf-autotable';
-import CountryList from 'country-list-with-dial-code-and-flag';
 import { Router } from '@angular/router';
+import CountryList from 'country-list-with-dial-code-and-flag';
+import { DxDataGridComponent } from 'devextreme-angular';
+import notify from 'devextreme/ui/notify';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import { DataService } from 'src/app/services';
 import { environment } from 'src/environments/environment';
 
 @Component({
@@ -23,7 +22,7 @@ import { environment } from 'src/environments/environment';
   templateUrl: './purchase-order-view-form.component.html',
   styleUrls: ['./purchase-order-view-form.component.scss'],
 })
-export class PurchaseOrderViewFormComponent implements OnChanges {
+export class PurchaseOrderViewFormComponent implements OnChanges, OnInit {
   @Output() netViewAmountChange = new EventEmitter<any>();
   @Output() netViewSupplierAmountChange = new EventEmitter<any>();
   @Output() netViewQuantityChange = new EventEmitter<number>();
@@ -31,15 +30,15 @@ export class PurchaseOrderViewFormComponent implements OnChanges {
 
   @Input() formdata: any;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   @Input() poId!: number;
   transID: any;
   HSN_CODE: any;
   GST_PERC: any;
   selected_Company_id: any;
-  isInterState: boolean;
-  isIntraState: boolean;
-  logoBase64: string;
+  isInterState!: boolean;
+  isIntraState!: boolean;
+  logoBase64!: string;
 
   supplierCountryCode: string = '';
   shippingCountryCode: string = '';
@@ -61,7 +60,7 @@ export class PurchaseOrderViewFormComponent implements OnChanges {
   showInfo = true;
   showNavButtons = true;
 
-  currentDate: Date;
+  currentDate!: Date;
   showAddItemPopup = false;
   selectedItems = [];
   savedItems = [];
@@ -169,9 +168,9 @@ export class PurchaseOrderViewFormComponent implements OnChanges {
   menuResponse: any;
   vatTitle: any;
   storeOrLocation: any;
-  logoImg: string;
+  logoImg!: string;
   PoID: any;
-  expandedRowKey: null;
+  expandedRowKey!: null;
   appType: any;
 
   constructor(
@@ -183,9 +182,6 @@ export class PurchaseOrderViewFormComponent implements OnChanges {
     const settingsData = sessionStorage.getItem('settings');
     this.settingsData = settingsData ? JSON.parse(settingsData) : null;
     // Access CURRENCY_ID
-    // this.localCurrencyId = this.settingsData ? this.settingsData.CURRENCY_ID : null;
-    // console.log(this.localCurrencyId, "CURRENCY_ID");
-    // this.localCurrencyCode= this.settingsData ? this.settingsData.CURRENCY_SYMBOL : null;
   }
 
   getNewPoData = () => ({ ...this.newPoData });
@@ -240,7 +236,6 @@ export class PurchaseOrderViewFormComponent implements OnChanges {
   validateSupplier() {
     this.isSupplierValid = !!this.newPoData.SUPP_ID; // Set to true if a supplier is selected, false otherwise
 
-    console.log(this.supplierItems, 'supplier list by click');
   }
 
   // Handler for Add Item button
@@ -250,9 +245,6 @@ export class PurchaseOrderViewFormComponent implements OnChanges {
       // Show add item popup if supplier is selected
       this.showAddItemPopup = true;
 
-      console.log(this.selectedSupplierId, 'selected supplier id');
-
-      console.log(this.supplierItems, 'supplier items');
     }
   }
 
@@ -271,12 +263,9 @@ export class PurchaseOrderViewFormComponent implements OnChanges {
       this.showLocalCurrencyColumn =
         this.localCurrencyId !== this.newPoData.CURRENCY_ID;
 
-      console.log(this.supplierItems, 'supplier items');
-
       // Perform the calculation and emit the value here
       const shouldShowSupplierAmount =
         this.SupplierCurrencyCode !== this.localCurrencyCode;
-      console.log('showSupplierAmount:', shouldShowSupplierAmount);
       this.showSupplierAmount.emit(shouldShowSupplierAmount); // Emit after initialization
     });
   }
@@ -308,11 +297,9 @@ export class PurchaseOrderViewFormComponent implements OnChanges {
       // Determine if supplier currency differs from local currency
       const useSupplierPrice =
         this.SupplierCurrencyCode !== this.localCurrencyCode;
-      console.log(useSupplierPrice, 'useSupplierPrice');
 
       // Supplier price logic: Use PURCH_PRICE if currencies differ
       const supplierPrice = useSupplierPrice ? item.PURCH_PRICE : 0;
-      console.log(supplierPrice, 'supplierPrice');
 
       // Calculate PURCHASE price when currencies differ
       const purchPrice = useSupplierPrice
@@ -349,28 +336,19 @@ export class PurchaseOrderViewFormComponent implements OnChanges {
     this.savedItems = [...this.savedItems, ...filteredNewItems];
 
     // Log the updated savedItems array for debugging
-    console.log(this.savedItems, 'savedItems');
 
     // Update the UI state
     this.selectedTabIndex = 1; // Switch to the tab showing saved items
     this.showAddItemPopup = false; // Close the "Add Item" popup
   }
   ngOnInit() {
-    const currentUrl = this.router.url;
-    console.log('Current URL:', currentUrl);
     this.menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
-    console.log(
-      'Parsed ObjectData:',
-      this.menuResponse.GeneralSettings.STORE_TITLE,
-    );
     this.vatTitle = this.menuResponse.GeneralSettings.VAT_TITLE;
     this.appType = this.menuResponse.Configuration[0].APP_TYPE
-    console.log(this.appType,"APPTYPE")
     this.storeOrLocation = this.menuResponse.GeneralSettings.STORE_TITLE;
     // this.sessionData_tax()
-    const menuGroups = this.menuResponse.MenuGroups || [];
     this.currentDate = new Date();
     this.sessionDetails();
     this.GetSupplierList();
@@ -493,7 +471,6 @@ export class PurchaseOrderViewFormComponent implements OnChanges {
         item.taxable = parseFloat(
           (item.Amount - item.discountAmount).toFixed(2),
         );
-        console.log(item.taxable, '--====TAXABLEEEEEEEEEE');
         let discSupplierAmount = 0; // Initialize discount amount
 
         if (
@@ -641,7 +618,7 @@ export class PurchaseOrderViewFormComponent implements OnChanges {
   }
 
   sessionDetails() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.HSN_CODE = sessionData.GeneralSettings.HSN_CODE;
 
     this.GST_PERC = sessionData.GeneralSettings.GST_PERC;
@@ -674,8 +651,6 @@ export class PurchaseOrderViewFormComponent implements OnChanges {
           ...item,
           slNo: index + 1,
         }));
-
-        console.log('poHistoryListtttttttttt:', this.poHistoryList);
 
         // 👇 force refresh after async load
         setTimeout(() => this.dataGrid?.instance.refresh(), 0);
@@ -718,7 +693,6 @@ export class PurchaseOrderViewFormComponent implements OnChanges {
       this.fileDetails.DOC_ID = this.formdata.ID;
       this.PoID = this.formdata.ID;
       this.newPoData = { ...this.formdata };
-      console.log(this.newPoData.CURRENCY_SYMBOL, 'CURRENCYSYMBOLLLLLLLLLL');
       this.newPoData.PoDetails = this.formdata.PoDetails || [];
       this.SupplierCurrencySymbol =
         this.newPoData.CURRENCY || this.newPoData.CURRENCY_SYMBOL || '';
@@ -742,7 +716,7 @@ export class PurchaseOrderViewFormComponent implements OnChanges {
 
       // STEP 2: MAP ITEMS (GST LOGIC FIXED)
       // STEP 2: MAP ITEMS (USE SUPP_AMOUNT AS TAXABLE)
-      this.savedItems = this.newPoData.PoDetails.map((item, index) => {
+      this.savedItems = this.newPoData.PoDetails.map((item: any, index: any) => {
         // const taxable = Number(item.SUPP_AMOUNT || 0); // 🔥 Use SUPP_AMOUNT directly
         const suppAmount = Number(item.SUPP_AMOUNT || 0);
         const baseAmount = item.QUANTITY * item.SUPP_PRICE; //====10*20=== 200
@@ -881,7 +855,6 @@ export class PurchaseOrderViewFormComponent implements OnChanges {
   getAttachmentList() {
     const docId = this.fileDetails.DOC_ID;
     const docType = this.fileDetails.DOC_TYPE;
-    console.log(docId, docType, 'docid and doctype');
     this.service.getAttachmentList(docId, docType).subscribe((res: any) => {
       this.uploadedFiles = res.data;
     });
@@ -905,12 +878,10 @@ export class PurchaseOrderViewFormComponent implements OnChanges {
     return `${day}-${month}-${year}`;
   }
   viewPdf(): void {
-    console.log(this.poId, 'ID received in viewPdf()');
 
     // this.isPdfPopupVisible = true;
 
     this.service.selectPoData(this.poId).subscribe((res) => {
-      console.log(res, 'Selected response');
 
       // if (res) {
       //   this.pdfSrc = this.get_pdf(res);
@@ -927,7 +898,6 @@ export class PurchaseOrderViewFormComponent implements OnChanges {
   get_pdf(data: any) {
     const doc = new jsPDF('p', 'mm', 'a4');
     const pageWidth = doc.internal.pageSize.width;
-    const pageHeight = doc.internal.pageSize.height;
     let y = 10;
 
     // ======================================================

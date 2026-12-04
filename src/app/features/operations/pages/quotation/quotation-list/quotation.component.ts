@@ -1,27 +1,26 @@
 import {
-  Component,
-  NgZone,
-  ViewChild,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 
-import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
 
 @Component({
   selector: 'app-quotation',
   templateUrl: './quotation.component.html',
   styleUrls: ['./quotation.component.scss'],
 })
-export class QuotationComponent {
+export class QuotationComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -71,41 +70,29 @@ export class QuotationComponent {
   storeFromSession: any;
   selectedCompanyId: any;
   canVerify: any;
-  isViewInvoice: boolean;
-  isApproveInvoice: boolean;
-  isVerifyInvoice: boolean;
-  isVerifyQuotation: boolean;
-  isApproveQuotation: boolean;
-  isViewQuotation: boolean;
-  onExporting(event: any) {
-    const fileName = 'Credit_Note';
-    this.dataService.exportDataGrid(event, fileName);
-  }
+  isViewInvoice!: boolean;
+  isApproveInvoice!: boolean;
+  isVerifyInvoice!: boolean;
+  isVerifyQuotation!: boolean;
+  isApproveQuotation!: boolean;
+  isViewQuotation!: boolean;
   refreshButtonOptions = {
     icon: 'refresh',
     hint: 'Refresh',
     elementAttr: { class: 'toolbar-icon-btn' },
-    // onClick: () => this.refreshGrid(),
     onClick: () => {
       this.zone.run(() => this.refreshGrid());
     },
     text: '',
   };
-  // addButtonOptions = {
   //   text: 'New',
   //   icon: 'bi bi-file-earmark-plus',
   //   // icon: 'add',
   //   type: 'default',
   //   stylingMode: 'contained',
   //   hint: 'Add new entry',
-  //   // onClick: () => this.addCreditNote(),
-  //   onClick: () => {
-  //     this.zone.run(() => {
-  //       this.addQuotation();
-  //     });
   //   },
   //   elementAttr: { class: 'add-button' },
-  // };
 
   dateRanges = [
     { label: 'Today', value: 'today' },
@@ -126,15 +113,45 @@ export class QuotationComponent {
   selectedQuotation: any;
   quotationList: any;
 
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 5,
+    },
+    {
+      text: 'Open',
+      value: 1,
+    },
+    {
+      text: 'Verified',
+      value: 2,
+    },
+  ];
+
   constructor(
     private dataService: DataService,
     private router: Router,
     private zone: NgZone,
   ) { }
 
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} to ${to}`;
+    }
+
+    return item.label;
+  };
+  onExporting(event: any) {
+    const fileName = 'Credit_Note';
+    this.dataService.exportDataGrid(event, fileName);
+  }
+
   ngOnInit() {
     const currentUrl = this.router.url;
-    console.log('Current URL:', currentUrl);
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
@@ -143,7 +160,6 @@ export class QuotationComponent {
     this.userID = menuResponse.USER_ID;
     this.finID = menuResponse.FINANCIAL_YEARS[0].FIN_ID;
     this.companyID = menuResponse.SELECTED_COMPANY.COMPANY_ID;
-    console.log(this.companyID, 'COMPANYIDDDDDDDDDDDDDDDDDDDDDDDDDDD');
     const menuGroups = menuResponse.MenuGroups || [];
     this.storeFromSession = menuResponse.Configuration[0].STORE_ID;
     const packingRights = menuGroups
@@ -168,8 +184,7 @@ export class QuotationComponent {
   }
   sessionData_tax() {
     // [caption]="(selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2) ? ' VAT Amount' : ' GST Amount'"
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
-    console.log(this.sessionData, '=================session data==========');
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
   }
   getQuotationList() {
@@ -254,21 +269,6 @@ export class QuotationComponent {
       DATE_TO: this.toDateOnly(to),
     };
   }
-
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 5,
-    },
-    {
-      text: 'Open',
-      value: 1,
-    },
-    {
-      text: 'Verified',
-      value: 2,
-    },
-  ];
 
   onDateRangeChanged(e: any) {
     this.selectedDateRange = e.value;
@@ -386,18 +386,6 @@ export class QuotationComponent {
       .map((part) => parseInt(part, 10));
     return new Date(year, month - 1, day);
   }
-
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} to ${to}`;
-    }
-
-    return item.label;
-  };
 
   openCustomDatePopup() {
     this.customStartDate = null;
@@ -531,10 +519,8 @@ export class QuotationComponent {
       return;
     }
 
-    console.log(rowData);
     const quotationId = rowData.ID;
     const transStatus = rowData.TRANS_STATUS;
-    console.log(quotationId, transStatus, 'IDANDSTATUS');
     this.isReadOnlyQuotation = transStatus === 5;
     this.dataService
       .selectSalesQuotation(quotationId)

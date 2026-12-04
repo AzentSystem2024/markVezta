@@ -1,15 +1,14 @@
 import { Component, ViewChild } from '@angular/core';
 import {
-  FormBuilder,
-  FormGroup,
-  Validators,
+    FormBuilder,
+    FormGroup,
+    Validators
 } from '@angular/forms';
 import notify from 'devextreme/ui/notify';
 
 // Later in your code:
 
 import { DxDataGridComponent } from 'devextreme-angular';
-// import { SalesmanFormModule } from 'src/app/components/library/salesman-form/salesman-form.component';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -18,15 +17,9 @@ import { DataService } from 'src/app/services';
   styleUrls: ['./salary-heads.component.scss'],
 })
 export class SalaryHeadsComponent {
-  addEmployee() {
-    throw new Error('Method not implemented.');
-  }
-  refreshGrid() {
-    throw new Error('Method not implemented.');
-  }
-  @ViewChild(DxDataGridComponent, { static: true })
+    @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
-  salaryType: any[];
+  salaryType: any[] = [];
   salaryOptions = ['Regular Salary', 'Timesheet Entry'];
   Sal_Value: any;
   select_Head_type = ['Gross', 'Deduction'];
@@ -42,7 +35,7 @@ export class SalaryHeadsComponent {
   edit_Salary_Head: any = {};
   salarySource: any;
   formsource!: FormGroup;
-  selectedSalaryType: true;
+  selectedSalaryType = true;
   showFilterRow: boolean = true;
   popupWidth: string | number = '500px';
   popupHeight: string | number = '360px';
@@ -65,7 +58,7 @@ export class SalaryHeadsComponent {
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  isSystem: boolean;
+  isSystem!: boolean;
   is_System: boolean = false;
   canAdd = false;
   addButtonOptions = {
@@ -97,12 +90,7 @@ export class SalaryHeadsComponent {
     onClick: () => this.toggleFilters(),
   };
   ngZone: any;
-  isFilterOpened: boolean;
-
-  onExporting(event: any) {
-    const fileName = 'Credit_Note';
-    this.service.exportDataGrid(event, fileName);
-  }
+  isFilterOpened!: boolean;
 
   refreshButtonOptions = {
     icon: 'refresh',
@@ -131,6 +119,18 @@ export class SalaryHeadsComponent {
     });
     this.get_Salary_Head_list();
     this.get_salary_expence_drp();
+  }
+
+  addEmployee() {
+    throw new Error('Method not implemented.');
+  }
+  refreshGrid() {
+    throw new Error('Method not implemented.');
+  }
+
+  onExporting(event: any) {
+    const fileName = 'Credit_Note';
+    this.service.exportDataGrid(event, fileName);
   }
   formatStatus(data: any) {
     return data.IS_INACTIVE ? 'Inactive' : 'Active';
@@ -172,11 +172,9 @@ export class SalaryHeadsComponent {
     this.service.get_salary_head_list(payload).subscribe((res: any) => {
       this.isLoading = false;
       if (res) {
-        // this.dataSource = response.Data;
         const salary_head_res = res.datas;
-        // this.filteredHeads = salary_head_res.filter(item => item.HEAD_TYPE === 1 && item.HEAD_TYPE === 2 );
         this.filteredHeads = salary_head_res.filter(
-          (item) => item.HEAD_TYPE === 1 || item.HEAD_TYPE === 2,
+          (item: any) => item.HEAD_TYPE === 1 || item.HEAD_TYPE === 2,
         );
 
         this.salarySource = this.filteredHeads.map(
@@ -222,7 +220,6 @@ export class SalaryHeadsComponent {
     const orderSlip = this.formsource.value.HEAD_ORDER;
     const isWorkingday = this.formsource.value.IS_WORKING_DAY;
     const isInactive = this.formsource.value.IS_INACTIVE;
-    // const salary_Exp = this.formsource.value.AC_HEAD_ID;
     const salary_Exp = this.formsource.value.AC_HEAD_ID ?? 0;
 
     //  Validate dropdowns BEFORE assigning values
@@ -460,7 +457,6 @@ export class SalaryHeadsComponent {
     });
 
     this.isLoading = false;
-    // }
   }
   openPopUp() {
     this.isAddPopup = true;
@@ -498,9 +494,6 @@ export class SalaryHeadsComponent {
       } else {
         this.Sal_Value = 'Timesheet Entry';
       }
-
-      // this.is_fixed_value = this.selected_Data.IS_FIXED; //  This is a boolean
-      // this.Sal_Value = this.is_fixed_value ? 'Regular Salary' : 'Timesheet Entry'; // This sets radio button value
 
       if (this.selected_Data.HEAD_TYPE === 1) {
         this.Head_type_Value = 'Gross';

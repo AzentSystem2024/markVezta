@@ -1,8 +1,7 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  Input,
-  SimpleChanges,
+    ChangeDetectorRef,
+    Component,
+    Input, OnChanges, OnInit, SimpleChanges
 } from '@angular/core';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
@@ -12,7 +11,7 @@ import { DataService } from 'src/app/services';
   templateUrl: './transfer-in-verify-form.component.html',
   styleUrls: ['./transfer-in-verify-form.component.scss']
 })
-export class TransferInVerifyFormComponent {
+export class TransferInVerifyFormComponent implements OnInit, OnChanges {
   @Input() formdata: any;
   StoreList:any;
   isGridBoxOpened:boolean=false;
@@ -26,18 +25,6 @@ export class TransferInVerifyFormComponent {
   TransferOutDetailsDatagrid:any;
   NET_COST:any;
   updatedItems: any[] = [];
-  
-  
-  constructor(private service:DataService,private ref: ChangeDetectorRef){
-    this.today = this.formatDate();
-    const settingsData=sessionStorage.getItem('settings');
-    const data = settingsData ? JSON.parse(settingsData) : null;
-    this.dateFormat = data ? data.DATE_FORMAT : 'MM/dd/yyyy';
-
-    const userData=sessionStorage.getItem('data');
-    const data1 =  userData ? JSON.parse(userData) : null;
-    this.canViewCost = data1 ? data1.CAN_VIEW_COST : false;
-  }
   transferInData:any = {
     TRIN_NO:'',
     COMPANY_ID:1,
@@ -52,6 +39,18 @@ export class TransferInVerifyFormComponent {
   
 
   newTransferInData = this.transferInData;
+  
+  
+  constructor(private service:DataService,private ref: ChangeDetectorRef){
+    this.today = this.formatDate();
+    const settingsData=sessionStorage.getItem('settings');
+    const data = settingsData ? JSON.parse(settingsData) : null;
+    this.dateFormat = data ? data.DATE_FORMAT : 'MM/dd/yyyy';
+
+    const userData=sessionStorage.getItem('data');
+    const data1 =  userData ? JSON.parse(userData) : null;
+    this.canViewCost = data1 ? data1.CAN_VIEW_COST : false;
+  }
   getNewTransferInData = () => ({ ...this.newTransferInData});
 
   formatDate(): string { 
@@ -66,7 +65,7 @@ export class TransferInVerifyFormComponent {
 
   getStoreList(){
     this.service.getDropdownData('STORE').subscribe(res=>{
-      this.StoreList = res.filter(store => store.ID !== this.storeId && store.ID !==1 )
+      this.StoreList = res.filter((store: any) => store.ID !== this.storeId && store.ID !==1 )
     })
   }
 
@@ -74,9 +73,7 @@ export class TransferInVerifyFormComponent {
     const storeid=e.value;
     this.service.getPendingTransferOutList(this.storeId,storeid).subscribe((res:any)=>{
       this.transferOutList=res.data;
-      // this.newReturnData.SUPP_ID= supplierid;
       this.filteredTrOutList = [...this.transferOutList];
-      console.log(this.filteredTrOutList,"filteredoutlist")
   })
 }
 
@@ -85,14 +82,10 @@ export class TransferInVerifyFormComponent {
       this.isGridBoxOpened = false;
       this.ref.detectChanges();
       const selectedTrout = e.value;
-      console.log(selectedTrout,"+")
   
       if (selectedTrout) {
         const Trout_ID = selectedTrout[0].ID;
         this.newTransferInData.TROUT_ID = Trout_ID;
-        // this.newReturnData.GRN_NO = this.selectedTrOutNo[0].GRN_NO;
-        // console.log(grnId, "grnID");
-        // this.SupplierCurrencySymbol=selectedGrn[0].CURRENCY_SYMBOL
         this.getTransferOutDetails(Trout_ID);
       }
     }
@@ -100,7 +93,6 @@ export class TransferInVerifyFormComponent {
 
   getTransferOutDetails(troutid: any) {
     this.service.selectTransferOutData(troutid).subscribe((res: any) => {
-        console.log(res, "res");
 
         this.TransferOutDetailsDatagrid = res.TransferOutDetail
             .filter((item: any) => item.RECEIVED_QTY < item.QUANTITY) // Only include items where RECEIVED_QTY < QUANTITY
@@ -120,21 +112,16 @@ export class TransferInVerifyFormComponent {
   }
 
   onContentReady(event:any){
-    this.NET_COST = this.TransferOutDetailsDatagrid.reduce((sum, item) => {
+    this.NET_COST = this.TransferOutDetailsDatagrid.reduce((sum: any, item: any) => {
       return sum + Number(item.TOTAL_COST || 0);
     }, 0).toFixed(2);
   }
 
   updateCell(event:any){
-    console.log(event,"event");
         const updatedRow = event.key; // Get the updated row
         const updatedData = event.data; // Get the updated data
-        console.log(updatedData,"updateddata");
-        console.log(updatedRow,"updatedRow");
         if ('QUANTITY' in updatedData) {
           
-          const qty_issued = updatedData.ISSUE_QTY;
-          const received_qty = updatedData.RECEIVED_QTY;
           const unit_cost = updatedData.COST;
           const qty_to_receive = updatedData.QTY_TO_RECEIVE;
           const qty = updatedData.QUANTITY
@@ -159,7 +146,7 @@ export class TransferInVerifyFormComponent {
             return; // Exit the function to prevent further processing
           }
            
-          this.NET_COST = this.TransferOutDetailsDatagrid.reduce((sum, item) => {
+          this.NET_COST = this.TransferOutDetailsDatagrid.reduce((sum: any, item: any) => {
             return sum + Number(item.TOTAL_COST || 0);
           }, 0).toFixed(2);
 
@@ -176,7 +163,6 @@ export class TransferInVerifyFormComponent {
             this.updatedItems.push({ ...updatedRow });
           }
     
-          console.log(this.updatedItems, "All Updated Rows");
     
           const bindedData = this.updatedItems.map((item) => ({
             COMPANY_ID: 1, // Static value or dynamically set if needed
@@ -192,32 +178,27 @@ export class TransferInVerifyFormComponent {
             EXPIRY_DATE: item.EXPIRY_DATE
           }));
     
-          console.log(bindedData,"binded data");
     
         bindedData.forEach((item) => {
           const detailItemIndex = this.newTransferInData.TransferInDetail.findIndex(
             (detailItem: any) => detailItem.ITEM_ID === item.ITEM_ID
           );
 
-          console.log(detailItemIndex,"detailItemIndex")
         
           if (detailItemIndex !== -1) {
             // If item already exists in GRNDetails, update it
             const existingItem = this.newTransferInData.TransferInDetail[detailItemIndex];
             
-            console.log(existingItem,"existingItem");
             // Update only the fields that need to be changed, keeping the ID intact
             this.newTransferInData.TransferInDetail[detailItemIndex] = {
               ...existingItem, // Keep the existing item fields intact
               QUANTITY:updatedData.QUANTITY
             };
-            console.log(this.newTransferInData.TransferInDetail,"if");
 
           } else {
             // If item does not exist, add it to GRNDetails
             this.newTransferInData.TransferInDetail.push({ ...item });
 
-            console.log(this.newTransferInData.TransferInDetail,"else");
           }
         });
     
@@ -239,7 +220,6 @@ export class TransferInVerifyFormComponent {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.formdata && changes.formdata.currentValue) {
-      console.log(this.formdata,"formdata");
 
       this.today=this.formdata.TRIN_DATE
 
@@ -253,7 +233,7 @@ export class TransferInVerifyFormComponent {
 
       this.TransferOutDetailsDatagrid = this.newTransferInData.TransferInDetail.filter((item: any, index: number, self: any[]) => 
       index === self.findIndex((t) => t.ITEM_ID === item.ITEM_ID) // Keep only the first occurrence of ITEM_ID
-    ).map((item, index) => ({
+    ).map((item: any, index: any) => ({
         ...item,
         SL_NO: index + 1, // Add SL_NO starting from 1
         QTY_TO_RECEIVE : item.ISSUE_QTY - item.RECEIVED_QTY,
@@ -261,7 +241,7 @@ export class TransferInVerifyFormComponent {
         TOTAL_COST : item.QUANTITY* item.COST
       }));
 
-      this.newTransferInData.TransferInDetail= this.TransferOutDetailsDatagrid.map((item) => ({
+      this.newTransferInData.TransferInDetail= this.TransferOutDetailsDatagrid.map((item: any) => ({
         ID:item.ID,
         COMPANY_ID: 1, // Static value or dynamically set if needed
         STORE_ID: this.storeId,
@@ -276,11 +256,8 @@ export class TransferInVerifyFormComponent {
         EXPIRY_DATE: item.EXPIRY_DATE,
       }));
 
-      console.log(this.TransferOutDetailsDatagrid,"TransferOutDetailsDatagrid")
-      console.log(this.newTransferInData.TransferInDetail,"TransferInDetail")
-
       this.NET_COST = this.newTransferInData.TransferInDetail
-       .reduce((sum, item) => sum + (item.TOTAL_COST || 0), 0)
+       .reduce((sum: any, item: any) => sum + (item.TOTAL_COST || 0), 0)
 
     } 
   } 

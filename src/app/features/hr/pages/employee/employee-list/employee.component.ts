@@ -1,35 +1,16 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  OnInit,
-  ViewChild } from '@angular/core';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxDataGridComponent,
-  DxLoadPanelModule } from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule } from 'devextreme-angular/ui/nested';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
+    ChangeDetectorRef,
+    Component,
+    NgZone,
+    OnInit,
+    ViewChild
+} from '@angular/core';
 import { Router } from '@angular/router';
+import {
+    DxDataGridComponent
+} from 'devextreme-angular';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 import { ExportService } from 'src/app/services/export.service';
 
 @Component({
@@ -91,7 +72,6 @@ export class EmployeeComponent implements OnInit {
     elementAttr: { class: 'toolbar-icon-btn' },
     onClick: () => this.toggleFilters() };
 
-
   refreshButtonOptions = {
     icon: 'refresh',
     hint: 'Refresh',
@@ -102,8 +82,6 @@ export class EmployeeComponent implements OnInit {
     text: '' };
   appType: any;
 
-
-
   constructor(
     private dataservice: DataService,
     private ngZone: NgZone,
@@ -111,13 +89,11 @@ export class EmployeeComponent implements OnInit {
     private router: Router,
     private exportService: ExportService,
   ) {
-    // this.isLoading = false;
   }
 
   onExporting(event: any) {
     this.exportService.onExporting(event, 'eos');
   }
-
 
   formatDates(cellData: any): string {
     if (!cellData) return '';

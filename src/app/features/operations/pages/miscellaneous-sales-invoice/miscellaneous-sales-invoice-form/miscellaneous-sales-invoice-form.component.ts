@@ -1,21 +1,20 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import { confirm } from 'devextreme/ui/dialog';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-miscellaneous-sales-invoice-form',
   templateUrl: './miscellaneous-sales-invoice-form.component.html',
   styleUrls: ['./miscellaneous-sales-invoice-form.component.scss'],
 })
-export class MiscellaneousSalesInvoiceFormComponent {
+export class MiscellaneousSalesInvoiceFormComponent implements OnChanges, OnInit {
   @ViewChild('popupGridRef', { static: false }) popupGridRef: any;
   @ViewChild('itemsGridRef', { static: false })
   itemsGridRef!: DxDataGridComponent;
@@ -84,7 +83,6 @@ export class MiscellaneousSalesInvoiceFormComponent {
   constructor(private dataService: DataService) {}
 
   ngOnChanges() {
-    console.log(this.EditingResponseData, 'EditingResponseData');
     if (this.isEditing && this.EditingResponseData) {
       this.waitAndBind();
     }
@@ -105,7 +103,6 @@ export class MiscellaneousSalesInvoiceFormComponent {
 
     const userData = JSON.parse(userDataString);
     this.storeID = userData.Configuration[0].STORE_ID;
-    console.log(userData.Configuration[0].STORE_ID, 'USERDATA');
     const selectedCompany = userData.SELECTED_COMPANY;
     this.vatTitle = userData.GeneralSettings.VAT_TITLE;
     // SINGLE SOURCE OF TRUTH
@@ -114,8 +111,6 @@ export class MiscellaneousSalesInvoiceFormComponent {
     this.userID = userData.USER_ID;
     this.finID = userData.FINANCIAL_YEARS[0].FIN_ID;
     this.invoiceFormData.COMPANY_ID = selectedCompany.COMPANY_ID;
-    // this.HSNCODE = userData.GeneralSettings.HSN_CODE;
-    // this.GST = userData.GeneralSettings.GST_PERC;
 
     if (userData.USER_ID) {
       this.invoiceFormData.USER_ID = userData.USER_ID;
@@ -228,7 +223,6 @@ export class MiscellaneousSalesInvoiceFormComponent {
           grid.cellValue(rowIndex, 'ledgerName', selectedLedger.HEAD_NAME);
           grid.cellValue(rowIndex, 'HEAD_ID', selectedLedger.HEAD_ID);
 
-          // ✅ DATA SOURCE update (CRITICAL FIX)
           const rowData = this.invoiceFormData.Details[rowIndex];
           rowData.ledgerCode = selectedLedger.HEAD_CODE;
           rowData.ledgerName = selectedLedger.HEAD_NAME;

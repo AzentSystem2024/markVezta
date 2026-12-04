@@ -1,14 +1,14 @@
 import {
-  Component,
-  NgZone,
-  OnInit,
-  ViewChild,
+    Component,
+    NgZone,
+    OnInit,
+    ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
-import { DataService } from 'src/app/services';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-delivery-note-finance',
   templateUrl: './delivery-note-finance.component.html',
@@ -16,11 +16,11 @@ import { confirm } from 'devextreme/ui/dialog';
 })
 export class DeliveryNoteFinanceComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -70,9 +70,9 @@ export class DeliveryNoteFinanceComponent implements OnInit {
     onClick: () => this.refreshGrid(),
     text: '',
   };
-  isAddTransferOut: boolean;
+  isAddTransferOut!: boolean;
   selecteTrOut: any;
-  isEditTransferOut: boolean;
+  isEditTransferOut!: boolean;
   selectedTrOut: any;
 
   dateRanges = [
@@ -89,15 +89,15 @@ export class DeliveryNoteFinanceComponent implements OnInit {
   showCustomDatePopup = false;
   filteredInvoiceList: any;
   filteredDeliveryList: any;
-  isReadOnlyTrOut: boolean;
-  isAddTransferIn: boolean;
-  isEditTransferIn: boolean;
-  isReadOnlyTrIn: boolean;
+  isReadOnlyTrOut!: boolean;
+  isAddTransferIn!: boolean;
+  isEditTransferIn!: boolean;
+  isReadOnlyTrIn!: boolean;
   deliveryNoteList: any;
-  isAddDelivery: boolean;
-  isEditDelivery: boolean;
+  isAddDelivery!: boolean;
+  isEditDelivery!: boolean;
   selectedDelivery: any;
-  isReadOnlyDelivery: boolean;
+  isReadOnlyDelivery!: boolean;
   selected_Company_id: any;
 
   getStatusFilterData = [
@@ -111,9 +111,9 @@ export class DeliveryNoteFinanceComponent implements OnInit {
     },
   ];
   canVerify: any;
-  isViewDelivery: boolean;
-  isApproveDelivery: boolean;
-  isVerifyDelivery: boolean;
+  isViewDelivery!: boolean;
+  isApproveDelivery!: boolean;
+  isVerifyDelivery!: boolean;
   constructor(
     private dataService: DataService,
     private router: Router,
@@ -125,7 +125,6 @@ export class DeliveryNoteFinanceComponent implements OnInit {
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
-    // this.sessionData_tax()
     const menuGroups = menuResponse.MenuGroups || [];
     const packingRights = menuGroups
       .flatMap((group: any) => group.Menus)
@@ -143,8 +142,7 @@ export class DeliveryNoteFinanceComponent implements OnInit {
     this.getDeliveryNotes();
   }
   sessionData_tax() {
-    // [caption]="(selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2) ? ' VAT Amount' : ' GST Amount'"
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
     this.selected_Company_id = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
@@ -464,9 +462,7 @@ export class DeliveryNoteFinanceComponent implements OnInit {
   }
 
   onVerifyDeliveryNote(event: any) {
-    console.log(event, 'event=========================');
     const rowData = event.row.data;
-    console.log(rowData.STATUS, 'ROWDATAAAAAAAAAAA');
     const invoiceId = rowData.TRANS_ID;
     const transStatus = rowData.STATUS;
 

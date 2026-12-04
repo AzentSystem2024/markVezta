@@ -98,7 +98,7 @@
                   <dx-text-box
                   #taxRegnRef
                     [(value)]="miscFormData.VAT_REGN"
-                    [label]="(selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2) ? 'VAT Regtn No' : ' GST Regtn No'" 
+                    [label]="(selected_vat_id === sessionData.VAT_ID && sessionData.VAT_ID === 2) ? 'VAT Regtn No' : ' GST Regtn No'" 
                     labelMode="floating"
                     [width]="200"
                     (onEnterKey)="focusGridFirstCell()"

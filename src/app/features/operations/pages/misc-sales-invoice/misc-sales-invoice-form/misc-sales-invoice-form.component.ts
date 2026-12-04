@@ -1,12 +1,12 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnInit,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input,
+    OnChanges,
+    OnInit,
+    Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
@@ -71,8 +71,6 @@ export class MiscSalesInvoiceFormComponent implements OnInit, OnChanges {
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
-
-    console.log(menuResponse, "menuResponse");
 
     this.userID = menuResponse.USER_ID;
     this.finID = menuResponse.FINANCIAL_YEARS[0].FIN_ID;
@@ -147,8 +145,6 @@ export class MiscSalesInvoiceFormComponent implements OnInit, OnChanges {
           (!r.grossAmount || r.grossAmount === 0)
         );
 
-        let addedNewRow = false;
-
         //  Add only if no empty row exists
         if (!hasEmptyRow) {
           this.invoiceDetails.push({
@@ -168,8 +164,6 @@ export class MiscSalesInvoiceFormComponent implements OnInit, OnChanges {
             vatAmount: 0,
             netAmount: 0
           });
-
-          addedNewRow = true;
         }
 
         //  Focus itemCode of last row
@@ -196,7 +190,6 @@ export class MiscSalesInvoiceFormComponent implements OnInit, OnChanges {
 
             this.subDeptMap[index] = data;
 
-            // 🔥 ADD THIS (same as onEditorPreparing)
             this.allSubDepartments = [
               ...this.allSubDepartments,
               ...data.filter(d =>
@@ -302,30 +295,11 @@ export class MiscSalesInvoiceFormComponent implements OnInit, OnChanges {
     }
   }
 
-  //   updateCalculation(e: any) {
-
-  //   const row = e.data;
-
-  //   const quantity = Number(row.quantity) || 0;
-  //   const duration = Number(row.duration) || 0;
-  //   const vatPercent = Number(row.vatPercent) || 0;
-  //   const patientShare = Number(row.patientShare) || 0;
-
-  //   let gross = Number(row.grossAmount) || 0;
-
   //   // 🔥 If quantity/duration present → calculate gross
-  //   // if (quantity && duration) {
-  //   //   // gross = quantity * duration;
-  //   //   row.grossAmount = gross;
-  //   // }
 
   //   // 🔥 VAT
-  //   const vatAmount = (gross * vatPercent) / 100;
-  //   row.vatAmount = vatAmount;
 
   //   // 🔥 NET
-  //   row.netAmount = gross + vatAmount - patientShare;
-  // }
 
   updateCalculation(e: any) {
 
@@ -345,7 +319,6 @@ export class MiscSalesInvoiceFormComponent implements OnInit, OnChanges {
     row.netAmount = gross + vatAmount - patientShare;
 
     // ============================
-    //  ADD THIS BLOCK (ROW ADD)
     // ============================
 
     const rowIndex = e.component.getRowIndexByKey(e.key);
@@ -457,7 +430,6 @@ export class MiscSalesInvoiceFormComponent implements OnInit, OnChanges {
     ) {
       e.editorOptions = e.editorOptions || {};
 
-      // Let the editor inherit row height naturally (no fixed height)
       e.editorOptions.elementAttr = {
         style: `
         height: 100%;
@@ -502,7 +474,7 @@ export class MiscSalesInvoiceFormComponent implements OnInit, OnChanges {
           if (res?.data?.length) {
 
             const item = res.data[0];
-            console.log('VAT_CLASS_ID:', item.VAT_CLASS_ID); // 🔥 your value
+ // 🔥 your value
 
             const rowIndex = e.row.rowIndex;
 
@@ -540,9 +512,7 @@ export class MiscSalesInvoiceFormComponent implements OnInit, OnChanges {
         e.row.data.subDepartment = null;
 
         this.getSubDepartment(deptId, (data) => {
-          console.log(data, 'API RESULT');
 
-          //  store separately (NOT inside row)
           this.subDeptMap[rowIndex] = data;
 
           this.allSubDepartments = [
@@ -553,9 +523,6 @@ export class MiscSalesInvoiceFormComponent implements OnInit, OnChanges {
           ];
 
           // reopen editor
-          // setTimeout(() => {
-          //   e.component.editCell(rowIndex, 'subDepartment');
-          // });
         });
 
         if (original) original(args);
@@ -573,8 +540,6 @@ export class MiscSalesInvoiceFormComponent implements OnInit, OnChanges {
         e.cancel = true;
         return;
       }
-
-      console.log(data, 'binding FINAL');
 
       e.editorName = 'dxSelectBox';
 
@@ -645,8 +610,6 @@ export class MiscSalesInvoiceFormComponent implements OnInit, OnChanges {
           NET_AMOUNT: row.netAmount
         }))
     };
-
-    console.log(payload, "FINAL PAYLOAD");
 
     //  API call
     this.dataService.miscSalesInvoiceInsert(payload).subscribe((res: any) => {

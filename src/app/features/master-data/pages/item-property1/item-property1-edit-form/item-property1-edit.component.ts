@@ -1,22 +1,20 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnChanges, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DxValidationGroupComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services/index';
 import notify from 'devextreme/ui/notify';
-// import { EventEmitter } from 'node:stream';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-item-property1-edit',
   templateUrl: './item-property1-edit.component.html',
   styleUrls: ['./item-property1-edit.component.scss'],
 })
-export class ItemProperty1EditComponent {
+export class ItemProperty1EditComponent implements OnChanges {
   @ViewChild('departmentValidationGroup', { static: false })
   validationGroup!: DxValidationGroupComponent;
 
@@ -52,11 +50,10 @@ export class ItemProperty1EditComponent {
     this.service.getItemProperty1Data(payload).subscribe((response) => {
       this.itemproperty1 = response;
     });
-    console.log(this.itemproperty1, '      this.itemproperty1')
 
   }
   sessionDetails() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.HSN_CODE = sessionData.GeneralSettings.HSN_CODE;
     this.companyID = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.companyStateID = sessionData.SELECTED_COMPANY.STATE_ID;
@@ -70,7 +67,6 @@ export class ItemProperty1EditComponent {
 
   }
   UpdateData() {
-    console.log('-----------call this function====================')
     const result = this.validationGroup.instance.validate();
     if (!result.isValid) {
       return;
@@ -78,8 +74,6 @@ export class ItemProperty1EditComponent {
     const payload = {
       ...this.formItemProperty1Data,
     };
-
-    console.log(this.itemproperty1, '      this.itemproperty1')
 
     // Exclude the current record (by ID) from duplicate check
     const isCodeDuplicate = this.itemproperty1.some(

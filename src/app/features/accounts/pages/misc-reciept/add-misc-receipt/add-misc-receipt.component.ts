@@ -1,45 +1,43 @@
 import {
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  NgZone,
-  Output,
-  ViewChild,
+    AfterViewInit, Component,
+    ElementRef,
+    EventEmitter,
+    Input,
+    NgZone, OnInit, Output,
+    ViewChild
 } from '@angular/core';
 import {
-  DomSanitizer,
-  SafeResourceUrl,
+    DomSanitizer,
+    SafeResourceUrl
 } from '@angular/platform-browser';
 import {
-  DxButtonComponent,
-  DxDataGridComponent,
-  DxNumberBoxComponent,
-  DxSelectBoxComponent,
-  DxTextBoxComponent,
-  DxValidationGroupComponent,
+    DxButtonComponent,
+    DxDataGridComponent,
+    DxNumberBoxComponent,
+    DxSelectBoxComponent,
+    DxTextBoxComponent,
+    DxValidationGroupComponent
 } from 'devextreme-angular';
-import { ListMiscReceiptComponent } from '../list-misc-receipt/list-misc-receipt.component';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-add-misc-receipt',
   templateUrl: './add-misc-receipt.component.html',
   styleUrls: ['./add-misc-receipt.component.scss'],
 })
-export class AddMiscReceiptComponent {
+export class AddMiscReceiptComponent implements OnInit, AfterViewInit {
   @Input() isEditing: boolean = false;
   @Input() EditingResponseData: any;
   @Input() isReadOnlyMode: boolean = false;
   @Input() canApprove: boolean = false;
   @Input() status: any;
   @Output() popupClosed = new EventEmitter<void>();
-  @ViewChild('miscFormGroup') miscFormGroup: DxValidationGroupComponent;
-  @ViewChild('creditNoteGroup') invoiceFormGroup: DxValidationGroupComponent;
+  @ViewChild('miscFormGroup') miscFormGroup!: DxValidationGroupComponent;
+  @ViewChild('creditNoteGroup') invoiceFormGroup!: DxValidationGroupComponent;
   @ViewChild('invoiceBoxRef', { static: false })
   invoiceBoxRef!: DxTextBoxComponent;
   @ViewChild('customerRef', { static: false })
@@ -58,14 +56,14 @@ export class AddMiscReceiptComponent {
   beneficiaryNameRef!: DxTextBoxComponent;
   @ViewChild('taxRegnRef', { static: false })
   taxRegnRef!: DxTextBoxComponent;
-  @ViewChild('itemsGridRef') itemsGridRef: DxDataGridComponent;
-  dataGrid: DxDataGridComponent;
+  @ViewChild('itemsGridRef') itemsGridRef!: DxDataGridComponent;
   @Input() MiscReceiptId: any;
   @Input() verifypopup: boolean = false;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -110,7 +108,7 @@ export class AddMiscReceiptComponent {
   pdfSrc: SafeResourceUrl | null = null;
   isPdfPopupVisible: boolean = false;
   isSaving = false;
-  logoBase64: string;
+  logoBase64!: string;
   settings: any;
   CashID: any;
   BankID: any;
@@ -125,7 +123,7 @@ export class AddMiscReceiptComponent {
   }
 
   sessionDetails() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selectedstoreId = sessionData.Configuration[0].STORE_ID;
     this.appType = sessionData.Configuration[0]?.APP_TYPE || '';
   }
@@ -148,7 +146,6 @@ export class AddMiscReceiptComponent {
         this.miscFormData.FIN_ID = firstFinYear.FIN_ID;
       }
     }
-    // this.getVoucherNo();
     if (this.isEditing) {
       this.isEditDataAvailable(); // load edit data
     } else {
@@ -182,12 +179,9 @@ export class AddMiscReceiptComponent {
       CompanyID: this.companyId,
     };
     this.dataService.AC_Default_Settings_Api(payload).subscribe((res: any) => {
-      console.log(res);
       this.settings = res.Data;
       this.CashID = this.settings.GP_CASH_ID;
-      console.log(this.CashID);
       this.BankID = this.settings.GP_BANK_ID;
-      console.log(this.BankID);
     });
   }
 
@@ -219,12 +213,10 @@ export class AddMiscReceiptComponent {
       ? new Date(data.TRANS_DATE)
       : new Date();
 
-    // Convert DETAILS into grid-friendly format (only credit entries for display)
     if (Array.isArray(data.DETAILS) && data.DETAILS.length > 0) {
-      // Pick only debit entries (DEBIT_AMOUNT > 0)
       this.pendingInvoicelist = data.DETAILS.filter(
-        (item) => item.DEBIT_AMOUNT > 0,
-      ).map((item) => ({
+        (item: any) => item.DEBIT_AMOUNT > 0,
+      ).map((item: any) => ({
         ledgerCode: item.LEDGER_CODE, // optional logic if needed
         ledgerName: item.LEDGER_NAME,
         REMARKS: item.REMARKS || '',
@@ -333,7 +325,6 @@ export class AddMiscReceiptComponent {
     ) {
       e.editorOptions = e.editorOptions || {};
 
-      // Let the editor inherit row height naturally (no fixed height)
       e.editorOptions.elementAttr = {
         style: `
         height: 100%;
@@ -366,7 +357,7 @@ export class AddMiscReceiptComponent {
             (r) => r?.data === e.row?.data,
           );
           setTimeout(() => {
-            grid.focus(grid.getCellElement(rowIndex, 'GST'));
+            const cellEl = grid.getCellElement(rowIndex, 'GST'); if (cellEl) { grid.focus(cellEl); }
           }, 50);
         }
       };
@@ -448,9 +439,6 @@ export class AddMiscReceiptComponent {
       e.editorOptions.onKeyDown = (event: any) => {
         if (event.event.key === 'Enter') {
           event.event.preventDefault();
-          // setTimeout(() => {
-          //   this.itemsGridRef?.instance?.editCell(rowIndex, 'particulars');
-          // }, 50);
         }
       };
 
@@ -487,7 +475,6 @@ export class AddMiscReceiptComponent {
           event.event.preventDefault();
 
           const grid = this.itemsGridRef?.instance;
-          const rowIndex = e.row.rowIndex;
 
           // Blur editor to trigger commit
           const editorElement = event.event.target as HTMLElement;
@@ -514,38 +501,18 @@ export class AddMiscReceiptComponent {
           });
         }
 
-        // if (event.event.key === 'Enter') {
-        //   event.event.preventDefault();
-
-        //   const grid = this.itemsGridRef?.instance;
-        //   const rowIndex = e.row.rowIndex;
-
         //   // Blur editor to trigger commit
-        //   const editorElement = event.event.target as HTMLElement;
-        //   editorElement.blur();
 
         //   // Wait for saveEditData to complete before proceeding
-        //   grid.saveEditData().then(() => {
         //     // Now safe to add new row
-        //     const newRow = {
         //       ledgerCode: '',
         //       ledgerName: '',
         //       REMARKS: '',
         //       AMOUNT: null,
-        //     };
-
-        //     this.pendingInvoicelist.push(newRow);
 
         //     // Refresh grid datasource
-        //     grid.option('dataSource', [...this.pendingInvoicelist]);
 
         //     // Focus new row ledgerCode cell
-        //     const newRowIndex = this.pendingInvoicelist.length - 1;
-        //     setTimeout(() => {
-        //       grid.editCell(newRowIndex, 'ledgerCode');
-        //     }, 100);
-        //   });
-        // }
       };
     }
   }
@@ -709,7 +676,7 @@ export class AddMiscReceiptComponent {
       notify('Please select ledger before saving.', 'warning', 2000);
       return;
     }
-    const PAY_HEAD_ID = this.miscFormData?.PAY_HEAD_ID; // get from your form
+     // get from your form
     const payTypeMapping: any = {
       Cash: 1,
       Bank: 2,
@@ -779,7 +746,7 @@ export class AddMiscReceiptComponent {
 
     validRows.forEach((row) => {
       const selectedLedger = this.ledgerList.find(
-        (l) => l.HEAD_CODE === row.ledgerCode
+        (l: any) => l.HEAD_CODE === row.ledgerCode
       );
 
       if (!selectedLedger) return;
@@ -872,7 +839,7 @@ export class AddMiscReceiptComponent {
       notify('Please select ledger before saving.', 'warning', 2000);
       return;
     }
-    const PAY_HEAD_ID = this.miscFormData?.PAY_HEAD_ID; // get from your form
+     // get from your form
     const payTypeMapping: any = {
       Cash: 1,
       Bank: 2,
@@ -1034,8 +1001,6 @@ export class AddMiscReceiptComponent {
     //     },
     //   );
     // }
-
-    console.log(this.status);
 
     const executeApiCall = (apiCall: any, successMessage: string) => {
       this.isSaving = true;

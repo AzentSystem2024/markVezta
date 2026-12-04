@@ -1,16 +1,16 @@
 import {
-  Component,
-  NgZone,
-  OnInit,
-  ViewChild,
+    Component,
+    NgZone,
+    OnInit,
+    ViewChild
 } from '@angular/core';
-import {
-  DxDataGridComponent,
-} from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
+import {
+    DxDataGridComponent
+} from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-chart-of-accounts-finance',
@@ -103,7 +103,6 @@ export class ChartOfAccountsFinanceComponent implements OnInit {
 
   ngOnInit() {
     const currentUrl = this.router.url;
-    console.log(currentUrl);
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
@@ -213,7 +212,6 @@ export class ChartOfAccountsFinanceComponent implements OnInit {
           this.dataService.getAccountGroupHeadList(payload).subscribe({
             next: (response: any) => {
               if (response?.Data && Array.isArray(response.Data)) {
-                // Sort data by ID (descending)
                 const sortedData = response.Data.sort(
                   (a: any, b: any) => b.ID - a.ID,
                 );
@@ -285,7 +283,6 @@ export class ChartOfAccountsFinanceComponent implements OnInit {
             'success',
           );
           this.getAccountsGroupList();
-          // this.dataGrid.instance.refresh();
         } else {
           notify(
             {

@@ -1,21 +1,20 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  ViewChild,
+    ChangeDetectorRef,
+    Component, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services/index';
-import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
-import notify from 'devextreme/ui/notify';
+import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-aged-payables',
   templateUrl: './aged-payables.component.html',
   styleUrls: ['./aged-payables.component.scss']
 })
-export class AgedPayablesComponent {
+export class AgedPayablesComponent implements OnInit {
 
   @ViewChild(DxDataGridComponent, { static: false })
   dataGrid!: DxDataGridComponent;
@@ -41,6 +40,101 @@ export class AgedPayablesComponent {
     { dataField: 'AGE_ABOVE_180', caption: 'Above 180' },
     { dataField: 'TOTAL_BALANCE', caption: 'Total Balance' },
   ];
+
+  AgedPayableReport: any;
+  isFilterRowVisible: boolean = false
+  readonly allowedPageSizes: any = [5, 10, 'all'];
+  displayMode: any = 'full';
+  formatted_from_date: any;
+  defaultDate: Date = new Date();
+  formatted_To_date: any;
+  auto: string = 'auto'
+  HeadId: any;
+  SuppId: any
+  PurchId: any;
+  Supplier: any;
+  company_list: any = []
+  savedUserData: any;
+  selectedInvoice: any;
+  isEditInvoice: boolean = false;
+  selected_Company_id: any;
+  selectedSupplierId: any;
+  isEditInvoiceReadOnly: boolean = true;
+  selectedYear: number | null = null;
+  years: number[] = [];
+  monthDataSource: { name: string; value: any }[];
+  selectedmonth: any = '';
+  isFilterOpened=false;
+  ColumnNames:any;
+
+  isSummaryVisible = true;
+
+  searchButtonOptions = {
+    icon: 'search',
+    hint: 'Show / Hide Filters',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.toggleFilters(),
+  };
+
+  refreshButtonOptions = {
+    icon: 'refresh',
+    hint: 'Refresh',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.refreshGrid(),
+    text: '',
+  };
+
+  applyButtonOptions = {
+    width: 100,
+    hint: 'Apply Filters',
+    text: 'Apply',
+    type: 'default',
+    stylingMode: 'contained',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.get_DataSource(),
+  };
+
+  columnChooserButtonOptions = {
+    icon: 'columnchooser',
+    hint: 'Choose Columns',
+    stylingMode: 'outlined',
+    onClick: () => this.openColumnChooser(),
+  };
+
+  summaryButtonOptions = {
+    icon: 'chevrondown',
+    hint: 'Hide Summary',
+    stylingMode: 'outlined',
+    onClick: () => this.toggleSummary(),
+  };
+
+  constructor(private dataservice: DataService, private fb: FormBuilder, private cdr: ChangeDetectorRef, private router: Router) {
+    this.get_sessionstorage_data()
+    this.sesstion_Details();
+    this.get_Supplier_dropdown()
+    //============Year field dataSource===============
+    const currentYear = new Date().getFullYear();
+    for (let year = currentYear; year >= 2015; year--) {
+      this.years.push(year);
+    }
+    this.selectedYear = currentYear;
+    //============Month field dataSource===============
+    this.monthDataSource = this.dataservice.getMonths();
+    const currentMonth = new Date().getMonth(); // 0 = Jan, 6 = Jul, 11 = Dec
+    this.selectedmonth = currentMonth;
+  }
+
+  toggleFilterRow = (): void => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+
+  findColumnLocation = (e: any) => {
+    const columnName = e.itemData;
+    if (columnName != '' && columnName != null) {
+      this.dataservice.makeColumnVisible(this.dataGrid, columnName);
+    }
+  };
 
   openColumnChooser(): void {
     const grid = this.dataGrid?.instance;
@@ -83,50 +177,6 @@ export class AgedPayablesComponent {
     }));
   }
 
-  AgedPayableReport: any;
-  isFilterRowVisible: boolean = false
-  readonly allowedPageSizes: any = [5, 10, 'all'];
-  displayMode: any = 'full';
-  formatted_from_date: any;
-  defaultDate: Date = new Date();
-  formatted_To_date: any;
-  auto: string = 'auto'
-  HeadId: any;
-  SuppId: any
-  PurchId: any;
-  Supplier: any;
-  company_list: any = []
-  savedUserData: any;
-  selectedInvoice: any;
-  isEditInvoice: boolean = false;
-  selected_Company_id: any;
-  selectedSupplierId: any;
-  isEditInvoiceReadOnly: boolean = true;
-  selectedYear: number | null = null;
-  years: number[] = [];
-  monthDataSource: { name: string; value: any }[];
-  selectedmonth: any = '';
-  isFilterOpened=false;
-  ColumnNames:any;
-
-  isSummaryVisible = true;
-
-  constructor(private dataservice: DataService, private fb: FormBuilder, private cdr: ChangeDetectorRef, private router: Router) {
-    this.get_sessionstorage_data()
-    this.sesstion_Details();
-    this.get_Supplier_dropdown()
-    //============Year field dataSource===============
-    const currentYear = new Date().getFullYear();
-    for (let year = currentYear; year >= 2015; year--) {
-      this.years.push(year);
-    }
-    this.selectedYear = currentYear;
-    //============Month field dataSource===============
-    this.monthDataSource = this.dataservice.getMonths();
-    const currentMonth = new Date().getMonth(); // 0 = Jan, 6 = Jul, 11 = Dec
-    this.selectedmonth = currentMonth;
-  }
-
   ngOnInit() {
     // initialize with today's date
     this.onToDateChange({ value: this.defaultDate });
@@ -143,18 +193,6 @@ export class AgedPayablesComponent {
     this.formatted_To_date = SystemDate;
     this.get_DataSource()
   }
-
-  searchButtonOptions = {
-    icon: 'search',
-    hint: 'Show / Hide Filters',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleFilters(),
-  };
-
-  toggleFilterRow = (): void => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
 
@@ -167,14 +205,6 @@ export class AgedPayablesComponent {
     }
   }
 
-  refreshButtonOptions = {
-    icon: 'refresh',
-    hint: 'Refresh',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.refreshGrid(),
-    text: '',
-  };
-
   refreshGrid() {
     if (this.dataGrid?.instance) {
       this.dataGrid.instance.refresh();
@@ -182,30 +212,6 @@ export class AgedPayablesComponent {
       this.get_DataSource();
     }
   }
-
-  applyButtonOptions = {
-    width: 100,
-    hint: 'Apply Filters',
-    text: 'Apply',
-    type: 'default',
-    stylingMode: 'contained',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.get_DataSource(),
-  };
-
-  columnChooserButtonOptions = {
-    icon: 'columnchooser',
-    hint: 'Choose Columns',
-    stylingMode: 'outlined',
-    onClick: () => this.openColumnChooser(),
-  };
-
-  summaryButtonOptions = {
-    icon: 'chevrondown',
-    hint: 'Hide Summary',
-    stylingMode: 'outlined',
-    onClick: () => this.toggleSummary(),
-  };
 
   toggleSummary(): void {
     this.isSummaryVisible = !this.isSummaryVisible;
@@ -218,13 +224,6 @@ export class AgedPayablesComponent {
 
     this.cdr.detectChanges();
   }
-
-  findColumnLocation = (e: any) => {
-    const columnName = e.itemData;
-    if (columnName != '' && columnName != null) {
-      this.dataservice.makeColumnVisible(this.dataGrid, columnName);
-    }
-  };
 
   updateVisibleColumnNames() {
   if (this.dataGrid?.instance) {
@@ -285,29 +284,23 @@ onGridOptionChanged(e: any) {
   onFromDateChange(event: any) {
     const rawDate: Date = new Date(event.value);
     this.formatted_from_date = this.formatDate(rawDate);
-    console.log('Formatted Date:', this.formatted_from_date); // example: "2025-04-01"
+ // example: "2025-04-01"
   }
 
   onSupplierChanged(event: any) {
-    console.log(event, 'event')
     this.selectedSupplierId = event.value
 
     // Find and log the selected supplier's DESCRIPTION
     const selectedSupplier = this.Supplier.find((item: any) => item.ID === this.selectedSupplierId);
     if (selectedSupplier) {
-      console.log('Selected ID:', selectedSupplier.ID);
-      console.log('Selected Description:', selectedSupplier.DESCRIPTION);
     }
-
-    // this.selectedBeneficiaryCommonName = selectedSupplier.DESCRIPTION;
-    // console.log(this.selectedSupplierName,'======supplier name========')
 
   }
 
   onToDateChange(event: any) {
     const rawDate: Date = new Date(event.value);
     this.formatted_To_date = this.formatDate(rawDate);
-    console.log('Formatted Date:', this.formatted_To_date); // example: "2025-04-01"
+ // example: "2025-04-01"
   }
 
   formatDate(date: Date): string {
@@ -323,7 +316,6 @@ onGridOptionChanged(e: any) {
       NAME: 'SUPPLIER'
     }
     this.dataservice.Supplier_Dropdown(payload).subscribe((res: any) => {
-      console.log('supplier dropdown', res);
       this.Supplier = res;
     });
   }
@@ -350,41 +342,30 @@ onGridOptionChanged(e: any) {
   //   }
 
   onViewClick(e: any) {
-    console.log(e, 'event');
     this.PurchId = e.row.data.PURCH_ID
     this.SuppId = e.row.data.SUPP_ID
-    console.log(this.PurchId);
     sessionStorage.removeItem('PURCHID')
     sessionStorage.removeItem('SUPPID')
 
     sessionStorage.setItem('PURCHID', (this.PurchId));
-    console.log(sessionStorage.getItem('PURCHID'));
 
     sessionStorage.setItem('SUPPID', (this.SuppId));
-    console.log(sessionStorage.getItem('SUPPID'));
 
     // Navigate to ledger-statement route
     this.router.navigate(['/aged-payable-details']);
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'))
-    console.log(sessionData, '=================session data==========')
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}')
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID
-    console.log(this.selected_Company_id, '============selected_Company_id==============')
 
-    const sessionYear = sessionData.FINANCIAL_YEARS
-    console.log(sessionYear, '==================session year==========')
-    const financialYeaDate = sessionYear[0].DATE_FROM
-    console.log(financialYeaDate, '=========================date=[[[[[[[[[[[[[[[[[[[[[[[[[[')
     // this.formatted_from_date=financialYeaDate
 
   }
 
   get_sessionstorage_data() {
-    this.savedUserData = JSON.parse(sessionStorage.getItem('savedUserData'));
-    console.log(this.savedUserData)
+    this.savedUserData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.company_list = this.savedUserData.Companies
 
   }

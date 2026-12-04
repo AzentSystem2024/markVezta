@@ -1,9 +1,8 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges
 } from '@angular/core';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
@@ -13,7 +12,7 @@ import { DataService } from 'src/app/services';
   templateUrl: './verify-miscellaneous-payment.component.html',
   styleUrls: ['./verify-miscellaneous-payment.component.scss'],
 })
-export class VerifyMiscellaneousPaymentComponent {
+export class VerifyMiscellaneousPaymentComponent implements OnInit, OnChanges {
   @Output() popupClosed = new EventEmitter<void>();
   @Input() miscellaneousData: any;
   miscFormData: any = {
@@ -67,12 +66,12 @@ export class VerifyMiscellaneousPaymentComponent {
   }
 
   onEmployeeSelected(event: any) {
-    const selected = this.employee.find((e) => e.ID === event.value);
+    const selected = this.employee.find((e: any) => e.ID === event.value);
     this.miscFormData.EMP_NAME = selected?.DESCRIPTION || '';
   }
 
   onSalaryHeadSelected(event: any) {
-    const selected = this.salaryHead.find((e) => e.ID === event.value);
+    const selected = this.salaryHead.find((e: any) => e.ID === event.value);
     this.miscFormData.AC_HEAD_ID = selected?.ID || '';
   }
 

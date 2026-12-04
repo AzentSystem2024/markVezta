@@ -1,12 +1,12 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  OnInit,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    OnInit,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
-import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
 
 import { DataService } from 'src/app/services';
@@ -27,7 +27,6 @@ export class OrderDetailsReportComponent implements OnInit {
   isSummaryVisible = false;
   auto: string = 'auto';
 
-  // Date Filter Properties (Same as CashBook / OrderReport)
   years: number[] = [];
   selectedYear: number | null = null;
   monthDataSource: { name: string; value: any }[] = [];
@@ -215,7 +214,6 @@ export class OrderDetailsReportComponent implements OnInit {
     private dataService: DataService,
     private cdr: ChangeDetectorRef,
   ) {
-    // Populate Year dropdown (from current year down to 2015)
     const currentYear = new Date().getFullYear();
     for (let year = currentYear; year >= 2015; year--) {
       this.years.push(year);
@@ -231,7 +229,6 @@ export class OrderDetailsReportComponent implements OnInit {
     const currentYear = today.getFullYear();
     const systemDate = this.formatDate(today);
 
-    // Initial default date: Jan 1 of current year to today (Month: All)
     this.selectedYear = currentYear;
     this.selectedmonth = '';
 
@@ -241,7 +238,6 @@ export class OrderDetailsReportComponent implements OnInit {
     this.selected_To_date = today;
     this.formatted_To_date = systemDate;
 
-    // Load filter dropdowns only (data is loaded only when user clicks Apply)
     this.loadDropdowns();
   }
 
@@ -315,7 +311,6 @@ export class OrderDetailsReportComponent implements OnInit {
           console.error('Error fetching ORDER_FILTER dropdown:', err),
       });
 
-    // 5. Status from dropdown ("ORDER_STATUS")
     this.dataService
       .getDropdownData({ name: 'ORDER_STATUS', NAME: 'ORDER_STATUS' })
       .subscribe({

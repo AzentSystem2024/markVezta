@@ -1,26 +1,25 @@
+import { HttpClient } from '@angular/common/http';
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    ViewChild
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { HttpClient } from '@angular/common/http';
-import { environment } from 'src/environments/environment';
 import { DxDataGridComponent } from 'devextreme-angular';
-import notify from 'devextreme/ui/notify';
-import { DataService } from '../../../../../services';
-import autoTable from 'jspdf-autotable';
-import jsPDF from 'jspdf';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import { environment } from 'src/environments/environment';
+import { DataService } from '../../../../../services';
 
 @Component({
   selector: 'app-sale-return-form',
   templateUrl: './sale-return-form.component.html',
   styleUrls: ['./sale-return-form.component.scss'],
 })
-export class SaleReturnFormComponent {
+export class SaleReturnFormComponent implements OnChanges, OnInit {
   @ViewChild('popupGridRef', { static: false }) popupGridRef: any;
   @ViewChild('itemsGridRef', { static: false })
   itemsGridRef!: DxDataGridComponent;
@@ -51,15 +50,14 @@ export class SaleReturnFormComponent {
   isApproved: boolean = false;
   customerList: any;
   sameState: boolean = false;
-  netAmount: string;
-  grandTotal: number;
-  // salesReturnFormData: any;
+  netAmount!: string;
+  grandTotal!: number;
   pendingList: any;
   isSaving: boolean = false;
   showGST: boolean = false;
   showCGST: boolean = false;
   showSGST: boolean = false;
-  logoBase64: string;
+  logoBase64!: string;
   salesReturnFormData: any = {
     COMPANY_ID: 0,
     STORE_ID: 0,
@@ -103,17 +101,17 @@ export class SaleReturnFormComponent {
   selectedCompanyId: any;
   userID: any;
   finID: any;
-  companyList: any[];
+  companyList: any[] = [];
   selectedCustomerId: any;
   selectedCustomer: any;
   selectedCustomerStateId: any;
   companyStateId: any;
   retNo: any;
-  summaryValues: (summaryItemName: string) => any;
+  summaryValues!: (summaryItemName: string) => any;
   vatTitle: any;
   isHQApp: any;
-  filteredStoreList: { ID: any; DESCRIPTION: any }[];
-  storeList: { ID: any; DESCRIPTION: any }[];
+  filteredStoreList: { ID: any; DESCRIPTION: any }[] = [];
+  storeList: { ID: any; DESCRIPTION: any }[] = [];
 
   // Email and Print State Variables
   showTemplatePopup = false;
@@ -152,8 +150,6 @@ export class SaleReturnFormComponent {
   }
 
   ngOnInit() {
-    console.log(this.isVerifyMode, 'ISVERIFYMODE');
-    console.log(this.isApproveMode, 'ISAPPROVEMODE');
     const userDataString = localStorage.getItem('userData');
     if (!userDataString) return;
 
@@ -162,7 +158,6 @@ export class SaleReturnFormComponent {
     this.vatTitle = userData.GeneralSettings.VAT_TITLE;
     this.isHQApp = userData.GeneralSettings.IS_HQ_APP;
     const configStore = userData.Configuration?.[0];
-    console.log(configStore, 'CONFIGSTOREEEEEEEEEEE');
     this.selectedCompanyId = selectedCompany.COMPANY_ID;
     this.companyStateId = selectedCompany.STATE_ID;
     this.userID = userData.USER_ID;
@@ -170,8 +165,6 @@ export class SaleReturnFormComponent {
     this.salesReturnFormData.COMPANY_ID = selectedCompany.COMPANY_ID;
     this.companyList = [selectedCompany];
     this.getStoreData();
-    // this.HSNCODE = userData.GeneralSettings.HSN_CODE;
-    // this.GST = userData.GeneralSettings.GST_PERC;
 
     if (userData.USER_ID) {
       this.salesReturnFormData.USER_ID = userData.USER_ID;
@@ -194,7 +187,6 @@ export class SaleReturnFormComponent {
     } else {
       this.filteredStoreList = this.storeList;
     }
-    console.log(this.filteredStoreList, 'FILTEREDSTORELIST');
     if (!this.isEditing) {
       this.getDocNo();
     }
@@ -239,16 +231,13 @@ export class SaleReturnFormComponent {
       this.itemsGridRef?.instance?.beginCustomLoading('Loading...');
     });
     // ============================
-    // PATCH HEADER (CORRECT OBJECT)
     // ============================
     this.salesReturnFormData = {
       ...this.salesReturnFormData,
       ...Header,
       RET_DATE: new Date(Header.RET_DATE),
     };
-    console.log(this.EditingResponseData, 'EDITRESPONSEEEEEEEEEEEEEEEEEEEEEE');
     // ============================
-    // CUSTOMER & GST LOGIC (SAFE)
     // ============================
     const waitForCustomerList = () => {
       if (!this.customerList || this.customerList.length === 0) {
@@ -274,7 +263,6 @@ export class SaleReturnFormComponent {
     };
 
     // ============================
-    // GRID BINDING (CORRECT FIELDS)
     // ============================
     const bindGrid = () => {
       this.mainGridData = [];
@@ -322,7 +310,7 @@ export class SaleReturnFormComponent {
   }
 
   sessionData_tax() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
   }
 
@@ -357,7 +345,6 @@ export class SaleReturnFormComponent {
   }
 
   getCustomerOrUnitLst() {
-    console.log('{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{');
     const payload = {
       COMPANY_ID: this.selectedCompanyId,
       USER_ID: this.salesReturnFormData?.USER_ID || this.userID || null,
@@ -421,7 +408,6 @@ export class SaleReturnFormComponent {
       .getPendingInvoicesForSaleReturn(payload)
       .subscribe((response: any) => {
         this.pendingList = response.Data || [];
-        console.log(this.pendingList, 'PENDING GRN LIST');
 
         if (this.pendingList.length === 0) {
           notify('No Data Available', 'warning', 2000);
@@ -480,7 +466,6 @@ export class SaleReturnFormComponent {
       });
 
       this.mainGridData = [...this.mainGridData];
-      console.log('MAIN GRID DATA:', this.mainGridData);
       this.itemsGridRef.instance.refresh();
       this.popupGridRef.instance.clearSelection();
     }
@@ -492,7 +477,7 @@ export class SaleReturnFormComponent {
     }, 200);
   }
 
-  validateQuantity = (e) => {
+  validateQuantity = (e: any) => {
     const row = e.data;
     const qty = e.value;
     const pendingQty = row?.PENDING_QTY ?? 0;
@@ -507,12 +492,8 @@ export class SaleReturnFormComponent {
     const qty = Number(rowData.QUANTITY) || 0;
     const totalPRICE = Number(rowData.PRICE) || 0;
     const pendingQty = Number(rowData.PENDING_QTY) || 0;
-    // const PRICE = Number(rowData.PRICE) || 0;
-    // const PRICE = pendingQty > 0 ? totalPRICE / pendingQty : 0;
 
-    // const amount = qty * PRICE;
     const amount = qty * totalPRICE;
-    // also store the calculated amount inside the row (optional)
     rowData.AMOUNT = amount;
 
     return amount;
@@ -526,7 +507,7 @@ export class SaleReturnFormComponent {
     return (amount * gstPerc) / 100;
   };
 
-  calculateTotalAmount = (rowData) => {
+  calculateTotalAmount = (rowData: any) => {
     return this.calculateAmount(rowData) + this.calculateVATAmount(rowData);
   };
 
@@ -538,9 +519,6 @@ export class SaleReturnFormComponent {
         this.itemsGridRef?.instance?.getTotalSummaryValue('TOTAL_AMOUNT') || 0;
       this.netAmount = Number(this.grandTotal).toFixed(2);
       this.onRoundOffChange();
-      // console.log('GROSS AMOUNT Summary:', this.totalAmount);
-      // console.log('TAX_AMOUNT Summary:', this.taxAmount);
-      console.log('NET AMOUNT Summary:', this.grandTotal);
     } else {
       console.warn('Summary values not ready yet.');
     }
@@ -560,7 +538,6 @@ export class SaleReturnFormComponent {
     if (e.dataField === 'QUANTITY') {
       e.editorOptions = e.editorOptions || {};
 
-      // Let the editor inherit row height naturally (no fixed height)
       e.editorOptions.elementAttr = {
         style: `
         height: 100%;
@@ -686,7 +663,6 @@ export class SaleReturnFormComponent {
     } else {
       this.salesReturnFormData.IS_VERIFIED = false;
     }
-    console.log(this.salesReturnFormData, 'SALESRETURNFORMDATAAAAAAAAAAAAAAA');
 
     const payload = {
       ...this.salesReturnFormData,
@@ -699,7 +675,6 @@ export class SaleReturnFormComponent {
       SALE_ID: firstRow?.SLAE_ID || 0,
       SALE_NO: firstRow?.SALE_NO || '',
 
-      // RET_DATE: new Date().toISOString(),
       RET_DATE: retDate,
       REF_NO: this.salesReturnFormData.REF_NO,
       NARRATION: this.salesReturnFormData.NARRATION,
@@ -716,12 +691,6 @@ export class SaleReturnFormComponent {
     // ==============================
     // DEBUG PAYLOAD
     // ==============================
-    console.log(
-      this.salesReturnFormData.IS_APPROVED
-        ? 'FINAL APPROVE PAYLOAD:'
-        : 'FINAL SAVE PAYLOAD:',
-      payload,
-    );
     this.isSaving = true;
 
     let apiCall$;
@@ -848,7 +817,6 @@ export class SaleReturnFormComponent {
       grid.clearFilter('row');
       grid.searchByText('');
 
-      // 3️⃣ 🔥 CLEAR HEADER FILTER SELECTIONS (THIS IS THE KEY)
       grid.getVisibleColumns().forEach((col: any) => {
         if (col.dataField) {
           grid.columnOption(col.dataField, 'filterValues', null);
@@ -865,7 +833,6 @@ export class SaleReturnFormComponent {
 
     this.isTrOutPopupVisible = false;
 
-    console.log('Pending Invoice popup fully reset (header filter included)');
   }
 
   resetSaleReturnForm() {
@@ -931,15 +898,11 @@ export class SaleReturnFormComponent {
     // ==============================
     this.getDocNo();
 
-    console.log('Sales Return form reset successfully');
   }
 
   openPDF() {
-    console.log(this.EditingResponseData.Header, 'Open PDF clicked');
     const returnId = this.EditingResponseData.Header.TRANS_ID;
-    console.log(returnId);
     this.dataService.selectSaleReturn(returnId).subscribe((res: any) => {
-      console.log(res, 'res-----');
       this.generatePDF(res);
     });
   }

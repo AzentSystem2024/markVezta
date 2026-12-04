@@ -1,15 +1,12 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
-  OnInit,
-  AfterViewInit,
+    AfterViewInit, ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
+import { DataService } from 'src/app/services';
 
 // Module Imports
 @Component({
@@ -19,7 +16,7 @@ import DataSource from 'devextreme/data/data_source';
 })
 export class JournalBookComponent implements OnInit, AfterViewInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
 
   isColumnChooserVisible = false;
 
@@ -42,53 +39,8 @@ export class JournalBookComponent implements OnInit, AfterViewInit {
     { dataField: 'DebitAmount', caption: 'Debit Amount' },
     { dataField: 'CreditAmount', caption: 'Credit Amount' },
   ];
-
-  openColumnChooser(): void {
-    const grid = this.dataGrid?.instance;
-
-    if (!grid) {
-      return;
-    }
-
-    this.tempColumns = this.chooserColumns.map((column) => ({
-      ...column,
-      caption:
-        column.dataField === 'STORE_NAME' && this.appType === 'VEZTA'
-          ? 'Facility'
-          : column.caption,
-      visible: grid.columnOption(column.dataField, 'visible') !== false,
-    }));
-
-    this.isColumnChooserVisible = true;
-  }
-
-  applyColumnChooser(): void {
-    const grid = this.dataGrid?.instance;
-
-    if (!grid) {
-      return;
-    }
-
-    this.tempColumns.forEach((column) => {
-      grid.columnOption(column.dataField, 'visible', column.visible);
-    });
-
-    this.isColumnChooserVisible = false;
-  }
-
-  cancelColumnChooser(): void {
-    this.tempColumns = [];
-    this.isColumnChooserVisible = false;
-  }
-
-  resetColumnSelection(): void {
-    this.tempColumns = this.tempColumns.map((column) => ({
-      ...column,
-      visible: true,
-    }));
-  }
   // Grid Data
-  JournalBookDataSource: DataSource;
+  JournalBookDataSource!: DataSource;
   journalBookArray: any[] = [];
   journalBookCount = 0;
   ledgerSummaryData: any = [];
@@ -112,8 +64,8 @@ export class JournalBookComponent implements OnInit, AfterViewInit {
   selected_fin_id: any;
   selected_from_date: any;
   selected_To_date: any;
-  formatted_from_date: string;
-  formatted_To_date: string;
+  formatted_from_date!: string;
+  formatted_To_date!: string;
   selected_Head_Id: any;
   selectedStoreid: any;
   storeHint: string = '';
@@ -160,7 +112,6 @@ export class JournalBookComponent implements OnInit, AfterViewInit {
   isReadOnlyTrOut: boolean = true;
   isReadOnlyTrIn: boolean = true;
 
-  // Selected Data (Popups)
   selectedJournalVoucher: any;
   selectedDebitNote: any;
   selectedCreditNote: any;
@@ -184,10 +135,6 @@ export class JournalBookComponent implements OnInit, AfterViewInit {
   popupReady = false;
   isSummaryVisible = true;
 
-  toggleParameters(): void {
-    this.showParameters = !this.showParameters;
-  }
-
   columnChooserButtonOptions = {
     icon: 'columnchooser',
     hint: 'Choose Columns',
@@ -202,6 +149,103 @@ export class JournalBookComponent implements OnInit, AfterViewInit {
     onClick: () => this.toggleSummary(),
   };
 
+  summaryColumnsData: any = {
+    totalItems: [],
+    groupItems: [],
+  };
+
+  // Toolbar Configs
+  refreshButtonOptions = {
+    icon: 'refresh',
+    hint: 'Refresh',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => {
+      this.zone.run(() => this.refreshGrid());
+    },
+    text: '',
+  };
+
+  searchButtonOptions = {
+    icon: 'search',
+    hint: 'Show / Hide Filters',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.toggleFilters(),
+  };
+  selectedSalaryData: any;
+  ledgerlistdata: any[] = []
+  appType: any;
+  ColumnNames:any;
+
+  constructor(
+    private dataService: DataService,
+    private router: Router,
+    private zone: NgZone,
+    private cdr: ChangeDetectorRef,
+  ) {
+    const currentYear = new Date().getFullYear();
+    for (let year = currentYear; year >= 2015; year--) {
+      this.years.push(year);
+    }
+    this.selectedYear = currentYear;
+    this.monthDataSource = this.dataService.getMonths();
+    this.selectedmonth = new Date().getMonth();
+  }
+  findColumnLocation = (e: any) => {
+    const columnName = e.itemData;
+    if (columnName != '' && columnName != null) {
+      this.dataService.makeColumnVisible(this.dataGrid, columnName);
+    }
+  };
+
+  openColumnChooser(): void {
+    const grid = this.dataGrid?.instance;
+
+    if (!grid) {
+      return;
+    }
+
+    this.tempColumns = this.chooserColumns.map((column) => ({
+      ...column,
+      caption:
+        column.dataField === 'STORE_NAME' && this.appType === 'VEZTA'
+          ? 'Facility'
+          : column.caption,
+      visible: grid.columnOption(column.dataField, 'visible') !== false,
+    }));
+
+    this.isColumnChooserVisible = true;
+  }
+
+  applyColumnChooser(): void {
+    const grid = this.dataGrid?.instance;
+
+    if (!grid) {
+      return;
+    }
+
+    this.tempColumns.forEach((column) => {
+      grid.columnOption(column.dataField, 'visible', column.visible);
+    });
+
+    this.isColumnChooserVisible = false;
+  }
+
+  cancelColumnChooser(): void {
+    this.tempColumns = [];
+    this.isColumnChooserVisible = false;
+  }
+
+  resetColumnSelection(): void {
+    this.tempColumns = this.tempColumns.map((column) => ({
+      ...column,
+      visible: true,
+    }));
+  }
+
+  toggleParameters(): void {
+    this.showParameters = !this.showParameters;
+  }
+
   toggleSummary(): void {
     this.isSummaryVisible = !this.isSummaryVisible;
 
@@ -215,11 +259,6 @@ export class JournalBookComponent implements OnInit, AfterViewInit {
 
     this.cdr.detectChanges();
   }
-
-  summaryColumnsData: any = {
-    totalItems: [],
-    groupItems: [],
-  };
 
   updateSummaryColumnsData(): void {
     const moneyFormat = {
@@ -257,43 +296,6 @@ export class JournalBookComponent implements OnInit, AfterViewInit {
     };
 
     this.cdr.detectChanges();
-  }
-
-  // Toolbar Configs
-  refreshButtonOptions = {
-    icon: 'refresh',
-    hint: 'Refresh',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => {
-      this.zone.run(() => this.refreshGrid());
-    },
-    text: '',
-  };
-
-  searchButtonOptions = {
-    icon: 'search',
-    hint: 'Show / Hide Filters',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleFilters(),
-  };
-  selectedSalaryData: any;
-  ledgerlistdata: any[] = []
-  appType: any;
-  ColumnNames:any;
-
-  constructor(
-    private dataService: DataService,
-    private router: Router,
-    private zone: NgZone,
-    private cdr: ChangeDetectorRef,
-  ) {
-    const currentYear = new Date().getFullYear();
-    for (let year = currentYear; year >= 2015; year--) {
-      this.years.push(year);
-    }
-    this.selectedYear = currentYear;
-    this.monthDataSource = this.dataService.getMonths();
-    this.selectedmonth = new Date().getMonth();
   }
 
   ngOnInit() {
@@ -388,12 +390,6 @@ export class JournalBookComponent implements OnInit, AfterViewInit {
       grid.option('headerFilter.visible', this.isFilterOpened);
     }
   }
-  findColumnLocation = (e: any) => {
-    const columnName = e.itemData;
-    if (columnName != '' && columnName != null) {
-      this.dataService.makeColumnVisible(this.dataGrid, columnName);
-    }
-  };
 
   updateVisibleColumnNames() {
   if (this.dataGrid?.instance) {

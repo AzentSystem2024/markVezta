@@ -42,7 +42,6 @@ export class AnalyticsDashboardVeztaMedicalComponent implements OnInit {
     this.selectedYear = currentYear;
 
     this.monthDataSource = this.srvce.getMonths();
-    // const currentMonth = new Date().getMonth();
     this.selectedMonth = '';
   }
 
@@ -141,7 +140,6 @@ export class AnalyticsDashboardVeztaMedicalComponent implements OnInit {
 
           // Map Monthly Revenue
           if (data.MonthlyRevenue) {
-            const transformedData: any[] = [];
             const facilitiesSet = new Set<string>();
 
             // Group by Month_Name
@@ -177,7 +175,6 @@ export class AnalyticsDashboardVeztaMedicalComponent implements OnInit {
 
           // Map Branch Total Revenue
           if (data.BranchTotalRevenue) {
-            const transformedData: any[] = [];
             const facilitiesSet = new Set<string>();
 
             // Group by Month_Name

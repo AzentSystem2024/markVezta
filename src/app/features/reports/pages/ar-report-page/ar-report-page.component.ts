@@ -1,13 +1,12 @@
 import { DatePipe } from '@angular/common';
 import {
-  ChangeDetectorRef,
-  Component,
-  OnInit,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    OnInit,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
-import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -144,10 +143,6 @@ export class ARReportPageComponent implements OnInit {
 
   //=========Fetch DataSource For The Datagrid Table==========
   async get_Datagrid_DataSource() {
-    console.log('Fetching data with payload:', {
-      DateFrom: this.formatted_from_date,
-      DateTo: this.formatted_To_date,
-    });
 
     const payload = {
       DateFrom: this.formatted_from_date,
@@ -165,7 +160,6 @@ export class ARReportPageComponent implements OnInit {
         .AR_Report_Data_Fetching_Api(payload)
         .toPromise();
 
-      console.log('API Response:', response);
 
       if (response?.flag === '1') {
         this.isEmptyDatagrid = false;
@@ -199,7 +193,6 @@ export class ARReportPageComponent implements OnInit {
         // Summary generation
         this.summaryColumnsData = this.generateSummaryColumns(this.columndata);
 
-        console.log('Summary Columns Data:', this.summaryColumnsData);
 
         // Dynamic columns
         this.columnsConfig = this.generateColumnsConfig(

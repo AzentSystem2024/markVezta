@@ -1,20 +1,19 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { DataService } from 'src/app/services';
-import { Router } from '@angular/router';
 import { InvoiceTrOutAddComponent } from 'src/app/features/operations/pages/invoice-tr-out/invoice-tr-out-add/invoice-tr-out-add.component';
+import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-invoice-tr-out',
   templateUrl: './invoice-tr-out.component.html',
   styleUrls: ['./invoice-tr-out.component.scss'],
 })
-export class InvoiceTrOutComponent {
+export class InvoiceTrOutComponent implements OnInit {
   @ViewChild(InvoiceTrOutAddComponent)
   InvoiceTrOutAddComponent!: InvoiceTrOutAddComponent;
   @ViewChild(DxDataGridComponent, { static: true })
@@ -100,6 +99,17 @@ export class InvoiceTrOutComponent {
   canPrint = false;
   isReadOnlyInvoice: boolean = false;
 
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'Approved',
+    },
+    {
+      text: 'Open',
+      value: 'Open',
+    },
+  ];
+
   constructor(
     private dataService: DataService,
     private cdr: ChangeDetectorRef,
@@ -109,8 +119,19 @@ export class InvoiceTrOutComponent {
     this.sesstion_Details();
   }
 
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} to ${to}`;
+    }
+
+    return item.label;
+  };
+
   ngOnInit() {
-    const currentUrl = this.router.url;
 
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -398,36 +419,11 @@ export class InvoiceTrOutComponent {
     this.getInvoiceList();
   }
 
-  private parseDateString(dateStr: string): Date {
-    const [day, month, year] = dateStr
-      .split('-')
-      .map((part) => parseInt(part, 10));
-    return new Date(year, month - 1, day);
-  }
-
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} to ${to}`;
-    }
-
-    return item.label;
-  };
 
   openCustomDatePopup() {
     this.customStartDate = null;
     this.customEndDate = null;
     this.showCustomDatePopup = true;
-  }
-
-  private formatAsDDMMYYYY(d: Date): string {
-    const day = d.getDate().toString().padStart(2, '0');
-    const month = (d.getMonth() + 1).toString().padStart(2, '0');
-    const year = d.getFullYear();
-    return `${day}-${month}-${year}`;
   }
 
   get customStartDateFormatted(): string {
@@ -440,6 +436,13 @@ export class InvoiceTrOutComponent {
     return this.customEndDate
       ? this.formatAsDDMMYYYY(new Date(this.customEndDate))
       : '';
+  }
+
+  private formatAsDDMMYYYY(d: Date): string {
+    const day = d.getDate().toString().padStart(2, '0');
+    const month = (d.getMonth() + 1).toString().padStart(2, '0');
+    const year = d.getFullYear();
+    return `${day}-${month}-${year}`;
   }
 
   attachItemClickHandler(e: any) {
@@ -476,17 +479,6 @@ export class InvoiceTrOutComponent {
     cellElement.appendChild(icon);
   }
 
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 'Approved',
-    },
-    {
-      text: 'Open',
-      value: 'Open',
-    },
-  ];
-
   onCellPrepared(e: any) {
     if (e.rowType === 'data' && e.column.command === 'edit') {
       if (e.data.TRANS_STATUS === 5) {
@@ -513,7 +505,6 @@ export class InvoiceTrOutComponent {
 
   onDeleteInvoice(event: any) {
     const invoiceId = event.data.TRANS_ID;
-    const status = event.data.TRANS_STATUS;
     if (event.data.TRANS_STATUS === 5) {
       event.cancel = true;
       notify('This cannot be deleted.', 'error', 2000);

@@ -1,8 +1,7 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  ViewChild,
-  ViewEncapsulation,
+    ChangeDetectorRef,
+    Component, OnInit, ViewChild,
+    ViewEncapsulation
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
@@ -15,14 +14,14 @@ import { DataService } from 'src/app/services';
   styleUrls: ['./item-store-price-view.component.scss'],
   encapsulation: ViewEncapsulation.None,
 })
-export class ItemStorePriceViewComponent {
+export class ItemStorePriceViewComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   AllowCommitWithSave: any;
   department: any;
   catagory: any;
   brand: any;
-  userId: string;
+  userId!: string;
   worksheetData: any;
   worksheetItems: any[] = [];
   showHeaderFilter = true;
@@ -42,12 +41,12 @@ export class ItemStorePriceViewComponent {
   saleprice3oldValue: any;
   saleprice4oldValue: any;
   saleprice5oldValue: any;
-  selectedItemId: null;
+  selectedItemId!: null;
   selectedRowKeys: any[] = [];
   selectedRowIds: any;
   isVerified: boolean = false;
   isSaved: boolean = false;
-  savedWorksheet: {
+  savedWorksheet!: {
     ID: any;
     COMPANY_ID: number;
     USER_ID: number;
@@ -71,7 +70,7 @@ export class ItemStorePriceViewComponent {
       PRICE_LEVEL5_NEW: any;
     }[];
   };
-  isPopupVisible: boolean;
+  isPopupVisible!: boolean;
   isButtonDisabled: boolean = true;
   percentage: number = 0;
   priceAdjustment: string = 'increase';
@@ -108,9 +107,8 @@ export class ItemStorePriceViewComponent {
   statusOfWorksheet: any;
   isApplyButtonDisabled: boolean = true;
   isApproved: boolean = false;
-  dateFormat: string;
-  currencyFormt: string;
-  private filterApplied = false;
+  dateFormat!: string;
+  currencyFormt!: string;
   selected_Company_id: any;
   narrationText: any;
   isFilterOpened = false;
@@ -156,7 +154,6 @@ export class ItemStorePriceViewComponent {
     this.dateFormat = sessionStorage.getItem('dateFormat');
     this.currencyFormt = sessionStorage.getItem('currencyFormat');
     this.sesstion_Details();
-    // this.getItemsForVerify()
     this.getWorksheetData();
     if (this.selectedStoreId.length > 1) {
       const defaultStoreId = this.selectedStoreId.join(',');
@@ -181,7 +178,7 @@ export class ItemStorePriceViewComponent {
           (item) => item.Selected === true,
         );
         const storId = this.worksheetData.worksheet_item_store.map(
-          (storeID) => storeID.STORE_ID,
+          (storeID: any) => storeID.STORE_ID,
         );
         this.payloadForVerify = {
           // ...cleanedPayload, // Use cleanedPayload without worksheet_item_store
@@ -194,7 +191,7 @@ export class ItemStorePriceViewComponent {
         };
 
         if (this.selectedItems.length > 0) {
-          this.selectedRowKeys = this.selectedItems.map((item) => item.ID);
+          this.selectedRowKeys = this.selectedItems.map((item: any) => item.ID);
           this.isButtonDisabled = false;
         } else {
           console.warn('No selected items found.');
@@ -206,19 +203,12 @@ export class ItemStorePriceViewComponent {
 
       if (this.worksheetData?.worksheet_item_store?.length > 0) {
         this.selectedStoreId = this.worksheetData.worksheet_item_store.map(
-          (store) => store.STORE_ID,
+          (store: any) => store.STORE_ID,
         );
       } else {
         console.warn('worksheet_item_store is empty or not present.');
       }
 
-      // if (this.worksheetData?.worksheet_item_store?.length > 0) {
-      //   this.selectedStoreId = [
-      //     this.worksheetData.worksheet_item_store[0].STORE_ID,
-      //   ];
-      // } else {
-      //   console.warn('worksheet_item_store is empty or not present.');
-      // }
       this.cdr.detectChanges();
     });
   }
@@ -235,7 +225,7 @@ export class ItemStorePriceViewComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
@@ -272,7 +262,7 @@ export class ItemStorePriceViewComponent {
           (item) => item.Selected === true,
         );
         if (this.selectedItems.length > 0) {
-          this.selectedRowKeys = this.selectedItems.map((item) => item.ID);
+          this.selectedRowKeys = this.selectedItems.map((item: any) => item.ID);
         } else {
           this.selectedRowKeys = [];
         }
@@ -284,10 +274,6 @@ export class ItemStorePriceViewComponent {
     );
   }
 
-  // onRowUpdated(event: any) {
-  //   const updatedData = event.data;
-  //   const rowId = updatedData.ID;
-  //   this.updatedItems[rowId] = {
   //     ITEM_ID: rowId,
   //     SALE_PRICE:
   //       updatedData.PRICE_NEW && updatedData.PRICE_NEW !== 0
@@ -324,9 +310,6 @@ export class ItemStorePriceViewComponent {
   //         ? updatedData.PRICE_LEVEL5_NEW
   //         : updatedData.SALE_PRICE5 || 0.0,
   //     PRICE_LEVEL5_NEW: '',  // Set to empty string
-  //   };
-
-  // }
 
   onRowUpdated(event: any) {
     // Get the updated row data
@@ -337,7 +320,6 @@ export class ItemStorePriceViewComponent {
     this.updatedItems[rowId] = {
       ITEM_ID: rowId,
 
-      // Save SALE_PRICE values (current values)
       SALE_PRICE: updatedData.SALE_PRICE || 0.0,
       SALE_PRICE1: updatedData.SALE_PRICE1 || 0.0,
       SALE_PRICE2: updatedData.SALE_PRICE2 || 0.0,
@@ -361,12 +343,6 @@ export class ItemStorePriceViewComponent {
     };
 
     // Reset PRICE_NEW and related values to empty strings after saving them
-    // updatedData.PRICE_NEW = '';
-    // updatedData.PRICE_LEVEL1_NEW = '';
-    // updatedData.PRICE_LEVEL2_NEW = '';
-    // updatedData.PRICE_LEVEL3_NEW = '';
-    // updatedData.PRICE_LEVEL4_NEW = '';
-    // updatedData.PRICE_LEVEL5_NEW = '';
   }
 
   onSelectionChanged(event: any) {
@@ -505,15 +481,6 @@ export class ItemStorePriceViewComponent {
   }
 
   onVerify() {
-    // if(this.payloadForVerify){
-
-    //   this.dataservice.verifyItemStorePrices(this.payloadForVerify).subscribe((response) =>{
-    //   })
-    // }
-    // if (!this.savedWorksheet) {
-    //   console.error('No saved worksheet to verify. Please save first.');
-    //   return; // Prevent verifying if nothing is saved
-    // }
 
     const companyId = 1; // Example: this.companyId = 1
     const userId = 1; // Example: this.userId = 1
@@ -544,7 +511,7 @@ export class ItemStorePriceViewComponent {
     this.verifyItemStorePrices(verificationPayload);
   }
 
-  verifyItemStorePrices(payload) {
+  verifyItemStorePrices(payload: any) {
     this.dataservice
       .verifyItemStorePrices(payload)
       .subscribe((verifyResponse) => {
@@ -556,7 +523,6 @@ export class ItemStorePriceViewComponent {
             },
             'success',
           );
-          // this.dataGrid.instance.refresh();
         } else {
           notify(
             {
@@ -608,7 +574,7 @@ export class ItemStorePriceViewComponent {
     this.approveItemStoreProperties(approvePayload);
   }
 
-  approveItemStoreProperties(payload) {
+  approveItemStoreProperties(payload: any) {
     this.dataservice
       .approveworksheetItemPrices(payload)
       .subscribe((approveResponse) => {
@@ -620,7 +586,6 @@ export class ItemStorePriceViewComponent {
             },
             'success',
           );
-          // this.dataGrid.instance.refresh();
         } else {
           notify(
             {
@@ -633,7 +598,7 @@ export class ItemStorePriceViewComponent {
       });
   }
 
-  applyFormula(event) {
+  applyFormula(event: any) {
     if (!this.worksheetItems || this.worksheetItems.length === 0) {
       console.error('itemStoresList is not defined or empty.');
       return;
@@ -671,7 +636,7 @@ export class ItemStorePriceViewComponent {
     }
   }
 
-  handlePercentageChange(event) {
+  handlePercentageChange(event: any) {
     const percentageValue = parseFloat(this.percentageString);
 
     if (isNaN(percentageValue)) {
@@ -702,15 +667,13 @@ export class ItemStorePriceViewComponent {
     });
   }
 
-  handleSalePriceChange(event) {
-    const selectedOption = event.value;
+  handleSalePriceChange(event: any) {
     if (this.selectedRowKeys.length > 0) {
       this.selectedRowKeys.forEach((selectedRowId) => {
         const selectedRow = this.worksheetItems.find(
           (row) => row.ID === selectedRowId,
         );
         if (selectedRow) {
-          const salePriceValue = selectedRow[selectedOption];
         } else {
           console.error(
             `Selected row with ID ${selectedRowId} not found in the data source.`,
@@ -791,7 +754,7 @@ export class ItemStorePriceViewComponent {
     }
   }
 
-  handleRoundingChange(event) {
+  handleRoundingChange(event: any) {
     this.roundingOption = event.value;
     this.applyRounding();
   }

@@ -1,18 +1,18 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Input,
-  NgZone,
-  OnChanges,
-  OnInit,
-  Output,
-  SimpleChanges,
+    ChangeDetectorRef,
+    Component,
+    EventEmitter,
+    Input,
+    NgZone,
+    OnChanges,
+    OnInit,
+    Output,
+    SimpleChanges
 } from '@angular/core';
-import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
-import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-delivery-return-edit',
@@ -36,7 +36,7 @@ export class DeliveryReturnEditComponent implements OnInit, OnChanges {
   savedUserData: any;
   user_id: any;
   approveValue: boolean = false;
-  ENABLE_Matrix_Code: boolean;
+  ENABLE_Matrix_Code!: boolean;
   DeliveryReturnFormData: any = {
     ID: '',
     COMPANY_ID: null,
@@ -77,7 +77,7 @@ export class DeliveryReturnEditComponent implements OnInit, OnChanges {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.store_id = sessionData.Configuration[0].STORE_ID;
     this.fin_id = sessionData.FINANCIAL_YEARS[0].FIN_ID;
@@ -95,8 +95,6 @@ export class DeliveryReturnEditComponent implements OnInit, OnChanges {
       changes['SelectDeliveryReturnData'].currentValue
     ) {
       this.DeliveryReturnFormData = this.SelectDeliveryReturnData;
-
-      // this.pendingDN = this.DeliveryReturnFormData.DETAILS
 
       this.customerID = this.SelectDeliveryReturnData.CUST_ID;
 
@@ -130,7 +128,6 @@ export class DeliveryReturnEditComponent implements OnInit, OnChanges {
   }
 
   onCustomerChange(e: any) {
-    // e.value gives you the selected value (customer ID)
     this.customerID = e.value;
   }
 
@@ -167,7 +164,7 @@ export class DeliveryReturnEditComponent implements OnInit, OnChanges {
 
         this.DNDatasource = this.DNDatasource.map((dnItem) => {
           const matched = details.find(
-            (detail) =>
+            (detail: any) =>
               detail.DN_DETAIL_ID === dnItem.DN_DETAIL_ID &&
               detail.ITEM_ID === dnItem.ITEM_ID,
           );
@@ -225,7 +222,6 @@ export class DeliveryReturnEditComponent implements OnInit, OnChanges {
     this.formClosed.emit();
   }
   editDeliveryreturn() {
-    // this.DeliveryReturnFormData.DETAILS = this.DNDatasource;
 
     const invalidRows = this.DNDatasource.filter(
       (item: any) => item.QUANTITY > item.QTY_AVAILABLE,
@@ -274,7 +270,6 @@ export class DeliveryReturnEditComponent implements OnInit, OnChanges {
                 },
                 'success',
               );
-              // this.resetFormAfterUpdate();
 
               setTimeout(() => {
                 this.formClosed.emit();

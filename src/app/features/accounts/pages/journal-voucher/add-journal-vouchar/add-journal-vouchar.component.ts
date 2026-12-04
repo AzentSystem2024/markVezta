@@ -1,42 +1,36 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  NgZone,
-  Output,
-  ViewChild,
+    AfterViewInit, Component,
+    EventEmitter,
+    Input,
+    NgZone, OnInit, Output,
+    ViewChild
 } from '@angular/core';
-import {
-  DxDataGridComponent,
-  DxValidationGroupComponent,
-  DxTextBoxComponent,
-} from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
-import dxSelectBox from 'devextreme/ui/select_box';
-import DevExpress from 'devextreme';
 import { Router } from '@angular/router';
+import {
+    DxDataGridComponent, DxTextBoxComponent, DxValidationGroupComponent
+} from 'devextreme-angular';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-add-journal-vouchar',
   templateUrl: './add-journal-vouchar.component.html',
   styleUrls: ['./add-journal-vouchar.component.scss'],
 })
-export class AddJournalVoucharComponent {
-  @ViewChild('invoiceFormGroup') invoiceFormGroup: DxValidationGroupComponent;
-  @ViewChild('itemsGridRef') itemsGridRef: DxDataGridComponent;
+export class AddJournalVoucharComponent implements OnInit, AfterViewInit {
+  @ViewChild('invoiceFormGroup') invoiceFormGroup!: DxValidationGroupComponent;
+  @ViewChild('itemsGridRef') itemsGridRef!: DxDataGridComponent;
   @Output() popupClosed = new EventEmitter<void>();
-  @ViewChild('refBoxRef') refBoxRef: DxTextBoxComponent;
-  @ViewChild('partyNameRef') partyNameRef: DxTextBoxComponent;
-  @ViewChild('narrationRefBox') narrationRefBox: DxTextBoxComponent;
+  @ViewChild('refBoxRef') refBoxRef!: DxTextBoxComponent;
+  @ViewChild('partyNameRef') partyNameRef!: DxTextBoxComponent;
+  @ViewChild('narrationRefBox') narrationRefBox!: DxTextBoxComponent;
   @Input() canApprove: boolean = false;
-  // @ViewChild('itemsGridRef') itemsGridRef: DxDataGridComponent;
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -70,7 +64,6 @@ export class AddJournalVoucharComponent {
     DETAILS: [],
 
     // DETAILS: [
-    //   {
     //     billNo: '',
     //     ledgerCode: '',
     //     ledgerName: '',
@@ -80,9 +73,8 @@ export class AddJournalVoucharComponent {
     //   },
     // ],
   };
-  private focusSet = false;
   isNewRowTriggeredByEnter = false;
-  netAmountDisplay: number;
+  netAmountDisplay!: number;
   currentUser: any;
   Company_list: any = [];
   selectedCompany: any;
@@ -93,6 +85,28 @@ export class AddJournalVoucharComponent {
   departmentList: any;
   appType: any;
 
+  addButtonOptions = {
+    type: 'default',
+    stylingMode: 'contained',
+    hint: 'Add new row',
+    onClick: () => {
+      this.zone.run(() => this.addNewManualRow());
+    },
+    elementAttr: { class: 'add-button' },
+
+    template: () => {
+      return `
+      <div class="add-btn-content">
+        <span class="iconify"
+              data-icon="formkit:add"
+              data-width="20"
+              data-height="20"></span>
+        <span class="add-text">Add Row</span>
+      </div>
+    `;
+    },
+  };
+
   constructor(
     private dataService: DataService,
     private router: Router,
@@ -102,7 +116,6 @@ export class AddJournalVoucharComponent {
   }
 
   ngOnInit(): void {
-    const currentUrl = this.router.url;
 
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -113,24 +126,15 @@ export class AddJournalVoucharComponent {
       menuResponse?.Companies[0].COMPANY_ID;
     this.journalVoucherFormData.STORE_ID =
       menuResponse?.Configuration[0].STORE_ID;
-    console.log('Company ID:', menuResponse?.Configuration[0].STORE_ID);
     this.selectedCompanyId = menuResponse?.SELECTED_COMPANY?.COMPANY_ID || null;
-    console.log('Selected Company ID:', this.selectedCompanyId);
     this.selectedFinId = menuResponse?.FINANCIAL_YEARS?.FIN_ID || null;
-    console.log(this.selectedFinId, 'SELECTEDFINIDDDDDDDDDDDDDDDDD');
     const userDataString = localStorage.getItem('userData');
-    console.log(userDataString, 'USERDATASTRINGGGGGGGGG');
     if (userDataString) {
       const userData = JSON.parse(userDataString);
       this.selectedCompany = userData?.SELECTED_COMPANY.COMPANY_ID;
-      console.log(this.selectedCompany, 'SELECTEDCOMPANY');
       if (this.selectedCompany?.COMPANY_ID) {
         this.journalVoucherFormData.COMPANY_ID =
           this.selectedCompany.COMPANY_ID;
-        console.log(
-          this.journalVoucherFormData.COMPANY_ID,
-          'COMPANYIDDDDDDDDD',
-        );
       }
       this.getJournalVoucherNo();
       this.resetJournalVoucherForm();
@@ -160,28 +164,6 @@ export class AddJournalVoucharComponent {
     this.getDepartments();
   }
 
-  addButtonOptions = {
-    type: 'default',
-    stylingMode: 'contained',
-    hint: 'Add new row',
-    onClick: () => {
-      this.zone.run(() => this.addNewManualRow());
-    },
-    elementAttr: { class: 'add-button' },
-
-    template: () => {
-      return `
-      <div class="add-btn-content">
-        <span class="iconify"
-              data-icon="formkit:add"
-              data-width="20"
-              data-height="20"></span>
-        <span class="add-text">Add Row</span>
-      </div>
-    `;
-    },
-  };
-
   getStoreData() {
     const payload = {
       NAME: 'STORE',
@@ -204,28 +186,19 @@ export class AddJournalVoucharComponent {
 
   Deparment_Drop_down() {
     this.dataService.Department_Dropdown().subscribe((res: any) => {
-      console.log(
-        res,
-        '========================department data=========================',
-      );
 
       this.Company_list = res;
     });
   }
 
   onDeptChanged(e: any) {
-    console.log('Selected Dept:', e.value);
-    console.log('Form value:', this.journalVoucherFormData.DEPT_ID);
     this.journalVoucherFormData.DEPT_ID = e.value;
   }
 
   ngAfterViewInit(): void {
-    console.log('refBoxRef:', this.refBoxRef);
-    console.log('refBoxRef.instance:', this.refBoxRef?.instance);
 
     setTimeout(() => {
       if (this.refBoxRef?.instance?.focus) {
-        console.log('Focusing Reference No field');
         this.refBoxRef.instance.focus();
       } else {
         console.warn('refBoxRef.instance.focus is not available');
@@ -272,12 +245,6 @@ export class AddJournalVoucharComponent {
     this.journalVoucherFormData.DETAILS =
       this.itemsGridRef.instance.option('dataSource');
   }
-  // onRowRemoved(e: any) {
-  //   const details = this.journalVoucherFormData.DETAILS;
-  //   if (details.length === 0) {
-  //     this.onAddRow(); // Auto add a new row
-  //   }
-  // }
 
   onAddRow(): void {
     const nextBillNo = this.journalVoucherFormData.DETAILS.length + 1;
@@ -309,7 +276,6 @@ export class AddJournalVoucharComponent {
   getLedgerCodeDropdown() {
     this.dataService.getActiveLedger().subscribe((response: any) => {
       this.ledgerList = response.Data;
-      console.log(response, 'ledgercodelist');
     });
   }
 
@@ -321,7 +287,7 @@ export class AddJournalVoucharComponent {
   onInitNewRow(e: any) {
     // Prevent multiple unsaved rows
     const hasNewRow = this.journalVoucherFormData.DETAILS.some(
-      (row) => !row.ID,
+      (row: any) => !row.ID,
     );
     if (hasNewRow) {
       e.cancel = true;
@@ -386,7 +352,7 @@ export class AddJournalVoucharComponent {
             (r) => r?.data === e.row?.data,
           );
           setTimeout(() => {
-            grid.focus(grid.getCellElement(rowIndex, 'GST'));
+            const cellEl = grid.getCellElement(rowIndex, 'GST'); if (cellEl) { grid.focus(cellEl); }
           }, 50);
         }
       };
@@ -407,7 +373,7 @@ export class AddJournalVoucharComponent {
           );
 
           setTimeout(() => {
-            grid.focus(grid.getCellElement(rowIndex, 'ledgerCode'));
+            const cellEl = grid.getCellElement(rowIndex, 'ledgerCode'); if (cellEl) { grid.focus(cellEl); }
           }, 50);
         }
       };
@@ -583,7 +549,6 @@ export class AddJournalVoucharComponent {
           event.event.preventDefault();
 
           const grid = this.itemsGridRef?.instance;
-          const rowIndex = e.row.rowIndex;
 
           // ✅ Force the editor to lose focus and commit its value
           const editorElement = event.event.target as HTMLElement;
@@ -700,14 +665,14 @@ export class AddJournalVoucharComponent {
 
     // Check for an empty row: only rows with no ledgerCode and ledgerName are empty
     const hasEmptyRow = this.journalVoucherFormData.DETAILS.some(
-      (r) => !r.ledgerCode && !r.ledgerName,
+      (r: any) => !r.ledgerCode && !r.ledgerName,
     );
 
     if (hasEmptyRow) {
       // Focus on the first empty row instead of adding a new one
       const grid = this.itemsGridRef?.instance;
       const emptyRowIndex = this.journalVoucherFormData.DETAILS.findIndex(
-        (r) => !r.ledgerCode && !r.ledgerName,
+        (r: any) => !r.ledgerCode && !r.ledgerName,
       );
       setTimeout(() => {
         grid?.editCell(emptyRowIndex, 'ledgerCode');
@@ -719,7 +684,7 @@ export class AddJournalVoucharComponent {
     const nextSlNo =
       this.journalVoucherFormData.DETAILS.length > 0
         ? Math.max(
-          ...this.journalVoucherFormData.DETAILS.map((r) => r.billNo),
+          ...this.journalVoucherFormData.DETAILS.map((r: any) => r.billNo),
         ) + 1
         : 1;
 
@@ -788,7 +753,6 @@ export class AddJournalVoucharComponent {
   onRowUpdating(e: any) {
     // This is where you can auto-save to API or update state
     const updatedData = { ...e.oldData, ...e.newData };
-    console.log('Auto-saving row:', updatedData);
   }
 
   onCellValueChanged(e: any) {
@@ -797,7 +761,7 @@ export class AddJournalVoucharComponent {
     // Update ledger name if ledger code is edited
     if (e.column.dataField === 'ledgerCode') {
       const selectedLedger = this.ledgerList.find(
-        (item) => item.HEAD_CODE === e.value,
+        (item: any) => item.HEAD_CODE === e.value,
       );
       if (selectedLedger) {
         e.data.ledgerName = selectedLedger.HEAD_NAME;
@@ -836,10 +800,8 @@ export class AddJournalVoucharComponent {
       TRANS_TYPE: 4,
       COMPANY_ID: this.selectedCompanyId,
     };
-    console.log(this.selectedCompanyId, 'payloadjvdocno');
     this.dataService.getDocNo(payload).subscribe((response: any) => {
       this.journalVoucherFormData.DOC_NO = response.DOC_NO;
-      console.log('Assigned Journal No:', this.journalVoucherFormData.DOC_NO);
     });
   }
 
@@ -848,7 +810,6 @@ export class AddJournalVoucharComponent {
     this.dataService.insertJournalVoucher(finalPayload).subscribe(
       (response: any) => {
         this.isSaving = false;
-        console.log(response, 'SAVED SUCCESSFULLY');
 
         notify(
           {
@@ -884,11 +845,8 @@ export class AddJournalVoucharComponent {
   saveJournalVoucher() {
     // 🔹 Step 0: Load from session/local storage
     // 🔹 Step 0: Load from session/local storage
-    const userDataString = localStorage.getItem('userData');
     let companyId = '';
-    let finId = '';
     companyId = this.selectedCompanyId;
-    finId = this.selectedFinId;
     // if (userDataString) {
     //   const userData = JSON.parse(userDataString);
 
@@ -909,14 +867,9 @@ export class AddJournalVoucharComponent {
 
       return;
     }
-    console.log(
-      'Grid datasource',
-      this.itemsGridRef.instance.option('dataSource'),
-    );
-    console.log('DETAILS', this.journalVoucherFormData.DETAILS);
     // 🔹 Step 1: Filter out completely empty rows (ignore billNo-only rows)
     const cleanedDetails = this.journalVoucherFormData.DETAILS.filter(
-      (item) => {
+      (item: any) => {
         const hasAnyValue =
           (item.ledgerCode && item.ledgerCode.trim() !== '') ||
           (item.ledgerName && item.ledgerName.trim() !== '') ||
@@ -927,7 +880,7 @@ export class AddJournalVoucharComponent {
         return hasAnyValue; // Only include if there’s real content
       },
     );
-    cleanedDetails.forEach((item, index) => {
+    cleanedDetails.forEach((item: any, index: any) => {
       item.billNo = (index + 1).toString(); // ensure billNo is string
     });
 
@@ -938,7 +891,7 @@ export class AddJournalVoucharComponent {
     }
     //  Validate each row has Debit or Credit
     const hasAmountMissing = cleanedDetails.some(
-      (item) =>
+      (item: any) =>
         (!item.debitAmount || item.debitAmount == 0) &&
         (!item.creditAmount || item.creditAmount == 0),
     );
@@ -954,7 +907,7 @@ export class AddJournalVoucharComponent {
 
     //  Prevent both Debit & Credit
     const hasBothAmounts = cleanedDetails.some(
-      (item) => item.debitAmount > 0 && item.creditAmount > 0,
+      (item: any) => item.debitAmount > 0 && item.creditAmount > 0,
     );
 
     if (hasBothAmounts) {
@@ -963,17 +916,17 @@ export class AddJournalVoucharComponent {
     }
 
     // 🔹 Step 3: Re-number bill numbers (continuous)
-    cleanedDetails.forEach((item, index) => {
+    cleanedDetails.forEach((item: any, index: any) => {
       item.billNo = index + 1;
     });
 
     // 🔹 Step 4: Calculate totals
     const totalDebit = cleanedDetails.reduce(
-      (sum, item) => sum + (parseFloat(item.debitAmount) || 0),
+      (sum: any, item: any) => sum + (parseFloat(item.debitAmount) || 0),
       0,
     );
     const totalCredit = cleanedDetails.reduce(
-      (sum, item) => sum + (parseFloat(item.creditAmount) || 0),
+      (sum: any, item: any) => sum + (parseFloat(item.creditAmount) || 0),
       0,
     );
 
@@ -984,7 +937,7 @@ export class AddJournalVoucharComponent {
 
     // 🔹 Step 5: Validate ledger codes only for rows with amount
     const hasLedgerCodeMissing = cleanedDetails.some(
-      (item) =>
+      (item: any) =>
         (!item.ledgerCode || item.ledgerCode.trim() === '') &&
         ((item.debitAmount && item.debitAmount != 0) ||
           (item.creditAmount && item.creditAmount != 0)),
@@ -1000,9 +953,9 @@ export class AddJournalVoucharComponent {
     }
 
     // 🔹 Step 6: Map ledgerCode (HeadCode) → HeadID for payload
-    const transformedDetails = cleanedDetails.map((item) => {
+    const transformedDetails = cleanedDetails.map((item: any) => {
       const matchedLedger = this.ledgerList.find(
-        (l) => l.HEAD_CODE === item.ledgerCode,
+        (l: any) => l.HEAD_CODE === item.ledgerCode,
       );
 
       return {

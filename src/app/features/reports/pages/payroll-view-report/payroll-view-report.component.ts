@@ -1,11 +1,10 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
@@ -15,15 +14,15 @@ import { DataService } from 'src/app/services';
   templateUrl: './payroll-view-report.component.html',
   styleUrls: ['./payroll-view-report.component.scss'],
 })
-export class PayrollViewReportComponent {
+export class PayrollViewReportComponent implements OnInit, OnChanges {
   @Output() popupClosed = new EventEmitter<void>();
   @Input() payroll: any;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -75,7 +74,7 @@ export class PayrollViewReportComponent {
       // Update the payRollData object with the incoming payroll
       this.payRollData = {
         ...incomingPayroll,
-        PAY_DETAILS: incomingPayroll.DATA.map((detail, index) => ({
+        PAY_DETAILS: incomingPayroll.DATA.map((detail: any, index: any) => ({
           ...detail,
           SNO: index + 1,
           HEAD_ID: detail.HEAD_ID, // must match lookup ID
@@ -84,7 +83,6 @@ export class PayrollViewReportComponent {
           DEDUCTION_AMOUNT: parseFloat(detail.DEDUCTION_AMOUNT) || 0,
         })),
       };
-      console.log(this.payRollData, 'PAYROLLDATAAAAAAAAAA');
       this.calculateGross();
     }
   }
@@ -93,8 +91,7 @@ export class PayrollViewReportComponent {
     // Log old and new data
 
     // Access the updated GROSS value
-    const updatedGross = event.newData.GROSS_AMOUNT;
-    const totalGross = this.payRollData.PAY_DETAILS.reduce((sum, detail) => {
+    const totalGross = this.payRollData.PAY_DETAILS.reduce((sum: any, detail: any) => {
       return sum + parseFloat(detail.GROSS_AMOUNT);
     }, 0);
 
@@ -104,11 +101,11 @@ export class PayrollViewReportComponent {
 
   onContentReady(event: any) {
     event.component.updateDimensions();
-    const totalGross = this.payRollData.PAY_DETAILS.reduce((sum, detail) => {
+    const totalGross = this.payRollData.PAY_DETAILS.reduce((sum: any, detail: any) => {
       return sum + parseFloat(detail.GROSS_AMOUNT);
     }, 0);
 
-    const totalDeduct = this.payRollData.PAY_DETAILS.reduce((sum, detail) => {
+    const totalDeduct = this.payRollData.PAY_DETAILS.reduce((sum: any, detail: any) => {
       return sum + parseFloat(detail.DEDUCTION_AMOUNT);
     }, 0);
     this.payRollData.GROSS_AMOUNT = totalGross;
@@ -120,12 +117,12 @@ export class PayrollViewReportComponent {
 
   calculateGross() {
     // Assuming payRollData contains the employee's data
-    const totalGross = this.payRollData.PAY_DETAILS.reduce((sum, detail) => {
+    const totalGross = this.payRollData.PAY_DETAILS.reduce((sum: any, detail: any) => {
       return sum + parseFloat(detail.GROSS_AMOUNT);
     }, 0);
 
     const totalNetAmount = this.payRollData.PAY_DETAILS.reduce(
-      (sum, detail) => {
+      (sum: any, detail: any) => {
         return sum + parseFloat(detail.NET_AMOUNT);
       },
       0,
@@ -151,20 +148,20 @@ export class PayrollViewReportComponent {
     }).format(value);
   }
 
-  onSummaryCalculated(e) {
+  onSummaryCalculated(e: any) {
     if (e.name === 'netAmount') {
       // Calculate NET_AMOUNT dynamically
       const totalGross = e.component
         .getDataSource()
         .items()
-        .reduce((sum, item) => {
+        .reduce((sum: any, item: any) => {
           return sum + parseFloat(item.GROSS_AMOUNT || 0);
         }, 0);
 
       const totalDeduct = e.component
         .getDataSource()
         .items()
-        .reduce((sum, item) => {
+        .reduce((sum: any, item: any) => {
           return sum + parseFloat(item.DEDUCTION_AMOUNT || 0);
         }, 0);
 
@@ -186,7 +183,7 @@ export class PayrollViewReportComponent {
 
   addNewRow() {
     const hasEmptyRow = this.payRollData.PAY_DETAILS.some(
-      (row) =>
+      (row: any) =>
         !row.HEAD_NAME && row.GROSS_AMOUNT === 0 && row.DEDUCTION_AMOUNT === 0,
     );
 
@@ -202,7 +199,7 @@ export class PayrollViewReportComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
 

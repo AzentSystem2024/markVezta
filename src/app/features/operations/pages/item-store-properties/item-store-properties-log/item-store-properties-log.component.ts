@@ -1,14 +1,13 @@
 import {
-  Component,
-  NgZone,
-  OnInit,
-  ViewChild,
+    ChangeDetectorRef, Component,
+    NgZone,
+    OnInit,
+    ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
-import { ChangeDetectorRef } from '@angular/core';
 import { ExportService } from 'src/app/services/export.service';
 @Component({
   selector: 'app-item-store-properties-log',
@@ -28,7 +27,6 @@ export class ItemStorePropertiesLogComponent implements OnInit {
   editPackPopupOpened: boolean = false;
   selectedData: any;
   isOpen: boolean = false;
-  // allButtons = ['edit', 'delete'];
   totalRecords: any;
 
   canAdd = false;
@@ -125,10 +123,6 @@ export class ItemStorePropertiesLogComponent implements OnInit {
     },
   ];
 
-  onExporting(event: any) {
-    this.exportService.onExporting(event, 'Item Change Property Log');
-  }
-
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
@@ -136,6 +130,31 @@ export class ItemStorePropertiesLogComponent implements OnInit {
     elementAttr: { class: 'toolbar-icon-btn' },
     onClick: () => this.toggleFilters(),
   };
+
+  refreshButtonOptions = {
+    icon: 'refresh',
+    hint: 'Refresh',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.refreshGrid(),
+    text: '',
+  };
+
+  constructor(
+    private dataservice: DataService,
+    private router: Router,
+    private zone: NgZone,
+    private cdr: ChangeDetectorRef,
+    private exportService: ExportService,
+
+  ) { }
+
+  isDeleteVisible = (e: any) => {
+    return e.row?.data.Status === 'Open';
+  };
+
+  onExporting(event: any) {
+    this.exportService.onExporting(event, 'Item Change Property Log');
+  }
 
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
@@ -148,25 +167,13 @@ export class ItemStorePropertiesLogComponent implements OnInit {
     }
   }
 
-  constructor(
-    private dataservice: DataService,
-    private router: Router,
-    private zone: NgZone,
-    private cdr: ChangeDetectorRef,
-    private exportService: ExportService,
-
-  ) { }
-
   ngOnInit() {
-
-    console.log('--call ng On init--')
 
     const currentUrl = this.router.url;
 
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
-    // this.sessionData_tax();
     const menuGroups = menuResponse.MenuGroups || [];
 
     const packingRights = menuGroups
@@ -174,7 +181,6 @@ export class ItemStorePropertiesLogComponent implements OnInit {
       .find((menu: any) => menu.Path === currentUrl);
 
     if (packingRights) {
-      console.log(packingRights, '====packing rights====');
       this.canAdd = packingRights.CanAdd;
       this.canEdit = packingRights.CanEdit;
       this.canDelete = packingRights.CanDelete;
@@ -182,21 +188,12 @@ export class ItemStorePropertiesLogComponent implements OnInit {
       this.canView = packingRights.CanView;
       this.canApprove = packingRights.CanApprove;
       this.canVerify = packingRights.CanVerify;
-      console.log(this.canVerify, 'VERIFY RIGHTS');
     }
     this.listWorkisheetItemProperty();
     this.userId = sessionStorage.getItem('UserId');
 
   }
-  private getRowState(row: any) {
-    const status = (row?.Status || '')
-    const isEditable = status == 'Open';
-    const isApproved = status === 'approved';
-    const isVerified = status === 'verified' || status === 'approved';
-    return { isVerified, isApproved, isEditable };
-  }
   statusCellRender(cellElement: any, cellInfo: any) {
-    console.log(cellInfo, '==========cellInfo==============')
     const status = cellInfo.data.Status;
 
     const icon = document.createElement('i');
@@ -218,14 +215,12 @@ export class ItemStorePropertiesLogComponent implements OnInit {
   }
 
   openEditingStart(event: any) {
-    console.log(event, '====editing start event data====');
     event.cancel = true; // Prevent the default editing action
     const selectedId = event.row.data.ID; // Get the selected row ID
     this.StatusType = event.row.data.Status
     this.StatusType = 'EditScreen'
 
     this.dataservice.selectWorksheet(selectedId).subscribe((res: any) => {
-      console.log(res, '============selected data for edit===========');
       this.selectedData = res;
       this.editPackPopupOpened = true;
       this.cdr.detectChanges();
@@ -243,21 +238,11 @@ export class ItemStorePropertiesLogComponent implements OnInit {
           : '';
   }
 
-  refreshButtonOptions = {
-    icon: 'refresh',
-    hint: 'Refresh',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.refreshGrid(),
-    text: '',
-  };
-
   onViewClick(e: any) {
     e.cancel = true; // Prevent the default editing action
     const selectedId = e.row.data.ID; // Get the selected row ID
-    // this.StatusType = e.row.data.Status
 
     this.dataservice.selectWorksheet(selectedId).subscribe((res: any) => {
-      console.log(res, '============selected data for edit===========');
       this.selectedData = res;
       if (this.selectedData.Status == '2') {
 
@@ -286,8 +271,6 @@ export class ItemStorePropertiesLogComponent implements OnInit {
         this.dataGrid.instance.getDataSource = this.logList;
         this.totalRecords = this.logList.length;
       });
-    // this.isOpen = this.logList.Status === 'Open';
-    console.log(this.isOpen, '====is open====');
   }
 
   updateWorksheet() {
@@ -349,11 +332,9 @@ export class ItemStorePropertiesLogComponent implements OnInit {
   onApproveClick(e: any) {
     e.cancel = true; // Prevent the default editing action
     const selectedId = e.row.data.ID; // Get the selected row ID
-    // this.StatusType = e.row.data.Status
     this.StatusType = 'ApprovalScreen'
 
     this.dataservice.selectWorksheet(selectedId).subscribe((res: any) => {
-      console.log(res, '============selected data for edit===========');
       this.selectedData = res;
       this.editPackPopupOpened = true;
       this.cdr.detectChanges();
@@ -430,10 +411,8 @@ export class ItemStorePropertiesLogComponent implements OnInit {
   onVerifyClick(e: any) {
     e.cancel = true; // Prevent the default editing action
     const selectedId = e.row.data.ID; // Get the selected row ID
-    // this.StatusType = e.row.data.Status
 
     this.dataservice.selectWorksheet(selectedId).subscribe((res: any) => {
-      console.log(res, '============selected data for edit===========');
       this.selectedData = res;
       if (this.selectedData.Status == '2') {
         this.StatusType = 'ApprovalScreen'
@@ -523,12 +502,7 @@ export class ItemStorePropertiesLogComponent implements OnInit {
       (error) => { },
     );
   }
-
-  isDeleteVisible = (e: any) => {
-    return e.row?.data.Status === 'Open';
-  };
   onRowRemoving(event: any) {
-    console.log(event, '====row removing event data====');
     const selectedRow = event.data;
     const id = selectedRow.ID;
 

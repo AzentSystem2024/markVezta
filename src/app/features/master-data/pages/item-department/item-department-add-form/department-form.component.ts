@@ -12,11 +12,6 @@ export class DepartmentFormComponent {
   COMPANY_NAME: any;
   department:any;
 
-  constructor(private service:DataService) {
-    this.sesstion_Details();
-    this.showItemDepartment();
-  }
-
   formDepartmentData = {
     ID: '',
     CODE: '',
@@ -25,26 +20,49 @@ export class DepartmentFormComponent {
     COMPANY_NAME: '',
   };
   newDepartment = this.formDepartmentData;
+  constructor(private service:DataService) {
+    this.sesstion_Details();
+    this.showItemDepartment();
+  }
 
   getNewDepartmentData = () => ({ ...this.newDepartment });
 
+  validateDepartmentCode = (e: any): boolean => {
+    const value = (e.value || '').trim().toLowerCase();
+
+    if (!value || !this.department?.length) return true;
+
+    return !this.department.some((item: any) => {
+      const code = (item.CODE || '').trim().toLowerCase();
+
+      return code === value;
+    });
+  };  
+
+  validateDepartmentName = (e: any): boolean => {
+    const value = (e.value || '').trim().toLowerCase();
+
+    if (!value || !this.department?.length) return true;
+
+    return !this.department.some((item: any) => {
+      const name = (item.DEPT_NAME || '').trim().toLowerCase();
+
+      return name === value;
+    });
+  };
+
   sesstion_Details() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.COMPANY_ID = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
 
     this.COMPANY_NAME = this.sessionData.SELECTED_COMPANY.COMPANY_NAME;
-    //       const sessionYear=this.sessionData.FINANCIAL_YEARS
-    //  this.financialYeaDate=sessionYear[0].DATE_FROM
-    // this.formatted_from_date=this.financialYeaDate
 
-    // this.selected_vat_id=this.sessionData.VAT_ID
   }
 
   keyPressCode(event: any) {
     const charCode = event.which ? event.which : event.keyCode;
 
-    // Allow alphanumeric characters (A-Z, a-z, 0-9)
     if (
       (charCode >= 65 && charCode <= 90) || // A-Z
       (charCode >= 97 && charCode <= 122) || // a-z
@@ -100,29 +118,6 @@ export class DepartmentFormComponent {
       this.department = response;
     });
   }
-
-  validateDepartmentCode = (e: any): boolean => {
-    const value = (e.value || '').trim().toLowerCase();
-
-    if (!value || !this.department?.length) return true;
-
-    return !this.department.some((item: any) => {
-      const code = (item.CODE || '').trim().toLowerCase();
-
-      return code === value;
-    });
-  };  
-
-  validateDepartmentName = (e: any): boolean => {
-    const value = (e.value || '').trim().toLowerCase();
-
-    if (!value || !this.department?.length) return true;
-
-    return !this.department.some((item: any) => {
-      const name = (item.DEPT_NAME || '').trim().toLowerCase();
-
-      return name === value;
-    });
-  };  
+  
 
 }

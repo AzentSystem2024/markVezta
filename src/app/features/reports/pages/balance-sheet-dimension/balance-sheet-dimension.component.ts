@@ -1,7 +1,6 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  ViewChild,
+    ChangeDetectorRef,
+    Component, OnInit, ViewChild
 } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -13,7 +12,7 @@ import { DataService } from 'src/app/services';
   templateUrl: './balance-sheet-dimension.component.html',
   styleUrls: ['./balance-sheet-dimension.component.scss'],
 })
-export class BalanceSheetDimensionComponent {
+export class BalanceSheetDimensionComponent implements OnInit {
 
   @ViewChild(DxDataGridComponent, { static: false })
   dataGrid!: DxDataGridComponent;
@@ -37,6 +36,124 @@ export class BalanceSheetDimensionComponent {
     { dataField: 'DESCRIPTION', caption: 'Description' },
     { dataField: 'AMOUNT', caption: 'Amount' },
   ];
+
+  isFilterRowVisible: boolean = false;
+
+  BalanceSheetReport: any = [];
+  auto: string = 'auto';
+  isEmptyDatagrid: boolean = true;
+  expandedOnce = false;
+
+  readonly allowedPageSizes: any = [5, 10, 'all'];
+  displayMode: any = 'full';
+  company_list: any = [];
+  savedUserData: any;
+  fin_id: any;
+  company_id: any;
+  from_Date: any;
+  To_Date: any;
+  TrialBalance_datasource: any;
+  selected_Company_id: any;
+  finID: any;
+  fromDate: any;
+  ToDate: any;
+  formatted_from_date: any;
+  formatted_To_date: any;
+  HeadId: any;
+  defaultDate: Date = new Date();
+
+  selectedYear: any = null;
+  years: number[] = [];
+  monthDataSource: { name: string; value: any }[];
+  selectedmonth: any = '';
+  Diamensions: any[] = [];
+  selectedDiamensions: number[] = [2];
+
+  dimensionPopupVisible: boolean = false;
+  dimensionPopupData: any[] = [];
+  selectedRowData: any = null;
+  isSummaryVisible = true;
+  showDimensionPopup = false;
+  ColumnNames:any;
+
+  refreshButtonOptions = {
+    icon: 'refresh',
+    hint: 'Refresh',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.refreshGrid(),
+    text: '',
+  };
+
+  searchButtonOptions = {
+    icon: 'search',
+    hint: 'Show / Hide Filters',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.toggleFilterRow(),
+  };
+
+  applyButtonOptions = {
+    width: 100,
+    hint: 'Apply Filters',
+    text: 'Apply',
+    type: 'default',
+    stylingMode: 'contained',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.get_DataSource(),
+  };
+
+  columnChooserButtonOptions = {
+    icon: 'columnchooser',
+    hint: 'Choose Columns',
+    stylingMode: 'outlined',
+    onClick: () => this.openColumnChooser(),
+  };
+
+  summaryButtonOptions = {
+    icon: 'chevrondown',
+    hint: 'Hide Summary',
+    stylingMode: 'outlined',
+    onClick: () => this.toggleSummary(),
+  };
+   columnFinderButtonOptions: any = {
+          items: [],
+          displayExpr: 'text',
+          keyExpr: 'value',
+          onItemClick: (e: any) => {
+            this.findColumnLocation(e);
+          },
+          hint: 'Column location finder',
+          icon: 'increaseindent',
+          showArrowIcon: true,
+          dropDownOptions: {
+            width: 'auto',
+            height: 300
+          }
+        }; 
+
+  constructor(
+    private dataservice: DataService,
+    private fb: FormBuilder,
+    private cdr: ChangeDetectorRef,
+    private router: Router,
+  ) {
+    this.get_sessionstorage_data();
+    this.get_fin_id();
+    this.sesstion_Details();
+
+    //============Year field dataSource===============
+    const currentYear = new Date().getFullYear();
+    for (let year = currentYear; year >= 2015; year--) {
+      this.years.push(year);
+    }
+    this.selectedYear = currentYear;
+    //============Month field dataSource===============
+    this.monthDataSource = this.dataservice.getMonths();
+  }
+
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
 
   openColumnChooser(): void {
     const grid = this.dataGrid?.instance;
@@ -79,65 +196,6 @@ export class BalanceSheetDimensionComponent {
     }));
   }
 
-  isFilterRowVisible: boolean = false;
-
-  BalanceSheetReport: any = [];
-  auto: string = 'auto';
-  isEmptyDatagrid: boolean = true;
-  expandedOnce = false;
-
-  readonly allowedPageSizes: any = [5, 10, 'all'];
-  displayMode: any = 'full';
-  company_list: any = [];
-  savedUserData: any;
-  fin_id: any;
-  company_id: any;
-  from_Date: any;
-  To_Date: any;
-  TrialBalance_datasource: any;
-  selected_Company_id: any;
-  finID: any;
-  fromDate: any;
-  ToDate: any;
-  formatted_from_date: any;
-  formatted_To_date: any;
-  HeadId: any;
-  defaultDate: Date = new Date();
-
-  selectedYear: any = null;
-  years: number[] = [];
-  monthDataSource: { name: string; value: any }[];
-  selectedmonth: any = '';
-  Diamensions: any[] = [];
-  selectedDiamensions: number[] = [2];
-
-  dimensionPopupVisible: boolean = false;
-  dimensionPopupData: any[] = [];
-  selectedRowData: any = null;
-  isSummaryVisible = true;
-  showDimensionPopup = false;
-  ColumnNames:any;
-
-  constructor(
-    private dataservice: DataService,
-    private fb: FormBuilder,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-  ) {
-    this.get_sessionstorage_data();
-    this.get_fin_id();
-    this.sesstion_Details();
-
-    //============Year field dataSource===============
-    const currentYear = new Date().getFullYear();
-    for (let year = currentYear; year >= 2015; year--) {
-      this.years.push(year);
-    }
-    this.selectedYear = currentYear;
-    //============Month field dataSource===============
-    this.monthDataSource = this.dataservice.getMonths();
-  }
-
   ngOnInit() {
     const today = new Date();
     const SystemDate =
@@ -155,21 +213,6 @@ export class BalanceSheetDimensionComponent {
     this.get_DataSource();
   }
 
-  refreshButtonOptions = {
-    icon: 'refresh',
-    hint: 'Refresh',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.refreshGrid(),
-    text: '',
-  };
-
-  searchButtonOptions = {
-    icon: 'search',
-    hint: 'Show / Hide Filters',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleFilterRow(),
-  };
-
   refreshGrid() {
     if (this.dataGrid?.instance) {
       this.dataGrid.instance.refresh();
@@ -177,30 +220,6 @@ export class BalanceSheetDimensionComponent {
       this.get_DataSource();
     }
   }
-
-  applyButtonOptions = {
-    width: 100,
-    hint: 'Apply Filters',
-    text: 'Apply',
-    type: 'default',
-    stylingMode: 'contained',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.get_DataSource(),
-  };
-
-  columnChooserButtonOptions = {
-    icon: 'columnchooser',
-    hint: 'Choose Columns',
-    stylingMode: 'outlined',
-    onClick: () => this.openColumnChooser(),
-  };
-
-  summaryButtonOptions = {
-    icon: 'chevrondown',
-    hint: 'Hide Summary',
-    stylingMode: 'outlined',
-    onClick: () => this.toggleSummary(),
-  };
 
   toggleSummary(): void {
     this.isSummaryVisible = !this.isSummaryVisible;
@@ -213,21 +232,6 @@ export class BalanceSheetDimensionComponent {
 
     this.cdr.detectChanges();
   }
-   columnFinderButtonOptions: any = {
-          items: [],
-          displayExpr: 'text',
-          keyExpr: 'value',
-          onItemClick: (e: any) => {
-            this.findColumnLocation(e);
-          },
-          hint: 'Column location finder',
-          icon: 'increaseindent',
-          showArrowIcon: true,
-          dropDownOptions: {
-            width: 'auto',
-            height: 300
-          }
-        }; 
                  findColumnLocation(e: any): void {
                    const columnName = e.itemData?.value;
                  
@@ -350,11 +354,6 @@ export class BalanceSheetDimensionComponent {
     const financialYeaDate = sessionYear[0].DATE_FROM;
     this.formatted_from_date = financialYeaDate;
   }
-
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
 
   onExporting(event: any) {
     const fileName = 'BalanceSheetReport';
@@ -481,7 +480,6 @@ export class BalanceSheetDimensionComponent {
       )
       .filter(Boolean);
 
-    console.log(this.dimensionPopupData);
 
     this.dimensionPopupVisible = true;
   }

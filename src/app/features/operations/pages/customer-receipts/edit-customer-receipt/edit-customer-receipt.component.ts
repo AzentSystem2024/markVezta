@@ -1,21 +1,20 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-edit-customer-receipt',
   templateUrl: './edit-customer-receipt.component.html',
   styleUrls: ['./edit-customer-receipt.component.scss'],
 })
-export class EditCustomerReceiptComponent {
+export class EditCustomerReceiptComponent implements OnInit, OnChanges {
   @ViewChild('itemsGridRef', { static: false }) itemsGridRef: any;
   @ViewChild('popupGridRef', { static: false })
   popupGridRef!: DxDataGridComponent;
@@ -29,7 +28,7 @@ export class EditCustomerReceiptComponent {
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -56,7 +55,7 @@ export class EditCustomerReceiptComponent {
   filteredLedgerList: any;
   totalPending: any;
   selectedPaymentMode: any;
-  pdcPopupVisible: boolean;
+  pdcPopupVisible!: boolean;
   selectedLedger: any;
   pdcList: any;
   selectedstoreId: any;
@@ -87,9 +86,7 @@ export class EditCustomerReceiptComponent {
       }
     } else {
     }
-    // this.getInvoiceList();
     this.getLedgerCodeDropdown();
-    // this.getCompanyListDropdown();
     this.getReceiptNo();
     this.AC_Default();
   }
@@ -106,7 +103,6 @@ export class EditCustomerReceiptComponent {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['receiprtFormData'] && this.receiprtFormData) {
       const firstReceipt = this.receiprtFormData[0];
-      console.log(this.receiprtFormData, 'RECEIPTFORMDATA');
       if (firstReceipt.REC_DATE && typeof firstReceipt.REC_DATE === 'string') {
         const [day, month, year] = firstReceipt.REC_DATE.split('-').map(Number);
         firstReceipt.REC_DATE = `${year}-${String(month).padStart(
@@ -195,9 +191,6 @@ export class EditCustomerReceiptComponent {
       this.CashID = this.settings.GP_CASH_ID;
       this.BankID = this.settings.GP_BANK_ID;
 
-      console.log('CashID', this.CashID);
-      console.log('BankID', this.BankID);
-
       // Apply filter only after IDs are loaded
       if (this.receiptMode) {
         this.applyReceiptModeFilter();
@@ -241,8 +234,8 @@ export class EditCustomerReceiptComponent {
 
         if (pendingList.length > 0) {
           // ✅ Merge pending + saved
-          this.pendingInvoiceList = pendingList.map((p) => {
-            const matched = savedDetails.find((s) => s.BILL_ID === p.BILL_ID);
+          this.pendingInvoiceList = pendingList.map((p: any) => {
+            const matched = savedDetails.find((s: any) => s.BILL_ID === p.BILL_ID);
             return {
               ...p,
               AMOUNT: matched?.AMOUNT || 0,
@@ -254,7 +247,7 @@ export class EditCustomerReceiptComponent {
         }
 
         // ✅ Always select saved rows
-        this.selectedRowsKeys = savedDetails.map((s) => s.BILL_ID);
+        this.selectedRowsKeys = savedDetails.map((s: any) => s.BILL_ID);
       });
   }
 
@@ -358,18 +351,7 @@ export class EditCustomerReceiptComponent {
     } else {
       this.filteredLedgerList = [...this.ledgerList]; // For 'PDC' or others
     }
-    console.log('Receipt Mode:', this.receiptMode);
-    console.log('PAY_HEAD_ID:', this.receiprtFormData.PAY_HEAD_ID);
-    console.log('BankID:', this.BankID);
-    console.log('CashID:', this.CashID);
-    console.log('Filtered Ledger List:', this.filteredLedgerList);
 
-    const selectedLedger = this.filteredLedgerList.find(
-      (x: any) =>
-        Number(x.HEAD_ID) === Number(this.receiprtFormData.PAY_HEAD_ID),
-    );
-
-    console.log('Selected Ledger:', selectedLedger);
   }
 
   onSearchCheque() {
@@ -489,29 +471,13 @@ export class EditCustomerReceiptComponent {
   //     // Let the editor inherit row height naturally (no fixed height)
   //     e.editorOptions.elementAttr = {
   //       style: `
-  //       height: 100%;
-  //       margin: 0;
-  //       padding: 0;
-  //       display: flex;
-  //       align-items: center;
   //     `,
-  //     };
 
   //     // Make sure the input fits snugly inside
-  //     e.editorOptions.inputAttr = {
   //       style: `
-  //       height: 100%;
-  //       padding: 0 4px;
-  //       box-sizing: border-box;
   //     `,
-  //     };
 
   //     // Remove spin buttons to prevent layout changes
-  //     if (e.editorName === 'dxNumberBox') {
-  //       e.editorOptions.showSpinButtons = false;
-  //     }
-  //   }
-  // }
   onEditorPreparing(e: any) {
     // Disable selection checkbox when in read-only mode
     if (e.parentType === 'dataRow' && e.dataField === 'selected') {
@@ -521,7 +487,6 @@ export class EditCustomerReceiptComponent {
       }
     }
 
-    // Disable header checkbox (select all)
     if (e.parentType === 'headerRow' && e.dataField === 'selected') {
       if (this.isReadOnlyMode) {
         e.editorOptions.readOnly = true;
@@ -664,7 +629,6 @@ export class EditCustomerReceiptComponent {
 
   onCustomerChanged(event: any): void {
     const selectedId = event.value;
-    console.log(selectedId, 'SELECTEDIDDD');
     if (selectedId) {
       this.selectedCustomer = this.distributorList.find(
         (s: any) => s.ID === selectedId,
@@ -822,7 +786,7 @@ export class EditCustomerReceiptComponent {
     this.receiptMode = '';
     this.selectedCompanyId = '';
     this.selectedDistributorId = '';
-    this.pendingInvoiceList?.forEach((row) => (row.AMOUNT = 0));
+    this.pendingInvoiceList?.forEach((row: any) => (row.AMOUNT = 0));
     this.pendingInvoiceList = [];
   }
 
@@ -832,8 +796,6 @@ export class EditCustomerReceiptComponent {
   }
 
   onSaveClick(): void {
-    const status = this.receiprtFormData.TRANS_STATUS;
-    console.log(status);
     // APPROVE / COMMIT
     if (
       this.receiprtFormData.IS_APPROVED ||

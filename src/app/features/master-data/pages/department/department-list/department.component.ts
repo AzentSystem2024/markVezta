@@ -1,17 +1,17 @@
 import {
-  Component,
-  NgZone,
-  ViewChild,
+    Component,
+    NgZone,
+    ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
 import {
-  FormBuilder,
-  FormGroup,
-  Validators,
+    FormBuilder,
+    FormGroup,
+    Validators
 } from '@angular/forms';
-import { DataService } from 'src/app/services/index';
-import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-department',

@@ -511,7 +511,7 @@
     <app-edit-purchase-invoice
       [isVerifyInvoice]="true"
       [isVerifyMode]="selectedInvoice?.STATUS !== 'Verified'"
-      [isApproveMode]="selectedInvoice?.STATUS == 'Verified'"
+      [isApproveMode]="selectedInvoice?.STATUS === 'Verified'"
       [status]="statusFinder"
       [invoiceFormData]="selectedInvoice"
       [readOnly]="isEditInvoiceReadOnly"

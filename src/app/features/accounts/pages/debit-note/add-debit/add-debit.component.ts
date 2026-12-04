@@ -1,26 +1,23 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  ViewChild,
+    AfterViewInit, Component,
+    EventEmitter,
+    Input, OnInit, Output,
+    ViewChild
 } from '@angular/core';
 import {
-  DxSelectBoxComponent,
-  DxTextBoxComponent,
-  DxNumberBoxComponent,
-  DxDataGridComponent,
+    DxDataGridComponent, DxNumberBoxComponent, DxSelectBoxComponent,
+    DxTextBoxComponent
 } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-add-debit',
   templateUrl: './add-debit.component.html',
   styleUrls: ['./add-debit.component.scss'],
 })
-export class AddDebitComponent {
+export class AddDebitComponent implements OnInit, AfterViewInit {
   @ViewChild('companyRef', { static: false }) companyRef!: DxSelectBoxComponent;
   @ViewChild('invoiceBoxRef', { static: false })
   invoiceBoxRef!: DxTextBoxComponent;
@@ -31,14 +28,14 @@ export class AddDebitComponent {
   @ViewChild('narrationRef', { static: false })
   narrationRef!: DxTextBoxComponent;
   @ViewChild('saveButtonRef', { static: false }) saveButtonRef!: any;
-  @ViewChild('itemsGridRef') itemsGridRef: DxDataGridComponent;
+  @ViewChild('itemsGridRef') itemsGridRef!: DxDataGridComponent;
   @Output() popupClosed = new EventEmitter<void>();
   @Input() canApprove: boolean = false;
   @Input() mode: string = 'new';
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -96,19 +93,19 @@ export class AddDebitComponent {
   pendingInvoicelist: any;
   selectedSupplier: any;
   selectedstoreId: any;
-  net: string;
+  net!: string;
   HSN_CODE: any;
   GST_PERC: any;
-  netAmount: string;
+  netAmount!: string;
   selectedCompany: any;
   finId: any;
   companyState: any;
   GST: any;
   distributorList: any;
-  grandTotal: number;
-  netTotal: number;
+  grandTotal!: number;
+  netTotal!: number;
   companyStateID: any;
-  selectedInvoiceGST: number;
+  selectedInvoiceGST!: number;
   selectedInvoiceHSN: any;
 
   isSaving = false;
@@ -154,7 +151,7 @@ export class AddDebitComponent {
   }
 
   sessionData_tax() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
 
     this.selectedCompany = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
@@ -190,7 +187,6 @@ export class AddDebitComponent {
         this.debitFormData.FIN_ID = firstFinYear.FIN_ID;
       }
     }
-    // this.debitFormData.TRANS_DATE = this.formatAsDDMMYYYY(new Date());
     this.debitFormData.TRANS_DATE = new Date();
     this.getSupTypeList();
     if (!this.showSubType) {
@@ -198,10 +194,8 @@ export class AddDebitComponent {
       this.getDocNo();
     }
     this.getVatPercentList();
-    // this.getDocNo();
     this.getLedgerCodeDropdown();
     this.getCompanyListDropdown();
-    // this.getSupplierDropdown();
     this.getSupplierOrUnitLst();
     this.sessionData_tax();
     this.getPendingInvoices();
@@ -232,7 +226,6 @@ export class AddDebitComponent {
     }, 500); // Delay long enough for grid rendering to complete
   }
   getVatPercentList() {
-    console.log('VATPERCENTAGEEEEEEEEEEEEEEEE');
     const payload = {
       COMPANY_ID: this.selectedCompanyId,
       NAME: 'VAT_PERC',
@@ -356,11 +349,6 @@ export class AddDebitComponent {
     this.invoicePopupVisible = false;
   }
   applyInvoiceGSTToRows() {
-    const companyState = this.companyState?.trim().toLowerCase();
-    const supplierState =
-      this.selectedSupplier?.STATE_NAME?.trim().toLowerCase();
-
-    const isSameState = companyState === supplierState;
 
     this.debitFormData.NOTE_DETAIL.forEach((row: any) => {
       // âœ… Set HSN from invoice
@@ -778,189 +766,50 @@ export class AddDebitComponent {
   //     // Let the editor inherit row height naturally (no fixed height)
   //     e.editorOptions.elementAttr = {
   //       style: `
-  //       height: 100%;
-  //       margin: 0;
-  //       padding: 0;
-  //       display: flex;
-  //       align-items: center;
   //     `,
-  //     };
 
   //     // Make sure the input fits snugly inside
-  //     e.editorOptions.inputAttr = {
   //       style: `
-  //       height: 100%;
-  //       padding: 0 4px;
-  //       box-sizing: border-box;
   //     `,
-  //     };
 
   //     // Remove spin buttons to prevent layout changes
-  //     if (e.editorName === 'dxNumberBox') {
-  //       e.editorOptions.showSpinButtons = false;
-  //     }
-  //     e.editorOptions.onKeyDown = (event: any) => {
-  //       if (event.event.key === 'Enter') {
-  //         const grid = this.itemsGridRef?.instance;
-  //         const visibleRows = grid.getVisibleRows();
-
-  //         const rowIndex = visibleRows.findIndex(
-  //           (r) => r?.data === e.row?.data,
-  //         );
-  //         setTimeout(() => {
-  //           grid.focus(grid.getCellElement(rowIndex, 'GST'));
-  //         }, 50);
-  //       }
-  //     };
-  //   }
-  //   if (e.parentType !== 'dataRow') return;
-  //   const rowIndex = e.row?.rowIndex;
 
   //   // âž¤ SL_NO: Move to ledgerCode on Enter
-  //   if (e.dataField === 'SL_NO') {
-  //     e.editorOptions.onKeyDown = (event: any) => {
-  //       if (event.event.key === 'Enter') {
-  //         const grid = this.itemsGridRef?.instance;
-  //         const visibleRows = grid.getVisibleRows();
-
-  //         const rowIndex = visibleRows.findIndex(
-  //           (r) => r?.data === e.row?.data,
-  //         );
-
-  //         setTimeout(() => {
-  //           grid.focus(grid.getCellElement(rowIndex, 'ledgerCode'));
-  //         }, 50);
-  //       }
-  //     };
-  //   }
 
   //   // âž¤ ledgerCode: open dropdown on Enter, move to ledgerName on second Enter
-  //   if (e.dataField === 'ledgerCode') {
-  //     let enterPressedOnce = false;
 
-  //     e.editorOptions.onKeyDown = (event: any) => {
-  //       if (event.event.key === 'Enter') {
-  //         event.event.preventDefault();
-
-  //         if (!enterPressedOnce) {
-  //           enterPressedOnce = true;
-  //           setTimeout(() => {
-  //             if (event.component?.open) {
   //               event.component.open(); // open dropdown
-  //             }
-  //           }, 50);
-  //         } else {
-  //           enterPressedOnce = false;
-  //           setTimeout(() => {
-  //             this.itemsGridRef?.instance?.editCell(rowIndex, 'particulars');
-  //           }, 50);
-  //         }
-  //       }
-  //     };
 
-  //     e.editorOptions.onValueChanged = (args: any) => {
-  //       const selectedLedger = this.ledgerList.find(
   //         (item: any) => item.HEAD_CODE === args.value,
-  //       );
 
-  //       e.setValue(args.value);
-
-  //       if (selectedLedger) {
   //         //Set ledger name
   //         e.component.cellValue(
   //           rowIndex,
   //           'ledgerName',
   //           selectedLedger.HEAD_NAME,
-  //         );
 
-  //         //Set HSN from SELECTED INVOICE (NOT SESSION)
-  //         if (this.selectedInvoiceHSN) {
   //           e.component.cellValue(
   //             rowIndex,
   //             'HSN_CODE',
-  //             this.selectedInvoiceHSN,
-  //           );
-  //         }
 
-  //         // GST is already applied globally via applyInvoiceGSTToRows()
   //         //  DO NOT SET GST HERE
 
   //         // Move to next field
-  //         setTimeout(() => {
-  //           this.itemsGridRef?.instance?.editCell(rowIndex, 'particulars');
-  //         }, 50);
-  //       }
-  //     };
-  //   }
 
   //   // âž¤ ledgerName: move to particulars on Enter
-  //   if (e.dataField === 'ledgerName') {
-  //     e.editorOptions.onValueChanged = (args: any) => {
-  //       const grid = this.itemsGridRef?.instance;
-  //       const visibleRows = grid.getVisibleRows();
 
-  //       const rowIndex = visibleRows.findIndex((r) => r?.data === e.row?.data);
-
-  //       const selectedLedger = this.ledgerList.find(
   //         (item: any) => item.HEAD_NAME === args.value,
-  //       );
 
-  //       e.setValue(args.value);
-
-  //       if (selectedLedger) {
   //         // âœ… Set ledgerCode
-  //         grid.cellValue(rowIndex, 'ledgerCode', selectedLedger.HEAD_CODE);
-  //       }
 
-  //       // ðŸ”¥ MOVE TO PARTICULARS (THIS IS THE KEY)
-  //       setTimeout(() => {
-  //         grid.editCell(rowIndex, 'particulars');
-  //       }, 50);
-  //     };
-  //   }
-
-  //   if (e.dataField === 'particulars') {
-  //     e.editorOptions.onKeyDown = (event: any) => {
-  //       if (event.event.key === 'Enter') {
-  //         const grid = e.component;
-  //         const rowIndex = e.row.rowIndex;
   //         // Move focus to the "ledgerCode" column in the same row
-  //         setTimeout(() => {
-  //           grid.focus(grid.getCellElement(rowIndex, 'Amount'));
-  //         });
-  //       }
-  //     };
-  //   }
-  //   if (e.dataField === 'Amount') {
-  //     e.editorOptions.onKeyDown = (event: any) => {
-  //       if (event.event.key === 'Enter') {
-  //         const grid = e.component;
-  //         const rowIndex = e.row.rowIndex;
   //         // Move focus to the "ledgerCode" column in the same row
-  //         setTimeout(() => {
-  //           grid.focus(grid.getCellElement(rowIndex, 'GST_PERC'));
-  //         });
-  //       }
-  //     };
-  //   }
-  //   // if (e.dataField === 'GST_PERC') {
-  //   //   e.editorOptions.onKeyDown = (event: any) => {
-  //   //     if (event.event.key === 'Enter') {
-  //   //       const grid = this.itemsGridRef?.instance;
-  //   //       const rowData = e.row?.data;
 
   //   //       if (
   //   //         rowData.ledgerCode &&
   //   //         rowData.Amount != null &&
-  //   //         !this.hasEmptyRow()
-  //   //       ) {
-  //   //         const companyState = this.companyState?.trim().toLowerCase();
   //   //         const supplierState =
-  //   //           this.selectedSupplier?.STATE_NAME?.trim().toLowerCase();
 
-  //   //         const isSameState = companyState === supplierState;
-
-  //   //         let newRow: any = {
   //   //           SL_NO: this.debitFormData.NOTE_DETAIL.length + 1,
   //   //           ledgerCode: '',
   //   //           ledgerName: '',
@@ -970,110 +819,28 @@ export class AddDebitComponent {
   //   //           GST_PERC: 0,
   //   //           CGST: 0,
   //   //           SGST: 0,
-  //   //         };
 
   //   //         //  APPLY GST
-  //   //         if (this.selectedInvoiceGST) {
   //   //           //  ALWAYS SET GST_PERC FOR UI
-  //   //           newRow.GST_PERC = this.selectedInvoiceGST;
 
   //   //           // Keep split hidden in UI
-  //   //           newRow.CGST = 0;
-  //   //           newRow.SGST = 0;
-  //   //         }
 
-  //   //         this.debitFormData.NOTE_DETAIL.push(newRow);
-
-  //   //         grid.option('dataSource', [...this.debitFormData.NOTE_DETAIL]);
-  //   //         grid.refresh();
-
-  //   //         setTimeout(() => {
-  //   //           const visibleRows = grid.getVisibleRows();
   //   //           const newRowIndex = visibleRows.findIndex(
   //   //             (r) => r.data === newRow,
-  //   //           );
-
-  //   //           if (newRowIndex >= 0) {
-  //   //             grid.editCell(newRowIndex, 'ledgerCode');
-  //   //           }
-  //   //         }, 50);
-  //   //       }
-  //   //     }
-  //   //   };
-  //   // }
-  //   // if (e.dataField === 'GST_PERC') {
-  //   //   const originalOnValueChanged = e.editorOptions.onValueChanged;
-
-  //   //   e.editorOptions.onValueChanged = (args: any) => {
-  //   //     if (originalOnValueChanged) {
-  //   //       originalOnValueChanged(args);
-  //   //     }
-
-  //   //     e.setValue(args.value);
 
   //   //     // same behavior
-  //   //     e.row.data.CGST = 0;
-  //   //     e.row.data.SGST = 0;
-  //   //   };
-  //   // }
-
-  //   if (e.dataField === 'GST_PERC') {
-  //     const originalOnValueChanged = e.editorOptions.onValueChanged;
-
-  //     // âœ… VALUE CHANGE (Dropdown select)
-  //     e.editorOptions.onValueChanged = (args: any) => {
-  //       if (originalOnValueChanged) {
-  //         originalOnValueChanged(args);
-  //       }
-
-  //       e.setValue(args.value);
-
-  //       const rowIndex = e.row.rowIndex;
 
   //       // âœ… FIND SELECTED VAT
-  //       const selectedVat = this.VatClass.find((v: any) => v.ID === args.value);
-
-  //       console.log(selectedVat, 'selectedVat--------');
-
-  //       if (selectedVat) {
-  //         const percent = Number(selectedVat.DESCRIPTION);
-
-  //         // âœ… STORE ID (hidden)
-  //         e.component.cellValue(rowIndex, 'GST_ID', selectedVat.ID);
-
-  //         // âœ… STORE % (visible)
-  //         e.component.cellValue(rowIndex, 'GST_PERC', percent);
 
   //         // âœ… CALCULATE GST
-  //         const amount = Number(e.row.data.Amount) || 0;
-  //         const gst = (amount * percent) / 100;
-
-  //         e.component.cellValue(rowIndex, 'gstAmount', +gst.toFixed(2));
-  //       }
 
   //       // âœ… reset split
-  //       e.row.data.CGST = 0;
-  //       e.row.data.SGST = 0;
-  //     };
-
-  //     // âœ… ENTER KEY LOGIC (ADD NEW ROW)
-  //     // e.editorOptions.onKeyDown = (event: any) => {
-  //     //   if (event.event.key === 'Enter') {
-  //     //     const grid = this.itemsGridRef?.instance;
-  //     //     const rowData = e.row?.data;
 
   //     //     if (
   //     //       rowData.ledgerCode &&
   //     //       rowData.Amount != null &&
-  //     //       !this.hasEmptyRow()
-  //     //     ) {
-  //     //       const companyState = this.companyState?.trim().toLowerCase();
   //     //       const supplierState =
-  //     //         this.selectedSupplier?.STATE_NAME?.trim().toLowerCase();
 
-  //     //       const isSameState = companyState === supplierState;
-
-  //     //       let newRow: any = {
   //     //         SL_NO: this.noteDetails.length + 1,
   //     //         ledgerCode: '',
   //     //         ledgerName: '',
@@ -1084,63 +851,18 @@ export class AddDebitComponent {
   //     //         GST_ID: null, // âœ… IMPORTANT
   //     //         CGST: 0,
   //     //         SGST: 0,
-  //     //       };
 
   //     //       // âœ… APPLY GST FROM INVOICE
-  //     //       if (this.selectedInvoiceGST) {
-  //     //         newRow.GST_PERC = this.selectedInvoiceGST;
 
-  //     //         // ðŸ”¥ ALSO SET ID (IMPORTANT)
   //     //         const selectedVat = this.VatClass.find(
   //     //           (v: any) => Number(v.DESCRIPTION) === this.selectedInvoiceGST
-  //     //         );
-
-  //     //         if (selectedVat) {
-  //     //           newRow.GST_ID = selectedVat.ID;
-  //     //         }
-
-  //     //         newRow.CGST = 0;
-  //     //         newRow.SGST = 0;
-  //     //       }
 
   //     //       // âœ… PUSH ROW
-  //     //       this.noteDetails.push(newRow);
 
-  //     //       grid.option('dataSource', [...this.noteDetails]);
-  //     //       grid.refresh();
-
-  //     //       setTimeout(() => {
-  //     //         const visibleRows = grid.getVisibleRows();
   //     //         const newRowIndex = visibleRows.findIndex(
   //     //           (r) => r.data === newRow
-  //     //         );
-
-  //     //         if (newRowIndex >= 0) {
-  //     //           grid.editCell(newRowIndex, 'ledgerCode');
-  //     //         }
-  //     //       }, 50);
-  //     //     }
-  //     //   }
-  //     // };
-  //   }
-
-  //   if (e.dataField === 'CGST' || e.dataField === 'SGST') {
-  //     const originalOnValueChanged = e.editorOptions.onValueChanged;
-
-  //     e.editorOptions.onValueChanged = (args: any) => {
-  //       if (originalOnValueChanged) {
-  //         originalOnValueChanged(args);
-  //       }
-
-  //       e.setValue(args.value);
 
   //       //  CLEAR IGST WHEN CGST / SGST IS ENTERED
-  //       e.row.data.GST_PERC = 0;
-  //     };
-  //   }
-
-  //   // e.row.data.HSN_CODE = this.HSN_CODE;
-  // }
 
   onRowInserted(e: any) {
     // Recalculate SL_NO after insertion
@@ -1242,7 +964,6 @@ export class AddDebitComponent {
       }
     });
 
-    // Raw total (before round-off)
     this.netTotal = totalAmount + totalGST;
 
     // Apply round-off only if checkbox enabled

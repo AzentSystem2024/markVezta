@@ -1,18 +1,13 @@
 import {
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  Output,
-  ViewChild,
+    AfterViewInit, Component,
+    ElementRef,
+    EventEmitter,
+    Input, OnInit, Output,
+    ViewChild
 } from '@angular/core';
 import {
-  DxValidationGroupComponent,
-  DxTextBoxComponent,
-  DxSelectBoxComponent,
-  DxNumberBoxComponent,
-  DxButtonComponent,
-  DxDataGridComponent,
+    DxButtonComponent,
+    DxDataGridComponent, DxNumberBoxComponent, DxSelectBoxComponent, DxTextBoxComponent, DxValidationGroupComponent
 } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
@@ -22,13 +17,13 @@ import { DataService } from 'src/app/services';
   templateUrl: './misc-payment-gst-add.component.html',
   styleUrls: ['./misc-payment-gst-add.component.scss'],
 })
-export class MiscPaymentGstAddComponent {
+export class MiscPaymentGstAddComponent implements OnInit, AfterViewInit {
   @Output() popupClosed = new EventEmitter<void>();
   @Input() isEditing: boolean = false;
   @Input() EditingResponseData: any;
   @Input() isReadOnlyMode: boolean = false;
-  @ViewChild('miscFormGroup') miscFormGroup: DxValidationGroupComponent;
-  @ViewChild('creditNoteGroup') invoiceFormGroup: DxValidationGroupComponent;
+  @ViewChild('miscFormGroup') miscFormGroup!: DxValidationGroupComponent;
+  @ViewChild('creditNoteGroup') invoiceFormGroup!: DxValidationGroupComponent;
   @ViewChild('invoiceBoxRef', { static: false })
   invoiceBoxRef!: DxTextBoxComponent;
   @ViewChild('customerRef', { static: false })
@@ -47,12 +42,12 @@ export class MiscPaymentGstAddComponent {
   beneficiaryNameRef!: DxTextBoxComponent;
   @ViewChild('taxRegnRef', { static: false })
   taxRegnRef!: DxTextBoxComponent;
-  @ViewChild('itemsGridRef') itemsGridRef: DxDataGridComponent;
-  dataGrid: DxDataGridComponent;
+  @ViewChild('itemsGridRef') itemsGridRef!: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -110,7 +105,7 @@ export class MiscPaymentGstAddComponent {
   companyId: any;
   finId: any;
   paymentMode = 'Cash';
-  netAmountDisplay: number;
+  netAmountDisplay!: number;
   isApproved: boolean = false;
   pendingNo: any;
   sessionData: any;
@@ -120,7 +115,7 @@ export class MiscPaymentGstAddComponent {
   constructor(private dataService: DataService) {}
 
   sessionDetails() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selectedstoreId = sessionData.Configuration[0].STORE_ID;
   }
 
@@ -168,8 +163,7 @@ export class MiscPaymentGstAddComponent {
   }
 
   sessionData_tax() {
-    // [caption]="(selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2) ? ' VAT Amount' : ' GST Amount'"
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
   }
 
@@ -258,7 +252,6 @@ export class MiscPaymentGstAddComponent {
     ) {
       e.editorOptions = e.editorOptions || {};
 
-      // Let the editor inherit row height naturally (no fixed height)
       e.editorOptions.elementAttr = {
         style: `
             height: 100%;
@@ -291,7 +284,7 @@ export class MiscPaymentGstAddComponent {
             (r) => r?.data === e.row?.data,
           );
           setTimeout(() => {
-            grid.focus(grid.getCellElement(rowIndex, 'GST'));
+            const cellEl = grid.getCellElement(rowIndex, 'GST'); if (cellEl) { grid.focus(cellEl); }
           }, 50);
         }
       };
@@ -373,9 +366,6 @@ export class MiscPaymentGstAddComponent {
       e.editorOptions.onKeyDown = (event: any) => {
         if (event.event.key === 'Enter') {
           event.event.preventDefault();
-          // setTimeout(() => {
-          //   this.itemsGridRef?.instance?.editCell(rowIndex, 'particulars');
-          // }, 50);
         }
       };
 
@@ -406,18 +396,7 @@ export class MiscPaymentGstAddComponent {
         }
       };
     }
-    // if (e.dataField === 'AMOUNT') {
-    //   e.editorOptions.onKeyDown = (event: any) => {
-    //     if (event.event.key === 'Enter') {
-    //       const grid = e.component;
-    //       const rowIndex = e.row.rowIndex;
     //       // Move focus to the "ledgerCode" column in the same row
-    //       setTimeout(() => {
-    //         grid.focus(grid.getCellElement(rowIndex, 'TAX'));
-    //       });
-    //     }
-    //   };
-    // }
     if (e.dataField === 'AMOUNT') {
       e.editorOptions.onKeyDown = (event: any) => {
         if (event.event.key === 'Enter') {
@@ -515,10 +494,8 @@ export class MiscPaymentGstAddComponent {
       TAX_AMOUNT: null,
     };
 
-    // ✅ Replace array reference (triggers Angular + DevExtreme change detection)
     this.pendingInvoicelist = [...this.pendingInvoicelist, newRow];
 
-    // ✅ Just refresh grid (no rebind)
     grid.refresh();
 
     // ✅ Focus new row
@@ -607,12 +584,6 @@ export class MiscPaymentGstAddComponent {
     });
   }
 
-  // calculateTaxAmount(rowData: any): number {
-  //   const amount = Number(rowData.AMOUNT) || 0;
-  //   const tax = Number(rowData.TAX) || 0;
-  //   return +(amount * tax).toFixed(2); // returns tax amount rounded to 2 decimal places
-  // }
-
   calculateTaxAmount(rowData: any): number {
     const amount = Number(rowData.AMOUNT) || 0;
     const taxPercent = Number(rowData.TAX) || 0;
@@ -690,7 +661,7 @@ export class MiscPaymentGstAddComponent {
       return;
     }
     this.miscFormData.MISC_DETAIL = this.miscFormData.MISC_DETAIL.filter(
-      (row) => row.ledgerCode || row.amount != null || row.taxPercent != null,
+      (row: any) => row.ledgerCode || row.amount != null || row.taxPercent != null,
     );
 
     // ✅ Department validation (only when Approve is checked)

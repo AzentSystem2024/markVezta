@@ -1,27 +1,26 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import {
-  DxDataGridComponent,
-} from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
+import {
+    DxDataGridComponent
+} from 'devextreme-angular';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-list-miscellaneous-payments',
   templateUrl: './list-miscellaneous-payments.component.html',
   styleUrls: ['./list-miscellaneous-payments.component.scss'],
 })
-export class ListMiscellaneousPaymentsComponent {
+export class ListMiscellaneousPaymentsComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   statusFinder: any;
@@ -51,11 +50,6 @@ export class ListMiscellaneousPaymentsComponent {
     elementAttr: { class: 'toolbar-icon-btn' }, // 🔑 global style
     onClick: () => this.toggleFilters(),
   };
-  //========================Export data ==========================
-  onExporting(event: any) {
-    const fileName = 'Micellaneous_Payments';
-    this.dataService.exportDataGrid(event, fileName);
-  }
 
   refreshButtonOptions = {
     icon: 'refresh',
@@ -86,20 +80,14 @@ export class ListMiscellaneousPaymentsComponent {
     `;
     },
   };
-  // addButtonOptions = {
   //   text: 'New',
   //   icon: 'bi bi-file-earmark-plus',
   //   // icon: 'add',
   //   type: 'default',
   //   stylingMode: 'contained',
   //   hint: 'Add new entry',
-  //   onClick: () => {
-  //     this.ngZone.run(() => {
-  //       this.addMiscPayment(); // show your popup here
-  //     });
   //   },
   //   elementAttr: { class: 'add-button' },
-  // };
   addMiscPaymentPopup: boolean = false;
   dateRanges = [
     { label: 'Today', value: 'today' },
@@ -114,11 +102,21 @@ export class ListMiscellaneousPaymentsComponent {
   customEndDate: any = null;
   showCustomDatePopup = false;
   filteredInvoiceList: any;
-  isReadOnlyReceipt: boolean;
-  isEditReceipt: boolean;
-  isReadOnlyPayment: boolean;
+  isReadOnlyReceipt!: boolean;
+  isEditReceipt!: boolean;
+  isReadOnlyPayment!: boolean;
   sessionData: any;
   selected_vat_id: any;
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'Approved',
+    },
+    {
+      text: 'Open',
+      value: 'Open',
+    },
+  ];
 
   constructor(
     private dataService: DataService,
@@ -127,6 +125,30 @@ export class ListMiscellaneousPaymentsComponent {
     private router: Router,
   ) {
     this.sessionData_tax();
+  }
+
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} to ${to}`;
+    }
+
+    return item.label;
+  };
+
+  formatAmount = (cellInfo: any) => {
+    return new Intl.NumberFormat('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(cellInfo.value);
+  };
+  //========================Export data ==========================
+  onExporting(event: any) {
+    const fileName = 'Micellaneous_Payments';
+    this.dataService.exportDataGrid(event, fileName);
   }
 
   ngOnInit() {
@@ -138,8 +160,8 @@ export class ListMiscellaneousPaymentsComponent {
     );
     const menuGroups = menuResponse.MenuGroups || [];
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === currentUrl);
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === currentUrl);
 
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
@@ -156,7 +178,7 @@ export class ListMiscellaneousPaymentsComponent {
   }
   sessionData_tax() {
     // [caption]="(selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2) ? ' VAT Amount' : ' GST Amount'"
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
     this.selectedCompanyId = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
@@ -317,16 +339,6 @@ export class ListMiscellaneousPaymentsComponent {
       });
     }
   }
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 'Approved',
-    },
-    {
-      text: 'Open',
-      value: 'Open',
-    },
-  ];
 
   onDateRangeChanged(e: any) {
     this.selectedDateRange = e.value;
@@ -418,41 +430,10 @@ export class ListMiscellaneousPaymentsComponent {
     this.getMiscPaymentList();
   }
 
-  private parseDateString(dateStr: string): Date {
-    if (!dateStr || typeof dateStr !== 'string') {
-      console.warn('Invalid date string:', dateStr);
-      return new Date('Invalid'); // or new Date(0) if you want a fallback
-    }
-
-    const [day, month, year] = dateStr
-      .split('-')
-      .map((part) => parseInt(part, 10));
-    return new Date(year, month - 1, day);
-  }
-
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} to ${to}`;
-    }
-
-    return item.label;
-  };
-
   openCustomDatePopup() {
     this.customStartDate = null;
     this.customEndDate = null;
     this.showCustomDatePopup = true;
-  }
-
-  private formatAsDDMMYYYY(d: Date): string {
-    const day = d.getDate().toString().padStart(2, '0');
-    const month = (d.getMonth() + 1).toString().padStart(2, '0');
-    const year = d.getFullYear();
-    return `${day}-${month}-${year}`;
   }
 
   get customStartDateFormatted(): string {
@@ -465,6 +446,13 @@ export class ListMiscellaneousPaymentsComponent {
     return this.customEndDate
       ? this.formatAsDDMMYYYY(new Date(this.customEndDate))
       : '';
+  }
+
+  private formatAsDDMMYYYY(d: Date): string {
+    const day = d.getDate().toString().padStart(2, '0');
+    const month = (d.getMonth() + 1).toString().padStart(2, '0');
+    const year = d.getFullYear();
+    return `${day}-${month}-${year}`;
   }
 
   attachItemClickHandler(e: any) {
@@ -496,10 +484,8 @@ export class ListMiscellaneousPaymentsComponent {
     }
   }
 
-
   // ============================Verify Popup function=========================================
   onVerifyClick(e: any): void {
-    console.log(e, 'event--------------')
 
     e.cancel = true;
     const transStatus = e.row.data.TRANS_STATUS;
@@ -521,9 +507,7 @@ export class ListMiscellaneousPaymentsComponent {
       return;
     }
     this.dataService.selectMiscPayment(id).subscribe((res: any) => {
-      console.log(res);
       this.selectedmiscellaneousData = { ...res };
-      console.log(this.selectedmiscellaneousData, '==============select data====verify');
       // this.get_employes_details_value_select();
       this.isReadOnlyPayment = transStatus === 'Approve';
       this.editMiscPopupOpened = false
@@ -538,11 +522,8 @@ export class ListMiscellaneousPaymentsComponent {
     const transStatus = e.row.data.TRANS_STATUS;
     this.statusFinder = e.row.data.TRANS_STATUS;
     const id = e.row.data.TRANS_ID;
-    console.log(id, '===================id');
     this.dataService.selectMiscPayment(id).subscribe((res: any) => {
-      console.log(res);
       this.selectedmiscellaneousData = { ...res };
-      console.log(this.selectedmiscellaneousData, '==============select data====verify');
       // this.get_employes_details_value_select();
       this.isReadOnlyPayment = transStatus === 'Approve';
       this.verifyMiscPopupOpened = true;
@@ -620,13 +601,6 @@ export class ListMiscellaneousPaymentsComponent {
       },
     );
   }
-
-  formatAmount = (cellInfo: any) => {
-    return new Intl.NumberFormat('en-US', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(cellInfo.value);
-  };
 
   handleClose() {
     this.addMiscPaymentPopup = false;

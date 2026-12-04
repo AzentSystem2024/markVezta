@@ -1,27 +1,27 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { AuthGuardService } from 'src/app/services';
-import { AccountsListComponent } from './pages/chart-of-accounts/account-list/accounts-list.component';
+import { BankReconciliationAddComponent } from './pages/bank-reconciliation-add/bank-reconciliation-add.component';
 import { ChartOfAccountsFinanceComponent } from './pages/chart-of-accounts-finance/chart-of-accounts-finance-lookup/chart-of-accounts-finance.component';
-import { ImportChartOfAccountsComponent } from './pages/import-chart-of-accounts/import-chart-of-accounts.component';
-import { OpeningBalanceComponent } from './pages/opening-balance/opening-balance.component';
-import { ListMiscellaneousPaymentsComponent } from './pages/miscellaneous-payment/list-miscellaneous-payments/list-miscellaneous-payments.component';
-import { MiscPaymentGstListComponent } from './pages/miscellaneous-payment/misc-payment-gst-list/misc-payment-gst-list.component';
+import { AccountsListComponent } from './pages/chart-of-accounts/account-list/accounts-list.component';
+import { CreditNoteListComponent } from './pages/credit-note/credit-note-list/credit-note-list.component';
+import { CustomerReceiptsComponent } from './pages/customer-receipts/customer-receipts/customer-receipts.component';
+import { DebitComponent } from './pages/debit-note/debit/debit.component';
+import { RefundComponent } from './pages/deposit/refund/refund.component';
 import { DepreciationListComponent } from './pages/depreciation/depreciation-list/depreciation-list.component';
 import { FixedAsstesListComponent } from './pages/fixed-asset/fixed-asstes-list/fixed-asstes-list.component';
-import { ListMiscReceiptComponent } from './pages/misc-reciept/list-misc-receipt/list-misc-receipt.component';
-import { PdcListComponent } from './pages/pdc/pdc-list/pdc-list.component';
+import { ImportChartOfAccountsComponent } from './pages/import-chart-of-accounts/import-chart-of-accounts.component';
 import { JournalVoucherListComponent } from './pages/journal-voucher/journal-voucher-list/journal-voucher-list.component';
-import { DebitComponent } from './pages/debit-note/debit/debit.component';
-import { CreditNoteListComponent } from './pages/credit-note/credit-note-list/credit-note-list.component';
-import { SupplierPaymentListComponent } from './pages/supplier-payment/supplier-payment-list/supplier-payment-list.component';
+import { LeaveSalaryPaymentComponent } from './pages/leave-salary-payment/leave-salary-payment.component';
+import { ListMiscReceiptComponent } from './pages/misc-reciept/list-misc-receipt/list-misc-receipt.component';
+import { ListMiscellaneousPaymentsComponent } from './pages/miscellaneous-payment/list-miscellaneous-payments/list-miscellaneous-payments.component';
+import { MiscPaymentGstListComponent } from './pages/miscellaneous-payment/misc-payment-gst-list/misc-payment-gst-list.component';
+import { OpeningBalanceComponent } from './pages/opening-balance/opening-balance.component';
+import { PdcListComponent } from './pages/pdc/pdc-list/pdc-list.component';
+import { PrepaymentPostingListComponent } from './pages/pre-payment-posting/prepayment-posting-list/prepayment-posting-list.component';
 import { PrePaymentListComponent } from './pages/pre-payment/pre-payment-list/pre-payment-list.component';
 import { PrepaymentGstListComponent } from './pages/pre-payment/prepayment-gst-list/prepayment-gst-list.component';
-import { PrepaymentPostingListComponent } from './pages/pre-payment-posting/prepayment-posting-list/prepayment-posting-list.component';
-import { BankReconciliationAddComponent } from './pages/bank-reconciliation-add/bank-reconciliation-add.component';
-import { LeaveSalaryPaymentComponent } from './pages/leave-salary-payment/leave-salary-payment.component';
-import { RefundComponent } from './pages/deposit/refund/refund.component';
-import { CustomerReceiptsComponent } from './pages/customer-receipts/customer-receipts/customer-receipts.component';
+import { SupplierPaymentListComponent } from './pages/supplier-payment/supplier-payment-list/supplier-payment-list.component';
 
 const routes: Routes = [
   {

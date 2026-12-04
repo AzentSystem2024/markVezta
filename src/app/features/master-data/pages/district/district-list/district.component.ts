@@ -1,20 +1,19 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services/index';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-district',
   templateUrl: './district.component.html',
   styleUrls: ['./district.component.scss'],
 })
-export class DistrictComponent {
+export class DistrictComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid: any = DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
@@ -99,7 +98,6 @@ export class DistrictComponent {
     this.vatTitle = userData.GeneralSettings.VAT_TITLE;
     this.companyID = menuResponse.SELECTED_COMPANY.COMPANY_ID;
     this.isHQApp = userData.GeneralSettings.IS_HQ_APP;
-    const configStore = userData.Configuration?.[0];
     const menuGroups = menuResponse.MenuGroups || [];
     const packingRights = menuGroups
       .flatMap((group: any) => group.Menus)
@@ -171,7 +169,6 @@ export class DistrictComponent {
             'success',
           );
           this.getDistrictList();
-          // this.dataGrid.instance.refresh();
         } else {
           notify(
             {

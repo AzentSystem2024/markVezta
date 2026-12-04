@@ -1,9 +1,9 @@
 import {
-  Component,
-  Input,
-  OnChanges,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    Input,
+    OnChanges,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DxValidatorComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
@@ -158,14 +158,12 @@ export class ClinicianEditFormComponent implements OnChanges {
   getCliniciansData() {
     this.datasrvce.get_Clinian_Table_Data().subscribe((res: any) => {
       this.cliniciansList = res.data || [];
-      console.log('datasource', this.cliniciansList);
     });
   }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['formData'] && this.formData && this.formData.ID) {
       this.newClinician = { ...this.formData };
-      console.log('Updated internal data:', this.newClinician);
     }
   }
 }

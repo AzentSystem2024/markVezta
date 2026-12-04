@@ -1,15 +1,14 @@
-import { Component, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
-  DxNumberBoxComponent,
-  DxSelectBoxComponent,
-  DxTextBoxComponent,
-  DxValidationGroupComponent,
+    DxNumberBoxComponent,
+    DxSelectBoxComponent,
+    DxTextBoxComponent,
+    DxValidationGroupComponent
 } from 'devextreme-angular';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import notify from 'devextreme/ui/notify';
-// import { log } from 'node:console';
 
 import { DataService } from 'src/app/services';
 
@@ -18,39 +17,11 @@ import { DataService } from 'src/app/services';
   templateUrl: './dealer.component.html',
   styleUrls: ['./dealer.component.scss'],
 })
-export class DealerComponent {
-  passwordMode: 'password' | 'text' = 'password';
-  Datasource: any[];
-  showFilterRow: boolean = true;
-  currentFilter: string = 'auto';
-  selectedData: any;
-  formsource: any;
-  districtformsource: any;
-  addPopup: boolean = false;
-  editPopup: boolean = false;
-  newPopupDistrict: boolean = false;
-  newPopupCity: boolean = false;
-  DealerType = [
-    { ID: 0, Name: 'Dealer' },
-    { ID: 1, Name: 'SubDealer' },
-  ];
-  SelectedDealer: any;
-  CountryId: any;
-  StateId: any;
-  DistrictID: any;
-  selectedCountryId: any[] = [];
-  selectedStateId: any[] = [];
-  selectedDistrictId: any[] = [];
-  selectedDistributorId: any[] = [];
-  selectedWarehouseId: any[] = [];
-  selectedZoneId: any[] = [];
-  selectedTabIndex = 0;
-  isEditPopupLoading: boolean = false;
-
+export class DealerComponent implements OnInit, AfterViewInit {
   @ViewChild('formValidationGroup')
-  formValidationGroup: DxValidationGroupComponent;
+  formValidationGroup!: DxValidationGroupComponent;
   @ViewChild('newformValidationGroup')
-  newformValidationGroup: DxValidationGroupComponent;
+  newformValidationGroup!: DxValidationGroupComponent;
   @ViewChild('dealerTypeBoxRef', { static: false })
   dealerTypeBoxRef!: DxSelectBoxComponent;
   @ViewChild('dealerCodeBoxRef', { static: false })
@@ -103,7 +74,35 @@ export class DealerComponent {
   mobileRef!: DxTextBoxComponent;
   @ViewChild('telephoneRef', { static: false })
   telephoneRef!: DxTextBoxComponent;
-  @ViewChild('dealerGrid') dealerGrid: DxDataGridComponent;
+  @ViewChild('dealerGrid') dealerGrid!: DxDataGridComponent;
+
+  passwordMode: 'password' | 'text' = 'password';
+  Datasource: any[] = [];
+  showFilterRow: boolean = true;
+  currentFilter: string = 'auto';
+  selectedData: any;
+  formsource: any;
+  districtformsource: any;
+  addPopup: boolean = false;
+  editPopup: boolean = false;
+  newPopupDistrict: boolean = false;
+  newPopupCity: boolean = false;
+  DealerType = [
+    { ID: 0, Name: 'Dealer' },
+    { ID: 1, Name: 'SubDealer' },
+  ];
+  SelectedDealer: any;
+  CountryId: any;
+  StateId: any;
+  DistrictID: any;
+  selectedCountryId: any[] = [];
+  selectedStateId: any[] = [];
+  selectedDistrictId: any[] = [];
+  selectedDistributorId: any[] = [];
+  selectedWarehouseId: any[] = [];
+  selectedZoneId: any[] = [];
+  selectedTabIndex = 0;
+  isEditPopupLoading: boolean = false;
   Country: any[] = [];
   State: any;
   District: any;
@@ -120,7 +119,7 @@ export class DealerComponent {
   ID: any;
   distric_id_value: any;
   city_id_value: any;
-  mobileError: string;
+  mobileError!: string;
   distributerid: any;
   emailError: any;
   country: any;
@@ -200,29 +199,6 @@ export class DealerComponent {
     this.passwordMode = this.passwordMode === 'password' ? 'text' : 'password';
   };
 
-  ngOnInit() {
-    const currentUrl = this.router.url;
-
-    const menuResponse = JSON.parse(
-      sessionStorage.getItem('savedUserData') || '{}',
-    );
-
-    const menuGroups = menuResponse.MenuGroups || [];
-
-    const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === '/dealer');
-
-    if (packingRights) {
-      this.canAdd = packingRights.CanAdd;
-      this.canEdit = packingRights.CanEdit;
-      this.canDelete = packingRights.CanDelete;
-      this.canPrint = packingRights.CanPrint;
-      this.canView = packingRights.canView;
-      this.canApprove = packingRights.CanApprove;
-    }
-  }
-
   statusCellTemplate = (cellElement: any, cellInfo: any) => {
     const status = cellInfo.value; // Get the value from `calculateCellValue`
 
@@ -245,14 +221,36 @@ export class DealerComponent {
       </span>`;
   };
 
+  getDealerTypeName = (rowData: any): string => {
+    return rowData.PARENT_ID === 0 ? 'Dealer' : 'SubDealer';
+  };
+
+  ngOnInit() {
+
+    const menuResponse = JSON.parse(
+      sessionStorage.getItem('savedUserData') || '{}',
+    );
+
+    const menuGroups = menuResponse.MenuGroups || [];
+
+    const packingRights = menuGroups
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === '/dealer');
+
+    if (packingRights) {
+      this.canAdd = packingRights.CanAdd;
+      this.canEdit = packingRights.CanEdit;
+      this.canDelete = packingRights.CanDelete;
+      this.canPrint = packingRights.CanPrint;
+      this.canView = packingRights.canView;
+      this.canApprove = packingRights.CanApprove;
+    }
+  }
+
   onExporting(event: any) {
     const fileName = 'file-name';
     this.dataservice.exportDataGrid(event, fileName);
   }
-
-  getDealerTypeName = (rowData: any): string => {
-    return rowData.PARENT_ID === 0 ? 'Dealer' : 'SubDealer';
-  };
 
   getStatusFlagClass(IS_INACTIVE: boolean): string {
     return IS_INACTIVE ? 'flag-red' : 'flag-green';

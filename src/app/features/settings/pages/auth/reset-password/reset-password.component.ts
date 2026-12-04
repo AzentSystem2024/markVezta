@@ -1,12 +1,11 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  OnChanges,
-  Output,
-  SimpleChanges,
+    Component,
+    EventEmitter,
+    Input,
+    OnChanges,
+    Output,
+    SimpleChanges
 } from '@angular/core';
-// import { MasterReportService } from '../../MASTER PAGES/master-report.service';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
 
@@ -29,11 +28,9 @@ export class ResetPasswordComponent implements OnChanges {
 
   constructor(private dataService:DataService){
       this.loginuserId=sessionStorage.getItem('UserID');
-      console.log(this.loginuserId,"userid")
 
       this.dataService.getUserSecurityPolicityData().subscribe((res:any)=>{
         this.securityPolicyData = res.data[0];
-        console.log('user security policy data',this.securityPolicyData)
         this.generatedPassword = this.generateRandomPassword();
       })
 
@@ -121,7 +118,6 @@ export class ResetPasswordComponent implements OnChanges {
 
     navigator.clipboard.writeText(this.generatedPassword).then(() => {
       this.tooltipVisible = true;
-      console.log('Password copied to clipboard');
     }).catch(err => {
       console.error('Error copying password to clipboard', err);
       // You can show an error message to the user here
@@ -129,7 +125,6 @@ export class ResetPasswordComponent implements OnChanges {
   }
 
   ResetPassword(){
-    console.log(this.newFormData,"formdata");
     this.dataService.reset_Password(this.newFormData).subscribe(data=>{
       try {
         if(data==='Success')
@@ -159,7 +154,6 @@ export class ResetPasswordComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.formdata && changes.formdata.currentValue) {
-      console.log(this.formdata, "..............");
       this.formData.UserID=this.formdata;
     }
   }

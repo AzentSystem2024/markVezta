@@ -1,26 +1,19 @@
-// import { Component } from '@angular/core';
 
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    EventEmitter,
+    Input,
+    Output,
+    ViewChild
 } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  Validators,
-} from '@angular/forms';
 import notify from 'devextreme/ui/notify';
 
 import {
-  DxDataGridComponent,
-  DxValidationGroupComponent,
+    DxValidationGroupComponent
 } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import { firstValueFrom } from 'rxjs';
+import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-fixed-asstes-add',
   templateUrl: './fixed-asstes-add.component.html',
@@ -29,15 +22,14 @@ import { firstValueFrom } from 'rxjs';
 export class FixedAsstesAddComponent {
   @Output() popupClosed = new EventEmitter<void>();
   @ViewChild('formValidationGroup', { static: false })
-  formValidationGroup: DxValidationGroupComponent;
+  formValidationGroup!: DxValidationGroupComponent;
   @ViewChild('newformValidationGroup', { static: false })
-  newformValidationGroup: DxValidationGroupComponent;
+  newformValidationGroup!: DxValidationGroupComponent;
   @Input() canApprove:boolean = false;
   AddFixedAssetsPopupVisible: boolean = false;
   asseted_Data: any;
-  // @Input() canApprove: boolean = false;
   isFilterRowVisible: boolean = false;
-  selected_Company_id: number;
+  selected_Company_id!: number;
   selected_fin_id: any;
   userId: any;
   new_asset_type_popup: boolean = false;
@@ -66,15 +58,6 @@ export class FixedAsstesAddComponent {
   New_Asset_type: any;
   Department: any;
   SubDepartment: any;
-
-  // calculateDepreciation(e: any) {
-  //   const life = Number(e.value);
-  //   if (life && life > 0) {
-  //     this.FixedAssetsData.DEP_PERCENT = (100 / life).toFixed(2);
-  //   } else {
-  //     this.FixedAssetsData.DEP_PERCENT = null;
-  //   }
-  // }
 
   constructor(
     private dataService: DataService,
@@ -129,13 +112,8 @@ export class FixedAsstesAddComponent {
       this.Department = res;
     });
 
-    // const subdepartment = {
     //   NAME : 'SUB_DEPT',
     //   DEPT_ID :
-    // }
-    // this.dataService.Get_SubDepartment_Dropdown(subdepartment).subscribe((res: any) => {
-    //   this.SubDepartment = res;
-    // });
   }
 
   onDepartmentChange(e: any) {
@@ -212,7 +190,7 @@ export class FixedAsstesAddComponent {
       const duplicatedFields = [];
       if (
         duplicateItems.some(
-          (item) =>
+          (item: any) =>
             (item.CODE?.trim().toLowerCase() || '') ===
             (this.FixedAssetsData.CODE?.trim().toLowerCase() || ''),
         )
@@ -221,7 +199,7 @@ export class FixedAsstesAddComponent {
       }
       if (
         duplicateItems.some(
-          (item) =>
+          (item: any) =>
             (item.DESCRIPTION?.trim().toLowerCase() || '') ===
             (this.FixedAssetsData.DESCRIPTION?.trim().toLowerCase() || ''),
         )

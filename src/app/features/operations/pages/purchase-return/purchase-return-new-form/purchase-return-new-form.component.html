@@ -228,7 +228,7 @@
     >
     </dxi-column>
     <dxi-column
-      *ngIf="SupplierCurrencySymbol == localCurrencySymbol"
+      *ngIf="SupplierCurrencySymbol === localCurrencySymbol"
       dataField="VAT_PERCENT"
       [width]="cwidth"
       caption="VAT %"
@@ -236,7 +236,7 @@
       alignment="center"
     ></dxi-column>
     <dxi-column
-      *ngIf="SupplierCurrencySymbol == localCurrencySymbol"
+      *ngIf="SupplierCurrencySymbol === localCurrencySymbol"
       dataField="VAT_AMOUNT"
       [width]="cwidth"
       caption="VAT AMOUNT"

@@ -1,23 +1,21 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import {
-  DxDataGridComponent,
-} from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
-import { selected } from '@devexpress/analytics-core/queryBuilder-metadata';
+import {
+    DxDataGridComponent
+} from 'devextreme-angular';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-credit-note-list',
   templateUrl: './credit-note-list.component.html',
   styleUrls: ['./credit-note-list.component.scss'],
 })
-export class CreditNoteListComponent {
+export class CreditNoteListComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
@@ -61,12 +59,6 @@ export class CreditNoteListComponent {
   };
   vatTitle: any;
   isApproveCreditNote: boolean = false;
-
-  //========================Export data ==========================
-  onExporting(event: any) {
-    const fileName = 'Credit_Note';
-    this.dataService.exportDataGrid(event, fileName);
-  }
   isAddCreditNote: boolean = false;
   creditNotes: any;
   selectedCreditNote: any;
@@ -99,7 +91,6 @@ export class CreditNoteListComponent {
     icon: 'refresh',
     hint: 'Refresh',
     elementAttr: { class: 'toolbar-icon-btn' },
-    // onClick: () => this.refreshGrid(),
     onClick: () => {
       this.zone.run(() => this.refreshGrid());
     },
@@ -108,6 +99,17 @@ export class CreditNoteListComponent {
   sessionData: any;
   selected_vat_id: any;
 
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'Approved',
+    },
+    {
+      text: 'Open',
+      value: 'Open',
+    },
+  ];
+
   constructor(
     private dataService: DataService,
     private cdr: ChangeDetectorRef,
@@ -115,9 +117,26 @@ export class CreditNoteListComponent {
     private zone: NgZone,
   ) { }
 
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} to ${to}`;
+    }
+
+    return item.label;
+  };
+
+  //========================Export data ==========================
+  onExporting(event: any) {
+    const fileName = 'Credit_Note';
+    this.dataService.exportDataGrid(event, fileName);
+  }
+
   ngOnInit() {
     const currentUrl = this.router.url;
-    const userDataString = localStorage.getItem('userData');
     const userData = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
@@ -308,18 +327,6 @@ export class CreditNoteListComponent {
     }
   }
 
-
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 'Approved',
-    },
-    {
-      text: 'Open',
-      value: 'Open',
-    },
-  ];
-
   onDateRangeChanged(e: any) {
     this.selectedDateRange = e.value;
 
@@ -419,30 +426,6 @@ export class CreditNoteListComponent {
     this.getCreditNotes();
   }
 
-  private parseDateString(dateStr: string): Date {
-    if (!dateStr || typeof dateStr !== 'string') {
-      console.warn('Invalid date string:', dateStr);
-      return new Date('Invalid'); // or new Date(0) if you want a fallback
-    }
-
-    const [day, month, year] = dateStr
-      .split('-')
-      .map((part) => parseInt(part, 10));
-    return new Date(year, month - 1, day);
-  }
-
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} to ${to}`;
-    }
-
-    return item.label;
-  };
-
   openCustomDatePopup() {
     this.customStartDate = null;
     this.customEndDate = null;
@@ -507,9 +490,7 @@ export class CreditNoteListComponent {
     this.dataService
       .selectCreditNote(this.CreditNoteid)
       .subscribe((response: any) => {
-        console.log('Credit Note Details:', response);
         this.selectedCreditNote = structuredClone(response.Data);
-        console.log('Credit Note Details:', this.selectedCreditNote);
 
         if (transStatus === 1) {
           // Open document -> Edit mode
@@ -552,7 +533,6 @@ export class CreditNoteListComponent {
     this.dataService
       .selectCreditNote(this.CreditNoteid)
       .subscribe((response: any) => {
-        console.log('Credit Note Details:', response.Data);
         this.selectedCreditNote = structuredClone(response.Data);
 
         if (transStatus === 5) {

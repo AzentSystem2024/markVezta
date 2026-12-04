@@ -1,25 +1,25 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import { AddPurchaseInvoiceComponent } from 'src/app/features/operations/pages/purchase-invoice/add-purchase-invoice/add-purchase-invoice.component';
-import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
+import notify from 'devextreme/ui/notify';
+import { AddPurchaseInvoiceComponent } from 'src/app/features/operations/pages/purchase-invoice/add-purchase-invoice/add-purchase-invoice.component';
+import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-purchase-invoice-list',
   templateUrl: './purchase-invoice-list.component.html',
   styleUrls: ['./purchase-invoice-list.component.scss'],
 })
-export class PurchaseInvoiceListComponent {
-  purchaseInvoiceList: any;
-  @ViewChild(AddPurchaseInvoiceComponent)
+export class PurchaseInvoiceListComponent implements OnInit {
+    @ViewChild(AddPurchaseInvoiceComponent)
   addInvoiceComp!: AddPurchaseInvoiceComponent;
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
+
+  purchaseInvoiceList: any;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
@@ -99,6 +99,96 @@ export class PurchaseInvoiceListComponent {
   selected_Company_id: any;
   userId: any;
 
+  allActionButtons = [
+    {
+      name: 'edit',
+
+      hint: 'Edit',
+
+      icon: 'edit',
+
+      text: 'Edit',
+
+      onClick: (e: any) => {
+        setTimeout(() => this.onEditInvoice(e));
+      },
+
+      visible: (e: any) => this.canEdit && e.row.data.STATUS === 'Open',
+    },
+
+    {
+      name: 'delete',
+
+      hint: 'Delete',
+
+      icon: 'trash',
+
+      text: 'Delete',
+
+      visible: (e: any) =>
+        e.row.data.STATUS !== 'Approved' ||
+        e.row.data.STATUS === 'Open' ||
+        (e.row.data.STATUS !== 'Verified' && this.canApprove),
+    },
+
+    {
+      hint: 'Verify',
+
+      icon: 'check',
+
+      text: 'Verify',
+
+      onClick: (e: any) => {
+        setTimeout(() => this.onVerifyClick(e));
+      },
+
+      visible: (e: any) => e.row.data.STATUS !== 'Verified',
+    },
+
+    {
+      hint: 'Approve',
+
+      icon: 'check',
+
+      text: 'Approve',
+
+      onClick: (e: any) => {
+        setTimeout(() => this.onApproveClick(e));
+      },
+
+      visible: (e: any) => e.row.data.STATUS === 'Verified',
+    },
+  ];
+
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'Approved',
+    },
+    {
+      text: 'Open',
+      value: 'Open',
+    },
+  ];
+
+  summaryColumnsData = {
+    totalItems: [
+      {
+        column: 'NET_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'NET_AMOUNT',
+        alignment: 'right',
+      },
+    ],
+    calculateCustomSummary: (options: any) => {
+      if (options.name === 'summaryRow') {
+        // Custom logic if needed
+      }
+    },
+  };
+
   constructor(
     private dataService: DataService,
     private cdr: ChangeDetectorRef,
@@ -106,9 +196,20 @@ export class PurchaseInvoiceListComponent {
     private router: Router,
   ) { }
 
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} to ${to}`;
+    }
+
+    return item.label;
+  };
+
   ngOnInit() {
     const currentUrl = this.router.url;
-    console.log(currentUrl, 'PACKING');
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
@@ -120,7 +221,6 @@ export class PurchaseInvoiceListComponent {
     const packingRights = menuGroups
       .flatMap((group: any) => group.Menus)
       .find((menu: any) => menu.Path === currentUrl);
-    console.log(packingRights, 'PACKING');
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
       this.canEdit = packingRights.CanEdit;
@@ -269,69 +369,6 @@ export class PurchaseInvoiceListComponent {
     this.getPurchaseInvoiceList();
   }
 
-  allActionButtons = [
-    {
-      name: 'edit',
-
-      hint: 'Edit',
-
-      icon: 'edit',
-
-      text: 'Edit',
-
-      onClick: (e: any) => {
-        setTimeout(() => this.onEditInvoice(e));
-      },
-
-      visible: (e: any) => this.canEdit && e.row.data.STATUS === 'Open',
-    },
-
-    {
-      name: 'delete',
-
-      hint: 'Delete',
-
-      icon: 'trash',
-
-      text: 'Delete',
-
-      // onClick: (e) => this.onDeleteClick(e),
-
-      visible: (e: any) =>
-        e.row.data.STATUS !== 'Approved' ||
-        e.row.data.STATUS === 'Open' ||
-        (e.row.data.STATUS !== 'Verified' && this.canApprove),
-    },
-
-    {
-      hint: 'Verify',
-
-      icon: 'check',
-
-      text: 'Verify',
-
-      onClick: (e: any) => {
-        setTimeout(() => this.onVerifyClick(e));
-      },
-
-      visible: (e: any) => e.row.data.STATUS !== 'Verified',
-    },
-
-    {
-      hint: 'Approve',
-
-      icon: 'check',
-
-      text: 'Approve',
-
-      onClick: (e: any) => {
-        setTimeout(() => this.onApproveClick(e));
-      },
-
-      visible: (e: any) => e.row.data.STATUS === 'Verified',
-    },
-  ];
-
   //===================Status flag=========================
   getStatusFlagClass(status: string): string {
     switch (status) {
@@ -345,17 +382,6 @@ export class PurchaseInvoiceListComponent {
         return '';
     }
   }
-
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 'Approved',
-    },
-    {
-      text: 'Open',
-      value: 'Open',
-    },
-  ];
 
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
@@ -493,29 +519,10 @@ export class PurchaseInvoiceListComponent {
     return new Date(year, month - 1, day);
   }
 
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} to ${to}`;
-    }
-
-    return item.label;
-  };
-
   openCustomDatePopup() {
     this.customStartDate = null;
     this.customEndDate = null;
     this.showCustomDatePopup = true;
-  }
-
-  private formatAsDDMMYYYY(d: Date): string {
-    const day = d.getDate().toString().padStart(2, '0');
-    const month = (d.getMonth() + 1).toString().padStart(2, '0');
-    const year = d.getFullYear();
-    return `${day}-${month}-${year}`;
   }
 
   get customStartDateFormatted(): string {
@@ -528,6 +535,13 @@ export class PurchaseInvoiceListComponent {
     return this.customEndDate
       ? this.formatAsDDMMYYYY(new Date(this.customEndDate))
       : '';
+  }
+
+  private formatAsDDMMYYYY(d: Date): string {
+    const day = d.getDate().toString().padStart(2, '0');
+    const month = (d.getMonth() + 1).toString().padStart(2, '0');
+    const year = d.getFullYear();
+    return `${day}-${month}-${year}`;
   }
 
   attachItemClickHandler(e: any) {
@@ -559,38 +573,16 @@ export class PurchaseInvoiceListComponent {
     }
   }
 
-  summaryColumnsData = {
-    totalItems: [
-      {
-        column: 'NET_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'NET_AMOUNT',
-        alignment: 'right',
-      },
-    ],
-    calculateCustomSummary: (options) => {
-      if (options.name === 'summaryRow') {
-        // Custom logic if needed
-      }
-    },
-  };
-
   // ============================Verify Popup function=========================================
   onVerifyClick(e: any): void {
-    console.log(e, 'event--------------');
     this.isEditInvoice = false;
 
     const transStatus = e.row.data.STATUS;
     e.cancel = true;
     this.statusFinder = e.row.data.STATUS;
     const id = e.row.data.TRANS_ID;
-    console.log(id, '===================id');
     this.dataService.selectPurchaseInvoice(id).subscribe((res: any) => {
-      console.log(res);
       this.selectedInvoice = res.Data;
-      console.log(this.selectedInvoice, '==============select data====verify');
       if (this.selectedInvoice.STATUS === 'Approved') {
         this.buttonText = 'View Purchase  Invoice';
       } else if (this.selectedInvoice.STATUS == 'Open') {
@@ -613,12 +605,8 @@ export class PurchaseInvoiceListComponent {
     const id = e.row.data.TRANS_ID;
     this.statusFinder = e.row.data.STATUS;
     const transStatus = e.row.data.STATUS;
-    console.log(this.statusFinder);
-    console.log(id, '===================id');
     this.dataService.selectPurchaseInvoice(id).subscribe((res: any) => {
-      console.log(res);
       this.selectedInvoice = res.Data;
-      console.log(this.selectedInvoice, '==============select data====verify');
       // this.get_employes_details_value_select();
       this.isEditInvoiceReadOnly = transStatus === 'Approved';
     });
@@ -655,7 +643,6 @@ export class PurchaseInvoiceListComponent {
   }
 
   onDeleteInvoice(event: any) {
-    console.log(event, 'EVENTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT');
     if (event.data.STATUS === 'Approved') {
       event.cancel = true;
       notify('Invoice cannot be deleted.', 'error', 2000);

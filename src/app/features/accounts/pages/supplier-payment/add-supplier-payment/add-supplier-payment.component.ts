@@ -1,33 +1,32 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  NgZone,
-  Output,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input,
+    NgZone, OnInit, Output,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-add-supplier-payment',
   templateUrl: './add-supplier-payment.component.html',
   styleUrls: ['./add-supplier-payment.component.scss'],
 })
-export class AddSupplierPaymentComponent {
+export class AddSupplierPaymentComponent implements OnInit {
   @ViewChild('itemsGridRef', { static: false }) itemsGridRef: any;
   @ViewChild('popupGridRef', { static: false })
   popupGridRef!: DxDataGridComponent;
   @Output() popupClosed = new EventEmitter<void>();
   @Input() canApprove: boolean = false;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -72,7 +71,7 @@ export class AddSupplierPaymentComponent {
   supplierList: any;
   pendingInvoicelist: any;
   selectedRowsCount: number = 0;
-  amountError: string;
+  amountError!: string;
   totalPendingAmount: number = 0;
   ledgerList: any;
   receiptNo: any;
@@ -85,10 +84,10 @@ export class AddSupplierPaymentComponent {
   companyState: any;
   companyStateID: any;
   selectedCompanyId: any;
-  companyList: any[];
+  companyList: any[] = [];
   selected_Company_id: any;
   docNo: any;
-  isFillAmountValid: boolean;
+  isFillAmountValid!: boolean;
   isSaving = false;
   finID: any;
   settings: any;
@@ -111,22 +110,15 @@ export class AddSupplierPaymentComponent {
     if (userDataString) {
       const userData = JSON.parse(userDataString);
       const selectedCompany = userData?.SELECTED_COMPANY;
-      console.log(userData, selectedCompany, 'USERDATAAAAAAAAAAAAAAAAA');
       this.companyState = selectedCompany?.STATE_NAME;
       this.companyStateID = selectedCompany?.STATE_ID;
-      console.log(this.companyStateID, 'COMPANYSTATE');
       this.finID = userData.FINANCIAL_YEARS?.[0]?.FIN_ID;
-      console.log(userData.FINANCIAL_YEARS?.[0]?.FIN_ID, 'FINIDDDDDDDDDDDDDDDD');
       if (userData.USER_ID) {
         this.userId = userData.USER_ID;
         this.paymentFormData.USER_ID = this.userId;
       }
       if (selectedCompany?.COMPANY_ID) {
         this.selectedCompanyId = selectedCompany.COMPANY_ID;
-        console.log(
-          this.selectedCompanyId,
-          'SELECTEDCOMPANYIDDDDDDDDDDDDDDDDDDDDDDD',
-        );
         this.companyList = [selectedCompany]; // Show only selected company
       }
     }
@@ -156,12 +148,9 @@ export class AddSupplierPaymentComponent {
       CompanyID: this.selected_Company_id,
     };
     this.dataService.AC_Default_Settings_Api(payload).subscribe((res: any) => {
-      console.log(res);
       this.settings = res.Data;
       this.CashID = this.settings.GP_CASH_ID;
-      console.log(this.CashID);
       this.BankID = this.settings.GP_BANK_ID;
-      console.log(this.BankID);
     });
   }
 
@@ -226,49 +215,14 @@ export class AddSupplierPaymentComponent {
     });
   }
 
-  // onEditorPreparing(e: any) {
-  //   if (e.dataField === 'RECEIVED_AMOUNT') {
-  //     e.editorOptions = e.editorOptions || {};
-
-  //     // Let the editor inherit row height naturally (no fixed height)
-  //     e.editorOptions.elementAttr = {
   //       style: `
-  //       height: 100%;
-  //       margin: 0;
-  //       padding: 0;
-  //       display: flex;
-  //       align-items: center;
   //     `,
-  //     };
 
   //     // Make sure the input fits snugly inside
-  //     e.editorOptions.inputAttr = {
   //       style: `
-  //       height: 100%;
-  //       padding: 0 4px;
-  //       box-sizing: border-box;
   //     `,
-  //     };
 
   //     // Remove spin buttons to prevent layout changes
-  //     if (e.editorName === 'dxNumberBox') {
-  //       e.editorOptions.showSpinButtons = false;
-  //     }
-  //     e.editorOptions.onKeyDown = (event: any) => {
-  //       if (event.event.key === 'Enter') {
-  //         const grid = this.itemsGridRef?.instance;
-  //         const visibleRows = grid.getVisibleRows();
-
-  //         const rowIndex = visibleRows.findIndex(
-  //           (r) => r?.data === e.row?.data,
-  //         );
-  //         setTimeout(() => {
-  //           grid.focus(grid.getCellElement(rowIndex, 'GST'));
-  //         }, 50);
-  //       }
-  //     };
-  //   }
-  // }
 
   selectAllRows() {
     if (!this.itemsGridRef?.instance || !this.pendingInvoicelist?.length) {
@@ -339,52 +293,34 @@ export class AddSupplierPaymentComponent {
     if (e.component) {
       const rawTotal = e.component.getTotalSummaryValue('PENDING_AMOUNT');
       this.totalPendingAmount = parseFloat(rawTotal.toFixed(2)); //
-      console.log('Total Pending Amount====:', this.totalPendingAmount);
     }
   }
 
   onCustomerChanged(event: any): void {
-    console.log(event, "==============='''");
     const selectedId = event.value;
-    console.log(selectedId, "==============='''");
     if (selectedId) {
       this.getPendingInvoiceList(selectedId);
     }
   }
 
   getCompanyListDropdown() {
-    // this.dataService
-    //   .getDropdownData('COMPANY_LIST')
-    //   .subscribe((response: any) => {
-    //     this.companyList = response;
-    //            //   });
     this.dataService.getDropdownData('CUSTOMER').subscribe((response: any) => {
       this.distributorList = response;
-      console.log(this.distributorList, 'distributorList');
     });
   }
 
   getLedgerCodeDropdown() {
     this.dataService.getActiveLedger().subscribe({
       next: (response: any) => {
-        console.log('API Response:', response); // <== LOG FULL RESPONSE
+ // <== LOG FULL RESPONSE
         this.ledgerList = response?.Data || []; // Fallback to empty array
         this.onReceiptModeChange({ value: this.receiptMode });
-        console.log(
-          'Ledger List Loaded=============================:',
-          this.ledgerList,
-        );
       },
       error: (err) => {
         console.error('Ledger API Error:', err); // <== CATCH ERRORS
       },
     });
   }
-
-  // onReceiptModeChange(e: any) {
-  //   this.receiptMode = e.value;
-  //   this.applyReceiptModeFilter();
-  // }
 
   onReceiptModeChange(e: any) {
     const newMode = e.value;
@@ -413,10 +349,6 @@ export class AddSupplierPaymentComponent {
   }
 
   applyReceiptModeFilter() {
-    console.log(
-      this.filteredLedgerList,
-      '{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{',
-    );
     if (this.receiptMode === 'Cash') {
       this.filteredLedgerList = this.ledgerList.filter(
         (item: any) => item.GROUP_ID === this.CashID,
@@ -437,7 +369,6 @@ export class AddSupplierPaymentComponent {
       this.filteredLedgerList = this.ledgerList.filter(
         (item: any) => item.GROUP_ID === this.BankID,
       );
-      console.log(this.filteredLedgerList, 'FILTEREDLEDGERLIST');
     } else {
       this.filteredLedgerList = [...this.ledgerList]; // For 'PDC' or others
     }
@@ -450,10 +381,6 @@ export class AddSupplierPaymentComponent {
     };
     this.dataService.getPdcList(payload).subscribe({
       next: (response: any) => {
-        console.log(
-          response,
-          'PDC List Response=============================-----------',
-        );
         this.pdcList = response?.Data || []; // store it in a variable
       },
       error: (err) => {
@@ -465,7 +392,6 @@ export class AddSupplierPaymentComponent {
   onLedgerChanged(e: any) {
     // This gives full object
     this.selectedLedger = e.value;
-    console.log('Selected PAY_HEAD_ID:', this.selectedLedger);
     if (this.receiptMode === 'PDC' && this.selectedSupplierId) {
       this.getPdcofSelectedSupplier();
     }
@@ -480,9 +406,7 @@ export class AddSupplierPaymentComponent {
   }
 
   onPdcSelected(e: any) {
-    console.log('ONPDCCHANGED');
     const selectedCheque = e.data;
-    console.log('Selected Cheque:', selectedCheque);
 
     // Example: assign selected cheque to form
     this.paymentFormData.CHEQUE_NO = selectedCheque.CHEQUE_NO;
@@ -675,7 +599,6 @@ export class AddSupplierPaymentComponent {
     this.dataService.getDocNo(payload).subscribe((response: any) => {
       this.receiptNo = response.RECEIPT_NO;
       this.paymentFormData.DOC_NO = response.DOC_NO;
-      console.log(response.RECEIPT_NO, 'INVOICENO');
     });
   }
 
@@ -754,7 +677,7 @@ export class AddSupplierPaymentComponent {
     this.paymentFormData.UNIT_ID = 0;
 
     // Calculate total received amount
-    const netAmount = validDetails.reduce((sum, item) => sum + item.AMOUNT, 0);
+    const netAmount = validDetails.reduce((sum: any, item: any) => sum + item.AMOUNT, 0);
     this.paymentFormData.NET_AMOUNT = netAmount;
     // this.paymentFormData.RECEIPT_NO = this.receiptNo;
     // this.paymentFormData.REC_DATE = new Date();
@@ -810,7 +733,6 @@ export class AddSupplierPaymentComponent {
     this.dataService.insertSupplierPayment(finalPayload).subscribe(
       (response: any) => {
         this.isSaving = false;
-        console.log(response, 'SAVED SUCCESSFULLY');
 
         notify(
           {

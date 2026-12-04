@@ -1,17 +1,17 @@
 import {
-  Component,
-  OnInit,
-  ViewChild,
+    Component,
+    OnInit,
+    ViewChild
 } from '@angular/core';
+import CountryList from 'country-list-with-dial-code-and-flag';
 import {
-  DxDataGridComponent,
-  DxValidationGroupComponent,
-  DxValidatorComponent,
+    DxDataGridComponent,
+    DxValidationGroupComponent,
+    DxValidatorComponent
 } from 'devextreme-angular';
 import { DxTextBoxComponent } from 'devextreme-angular/ui/text-box';
-import { AuthService, DataService } from 'src/app/services/index';
-import CountryList from 'country-list-with-dial-code-and-flag';
 import { isValidPhoneNumber } from 'libphonenumber-js';
+import { AuthService, DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-supplier-form',
@@ -46,7 +46,7 @@ export class SupplierFormComponent implements OnInit {
   stateLabel: any;
   Country: any[] = [];
   State: any[] = [];
-  selected_Company_id: number;
+  selected_Company_id!: number;
   selectedStateId: any[] = [];
   StateId: any;
   isCurrencyAccepted: boolean = true;
@@ -99,14 +99,12 @@ export class SupplierFormComponent implements OnInit {
   Phone_limit: any;
   isCountryDropdownOpen = false;
   isPhoneDropdownOpen = false;
-
+  newSupplier = this.formSupplierData;
   constructor(
     private service: DataService,
     private authservice: AuthService,
   ) {
     this.stateLabel = authservice.getsettingsData()?.STATE_LABEL;
-    // this.countryCode = authservice.getsettingsData()?.DEFAULT_COUNTRY_CODE;
-    // this.DEFAULT_COUNTRY_CODE = authservice.getsettingsData()?.DEFAULT_COUNTRY_CODE;
 
     const defaultCc =
       authservice.getsettingsData().DEFAULT_COUNTRY_CODE || '+91';
@@ -136,7 +134,76 @@ export class SupplierFormComponent implements OnInit {
     //   this.countryCodes = data;
     // });
   }
-  newSupplier = this.formSupplierData;
+
+  getNewSupplierData = () => {
+    let currencyId = this.newSupplier.CURRENCY_ID;
+    if (this.isCurrencyAccepted) {
+      const defCur = this.getDefaultCurrencyId();
+      if (defCur !== null && defCur !== undefined && defCur !== '') {
+        currencyId = defCur;
+      }
+    }
+
+    return {
+      ...this.newSupplier,
+      CURRENCY_ID: currencyId,
+      MOBILE_NO: this.countryCode + '-' + this.Supplier_mobile,
+      PHONE: this.countryCodePhone + '-' + this.PhoneNumber,
+      IS_DEFAULT_CURRENCY: this.isCurrencyAccepted,
+    };
+  };
+
+  MobileValidate = (e: any): boolean => {
+    const dialCode = (this.countryCode || '').trim();
+    const mobileValue = e?.value ? e.value.toString().trim() : '';
+    const mobileNum = mobileValue.replace(/\D/g, '');
+    if (!mobileNum) return true;
+
+    if (dialCode === '+971' || dialCode === '971') {
+      return mobileNum.length === 9;
+    }
+
+    try {
+      return isValidPhoneNumber(dialCode + mobileNum);
+    } catch {
+      return false;
+    }
+  };
+
+  PhoneValidate = (e: any): boolean => {
+    const dialCode = (
+      this.phoneCountryCode ||
+      this.countryCodePhone ||
+      ''
+    ).trim();
+    const phoneValue = e?.value ? e.value.toString().trim() : '';
+    const phoneNum = phoneValue.replace(/\D/g, '');
+    if (!phoneNum) return true;
+
+    if (dialCode === '+971' || dialCode === '971') {
+      return phoneNum.length === 9;
+    }
+
+    try {
+      return isValidPhoneNumber(dialCode + phoneNum);
+    } catch {
+      return false;
+    }
+  };
+  validateMobileLength = (e: any): boolean => {
+    const value = (e.value || '').trim();
+
+    if (!this.mobile_limit) return false;
+
+    return value.length === this.mobile_limit;
+  };
+  validatePhoneLength = (e: any): boolean => {
+    const value = (e.value || '').trim();
+
+    if (!this.Phone_limit) return false;
+
+    return value.length === this.Phone_limit;
+  };
 
   getDefaultCurrencyId(): any {
     const settingsStr = sessionStorage.getItem('settings');
@@ -175,24 +242,6 @@ export class SupplierFormComponent implements OnInit {
 
     return null;
   }
-
-  getNewSupplierData = () => {
-    let currencyId = this.newSupplier.CURRENCY_ID;
-    if (this.isCurrencyAccepted) {
-      const defCur = this.getDefaultCurrencyId();
-      if (defCur !== null && defCur !== undefined && defCur !== '') {
-        currencyId = defCur;
-      }
-    }
-
-    return {
-      ...this.newSupplier,
-      CURRENCY_ID: currencyId,
-      MOBILE_NO: this.countryCode + '-' + this.Supplier_mobile,
-      PHONE: this.countryCodePhone + '-' + this.PhoneNumber,
-      IS_DEFAULT_CURRENCY: this.isCurrencyAccepted,
-    };
-  };
 
   toggleCurrencyDropdown(checked: boolean) {
     this.isCurrencyAccepted = checked;
@@ -427,10 +476,6 @@ export class SupplierFormComponent implements OnInit {
     }
 
     // this.newSupplier.VAT_RULE_ID = '1';
-    console.log(
-      this.newSupplier.VAT_RULE_ID,
-      '===========vat rule id============',
-    );
   }
   keyPressNumbers(event: any) {
     var charCode = event.which ? event.which : event.keyCode;
@@ -451,13 +496,13 @@ export class SupplierFormComponent implements OnInit {
 
   sessionData_tax() {
     // [caption]="(selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2) ? ' VAT Amount' : ' GST Amount'"
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     // this.selected_vat_id=this.sessionData.VAT_ID
     this.DEFAULT_COUNTRY_CODE = this.sessionData.DEFAULT_COUNTRY_CODE;
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
 
@@ -466,7 +511,6 @@ export class SupplierFormComponent implements OnInit {
 
     // this.selected_fin_id=sessionData.FINANCIAL_YEARS[0].FIN_ID
 
-    const sessionYear = sessionData.FINANCIAL_YEARS;
     //  this.financialYeaDate=sessionYear[0].DATE_FROM
     // this.formatted_from_date=this.financialYeaDate
   }
@@ -561,44 +605,6 @@ export class SupplierFormComponent implements OnInit {
     }, 0);
   }
 
-  MobileValidate = (e: any): boolean => {
-    const dialCode = (this.countryCode || '').trim();
-    const mobileValue = e?.value ? e.value.toString().trim() : '';
-    const mobileNum = mobileValue.replace(/\D/g, '');
-    if (!mobileNum) return true;
-
-    if (dialCode === '+971' || dialCode === '971') {
-      return mobileNum.length === 9;
-    }
-
-    try {
-      return isValidPhoneNumber(dialCode + mobileNum);
-    } catch {
-      return false;
-    }
-  };
-
-  PhoneValidate = (e: any): boolean => {
-    const dialCode = (
-      this.phoneCountryCode ||
-      this.countryCodePhone ||
-      ''
-    ).trim();
-    const phoneValue = e?.value ? e.value.toString().trim() : '';
-    const phoneNum = phoneValue.replace(/\D/g, '');
-    if (!phoneNum) return true;
-
-    if (dialCode === '+971' || dialCode === '971') {
-      return phoneNum.length === 9;
-    }
-
-    try {
-      return isValidPhoneNumber(dialCode + phoneNum);
-    } catch {
-      return false;
-    }
-  };
-
   onMobileInputChange(event: any) {
     const target = (event.target ||
       (event.event && event.event.target)) as HTMLInputElement;
@@ -645,18 +651,5 @@ export class SupplierFormComponent implements OnInit {
       this.Phone_limit = Number(res.Data[0].MOBILE_DIGITS);
     });
   }
-  validateMobileLength = (e: any): boolean => {
-    const value = (e.value || '').trim();
 
-    if (!this.mobile_limit) return false;
-
-    return value.length === this.mobile_limit;
-  };
-  validatePhoneLength = (e: any): boolean => {
-    const value = (e.value || '').trim();
-
-    if (!this.Phone_limit) return false;
-
-    return value.length === this.Phone_limit;
-  };
 }

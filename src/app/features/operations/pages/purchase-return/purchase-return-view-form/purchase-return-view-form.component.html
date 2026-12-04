@@ -112,9 +112,9 @@
               dataField="SUPP_AMOUNT" [width]="cwidth"
               [caption]="'AMOUNT ' + SupplierCurrencySymbol" [allowEditing]="false" alignment="right" [format]="{ type: 'fixedPoint', precision: 2 }">
           </dxi-column>
-          <dxi-column *ngIf="SupplierCurrencySymbol == localCurrencySymbol"
+          <dxi-column *ngIf="SupplierCurrencySymbol === localCurrencySymbol"
            dataField="VAT_PERC" [width]="cwidth" caption="VAT %" [allowEditing]="false" alignment="center"></dxi-column>
-          <dxi-column *ngIf="SupplierCurrencySymbol == localCurrencySymbol"
+          <dxi-column *ngIf="SupplierCurrencySymbol === localCurrencySymbol"
           dataField="VAT_AMOUNT" [width]="cwidth" caption="VAT AMOUNT" [allowEditing]="false" alignment="right"></dxi-column>
           <dxi-column dataField="TOTAL_AMOUNT" [width]="cwidth" [caption]="'TOTAL AMOUNT ' + localCurrencySymbol" [allowEditing]="false" alignment="right" [format]="{ type: 'fixedPoint', precision: 2 }"></dxi-column>
           <dxi-column *ngIf="SupplierCurrencySymbol && SupplierCurrencySymbol !== localCurrencySymbol"

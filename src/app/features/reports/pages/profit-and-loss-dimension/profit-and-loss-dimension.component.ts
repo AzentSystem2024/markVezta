@@ -1,8 +1,8 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone,
+    ViewChild
 } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -40,47 +40,6 @@ export class ProfitAndLossDimensionComponent {
     { dataField: 'AMOUNT', caption: 'Amount' },
   ];
   appType: any;
-
-  openColumnChooser(): void {
-    this.tempColumns = this.chooserColumns.map((column) => ({
-      ...column,
-      caption:
-        column.dataField === 'STORE_NAME' && this.appType === 'VEZTA'
-          ? 'Facility'
-          : column.caption,
-      visible:
-        this.dataGrid.instance.columnOption(
-          column.dataField,
-          'visible'
-        ) !== false,
-    }));
-
-    this.isColumnChooserVisible = true;
-  }
-
-  applyColumnChooser(): void {
-    this.tempColumns.forEach((column) => {
-      this.dataGrid.instance.columnOption(
-        column.dataField,
-        'visible',
-        column.visible
-      );
-    });
-
-    this.isColumnChooserVisible = false;
-  }
-
-  cancelColumnChooser(): void {
-    this.tempColumns = [];
-    this.isColumnChooserVisible = false;
-  }
-
-  resetColumnSelection(): void {
-    this.tempColumns = this.tempColumns.map((column) => ({
-      ...column,
-      visible: true,
-    }));
-  }
 
   isFilterRowVisible: boolean = false;
   ProfitLossReport: any = [];
@@ -125,6 +84,38 @@ export class ProfitAndLossDimensionComponent {
   isSummaryVisible = true;
   ColumnNames:any;
 
+  refreshButtonOptions = {
+    icon: 'refresh',
+    hint: 'Refresh',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => {
+      this.zone.run(() => this.refreshGrid());
+    },
+    text: '',
+  };
+
+  searchButtonOptions = {
+    icon: 'search',
+    hint: 'Show / Hide Filters',
+    elementAttr: { class: 'toolbar-icon-btn' }, // 🔑 global style
+    onClick: () => this.toggleFilters(),
+  };
+
+  columnChooserButtonOptions = {
+    icon: 'columnchooser',
+    hint: 'Choose Columns',
+    stylingMode: 'outlined',
+    onClick: () => this.openColumnChooser(),
+  };
+
+  summaryButtonOptions = {
+    icon: 'chevrondown',
+    hint: 'Hide Summary',
+    stylingMode: 'outlined',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.toggleSummary(),
+  };
+
   constructor(
     private dataservice: DataService,
     private fb: FormBuilder,
@@ -161,23 +152,67 @@ export class ProfitAndLossDimensionComponent {
     this.get_DataSource();
 
   }
-
-  refreshButtonOptions = {
-    icon: 'refresh',
-    hint: 'Refresh',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => {
-      this.zone.run(() => this.refreshGrid());
-    },
-    text: '',
+    findColumnLocation = (e: any) => {
+    const columnName = e.itemData;
+    if (columnName != '' && columnName != null) {
+      this.dataservice.makeColumnVisible(this.dataGrid, columnName);
+    }
   };
 
-  searchButtonOptions = {
-    icon: 'search',
-    hint: 'Show / Hide Filters',
-    elementAttr: { class: 'toolbar-icon-btn' }, // 🔑 global style
-    onClick: () => this.toggleFilters(),
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
   };
+
+  typeSorting = (a: string, b: string) => {
+    const order: any = {
+      REVENUES: 1,
+      EXPENSES: 2,
+    };
+
+    return (order[a] || 99) - (order[b] || 99);
+  };
+
+  openColumnChooser(): void {
+    this.tempColumns = this.chooserColumns.map((column) => ({
+      ...column,
+      caption:
+        column.dataField === 'STORE_NAME' && this.appType === 'VEZTA'
+          ? 'Facility'
+          : column.caption,
+      visible:
+        this.dataGrid.instance.columnOption(
+          column.dataField,
+          'visible'
+        ) !== false,
+    }));
+
+    this.isColumnChooserVisible = true;
+  }
+
+  applyColumnChooser(): void {
+    this.tempColumns.forEach((column) => {
+      this.dataGrid.instance.columnOption(
+        column.dataField,
+        'visible',
+        column.visible
+      );
+    });
+
+    this.isColumnChooserVisible = false;
+  }
+
+  cancelColumnChooser(): void {
+    this.tempColumns = [];
+    this.isColumnChooserVisible = false;
+  }
+
+  resetColumnSelection(): void {
+    this.tempColumns = this.tempColumns.map((column) => ({
+      ...column,
+      visible: true,
+    }));
+  }
 
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
@@ -189,21 +224,6 @@ export class ProfitAndLossDimensionComponent {
     this.showParameters = !this.showParameters;
   }
 
-  columnChooserButtonOptions = {
-    icon: 'columnchooser',
-    hint: 'Choose Columns',
-    stylingMode: 'outlined',
-    onClick: () => this.openColumnChooser(),
-  };
-
-  summaryButtonOptions = {
-    icon: 'chevrondown',
-    hint: 'Hide Summary',
-    stylingMode: 'outlined',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleSummary(),
-  };
-
   toggleSummary(): void {
     this.isSummaryVisible = !this.isSummaryVisible;
 
@@ -214,12 +234,6 @@ export class ProfitAndLossDimensionComponent {
     };
     this.cdr.detectChanges();
   }
-    findColumnLocation = (e: any) => {
-    const columnName = e.itemData;
-    if (columnName != '' && columnName != null) {
-      this.dataservice.makeColumnVisible(this.dataGrid, columnName);
-    }
-  };
 
   updateVisibleColumnNames() {
   if (this.dataGrid?.instance) {
@@ -290,11 +304,6 @@ onGridOptionChanged(e: any) {
     }
     this.get_DataSource();
   }
-
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
 
   onExporting(event: any) {
     const fileName = 'ProfitLossReport';
@@ -463,7 +472,6 @@ onGridOptionChanged(e: any) {
       )
       .filter(Boolean);
 
-    console.log(this.dimensionPopupData);
 
     this.dimensionPopupVisible = true;
   }
@@ -482,15 +490,6 @@ onGridOptionChanged(e: any) {
       }
     });
   }
-
-  typeSorting = (a: string, b: string) => {
-    const order: any = {
-      REVENUES: 1,
-      EXPENSES: 2,
-    };
-
-    return (order[a] || 99) - (order[b] || 99);
-  };
 
   onRowPrepared(e: any) {
     if (e.rowType === 'data' && e.data.isSummary) {

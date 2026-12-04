@@ -1,22 +1,21 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
-import 'jsbarcode';
-declare var JsBarcode: any;
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
+import 'jsbarcode';
+import { DataService } from 'src/app/services';
+declare var JsBarcode: any;
 
 @Component({
   selector: 'app-barcode-print',
   templateUrl: './barcode-print.component.html',
   styleUrls: ['./barcode-print.component.scss'],
 })
-export class BarcodePrintComponent {
+export class BarcodePrintComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid: any = DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
@@ -75,8 +74,6 @@ export class BarcodePrintComponent {
     private ngZone: NgZone,
   ) {}
   ngOnInit() {
-    const currentUrl = this.router.url;
-    console.log(currentUrl, 'CURRENTURL');
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
@@ -88,7 +85,6 @@ export class BarcodePrintComponent {
     this.vatTitle = userData.GeneralSettings.VAT_TITLE;
     this.companyID = menuResponse.SELECTED_COMPANY.COMPANY_ID;
     this.isHQApp = userData.GeneralSettings.IS_HQ_APP;
-    const configStore = userData.Configuration?.[0];
     const menuGroups = menuResponse.MenuGroups || [];
     const packingRights = menuGroups
       .flatMap((group: any) => group.Menus)
@@ -175,7 +171,6 @@ export class BarcodePrintComponent {
   getGRNDropdown() {
     this.dataService.getGRNforBarcode().subscribe((response: any) => {
       this.grnList = response;
-      console.log(response, 'GRN');
     });
   }
 
@@ -213,7 +208,6 @@ export class BarcodePrintComponent {
           this.dataGrid.instance.clearSelection();
         }
 
-        console.log(response, 'GRN ITEMS');
       },
 
       error: () => {

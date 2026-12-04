@@ -1,27 +1,20 @@
-import {
-  Component,
-  NgZone,
-  OnInit,
-  ViewChild } from '@angular/core';
 import { formatDate } from '@angular/common';
+import {
+    Component,
+    NgZone,
+    OnInit,
+    ViewChild
+} from '@angular/core';
 import { Router } from '@angular/router';
 
 import {
-  DxButtonModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxValidationGroupModule,
-  DxValidatorModule } from 'devextreme-angular';
+    DxDataGridComponent
+} from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 
 import { DataService } from 'src/app/services';
-import { EmployeeSalarySettingsAddComponent } from '../employee-salary-settings-add/employee-salary-settings-add.component';
 import { ExportService } from 'src/app/services/export.service';
+import { EmployeeSalarySettingsAddComponent } from '../employee-salary-settings-add/employee-salary-settings-add.component';
 
 @Component({
   selector: 'app-employee-salary-settings',
@@ -68,91 +61,6 @@ export class EmployeeSalarySettingsComponent implements OnInit {
   ];
   selected_Company_id: any;
   fin_id: any;
-
-  // ==================== Constructor ====================
-  constructor(
-    private dataservice: DataService,
-    private ngZone: NgZone,
-    private router: Router,
-    private exportService: ExportService,
-  ) {}
-
-  // ==================== Lifecycle Hooks ====================
-  ngOnInit() {
-    this.checkPermissions();
-    this.sesstion_Details();
-    this.getEmployeeSalarySettingsList();
-  }
-
-  // ==================== Initialization & Data Loading ====================
-  checkPermissions() {
-    const currentUrl = this.router.url;
-
-    const menuResponse = JSON.parse(
-      sessionStorage.getItem('savedUserData') || '{}',
-    );
-
-    const menuGroups = menuResponse.MenuGroups || [];
-
-    const currentMenu = menuGroups
-      .flatMap((group: any) => group.Menus || [])
-      .find((menu: any) => menu.Path === currentUrl);
-
-    console.log('Current URL:', currentUrl);
-    console.log('Current Menu:', currentMenu);
-
-    if (currentMenu) {
-      this.canAdd = currentMenu.CanAdd === true;
-      this.canEdit = currentMenu.CanEdit === true;
-      this.canDelete = currentMenu.CanDelete === true;
-      this.canPrint = currentMenu.CanPrint === true;
-      this.canView = currentMenu.CanView === true;
-      this.canApprove = currentMenu.CanApprove === true;
-
-      this.ReadOnly =
-        currentMenu.Readonly === true ||
-        currentMenu.Readonly === 'true' ||
-        currentMenu.Readonly === 1 ||
-        currentMenu.Readonly === '1';
-
-      console.log('canAdd:', this.canAdd);
-      console.log('ReadOnly:', this.ReadOnly);
-    } else {
-      console.log('Menu not found for URL:', currentUrl);
-    }
-  }
-
-  sesstion_Details() {
-    const sessionData = JSON.parse(
-      sessionStorage.getItem('savedUserData') || '{}',
-    );
-    this.selected_Company_id = sessionData.SELECTED_COMPANY?.COMPANY_ID;
-    this.fin_id = sessionData.FINANCIAL_YEARS[0].FIN_ID;
-  }
-
-  getEmployeeSalarySettingsList() {
-    if (this.dataGrid?.instance) {
-      this.dataGrid.instance.beginCustomLoading('Loading...');
-    }
-
-    const payload = {
-      CompanyId: this.selected_Company_id,
-      FilterAction: Number(this.selectedFilterAction),
-      FIN_ID: this.fin_id };
-
-    this.dataservice.getEmployeeSalarySettingsList(payload).subscribe({
-      next: (response: any) => {
-        this.EmployeeSalarySettingsDatasource = response.Data || [];
-        if (this.dataGrid?.instance) {
-          this.dataGrid.instance.endCustomLoading();
-        }
-      },
-      error: (err: any) => {
-        if (this.dataGrid?.instance) {
-          this.dataGrid.instance.endCustomLoading();
-        }
-      } });
-  }
 
   // ==================== UI Options ====================
   filterSelectBoxOptions = {
@@ -208,10 +116,13 @@ export class EmployeeSalarySettingsComponent implements OnInit {
       </div>
     `;
     } };
-
-  onExporting(event: any) {
-    this.exportService.onExporting(event, 'Employee Salary Settings');
-  }
+  // ==================== Constructor ====================
+  constructor(
+    private dataservice: DataService,
+    private ngZone: NgZone,
+    private router: Router,
+    private exportService: ExportService,
+  ) {}
 
   // ==================== Event Handlers ====================
   isEditAllowed = (e: any) => {
@@ -228,8 +139,93 @@ export class EmployeeSalarySettingsComponent implements OnInit {
     return this.canDelete;
   };
 
+  // ==================== Formatting & Utilities ====================
+  formatMonthYear = (date: Date) => {
+    if (!date) return '';
+    const d = new Date(date);
+    return d.toLocaleDateString('en-US', {
+      month: 'long',
+      year: 'numeric' });
+  };
+
+  // ==================== Lifecycle Hooks ====================
+  ngOnInit() {
+    this.checkPermissions();
+    this.sesstion_Details();
+    this.getEmployeeSalarySettingsList();
+  }
+
+  // ==================== Initialization & Data Loading ====================
+  checkPermissions() {
+    const currentUrl = this.router.url;
+
+    const menuResponse = JSON.parse(
+      sessionStorage.getItem('savedUserData') || '{}',
+    );
+
+    const menuGroups = menuResponse.MenuGroups || [];
+
+    const currentMenu = menuGroups
+      .flatMap((group: any) => group.Menus || [])
+      .find((menu: any) => menu.Path === currentUrl);
+
+
+    if (currentMenu) {
+      this.canAdd = currentMenu.CanAdd === true;
+      this.canEdit = currentMenu.CanEdit === true;
+      this.canDelete = currentMenu.CanDelete === true;
+      this.canPrint = currentMenu.CanPrint === true;
+      this.canView = currentMenu.CanView === true;
+      this.canApprove = currentMenu.CanApprove === true;
+
+      this.ReadOnly =
+        currentMenu.Readonly === true ||
+        currentMenu.Readonly === 'true' ||
+        currentMenu.Readonly === 1 ||
+        currentMenu.Readonly === '1';
+
+    } else {
+    }
+  }
+
+  sesstion_Details() {
+    const sessionData = JSON.parse(
+      sessionStorage.getItem('savedUserData') || '{}',
+    );
+    this.selected_Company_id = sessionData.SELECTED_COMPANY?.COMPANY_ID;
+    this.fin_id = sessionData.FINANCIAL_YEARS[0].FIN_ID;
+  }
+
+  getEmployeeSalarySettingsList() {
+    if (this.dataGrid?.instance) {
+      this.dataGrid.instance.beginCustomLoading('Loading...');
+    }
+
+    const payload = {
+      CompanyId: this.selected_Company_id,
+      FilterAction: Number(this.selectedFilterAction),
+      FIN_ID: this.fin_id };
+
+    this.dataservice.getEmployeeSalarySettingsList(payload).subscribe({
+      next: (response: any) => {
+        this.EmployeeSalarySettingsDatasource = response.Data || [];
+        if (this.dataGrid?.instance) {
+          this.dataGrid.instance.endCustomLoading();
+        }
+      },
+      error: (err: any) => {
+        if (this.dataGrid?.instance) {
+          this.dataGrid.instance.endCustomLoading();
+        }
+      } });
+  }
+
   get showAddButton(): boolean {
     return this.canAdd && Number(this.selectedFilterAction) !== 5;
+  }
+
+  onExporting(event: any) {
+    this.exportService.onExporting(event, 'Employee Salary Settings');
   }
 
   refreshGrid() {
@@ -331,12 +327,4 @@ export class EmployeeSalarySettingsComponent implements OnInit {
       });
   }
 
-  // ==================== Formatting & Utilities ====================
-  formatMonthYear = (date: Date) => {
-    if (!date) return '';
-    const d = new Date(date);
-    return d.toLocaleDateString('en-US', {
-      month: 'long',
-      year: 'numeric' });
-  };
 }

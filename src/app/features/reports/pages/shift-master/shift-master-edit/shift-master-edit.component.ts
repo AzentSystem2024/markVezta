@@ -1,24 +1,22 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Input,
-  NgZone,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    EventEmitter,
+    Input,
+    NgZone, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DxFormComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services/index';
 import notify from 'devextreme/ui/notify';
-import DataSource from 'devextreme/data/data_source';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-shift-master-edit',
   templateUrl: './shift-master-edit.component.html',
   styleUrls: ['./shift-master-edit.component.scss']
 })
-export class ShiftMasterEditComponent {
+export class ShiftMasterEditComponent implements OnChanges, OnInit {
   @ViewChild('shiftForm', { static: false })
   shiftForm!: DxFormComponent;
 
@@ -63,7 +61,6 @@ export class ShiftMasterEditComponent {
             ? this.convertToDate(breaks[0].TIME_OUT)
             : null,
           // BREAK1_TOTAL_MINUTES: breaks[0]
-          //   ? Number((breaks[0].TOTAL_MINUTES / 60).toFixed(2))
           //   : 0,
 
           // Break 2
@@ -75,15 +72,11 @@ export class ShiftMasterEditComponent {
             ? this.convertToDate(breaks[1].TIME_OUT)
             : null,
           // BREAK2_TOTAL_MINUTES: breaks[1]
-          //   ? Number((breaks[1].TOTAL_MINUTES / 60).toFixed(2))
           //   : 0,
 
           BREAK1_TOTAL_MINUTES: Number(breaks[0]?.TOTAL_MINUTES ?? 0),
           BREAK2_TOTAL_MINUTES: Number(breaks[1]?.TOTAL_MINUTES ?? 0),
         };
-
-        console.log('Complete shift data:', this.shiftData);
-        console.log('Break array:', breaks);
 
         this.cdr.detectChanges();
       }
@@ -232,8 +225,6 @@ export class ShiftMasterEditComponent {
       COMPANY_ID: this.selected_Company_id,
       BREAKS: breaks
     };
-
-    console.log('Shift Master Payload:', payload);
 
     this.dataService.UpdateShiftMasterReport(payload).subscribe({
       next: (response: any) => {

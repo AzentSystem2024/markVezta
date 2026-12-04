@@ -1,15 +1,15 @@
 import {
-  Component,
-  NgZone,
-  OnInit,
-  ViewChild,
+    Component,
+    NgZone,
+    OnInit,
+    ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
-import { confirm } from 'devextreme/ui/dialog';
-import validationEngine from 'devextreme/ui/validation_engine';
 import { DxDataGridComponent } from 'devextreme-angular';
+import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import validationEngine from 'devextreme/ui/validation_engine';
+import { DataService } from 'src/app/services';
 import { ExportService } from 'src/app/services/export.service';
 
 @Component({
@@ -19,13 +19,13 @@ import { ExportService } from 'src/app/services/export.service';
 })
 export class EosPaymentListComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: false })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
 
   // --- Grid Settings ---
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   auto: string = 'auto';
@@ -98,10 +98,6 @@ export class EosPaymentListComponent implements OnInit {
     elementAttr: { class: 'toolbar-icon-btn' },
     onClick: () => this.toggleFilters(),
   };
-
-  onExporting(event: any) {
-    this.exportService.onExporting(event, 'EOS Payment');
-  }
 
   // --- Data & State ---
   isLoading: boolean = false;
@@ -192,6 +188,10 @@ export class EosPaymentListComponent implements OnInit {
     private exportService: ExportService,
   ) { }
 
+  onExporting(event: any) {
+    this.exportService.onExporting(event, 'EOS Payment');
+  }
+
   ngOnInit() {
     const userDataString = localStorage.getItem('userData');
     if (userDataString) {
@@ -231,11 +231,6 @@ export class EosPaymentListComponent implements OnInit {
     this.getLedgerCodeDropdown();
   }
 
-  // toggleFilters() {
-  //   this.isFilterOpened = !this.isFilterOpened;
-  //   this.showFilterRow = this.isFilterOpened;
-
-  // }
   toggleFilters() {
   this.isFilterOpened = !this.isFilterOpened;
 
@@ -427,7 +422,6 @@ export class EosPaymentListComponent implements OnInit {
   onEmployeeSelectionChanged(e: any) {
     if (!e.value) return;
 
-    // Prevent fetching if this change was triggered programmatically (e.g. from onEditingStart)
     if (!e.event) return;
 
     const payload = e.value;
@@ -518,7 +512,6 @@ export class EosPaymentListComponent implements OnInit {
     this.onEditingStart({ data: data });
 
     // Call the select API using the employee ID to fetch the details is now handled inside onEditingStart
-    // this.onEmployeeSelectionChanged({ value: data.EMP_ID || data.EmployeeId });
 
     if (data.STATUS === 'Open') {
       this.popupTitle = 'Verify EOS Payment';
@@ -589,11 +582,7 @@ export class EosPaymentListComponent implements OnInit {
       return;
     }
 
-    console.log('testinggggggg');
-
     const payload = this.buildFullPayload();
-
-    console.log('payload', payload);
 
     const apiCall = payload.ID
       ? this.dataService.update_EOS_payment(payload)

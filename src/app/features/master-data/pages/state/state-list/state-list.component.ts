@@ -1,24 +1,20 @@
 import {
-  Component,
-  ViewChild,
-  NgZone,
-  Output,
-  EventEmitter,
+    Component, EventEmitter, NgZone, OnInit, Output, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { DataService } from 'src/app/services/index';
-import { StateFormComponent } from 'src/app/features/master-data/pages/state/state-add-form/state-form.component';
-import notify from 'devextreme/ui/notify';
-import { ExportService } from 'src/app/services/export.service';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
+import { StateFormComponent } from 'src/app/features/master-data/pages/state/state-add-form/state-form.component';
+import { ExportService } from 'src/app/services/export.service';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-state-list',
   templateUrl: './state-list.component.html',
   styleUrls: ['./state-list.component.scss'],
 })
-export class StateListComponent {
+export class StateListComponent implements OnInit {
   @ViewChild(StateFormComponent) stateComponent: StateFormComponent | undefined;
 
   @ViewChild(DxDataGridComponent, { static: true })
@@ -82,7 +78,6 @@ export class StateListComponent {
     icon: 'refresh',
     hint: 'Refresh',
     elementAttr: { class: 'toolbar-icon-btn' },
-    // onClick: () => this.refreshGrid(),
     onClick: () => {
       this.zone.run(() => this.refreshGrid());
     },
@@ -219,26 +214,17 @@ export class StateListComponent {
     const { STATE_NAME, COUNTRY_ID } = newStateData;
 
     // DUPLICATE CHECK
-    // const isDuplicateCode = this.stateArray.some(
     //   (x: any) =>
-    //     x.STATE_CODE?.toLowerCase().trim() === STATE_CODE?.toLowerCase().trim(),
-    // );
 
     const isDuplicateName = this.stateArray.some(
       (x: any) =>
         x.STATE_NAME?.toLowerCase().trim() === STATE_NAME?.toLowerCase().trim(),
     );
 
-    // if (isDuplicateCode) {
-    //   notify(
-    //     {
     //       message: 'State Code already exists',
     //       position: { at: 'top right', my: 'top right' },
     //     },
     //     'warning',
-    //   );
-    //   return;
-    // }
 
     if (isDuplicateName) {
       notify(
@@ -251,7 +237,6 @@ export class StateListComponent {
       return;
     }
 
-    // ✅ API CALL (only if no duplicates)
     this.dataservice
       .postStateData(STATE_NAME, COUNTRY_ID)
       .subscribe((response) => {
@@ -317,12 +302,10 @@ export class StateListComponent {
   getCountryDropDown() {
     this.dataservice.getCountryData().subscribe((data: any) => {
       this.CountryDropdownData = data;
-      console.log('dropdown', this.CountryDropdownData);
     });
   }
 
   sessionData_tax() {
-    // [caption]="(selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2) ? ' VAT Amount' : ' GST Amount'"
     this.sessionData = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );

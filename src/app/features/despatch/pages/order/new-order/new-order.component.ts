@@ -1,16 +1,10 @@
 import {
-  Component,
-  OnInit,
-  Input,
-  Output,
-  EventEmitter,
-  OnChanges,
-  SimpleChanges,
+    Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges
 } from '@angular/core';
-import { DataService } from 'src/app/services/data.service';
 import DataSource from 'devextreme/data/data_source';
-import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services/data.service';
 export interface SizeConfig {
   id: string;
   name: string;
@@ -65,7 +59,6 @@ export class NewOrderComponent implements OnInit, OnChanges {
   selectedAddressId: any = null;
   isLoadingAddresses = false;
 
-  // Current Editing Item (for modal)
   currentEditingItem!: CartItem;
 
   // Cut Size Popup State
@@ -830,7 +823,6 @@ export class NewOrderComponent implements OnInit, OnChanges {
       (res: any) => {
         this.isLoadingSizes = false;
         if (res && res.flag === '1') {
-          console.log('image file name', res.IMAGE_NAME);
 
           this.currentEditingItem.imageUrl = res.IMAGE_NAME
             ? `https://mmarkonline.com/artimages/${res.IMAGE_NAME}`
@@ -1279,7 +1271,6 @@ export class NewOrderComponent implements OnInit, OnChanges {
       IS_FROM_WEB: true,
     };
 
-    console.log('add to card : ', payload);
     this.isProcessing = true;
 
     this.dataService.postNewOrderAddToCart(payload).subscribe(
@@ -1517,11 +1508,6 @@ export class NewOrderComponent implements OnInit, OnChanges {
       'Confirm Deletion',
     );
     if (!result) return;
-
-    const sessionData = JSON.parse(
-      sessionStorage.getItem('savedUserData') || '{}',
-    );
-    const userId = sessionData.USER_ID || sessionData.ID || 0;
 
     const itemToRemove = this.cartItems.find(item => item.id === id);
     const orderId = itemToRemove?.orderId || this.editOrderId || 0;

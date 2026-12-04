@@ -1,21 +1,18 @@
 import {
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    ElementRef,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import {
-  DxValidationGroupComponent,
-  DxButtonComponent,
-  DxDataGridComponent,
-  DxNumberBoxComponent,
-  DxSelectBoxComponent,
-  DxTextBoxComponent,
+    DxButtonComponent,
+    DxDataGridComponent,
+    DxNumberBoxComponent,
+    DxSelectBoxComponent,
+    DxTextBoxComponent, DxValidationGroupComponent
 } from 'devextreme-angular';
-import { ListMiscReceiptComponent } from '../list-misc-receipt/list-misc-receipt.component';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -23,11 +20,11 @@ import { DataService } from 'src/app/services';
   templateUrl: './edit-misc-receipt.component.html',
   styleUrls: ['./edit-misc-receipt.component.scss'],
 })
-export class EditMiscReceiptComponent {
+export class EditMiscReceiptComponent implements OnInit, OnChanges {
   @Output() popupClosed = new EventEmitter<void>();
   @Input() miscellaneousData: any;
   @Input() isReadOnlyMode: boolean = false;
-  @ViewChild('miscFormGroup') miscFormGroup: DxValidationGroupComponent;
+  @ViewChild('miscFormGroup') miscFormGroup!: DxValidationGroupComponent;
   @ViewChild('invoiceBoxRef', { static: false })
   invoiceBoxRef!: DxTextBoxComponent;
   @ViewChild('customerRef', { static: false })
@@ -46,12 +43,12 @@ export class EditMiscReceiptComponent {
   beneficiaryNameRef!: DxTextBoxComponent;
   @ViewChild('taxRegnRef', { static: false })
   taxRegnRef!: DxTextBoxComponent;
-  @ViewChild('itemsGridRef') itemsGridRef: DxDataGridComponent;
-  dataGrid: DxDataGridComponent;
+  @ViewChild('itemsGridRef') itemsGridRef!: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -130,8 +127,6 @@ export class EditMiscReceiptComponent {
           this.miscFormData.LEDGER_CODE,
         );
       }
-      const lastRow =
-        this.miscFormData.MISC_DETAIL[this.miscFormData.MISC_DETAIL.length - 1];
       this.pendingInvoicelist = (data.DetailList || []).map((item: any) => {
         const ledger = this.ledgerList.find(
           (l: any) => l.HEAD_CODE === item.HEAD_ID,
@@ -159,7 +154,6 @@ export class EditMiscReceiptComponent {
         });
       }
 
-      // this.receiptMode = this.getReceiptModeFromPayTypeId(data.PAY_TYPE_ID);
     }
   }
 
@@ -168,12 +162,9 @@ export class EditMiscReceiptComponent {
     CompanyID : this.companyId
    }
     this.dataService.AC_Default_Settings_Api(payload).subscribe((res:any)=>{
-      console.log(res)
       this.settings = res.Data
       this.CashID = this.settings.GP_CASH_ID;  
-      console.log(this.CashID) 
       this.BankID = this.settings.GP_BANK_ID;
-      console.log(this.BankID)
     })
   }
   

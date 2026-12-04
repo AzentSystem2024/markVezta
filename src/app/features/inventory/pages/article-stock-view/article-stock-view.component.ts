@@ -1,12 +1,12 @@
 import {
-  Component,
-  NgZone,
-  ViewChild,
+    Component,
+    NgZone,
+    ViewChild
 } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import DataSource from 'devextreme/data/data_source';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-article-stock-view',
@@ -15,14 +15,14 @@ import DataSource from 'devextreme/data/data_source';
 })
 export class ArticleStockViewComponent {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
-  Datasource: any[];
+  dataGrid!: DxDataGridComponent;
+  Datasource: any[] = [];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
-  ArticleStockDataSource: DataSource; // ONLY for dx-data-grid
+  ArticleStockDataSource!: DataSource; // ONLY for dx-data-grid
   articleStockArray: any[] = []; // ONLY for logic / summary
   articleStockCount = 0;
   filterRowVisible: boolean = false;
@@ -43,11 +43,66 @@ export class ArticleStockViewComponent {
     icon: 'refresh',
     hint: 'Refresh',
     elementAttr: { class: 'toolbar-icon-btn' },
-    // onClick: () => this.refreshGrid(),
     onClick: () => {
       this.zone.run(() => this.refreshGrid());
     },
     text: '',
+  };
+  summaryColumnsData = {
+    totalItems: [
+      {
+        column: 'QTY_AVAILABLE',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+
+        showInColumn: 'QTY_AVAILABLE',
+        alignment: 'Right',
+      },
+      {
+        column: 'QTY_MULTIBOX',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+
+        showInColumn: 'QTY_MULTIBOX',
+        alignment: 'right',
+      },
+      {
+        column: 'QTY_TOTAL',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+
+        showInColumn: 'QTY_TOTAL',
+        alignment: 'right',
+      },
+    ],
+    groupItems: [
+      {
+        column: 'QTY_AVAILABLE',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+
+        alignByColumn: true,
+      },
+      {
+        column: 'QTY_MULTIBOX',
+        summaryType: 'sum',
+        displayFormat: ' {0}',
+
+        alignByColumn: true,
+      },
+      {
+        column: 'QTY_TOTAL',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+
+        alignByColumn: true,
+      },
+    ],
+    calculateCustomSummary: (options: any) => {
+      if (options.name === 'summaryRow') {
+        // Custom logic if needed
+      }
+    },
   };
   constructor(
     private fb: FormBuilder,
@@ -104,60 +159,5 @@ export class ArticleStockViewComponent {
     }
     this.get_ArticleStock_List();
   }
-  summaryColumnsData = {
-    totalItems: [
-      {
-        column: 'QTY_AVAILABLE',
-        summaryType: 'sum',
-        displayFormat: '{0}',
 
-        showInColumn: 'QTY_AVAILABLE',
-        alignment: 'Right',
-      },
-      {
-        column: 'QTY_MULTIBOX',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-
-        showInColumn: 'QTY_MULTIBOX',
-        alignment: 'right',
-      },
-      {
-        column: 'QTY_TOTAL',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-
-        showInColumn: 'QTY_TOTAL',
-        alignment: 'right',
-      },
-    ],
-    groupItems: [
-      {
-        column: 'QTY_AVAILABLE',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-
-        alignByColumn: true,
-      },
-      {
-        column: 'QTY_MULTIBOX',
-        summaryType: 'sum',
-        displayFormat: ' {0}',
-
-        alignByColumn: true,
-      },
-      {
-        column: 'QTY_TOTAL',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-
-        alignByColumn: true,
-      },
-    ],
-    calculateCustomSummary: (options) => {
-      if (options.name === 'summaryRow') {
-        // Custom logic if needed
-      }
-    },
-  };
 }

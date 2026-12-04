@@ -1,22 +1,21 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  NgZone,
-  Output,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input,
+    NgZone, OnInit, Output,
+    ViewChild
 } from '@angular/core';
-import { confirm } from 'devextreme/ui/dialog';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
+import { confirm } from 'devextreme/ui/dialog';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-production-jv-add',
   templateUrl: './production-jv-add.component.html',
   styleUrls: ['./production-jv-add.component.scss'],
 })
-export class ProductionJvAddComponent {
+export class ProductionJvAddComponent implements OnInit {
   @ViewChild('itemsGridRef', { static: false })
   itemsGrid!: DxDataGridComponent;
   @Output() formClosed = new EventEmitter<void>();
@@ -28,7 +27,6 @@ export class ProductionJvAddComponent {
   gridData: any[] = [];
   totalAmount: number = 0;
   finalCost: number = 0;
-  // additionalCost: number = 0;
   unitProductCost: number = 0;
   isApproved: boolean = false;
 
@@ -71,7 +69,7 @@ export class ProductionJvAddComponent {
   componentPopupData: any[] = [];
 
   componentDate: any = new Date();
-  selectedItemId: number;
+  selectedItemId!: number;
   selectedArticleProductionId: any;
 
   constructor(
@@ -85,7 +83,6 @@ export class ProductionJvAddComponent {
   ngOnInit() {
     this.sesstion_Details();
     this.get_ProductDropdown();
-    // this.getPendingNo();
     if (!this.isEditing) {
       this.initAddForm();
     }
@@ -119,7 +116,6 @@ export class ProductionJvAddComponent {
 
     this.gridData = [];
     this.totalAmount = 0;
-    // this.additionalCost = 0;
     this.finalCost = 0;
     this.unitProductCost = 0;
 
@@ -136,22 +132,19 @@ export class ProductionJvAddComponent {
       return;
     }
 
-    // Update form model explicitly (safe)
     this.productionJVFormData.PRODUCT_ID = selectedProductId;
 
     //  Call API
-    // this.get_Product_In_Article_Production();
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
 
     this.selected_fin_id = sessionData.FINANCIAL_YEARS[0].FIN_ID;
 
     this.user_id = sessionData.USER_ID;
-    console.log(this.user_id, '============user id==================');
     //
   }
 
@@ -161,7 +154,6 @@ export class ProductionJvAddComponent {
     if (e.dataField === 'USED_QTY') {
       e.editorOptions = e.editorOptions || {};
 
-      // Let the editor inherit row height naturally (no fixed height)
       e.editorOptions.elementAttr = {
         style: `
         height: 100%;
@@ -201,7 +193,6 @@ export class ProductionJvAddComponent {
         //  Update totals
         this.calculateTotalAmount();
 
-        // Call default handler (important!)
         if (originalOnValueChanged) {
           originalOnValueChanged(args);
         }
@@ -220,64 +211,23 @@ export class ProductionJvAddComponent {
     row.AMOUNT = qtyUsed * price;
   }
 
-  // fillComponents() {
-  //   const prodQty = Number(this.productionJVFormData.PROD_QTY) || 0;
-
   //   //  VALIDATION: Product required
-  //   if (!this.productionJVFormData.PRODUCT_ID) {
-  //     notify(
-  //       {
   //         message: 'Please select a Product',
   //         position: { at: 'top right', my: 'top right' },
   //       },
   //       'warning',
   //       3000,
-  //     );
-  //     return;
-  //   }
 
   //   //  VALIDATION: Production Qty required
-  //   if (!prodQty || prodQty <= 0) {
-  //     notify(
-  //       {
   //         message: 'Please enter Production Quantity',
   //         position: { at: 'top right', my: 'top right' },
   //       },
   //       'warning',
   //       3000,
-  //     );
-  //     return; //  STOP execution
-  //   }
 
-  //   const payload = {
   //     ARTICLE_ID: this.productionJVFormData.PRODUCT_ID,
-  //   };
-
-  //   console.log('Payload for Product In Article Production:', payload);
-
-  //   this.dataservice
-  //     .get_Product_In_Article_Production_Api(payload)
-  //     .subscribe((response: any) => {
-  //       console.log('Product In Article Production Data:', response);
 
   //       //  Set grid data ONLY here
-  //       this.gridData = response.Data;
-
-  //       //  Apply existing logic (UNCHANGED)
-  //       this.gridData.forEach((item) => {
-  //         const bomQty = Number(item.QUANTITY) || 0;
-  //         item.QTY_AVAILABLE = item.QTY_AVAILABLE;
-  //         item.REQUIRED_QTY = prodQty * bomQty;
-  //         item.USED_QTY = item.REQUIRED_QTY;
-  //         // item.COST = 1000;
-
-  //         this.calculateAmount(item);
-  //       });
-
-  //       this.calculateTotalAmount();
-  //       this.itemsGrid.instance.refresh();
-  //     });
-  // }
 
   fillComponents(): void {
     this.isComponentsPopupVisible = true;
@@ -299,7 +249,6 @@ export class ProductionJvAddComponent {
       .get_Product_In_Article_Production_Api(payload)
       .subscribe({
         next: (response: any) => {
-          console.log('Full API response:', response);
 
           if (
             response?.Flag === 1 &&
@@ -308,7 +257,6 @@ export class ProductionJvAddComponent {
             // Bind all API records to the grid
             this.componentPopupData = response.Data;
 
-            console.log('Popup grid data:', this.componentPopupData);
           } else {
             this.componentPopupData = [];
           }
@@ -334,8 +282,6 @@ export class ProductionJvAddComponent {
   onComponentSelected(e: any): void {
     const selectedArticle = e.data;
 
-    console.log('Selected Article:', selectedArticle);
-    console.log('Items Details:', selectedArticle.Items);
     this.calculateFinalCost();
 
     this.productionJVFormData.PROD_QTY =
@@ -352,7 +298,6 @@ export class ProductionJvAddComponent {
     // Keep the value in the form model as well
     this.productionJVFormData.ARTICLE_PRODUCTION_ID =
       this.selectedArticleProductionId;
-    console.log('Selected Article Production ID:', this.selectedArticleProductionId);
     // Display the description in   the Product field
     this.productionJVFormData.PRODUCT_DESCRIPTION =
       selectedArticle.DESCRIPTION || '';
@@ -384,25 +329,13 @@ export class ProductionJvAddComponent {
   }
 
   onCellValueChanged(e: any) {
-    console.log('Cell Value Changed Event:', e);
     const field = e?.column?.dataField;
-
-    console.log('Changed field:', field, 'Row:', e.data);
 
     if (field === 'USED_QTY' || field === 'COST') {
       this.calculateAmount(e.data);
       this.calculateTotalAmount();
     }
   }
-
-  // calculateFinalCost() {
-  //   //  const addlCost = Number(this.productionJVFormData.ADDL_COST) || 0;
-  //   this.finalCost =
-  //     (Number(this.totalAmount) || 0) + (Number(this.additionalCost) || 0);
-
-  //   console.log('Final Cost:', this.finalCost);
-  //   this.calculateUnitProductCost();
-  // }
 
   calculateFinalCost() {
     this.finalCost =
@@ -417,23 +350,11 @@ export class ProductionJvAddComponent {
       return sum + (Number(row.AMOUNT) || 0);
     }, 0);
 
-    console.log('Total Amount:', this.totalAmount);
     this.calculateFinalCost();
   }
 
-  // onAdditionalCostChange(e: any) {
-
-  //   this.additionalCost = Number(e.value) || 0;
-  //   console.log('Additional Cost Changed:', this.additionalCost);
-  //   this.calculateFinalCost();
-  // }
-
   onAdditionalCostChange(e: any) {
     this.productionJVFormData.ADDL_COST = Number(e.value) || 0;
-    console.log(
-      'Additional Cost Changed:',
-      this.productionJVFormData.ADDL_COST,
-    );
     this.calculateFinalCost();
   }
 
@@ -448,7 +369,6 @@ export class ProductionJvAddComponent {
       this.unitProductCost = 0; // avoid divide-by-zero
     }
 
-    console.log('Unit Product Cost:', this.unitProductCost);
   }
 
   private formatDateForApi(date: Date | string): string {
@@ -469,9 +389,6 @@ export class ProductionJvAddComponent {
 
     const header = this.EditingResponseData.Header;
     const rawMaterials = this.EditingResponseData.RawMaterials || [];
-
-    console.log('EDIT HEADER:', header);
-    console.log('EDIT RAW MATERIALS:', rawMaterials);
 
     // ================= DATE PARSE =================
     const productionDate = header.PROD_DATE
@@ -563,8 +480,6 @@ export class ProductionJvAddComponent {
     //   }
     // }, 200);
 
-    console.log('EDIT MODE FORM DATA:', this.productionJVFormData);
-    console.log('EDIT MODE GRID DATA:', this.gridData);
   }
 
   getPendingNo() {
@@ -572,12 +487,9 @@ export class ProductionJvAddComponent {
       TRANS_TYPE: 103,
       COMPANY_ID: this.selected_Company_id,
     };
-    console.log('Payload for Doc No:', payload);
     this.dataservice.getDocNo(payload).subscribe((response: any) => {
-      console.log('Doc No Response Data:', response);
       // this.pendingNo = response.PAYMENT_NO;
       this.productionJVFormData.DOC_NO = response.DOC_NO;
-      console.log('Assigned DOC_NO:', this.productionJVFormData.DOC_NO);
     });
   }
 
@@ -586,11 +498,9 @@ export class ProductionJvAddComponent {
       NAME: 'ARTICLE',
       COMPANY_ID: this.selected_Company_id,
     };
-    console.log('Payload for Product Dropdown:', payload);
     this.dataservice
       .getDropdownDataforProduct(payload)
       .subscribe((response: any) => {
-        console.log('Article Dropdown Data:', response);
         this.Article = response;
       });
   }
@@ -599,11 +509,9 @@ export class ProductionJvAddComponent {
     const payload = {
       ARTICLE_ID: this.productionJVFormData.PRODUCT_ID,
     };
-    console.log('Payload for Product In Article Production:', payload);
     this.dataservice
       .get_Product_In_Article_Production_Api(payload)
       .subscribe((response: any) => {
-        console.log('Product In Article Production Data:', response);
         this.gridData = response.Data;
       });
   }
@@ -788,8 +696,6 @@ export class ProductionJvAddComponent {
       // IS_APPROVED: this.isApproved,
     };
 
-    console.log('Final Payload:', payload);
-
     // =====================================================
     // API CALL HELPERS
     // =====================================================
@@ -855,8 +761,6 @@ export class ProductionJvAddComponent {
     // STATUS logic
     this.productionJVFormData.STATUS = this.isApproved ? 5 : 1;
 
-    console.log('Approve checked:', this.isApproved);
-    console.log('Current STATUS:', this.productionJVFormData.STATUS);
   }
 
   resetForm() {
@@ -867,6 +771,5 @@ export class ProductionJvAddComponent {
       this.itemsGrid.instance.refresh();
     }
 
-    console.log('Form reset + reinitialized');
   }
 }

@@ -1,22 +1,21 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DxDataGridComponent, DxValidationGroupComponent } from 'devextreme-angular';
+import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services/index';
-import DataSource from 'devextreme/data/data_source';
 
 @Component({
   selector: 'app-article-color',
   templateUrl: './article-color.component.html',
   styleUrls: ['./article-color.component.scss'],
 })
-export class ArticleColorComponent {
+export class ArticleColorComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
   @ViewChild('formValidationGroup')
@@ -45,23 +44,6 @@ export class ArticleColorComponent {
   selectedData: any;
   selected_Company_id: any;
   articleColorList: any[] = [];
-
-  constructor(
-    private fb: FormBuilder,
-    private dataservice: DataService,
-    private router: Router,
-    private ngZone: NgZone,
-    private cdr: ChangeDetectorRef,
-  ) {
-    this.formsource = this.fb.group({
-      Code: ['', Validators.required],
-      ColorEnglish: ['', Validators.required],
-      ColorArabic: ['', Validators.required],
-    });
-
-    this.sesstion_Details();
-    this.get_ArticleColor_List();
-  }
 
   addButtonOptions = {
     type: 'default',
@@ -93,9 +75,6 @@ export class ArticleColorComponent {
     onClick: () => this.refreshGrid(),
     text: '',
   };
-  refreshGrid() {
-    this.get_ArticleColor_List();
-  }
 
   searchButtonOptions = {
     icon: 'search',
@@ -104,10 +83,34 @@ export class ArticleColorComponent {
     onClick: () => this.toggleFilterRow(),
   };
 
+  constructor(
+    private fb: FormBuilder,
+    private dataservice: DataService,
+    private router: Router,
+    private ngZone: NgZone,
+    private cdr: ChangeDetectorRef,
+  ) {
+    this.formsource = this.fb.group({
+      Code: ['', Validators.required],
+      ColorEnglish: ['', Validators.required],
+      ColorArabic: ['', Validators.required],
+    });
+
+    this.sesstion_Details();
+    this.get_ArticleColor_List();
+  }
+
   toggleFilterRow = () => {
     this.isFilterRowVisible = !this.isFilterRowVisible;
     this.cdr.detectChanges();
   };
+
+  getSerialNumber = (rowIndex: number) => {
+    return rowIndex + 1;
+  };
+  refreshGrid() {
+    this.get_ArticleColor_List();
+  }
 
   addArticleColor() {
     this.AddArticleColorPopup = true;
@@ -120,12 +123,7 @@ export class ArticleColorComponent {
     this.UpdateArticleColorPopup = true;
   }
 
-  getSerialNumber = (rowIndex: number) => {
-    return rowIndex + 1;
-  };
-
   ngOnInit() {
-    const currentUrl = this.router.url;
 
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -171,13 +169,11 @@ export class ArticleColorComponent {
 
               this.articleColorList = data;
 
-              // this.articleColorRowCount = data.length; // ✅ store count
               resolve(data); // 🔑 grid loader stops here
             },
             error: (err) => {
               console.error(err);
               this.articleColorList = [];
-              // this.articleColorRowCount = 0;
               resolve([]); // 🔑 always resolve
             },
           });
@@ -208,7 +204,6 @@ export class ArticleColorComponent {
 
     const trimmedCode = Code?.trim().toLowerCase();
     const trimmedColorEnglish = Color_English?.trim().toLowerCase();
-    // const trimmedColorArabic = Color_Arabic?.trim().toLowerCase();
 
     let isCodeDuplicate = false;
     let isColorEnglishDuplicate = false;
@@ -217,7 +212,6 @@ export class ArticleColorComponent {
     this.articleColorList?.forEach((data: any) => {
       const dataCode = data.CODE?.trim().toLowerCase();
       const dataColorEnglish = data.COLOR_ENGLISH?.trim().toLowerCase();
-      // const dataColorArabic = data.COLOR_ARABIC?.trim().toLowerCase();
 
       if (dataCode === trimmedCode) {
         isCodeDuplicate = true;
@@ -227,9 +221,6 @@ export class ArticleColorComponent {
         isColorEnglishDuplicate = true;
       }
 
-      // if (dataColorArabic === trimmedColorArabic) {
-      //   isColorArabicDuplicate = true;
-      // }
     });
 
     // Show appropriate message
@@ -241,9 +232,6 @@ export class ArticleColorComponent {
       } else if (isCodeDuplicate && isColorEnglishDuplicate) {
         message = 'Code and Color English already exist';
       }
-      //  else if (isCodeDuplicate && isColorArabicDuplicate) {
-      //   message = 'Code and Color Arabic already exist';
-      // }
       else if (isColorEnglishDuplicate && isColorArabicDuplicate) {
         message = 'Color English and Color Arabic already exist';
       } else if (isCodeDuplicate) {
@@ -251,9 +239,6 @@ export class ArticleColorComponent {
       } else if (isColorEnglishDuplicate) {
         message = 'Color English already exists';
       }
-      //  else if (isColorArabicDuplicate) {
-      //   message = 'Color Arabic already exists';
-      // }
 
       notify(
         {
@@ -310,10 +295,8 @@ export class ArticleColorComponent {
     const Color_English = this.editingRowData.COLOR_ENGLISH?.trim();
 
     const Color_Arabic = '';
-    console.log(Id, Code, Color_English, 'DATAAAAAAAAAAAAAAA');
     // Find original row
     const existingRow = this.articleColorList.find((x: any) => x.ID == Id);
-    console.log(existingRow, 'existingrowwwwwwwww');
     // If values unchanged → update directly
     if (
       existingRow &&

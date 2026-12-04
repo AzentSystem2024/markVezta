@@ -1,15 +1,15 @@
 import {
-  Component,
-  NgZone,
-  OnInit,
-  ViewChild,
+    Component,
+    NgZone,
+    OnInit,
+    ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
-import { DataService } from 'src/app/services/index';
 import { ExportService } from 'src/app/services/export.service';
+import { DataService } from 'src/app/services/index';
 import { SubDepartmentAddFormComponent } from '../sub-department-add-form/sub-department-add-form.component';
 @Component({
   selector: 'app-sub-department',
@@ -195,29 +195,17 @@ export class SubDepartmentComponent implements OnInit {
       return;
     }
 
-    // if (isCodeDuplicate) {
-    //   notify(
-    //     {
     //       message: 'This Code already exists',
     //       position: { at: 'top right', my: 'top right' },
     //       displayTime: 1000,
     //     },
     //     'error',
-    //   );
-    //   return;
-    // }
 
-    // if (isDescriptionDuplicate) {
-    //   notify(
-    //     {
     //       message: 'This Description already exists',
     //       position: { at: 'top right', my: 'top right' },
     //       displayTime: 1000,
     //     },
     //     'error',
-    //   );
-    //   return;
-    // }
 
     this.dataservice
       .Save_SubDepartment_Data(CODE, DESCRIPTION, DEPARTMENT_ID)

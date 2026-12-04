@@ -1,40 +1,37 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DxDataGridComponent, DxValidationGroupComponent } from 'devextreme-angular';
-import notify from 'devextreme/ui/notify';
-import { DataService } from 'src/app/services/index';
 import DataSource from 'devextreme/data/data_source';
-import { event } from 'jquery';
+import notify from 'devextreme/ui/notify';
 import { isValidPhoneNumber } from 'libphonenumber-js';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-company-master',
   templateUrl: './company-master.component.html',
   styleUrls: ['./company-master.component.scss'],
 })
-export class CompanyMasterComponent {
+export class CompanyMasterComponent implements OnInit {
   @ViewChild('addValidationGroup')
-  addValidationGroup: DxValidationGroupComponent;
+  addValidationGroup!: DxValidationGroupComponent;
   @ViewChild('editValidationGroup')
-  editValidationGroup: DxValidationGroupComponent;
+  editValidationGroup!: DxValidationGroupComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
 
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  Datasource: DataSource;
+  Datasource!: DataSource;
   companyList: any[] = [];
   companyRowCount = 0;
   formsource: any;
   isFilterRowVisible: boolean = false;
-  // isFilterOpened = false;
   addPopup: boolean = false;
   editPopup: boolean = false;
   editingRowData: any = {};
@@ -59,8 +56,8 @@ export class CompanyMasterComponent {
   countryCodephone: any;
   countryCodemobile: any;
   countryCodewhatsapp: any;
-  Phone_limit: number;
-  whatsapp_limit: number;
+  Phone_limit!: number;
+  whatsapp_limit!: number;
   appType: any;
   CountryDropdownDataList: any = [];
   CurrencyDropdownDataList: any = [];
@@ -70,50 +67,6 @@ export class CompanyMasterComponent {
   isMobileCountryDropdownOpen = false;
   isWhatsappCountryDropdownOpen = false;
   DEFAULT_COUNTRY_CODE: any;
-
-  constructor(
-    private fb: FormBuilder,
-    private dataservice: DataService,
-    private router: Router,
-    private ngZone: NgZone,
-    private cdr: ChangeDetectorRef,
-  ) {
-    this.formsource = this.fb.group({
-      CompanyType: [null, Validators.required],
-      CompanyTypeName: [''],
-      Code: ['', Validators.required],
-      CompanyName: ['', Validators.required],
-      FirstAddress: [''],
-      SecondAddress: [''],
-      ThirdAddress: [''],
-      ContactName: [''],
-      Mobile: [''],
-      Telephone: [''],
-      WhatsApp: [''],
-      Email: [''],
-      Inactive: [false],
-      STATE_ID: [null, Validators.required],
-      PAN: [''],
-      CIN: [''],
-      GSTNo: [''],
-      COUNTRY_ID: [null, Validators.required],
-      CURRENCY_ID: ['']
-    });
-    this.get_Company_List();
-    this.get_Company_Dropdown_List();
-
-    this.dataservice.getCountryWithFlags().subscribe((data) => {
-      this.countryCodes = data;
-    });
-  }
-
-  getStatusFlagClass(IS_INACTIVE: boolean): string {
-    return IS_INACTIVE ? 'flag-red' : 'flag-green';
-  }
-
-  getStatusText(IS_INACTIVE: boolean): string {
-    return IS_INACTIVE ? 'Inactive' : 'Active';
-  }
 
   addButtonOptions = {
     type: 'default',
@@ -152,6 +105,84 @@ export class CompanyMasterComponent {
     text: '',
   };
 
+  defaultCountryCode: string = '';
+
+  constructor(
+    private fb: FormBuilder,
+    private dataservice: DataService,
+    private router: Router,
+    private ngZone: NgZone,
+    private cdr: ChangeDetectorRef,
+  ) {
+    this.formsource = this.fb.group({
+      CompanyType: [null, Validators.required],
+      CompanyTypeName: [''],
+      Code: ['', Validators.required],
+      CompanyName: ['', Validators.required],
+      FirstAddress: [''],
+      SecondAddress: [''],
+      ThirdAddress: [''],
+      ContactName: [''],
+      Mobile: [''],
+      Telephone: [''],
+      WhatsApp: [''],
+      Email: [''],
+      Inactive: [false],
+      STATE_ID: [null, Validators.required],
+      PAN: [''],
+      CIN: [''],
+      GSTNo: [''],
+      COUNTRY_ID: [null, Validators.required],
+      CURRENCY_ID: ['']
+    });
+    this.get_Company_List();
+    this.get_Company_Dropdown_List();
+
+    this.dataservice.getCountryWithFlags().subscribe((data) => {
+      this.countryCodes = data;
+    });
+  }
+
+  validateEmail = (e: any): boolean => {
+    const value = (e.value || '').trim();
+
+    if (!value) return true;
+
+    // Validate only if user entered something
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    return emailRegex.test(value);
+  };
+
+  validatePhoneLength = (e: any): boolean => {
+    const value = (e.value ?? '').toString().trim();
+    if (!value) return true;
+
+    return this.isCountryPhoneValid(value, this.countryCodephone);
+  };
+
+  validateMobileLength = (e: any): boolean => {
+    const value = (e.value ?? '').toString().trim();
+    if (!value) return true;
+
+    return this.isCountryPhoneValid(value, this.countryCodemobile);
+  };
+
+  validateWhatsAppLength = (e: any): boolean => {
+    const value = (e.value ?? '').toString().trim();
+    if (!value) return true;
+
+    return this.isCountryPhoneValid(value, this.countryCodewhatsapp);
+  };
+
+  getStatusFlagClass(IS_INACTIVE: boolean): string {
+    return IS_INACTIVE ? 'flag-red' : 'flag-green';
+  }
+
+  getStatusText(IS_INACTIVE: boolean): string {
+    return IS_INACTIVE ? 'Inactive' : 'Active';
+  }
+
   refreshGrid() {
     if (this.dataGrid?.instance) {
       this.dataGrid.instance.refresh();
@@ -159,11 +190,6 @@ export class CompanyMasterComponent {
       this.get_Company_List();
     }
   }
-
-  // toggleFilterRow = () => {
-  //   this.isFilterRowVisible = !this.isFilterRowVisible;
-  //   this.cdr.detectChanges();
-  // };
 
 toggleFilterRow() {
     this.isFilterRowVisible = !this.isFilterRowVisible;
@@ -215,12 +241,10 @@ toggleFilterRow() {
 
     this.DEFAULT_COUNTRY_CODE =
       sessionData.GeneralSettings.DEFAULT_COUNTRY_CODE;
-    console.log(this.DEFAULT_COUNTRY_CODE)
   }
 
   ngOnInit() {
     this.setDefaultCountryCode();
-    const currentUrl = this.router.url;
 
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -247,8 +271,6 @@ toggleFilterRow() {
 
   }
 
-  defaultCountryCode: string = '';
-
   setDefaultCountryCode(): void {
     const sessionData = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}'
@@ -272,7 +294,6 @@ toggleFilterRow() {
   }
 
   showCountry() {
-    console.log('======================================;;;;;;;;;');
     this.dataservice.getCountryDataAPi().subscribe((response) => {
       this.CountryDropdownDataList = response;
       console;
@@ -310,39 +331,6 @@ toggleFilterRow() {
   onStateChanged(event: any): void {
     this.state = event.value;
   }
-
-  validateEmail = (e: any): boolean => {
-    const value = (e.value || '').trim();
-
-    // Empty → valid (not mandatory)
-    if (!value) return true;
-
-    // Validate only if user entered something
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    return emailRegex.test(value);
-  };
-
-  validatePhoneLength = (e: any): boolean => {
-    const value = (e.value ?? '').toString().trim();
-    if (!value) return true;
-
-    return this.isCountryPhoneValid(value, this.countryCodephone);
-  };
-
-  validateMobileLength = (e: any): boolean => {
-    const value = (e.value ?? '').toString().trim();
-    if (!value) return true;
-
-    return this.isCountryPhoneValid(value, this.countryCodemobile);
-  };
-
-  validateWhatsAppLength = (e: any): boolean => {
-    const value = (e.value ?? '').toString().trim();
-    if (!value) return true;
-
-    return this.isCountryPhoneValid(value, this.countryCodewhatsapp);
-  };
 
   private isCountryPhoneValid(
     value: string,

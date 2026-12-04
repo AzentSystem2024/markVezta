@@ -10,9 +10,9 @@ import { DataService, ScreenService } from 'src/app/services';
 export class UserProfileComponent {
   profileId = 22;
 
-  profileData: Record<string, any>;
+  profileData!: Record<string, any>;
 
-  savedProfileData: Record<string, any>;
+  savedProfileData!: Record<string, any>;
 
   isLoading = true;
 
@@ -32,15 +32,6 @@ export class UserProfileComponent {
 
   constructor(private service: DataService, public screen: ScreenService, private ref: ChangeDetectorRef) {
     // forkJoin([
-    //   service.getSupervisors(),
-    //   service.getProfile(this.profileId)
-    // ]).subscribe(([supervisorsList, profileData]) => {
-    //   this.supervisorsList.length = 0;
-    //   this.supervisorsList.push(...supervisorsList);
-    //   this.profileData = profileData;
-    //   this.setSavedData();
-    //   this.isLoading = false;
-    // });
   }
 
   getBasicInfoItems(){
@@ -146,7 +137,7 @@ export class UserProfileComponent {
     this.savedProfileData = JSON.parse(JSON.stringify(data));
   }
 
-  copyToClipboard(text, evt) {
+  copyToClipboard(text: any, evt: any) {
     window.navigator.clipboard?.writeText(text);
     const tipText = 'Text copied';
     notify({

@@ -1,12 +1,12 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnInit,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input,
+    OnChanges,
+    OnInit,
+    Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
@@ -26,7 +26,7 @@ export class AddSalaryPaymentComponent implements OnInit, OnChanges {
   @Input() isReadOnlyMode: boolean = false;
   @Output() popupClosed = new EventEmitter<void>();
 
-  @ViewChild('itemsGridRef') itemsGridRef: DxDataGridComponent;
+  @ViewChild('itemsGridRef') itemsGridRef!: DxDataGridComponent;
 
   // --- Session & User Data ---
   userId: any;
@@ -47,8 +47,8 @@ export class AddSalaryPaymentComponent implements OnInit, OnChanges {
 
   // --- Date Selection ---
   selectedMonth: Date = new Date();
-  selectedMonthForAdd: string;
-  selectedYear: number;
+  selectedMonthForAdd!: string;
+  selectedYear!: number;
   calendarVisible = false;
   yearSelectorVisible = false;
   years: number[] = [];

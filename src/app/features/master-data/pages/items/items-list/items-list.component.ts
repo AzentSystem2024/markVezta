@@ -1,24 +1,15 @@
 import {
-  Component,
-  OnInit,
-  ViewChild,
-  Output,
-  ElementRef,
-  TemplateRef,
-  ChangeDetectorRef,
-  NgZone,
-  EventEmitter,
+    ChangeDetectorRef, Component, ElementRef, EventEmitter, NgZone, OnInit, Output, TemplateRef, ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { DxDataGridComponent, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
-import DataSource from 'devextreme/data/data_source';
-import { DataSourceOptions } from 'devextreme/data/data_source';
+import DataSource, { DataSourceOptions } from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
 
-import { DataService, ScreenService } from 'src/app/services/index';
-import { CountryServiceService } from 'src/app/services/country-service.service';
 import { ItemsFormComponent } from 'src/app/features/master-data/pages/items/items-add-form/items-form.component';
+import { CountryServiceService } from 'src/app/services/country-service.service';
+import { DataService, ScreenService } from 'src/app/services/index';
 interface ItemAlias {
   ID: number;
   ALIAS: string;
@@ -31,21 +22,20 @@ interface ItemAlias {
   styleUrls: ['./items-list.component.scss'],
 })
 export class ItemsListComponent implements OnInit {
-  // @ViewChild and @Output
   @ViewChild('editButtonTemplate', { static: true })
-  editButtonTemplate: TemplateRef<any>;
-  @ViewChild(ItemsFormComponent) itemsComponent: ItemsFormComponent;
+  editButtonTemplate!: TemplateRef<any>;
+  @ViewChild(ItemsFormComponent) itemsComponent!: ItemsFormComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   @ViewChild('fileInput', { static: false }) fileInput!: ElementRef;
   @ViewChild('editForm', { static: false }) editFormComponent: any;
 
   @Output() editingStart = new EventEmitter<any>();
 
   // Data properties
-  columns: DxDataGridTypes.Column[];
-  dataSource: DataSourceOptions;
-  ItemsDataSource: DataSource;
+  columns: DxDataGridTypes.Column[] = [];
+  dataSource!: DataSourceOptions;
+  ItemsDataSource!: DataSource;
   itemsArray: any[] = [];
   itemsCount = 0;
 
@@ -83,7 +73,7 @@ export class ItemsListComponent implements OnInit {
   ITEM_PROPERTY3: any;
   ITEM_PROPERTY4: any;
   ITEM_PROPERTY5: any;
-  ENABLE_Matrix_Code: boolean;
+  ENABLE_Matrix_Code!: boolean;
 
   canAdd = false;
   canEdit = false;
@@ -96,8 +86,8 @@ export class ItemsListComponent implements OnInit {
   customLabel = 'Custom';
   customStartDate: any = null;
   customEndDate: any = null;
-  startDate: Date;
-  EndDate: Date;
+  startDate!: Date;
+  EndDate!: Date;
   showCustomDatePopup = false;
   selectedDateRange: string = 'today';
   dateRanges = [
@@ -109,7 +99,6 @@ export class ItemsListComponent implements OnInit {
     { label: this.customLabel, value: 'custom' },
   ];
 
-  // Other properties (potentially bound in the template)
   items: any;
   itemtype: any;
   itemprop1: any;
@@ -135,7 +124,7 @@ export class ItemsListComponent implements OnInit {
   newAlias: any;
   edit: any;
   isLoading: boolean = true;
-  isParentItemDropdownOpen: boolean;
+  isParentItemDropdownOpen!: boolean;
   auto: string = 'auto';
   imageSource: string = '';
   isDropZoneActive: boolean = false;

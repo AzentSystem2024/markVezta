@@ -1,19 +1,19 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  OnInit,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone,
+    OnInit,
+    ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services/index';
-import { ImportItemTemplateFormComponent } from 'src/app/features/master-data/pages/import-items-template/import-items-template-add-form/import-item-template-form.component';
-import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
-import * as XLSX from 'xlsx';
-import notify from 'devextreme/ui/notify';
-import DataSource from 'devextreme/data/data_source';
-import { lastValueFrom } from 'rxjs';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
+import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
+import { lastValueFrom } from 'rxjs';
+import { ImportItemTemplateFormComponent } from 'src/app/features/master-data/pages/import-items-template/import-items-template-add-form/import-item-template-form.component';
+import { DataService } from 'src/app/services/index';
+import * as XLSX from 'xlsx';
 
 @Component({
   selector: 'app-import-items-template',
@@ -22,9 +22,9 @@ import { Router } from '@angular/router';
 })
 export class ImportItemsTemplateComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   @ViewChild(ImportItemTemplateFormComponent)
-  itemComponent: ImportItemTemplateFormComponent;
+  itemComponent!: ImportItemTemplateFormComponent;
 
   itemTemplate: any;
   itemTemplateArray: any[] = [];
@@ -93,7 +93,7 @@ export class ImportItemsTemplateComponent implements OnInit {
     private router: Router
   ) { }
 
-  onEditingRow(event): void {
+  onEditingRow(event: any): void {
     event.cancel = true;
     const itemId = event.data.ID;
     this.isEditPopupOpened = true;
@@ -103,25 +103,11 @@ export class ImportItemsTemplateComponent implements OnInit {
     });
   }
 
-  // onSelectionChanged(e: any) {
-  //   const selectedKeys = e.selectedRowKeys;
-  //   const newlySelectedKeys = selectedKeys.filter(key => !this.selectedTemplateColumnKeys.includes(key));
-  //   const newlyUnselectedKeys = this.selectedTemplateColumnKeys.filter(key => !selectedKeys.includes(key));
-
   //   // Update selected keys to include newly selected and remove unselected
-  //   this.selectedTemplateColumnKeys = [
-  //     ...this.selectedTemplateColumnKeys.filter(key => !newlyUnselectedKeys.includes(key)),
   //     ...newlySelectedKeys
-  //   ];
 
   //   // Reorder TemplateColumnsData based on selected keys
-  //   const selectedColumnsSet = new Set(this.selectedTemplateColumnKeys);
-  //   const remainingColumns = this.TemplateColumnsData.filter(col => !selectedColumnsSet.has(col.ID));
-  //   this.TemplateColumnsData = [
-  //     ...this.TemplateColumnsData.filter(col => selectedColumnsSet.has(col.ID)),
   //     ...remainingColumns
-  //   ];
-  // }
 
   getItemsTemplateData() {
     this.itemTemplate = new DataSource({
@@ -147,10 +133,10 @@ export class ImportItemsTemplateComponent implements OnInit {
   onReorder = (e: Parameters<DxDataGridTypes.RowDragging['onReorder']>[0]) => {
     const visibleRows = e.component.getVisibleRows();
     const toIndex = this.TemplateColumnsData.findIndex(
-      (item) => item.ID === visibleRows[e.toIndex].data.ID,
+      (item: any) => item.ID === visibleRows[e.toIndex].data.ID,
     );
     const fromIndex = this.TemplateColumnsData.findIndex(
-      (item) => item.ID === e.itemData.ID,
+      (item: any) => item.ID === e.itemData.ID,
     );
 
     this.TemplateColumnsData.splice(fromIndex, 1);
@@ -257,10 +243,10 @@ export class ImportItemsTemplateComponent implements OnInit {
 
   onRowUpdating(data: any) { }
   onExportClick() {
-    const selectedColumns = this.TemplateColumnsData.filter((col) =>
+    const selectedColumns = this.TemplateColumnsData.filter((col: any) =>
       this.selectedTemplateColumnKeys.includes(col.COLUMN_TITLE),
     );
-    const columns = selectedColumns.map((col) => col.COLUMN_TITLE);
+    const columns = selectedColumns.map((col: any) => col.COLUMN_TITLE);
 
     // Create a new worksheet and add the column titles
     const ws: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet([columns]);
@@ -272,18 +258,18 @@ export class ImportItemsTemplateComponent implements OnInit {
     };
 
     // Calculate the maximum width for each column and apply it
-    const colWidths = columns.map((column, index) => {
+    const colWidths = columns.map((column: any, index: any) => {
       // Collect all the data for the column
       const columnData = [
         column,
-        ...this.TemplateColumnsData.map((item) => item.COLUMN_TITLE),
+        ...this.TemplateColumnsData.map((item: any) => item.COLUMN_TITLE),
       ];
       return getMaxWidth(columnData);
     });
     ws['!cols'] = colWidths;
 
     // Apply wrapping to the header cells
-    columns.forEach((col, index) => {
+    columns.forEach((col: any, index: any) => {
       const cellAddress = XLSX.utils.encode_cell({ c: index, r: 0 });
       if (!ws[cellAddress].s) {
         ws[cellAddress].s = {};

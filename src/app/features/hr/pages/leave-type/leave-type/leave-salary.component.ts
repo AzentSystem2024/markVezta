@@ -1,28 +1,21 @@
-import { CommonModule } from '@angular/common';
-import { Component, NgZone, ViewChild } from '@angular/core';
+import { Component, NgZone, OnInit, ViewChild } from '@angular/core';
 import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators } from '@angular/forms';
+    FormBuilder,
+    FormGroup, Validators
+} from '@angular/forms';
 import { Router } from '@angular/router';
 import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxFormModule,
-  DxPopupModule,
-  DxTextBoxModule } from 'devextreme-angular';
-import notify from 'devextreme/ui/notify';
+    DxDataGridComponent
+} from 'devextreme-angular';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-leave-salary',
   templateUrl: './leave-salary.component.html',
   styleUrls: ['./leave-salary.component.scss'] })
-export class LeaveSalaryComponent {
+export class LeaveSalaryComponent implements OnInit {
   // VIEW CHILD & UI COMPONENTS
   // ==========================================
   @ViewChild(DxDataGridComponent, { static: true })

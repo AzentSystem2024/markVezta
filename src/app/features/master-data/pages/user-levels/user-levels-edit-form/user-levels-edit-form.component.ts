@@ -1,9 +1,9 @@
 import {
-  Component,
-  Input,
-  OnChanges,
-  OnInit,
-  SimpleChanges,
+    Component,
+    Input,
+    OnChanges,
+    OnInit,
+    SimpleChanges
 } from '@angular/core';
 import { DataService } from 'src/app/services/index';
 
@@ -52,9 +52,9 @@ export class UserLevelsEditFormComponent implements OnInit, OnChanges {
 
   newUserLevel = this.formUserLevelData;
 
-  getNewUserLevelData = () => ({ ...this.newUserLevel });
-
   constructor(private service: DataService) {}
+
+  getNewUserLevelData = () => ({ ...this.newUserLevel });
 
   ngOnInit(): void {
     this.get_All_MenuList();
@@ -112,7 +112,6 @@ export class UserLevelsEditFormComponent implements OnInit, OnChanges {
     // Step 6: Combine selected and unselected data
     this.selectedTabData = [...this.selectedTabData, ...unselectedTabData];
 
-    // Step 7: Only save the rows that were selected by the user (already in selectedTabData)
     this.selectedRows[this.selectedTab] = this.selectedTabData.filter(
       (item) => {
         // Check if the user has selected or modified this row
@@ -155,7 +154,7 @@ export class UserLevelsEditFormComponent implements OnInit, OnChanges {
     const combinedRights = [];
 
     Object.keys(this.selectedRows).forEach((tabKey) => {
-      this.selectedRows[tabKey].forEach((row) => {
+      this.selectedRows[tabKey].forEach((row: any) => {
         combinedRights.push({
           MODULE_ID: row.ID, // Assuming ID is the unique identifier for MODULE_ID
           IS_ADD: row.canAdd ? true : false,
@@ -225,7 +224,6 @@ export class UserLevelsEditFormComponent implements OnInit, OnChanges {
 
       this.updateTabData(this.selectedTab + 2);
 
-      // Update selected tab data for the default tab (first tab)
     }
   }
 
@@ -234,7 +232,7 @@ export class UserLevelsEditFormComponent implements OnInit, OnChanges {
       (item: any) => item.MAIN_MODULE_ID === tabIndex,
     ).map((item: any) => {
       const matchedRights = this.formdata.rights.find(
-        (rights) => rights.MODULE_ID === item.ID,
+        (rights: any) => rights.MODULE_ID === item.ID,
       );
 
       return {

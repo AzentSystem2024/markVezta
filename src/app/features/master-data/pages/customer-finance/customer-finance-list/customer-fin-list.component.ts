@@ -1,24 +1,20 @@
 import {
-  Component,
-  ViewChild,
-  NgZone,
-  ChangeDetectorRef,
+    ChangeDetectorRef, Component, NgZone, OnInit, ViewChild
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { DataService } from 'src/app/services';
-// import { CustomerFormComponent, CustomerFormModule } from 'src/app/components/HR/Masters
-import { ExportService } from 'src/app/services/export.service';
+import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
+import { ExportService } from 'src/app/services/export.service';
 import { CustomerFinFormComponent } from '../customer-finance-add-form/customer-fin-form.component';
 import { CustomerFinEditFormComponent } from '../customer-finance-edit-form/customer-fin-edit-form.component';
-import { Router } from '@angular/router';
-import DataSource from 'devextreme/data/data_source';
 @Component({
   selector: 'app-customer-fin-list',
   templateUrl: './customer-fin-list.component.html',
   styleUrls: ['./customer-fin-list.component.scss'],
 })
-export class CustomerFinListComponent {
+export class CustomerFinListComponent implements OnInit {
   @ViewChild(CustomerFinFormComponent)
   customerComponent!: CustomerFinFormComponent;
   @ViewChild(CustomerFinEditFormComponent)
@@ -161,7 +157,6 @@ export class CustomerFinListComponent {
       this.VatRuleDropdownData = data;
     });
 
-    //  this.countryCode = authservice.getsettingsData().DEFAULT_COUNTRY_CODE;
     this.getStateDropDown();
     this.showCountry();
     this.selecte_countyId = this.formCustomerData.COUNTRY_ID;
@@ -169,9 +164,6 @@ export class CustomerFinListComponent {
     this.showCustomer();
     this.sesstion_Details();
   }
-  // onExporting(event: any) {
-  //   this.exportService.onExporting(event, 'Customer-list');
-  // }
 
   //========================Export data ==========================
   onExporting(event: any) {
@@ -228,16 +220,8 @@ export class CustomerFinListComponent {
     });
   }
 
-  // showCustomer(){
-  //    this.dataservice.getCustomerData().subscribe(
-  //     (response)=>{
-  //           this.customer=response;
-  //     }
-  //    )
-  // }
-
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.userId = sessionData.USER_ID;
     this.selected_fin_id = sessionData.FINANCIAL_YEARS[0].FIN_ID;
@@ -274,13 +258,9 @@ export class CustomerFinListComponent {
       CUST_TYPE,
     } = this.customerComponent.getNewCustomerData();
 
-    // this.dataservice.postCustomerData(COMPANY_ID,CUST_CODE, FIRST_NAME,LAST_NAME,DOB,NATIONALITY,CONTACT_NAME,ADDRESS1,ADDRESS2,ADDRESS3,ZIP,STATE_ID,CITY,COUNTRY_ID,PHONE,MOBILE_NO,
     //   EMAIL,FAX_NO,CREDIT_LIMIT,CURRENT_CREDIT,PAY_TERM_ID,NOTES,PRICE_CLASS_ID,DISCOUNT_PERCENT,CUST_VAT_RULE_ID,VAT_REGNO).subscribe(
-    //   (response)=>{
 
     const newCustomerData = this.customerComponent.getNewCustomerData();
-    console.log(newCustomerData);
-    // if(newCustomerData.DeliveryAddresses==[])
     const payload = {
       ...newCustomerData,
       COMPANY_ID: this.selected_Company_id,
@@ -341,13 +321,11 @@ export class CustomerFinListComponent {
 
   onClickUpdateCustomer() {
     const updatedData = this.selectedCustomerData.UpdateData();
-    console.log(updatedData, '==============form edit=============');
 
     //  Normalize values
     const newFirst = updatedData.FIRST_NAME?.trim().toLowerCase();
     const newLast = updatedData.LAST_NAME?.trim().toLowerCase();
 
-    // ✅ Check duplicate NAME (ignore current record)
     const nameExists = this.customerList?.some(
       (cust: any) =>
         cust.ID !== updatedData.ID &&
@@ -429,7 +407,6 @@ export class CustomerFinListComponent {
             'success',
           );
 
-          // 🔥 RELOAD DATA ONLY (no refresh needed)
           this.showCustomer();
         },
         error: () => {
@@ -438,7 +415,6 @@ export class CustomerFinListComponent {
       });
   }
   ngOnInit(): void {
-    const currentUrl = this.router.url;
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
@@ -495,7 +471,6 @@ export class CustomerFinListComponent {
   }
 
   getStateDropDown() {
-    const id = this.selecte_countyId;
     const payload = {
       NAME: 'STATE_NAME',
       COUNTRY_ID: this.selecte_countyId,
@@ -503,16 +478,13 @@ export class CustomerFinListComponent {
     this.dataservice.getStateData_Api(payload).subscribe((data: any) => {
       this.StateDropdownData = data;
     });
-    // this.service.getStateData().subscribe((data: any) => {
-    //   this.StateDropdownData = data;
-    // });
   }
   onStateSelectionChanged(event: any) { }
   onCountrySelectionChanged(event: any) {
     this.selecte_countyId = event.value;
     this.getStateDropDown();
     const selectedCountry = this.CountryDropdownData.find(
-      (country) => country.ID === event.value,
+      (country: any) => country.ID === event.value,
     );
     if (selectedCountry) {
       this.countryCode = selectedCountry.CODE;
@@ -537,9 +509,6 @@ export class CustomerFinListComponent {
   }
 
   UpdateData() {
-    // this.dataservice.UpdateCustomerApi(this.Selected_Customer_Data).subscribe((res:any)=>{
-    //   // this.updateCompleted.emit(res);
-    // })
   }
 
   refreshGrid() {

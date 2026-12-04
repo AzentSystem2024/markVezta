@@ -164,7 +164,7 @@
       [allowEditing]="false"
     ></dxi-column>
     <dxi-column
-      *ngIf="selected_vat_id == sessionData?.VAT_ID && sessionData?.VAT_ID == 2"
+      *ngIf="selected_vat_id === sessionData?.VAT_ID && sessionData?.VAT_ID === 2"
       dataField="SUPP_PRICE"
       caption="PRICE {{ currencySymbol }}"
       [width]="'auto'"
@@ -173,7 +173,7 @@
     ></dxi-column>
     <dxi-column
       *ngIf="
-        !(selected_vat_id == sessionData?.VAT_ID && sessionData?.VAT_ID == 2)
+        !(selected_vat_id === sessionData?.VAT_ID && sessionData?.VAT_ID === 2)
       "
       dataField="SUPP_PRICE"
       caption="PRICE {{ localCurrencySymbol }}"
@@ -228,7 +228,7 @@
       [allowEditing]="false"
     ></dxi-column>
     <dxi-column
-      *ngIf="selected_vat_id == sessionData?.VAT_ID && sessionData?.VAT_ID == 2"
+      *ngIf="selected_vat_id === sessionData?.VAT_ID && sessionData?.VAT_ID === 2"
       dataField="SUPP_AMOUNT"
       [width]="cwidth"
       caption="AMOUNT {{ currencySymbol }}"
@@ -239,7 +239,7 @@
 
     <dxi-column
       *ngIf="
-        !(selected_vat_id == sessionData?.VAT_ID && sessionData?.VAT_ID == 2)
+        !(selected_vat_id === sessionData?.VAT_ID && sessionData?.VAT_ID === 2)
       "
       dataField="AMOUNT"
       [width]="cwidth"

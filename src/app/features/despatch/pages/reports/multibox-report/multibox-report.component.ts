@@ -1,8 +1,8 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  OnInit,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    OnInit,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 
@@ -109,7 +109,6 @@ export class MultiboxReportComponent implements OnInit {
     const today = new Date();
     const currentYear = today.getFullYear();
 
-    // Default dates: Jan 1 of current year to today (Month: All)
     this.selectedYear = currentYear;
     this.selectedmonth = '';
 

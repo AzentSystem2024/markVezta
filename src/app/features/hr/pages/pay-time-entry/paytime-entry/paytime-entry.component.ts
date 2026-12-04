@@ -1,24 +1,11 @@
 import {
-  Component,
-  ViewChild } from '@angular/core';
-import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+    Component, OnInit, ViewChild
+} from '@angular/core';
+import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxProgressBarModule,
-  DxRadioGroupModule,
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxTextBoxModule,
-  DxValidatorModule } from 'devextreme-angular';
-import { DxoFormItemModule, DxoItemModule } from 'devextreme-angular/ui/nested';
+    DxDataGridComponent
+} from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
 
@@ -26,7 +13,7 @@ import { DataService } from 'src/app/services';
   selector: 'app-paytime-entry',
   templateUrl: './paytime-entry.component.html',
   styleUrls: ['./paytime-entry.component.scss'] })
-export class PaytimeEntryComponent {
+export class PaytimeEntryComponent implements OnInit {
   @ViewChild('dataGrid', { static: false }) dataGrid!: DxDataGridComponent;
 
   PayEntryList = [];
@@ -37,9 +24,9 @@ export class PaytimeEntryComponent {
   selectedMonth: Date = new Date();
   calendarVisible = false;
   yearSelectorVisible = false;
-  selectedYear: number;
+  selectedYear!: number;
   selectedRows: any[] = [];
-  selectedMonthForAdd: string;
+  selectedMonthForAdd!: string;
 
   // PERMISSIONS
   // ==========================================
@@ -114,8 +101,6 @@ export class PaytimeEntryComponent {
 
     this.selectedYear = this.selectedMonth.getFullYear();
     this.get_SalaryHead_Dropdown();
-    // this.get_PatimeEntry_list();
-    // this.getPayTimeEntryList();
   }
 
   goToPreviousMonth() {
@@ -175,7 +160,6 @@ export class PaytimeEntryComponent {
 
     this.calendarVisible = false;
 
-    // Hide calendar after selection (optional)
   }
 
   onMonthChange(event: any): void {
@@ -281,7 +265,6 @@ export class PaytimeEntryComponent {
     this.dataGrid.instance.refresh().then(() => {
       this.dataGrid.instance.selectRows(selectedEmpIds, true);
     });
-    // this.selectedRows=amount;
 
     this.newPopupAmount = false; // Close popup
     this.amountForm.reset(); // Optional: clear popup value

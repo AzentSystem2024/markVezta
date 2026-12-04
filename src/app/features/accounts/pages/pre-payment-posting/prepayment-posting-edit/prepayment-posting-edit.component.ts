@@ -1,28 +1,27 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges
 } from '@angular/core';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
-import { confirm } from 'devextreme/ui/dialog';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
+import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-prepayment-posting-edit',
   templateUrl: './prepayment-posting-edit.component.html',
   styleUrls: ['./prepayment-posting-edit.component.scss'],
 })
-export class PrepaymentPostingEditComponent {
+export class PrepaymentPostingEditComponent implements OnChanges, OnInit {
   @Input() selecteprepaymentData: any = {};
   @Output() popupClosed = new EventEmitter<void>();
   @Input() prepaymentpostingId: any;
   @Input() status: any;
 
   @Input() canApprove: boolean = false;
-  selectedMonthYear: string | number | Date;
+  selectedMonthYear!: string | number | Date;
   PrepaymentList: any;
   PREPAY_DETAIL: any;
   selected_Company_id: any;
@@ -42,7 +41,7 @@ export class PrepaymentPostingEditComponent {
     ],
   };
   session_user_id: any;
-  selectedRowKeys: any[];
+  selectedRowKeys: any[] = [];
   PREPAY_DETAIL_data: any = [];
   approveValue: boolean = false;
   isEditReadOnly: boolean = false;
@@ -65,26 +64,16 @@ export class PrepaymentPostingEditComponent {
       changes['selecteprepaymentData'] &&
       changes['selecteprepaymentData'].currentValue
     ) {
-      console.log(
-        'Received PackingData:',
-        changes['selecteprepaymentData'].currentValue,
-      );
 
       this.Prepoting_Add_Data = this.selecteprepaymentData;
       this.PREPAY_DETAIL_data = this.selecteprepaymentData[0].PREPAY_DETAIL;
-      console.log(
-        this.PREPAY_DETAIL_data,
-        '=============PREPAY_DETAIL data==============',
-      );
 
       this.transDate = this.parseDDMMYYYY(
         this.selecteprepaymentData[0].TRANS_DATE,
       );
-      console.log('Converted transDate:', this.transDate);
 
       this.selectedStatus = this.selecteprepaymentData[0].TRANS_STATUS;
 
-      // View mode (opened from Edit icon or Approved badge without Edit privilege)
       if (this.status === 'Viewscreen') {
         this.isEditReadOnly = true;
         this.approveValue = false;   // or true if you want the checkbox checked
@@ -121,12 +110,10 @@ export class PrepaymentPostingEditComponent {
 
     const year = myDate.getFullYear();
     const month = String(myDate.getMonth() + 1).padStart(2, '0'); // month is 0-based
-    // const day = String(myDate.getDate()).padStart(2, '0');
     // Get the last day of the month
     const lastDay = new Date(year, myDate.getMonth() + 1, 0).getDate();
-    // const day = String(lastDay).padStart(2, '0');
     const formattedDate = `${year}-${month}-${lastDay}`;
-    console.log(formattedDate); // 👉 2025-07-01
+ // 👉 2025-07-01
     this.selectedMonthYear = formattedDate;
     // this.get_prepayment_pending_list()
   }
@@ -141,21 +128,17 @@ export class PrepaymentPostingEditComponent {
     const day = String(lastDay.getDate()).padStart(2, '0');
 
     const formattedDate = `${year}-${month}-${day}`;
-    console.log(formattedDate); // 👉 2025-08-31t
+ // 👉 2025-08-31t
     this.selectedMonthYear = formattedDate;
   }
   get_prepayment_pending_list() {
-    const currentdata = this.selectedMonthYear;
-    const payload = {
-      DUE_DATE: this.selectedMonthYear,
-    };
     // this.dataservice.Prepayment_pending_list(payload).subscribe((res:any)=>{
     //
     // this.PrepaymentList=  res.Data
     // })
   }
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
 
@@ -166,10 +149,8 @@ export class PrepaymentPostingEditComponent {
   }
 
   onSelectionChanged(event: any) {
-    console.log(event, '==============seleted========event====');
     this.selected_Rows_data = event.selectedRowsData;
 
-    console.log(this.selected_Rows_data);
     // // Transform selected rows into required format
     //   this.PREPAY_DETAIL = selected_Rows_data.map((row: any, index: number) => ({
     //   ID: row.ID ,  // use row.ID if exists, else index
@@ -181,8 +162,6 @@ export class PrepaymentPostingEditComponent {
   }
 
   onApprovedChanged(event: any) {
-    console.log(event, '======function chngeeeeeee===');
-    console.log(this.approveValue, '======function chngeeeeeee===');
 
     // const isChecked = event.value;
     // if (isChecked) {
@@ -217,7 +196,6 @@ export class PrepaymentPostingEditComponent {
           this.dataservice.Approve_prepayment_data(payload).subscribe(
             (res: any) => {
               this.isSaving = false;
-              console.log('Approved & Committed:', res);
 
               notify(
                 {
@@ -247,7 +225,6 @@ export class PrepaymentPostingEditComponent {
       this.dataservice.Verify_prepayment_data(payload).subscribe(
         (res: any) => {
           this.isSaving = false;
-          console.log('Updated:', res);
           notify(
             {
               message: 'Prepayment posting updated successfully',
@@ -268,7 +245,6 @@ export class PrepaymentPostingEditComponent {
       this.dataservice.Update_prepayment_data(payload).subscribe(
         (res: any) => {
           this.isSaving = false;
-          console.log('Updated:', res);
           notify(
             {
               message: 'Prepayment posting updated successfully',
@@ -304,9 +280,6 @@ export class PrepaymentPostingEditComponent {
 
   get_pdf(data: any): SafeResourceUrl {
     const doc = new jsPDF('p', 'mm', 'a4');
-    const pageWidth = doc.internal.pageSize.width;
-    const margin = 12;
-    let y = 12;
 
     // ===========================
     //  RETURN PDF

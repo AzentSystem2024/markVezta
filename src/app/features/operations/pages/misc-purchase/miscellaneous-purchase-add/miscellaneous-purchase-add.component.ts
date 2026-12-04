@@ -1,32 +1,24 @@
 import {
-  Component,
-  ElementRef,
-  EventEmitter,
-  NgZone,
-  Output,
-  ViewChild,
+    AfterViewInit, Component,
+    ElementRef,
+    EventEmitter,
+    NgZone, OnInit, Output,
+    ViewChild
 } from '@angular/core';
 import {
-  DxValidationGroupComponent,
-  DxDataGridComponent,
-  DxTextBoxComponent,
-  DxSelectBoxComponent,
-  DxNumberBoxComponent,
-  DxButtonComponent,
+    DxButtonComponent, DxDataGridComponent, DxNumberBoxComponent, DxSelectBoxComponent, DxTextBoxComponent, DxValidationGroupComponent
 } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import DevExpress from 'devextreme';
-import notify from 'devextreme/ui/notify';
-import dxSelectBox from 'devextreme/ui/select_box';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-miscellaneous-purchase-add',
   templateUrl: './miscellaneous-purchase-add.component.html',
   styleUrls: ['./miscellaneous-purchase-add.component.scss']
 })
-export class MiscellaneousPurchaseAddComponent {
-@ViewChild('creditNoteGroup') invoiceFormGroup: DxValidationGroupComponent;
+export class MiscellaneousPurchaseAddComponent implements OnInit, AfterViewInit {
+@ViewChild('creditNoteGroup') invoiceFormGroup!: DxValidationGroupComponent;
   @ViewChild('invoiceBoxRef', { static: false })
   invoiceBoxRef!: DxTextBoxComponent;
   @ViewChild('customerRef', { static: false })
@@ -42,13 +34,13 @@ export class MiscellaneousPurchaseAddComponent {
   @ViewChild('saveButtonRef', { static: false })
   saveButtonRef!: DxButtonComponent;
 
-  @ViewChild('itemsGridRef') itemsGridRef: DxDataGridComponent;
+  @ViewChild('itemsGridRef') itemsGridRef!: DxDataGridComponent;
   @Output() popupClosed = new EventEmitter<void>();
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -100,7 +92,7 @@ export class MiscellaneousPurchaseAddComponent {
     { text: 'Unit', value: 'Unit' },
     { text: 'Dealer', value: 'Dealer' },
   ];
-  netAmountDisplay: number;
+  netAmountDisplay!: number;
   selectedCustomerId: any;
   sessionData: any;
   selected_vat_id: any;
@@ -118,8 +110,8 @@ export class MiscellaneousPurchaseAddComponent {
   companyStateID: any;
   HSNCODE: any;
   GST: any;
-  netTotal: number;
-  selectedInvoiceGst: number;
+  netTotal!: number;
+  selectedInvoiceGst!: number;
   selectedInvoiceHsn: any;
   subTypeList: any;
   isSaving = false;
@@ -181,13 +173,12 @@ export class MiscellaneousPurchaseAddComponent {
   }
 
   sessionData_tax() {
-    // [caption]="(selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2) ? ' VAT Amount' : ' GST Amount'"
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
   }
 
   sessionDetails() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selectedstoreId = sessionData.Configuration[0].STORE_ID;
     this.HSN_CODE = sessionData.GeneralSettings.HSN_CODE;
 
@@ -236,7 +227,7 @@ export class MiscellaneousPurchaseAddComponent {
     }
     const nextSlNo =
       this.creditFormData.NOTE_DETAIL.length > 0
-        ? Math.max(...this.creditFormData.NOTE_DETAIL.map((r) => r.SL_NO)) + 1
+        ? Math.max(...this.creditFormData.NOTE_DETAIL.map((r: any) => r.SL_NO)) + 1
         : 1;
 
     const newRow = {
@@ -585,7 +576,7 @@ export class MiscellaneousPurchaseAddComponent {
             (r) => r?.data === e.row?.data,
           );
           setTimeout(() => {
-            grid.focus(grid.getCellElement(rowIndex, 'GST'));
+            const cellEl = grid.getCellElement(rowIndex, 'GST'); if (cellEl) { grid.focus(cellEl); }
           }, 50);
         }
       };
@@ -739,7 +730,6 @@ export class MiscellaneousPurchaseAddComponent {
           event.event.preventDefault();
 
           const grid = this.itemsGridRef?.instance;
-          const rowIndex = e.row.rowIndex;
 
           // ✅ Commit value and update totals
           const editorElement = event.event.target as HTMLElement;

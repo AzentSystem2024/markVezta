@@ -1,7 +1,6 @@
 import {
-  Component,
-  OnInit,
-  ViewChild,
+    Component,
+    ViewChild
 } from '@angular/core';
 import { DxValidationGroupComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services/index';
@@ -11,20 +10,16 @@ import { DataService } from 'src/app/services/index';
   templateUrl: './uom-add-form.component.html',
   styleUrls: ['./uom-add-form.component.scss']
 })
-export class UomAddFormComponent implements OnInit {
-  @ViewChild(DxValidationGroupComponent) validationGroup: DxValidationGroupComponent;
+export class UomAddFormComponent {
+  @ViewChild(DxValidationGroupComponent) validationGroup!: DxValidationGroupComponent;
 
   formUOMData = {
     UOM:''
   }
-
-  constructor(private service:DataService){}
   newUOM=this.formUOMData
-
+  constructor(private service:DataService){}
   getNewUomData= () => ({ ...this.newUOM });
 
-  ngOnInit() {
-    
-  }
+
 
 }

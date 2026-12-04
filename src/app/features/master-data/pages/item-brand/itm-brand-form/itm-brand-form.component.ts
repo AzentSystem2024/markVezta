@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import DataSource from 'devextreme/data/data_source';
 import { DataService } from 'src/app/services';
 
 @Component({

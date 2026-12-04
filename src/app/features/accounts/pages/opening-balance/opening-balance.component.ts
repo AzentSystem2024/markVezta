@@ -1,32 +1,27 @@
+import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
 import {
-  Component,
-  ViewChild,
-} from '@angular/core';
-import {
-  DomSanitizer,
-  SafeResourceUrl,
+    DomSanitizer,
+    SafeResourceUrl
 } from '@angular/platform-browser';
-import {
-  DxValidationGroupComponent,
-  DxDataGridComponent,
-  DxTextBoxComponent,
-} from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
-import notify from 'devextreme/ui/notify';
+import {
+    DxDataGridComponent, DxValidationGroupComponent
+} from 'devextreme-angular';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-opening-balance',
   templateUrl: './opening-balance.component.html',
   styleUrls: ['./opening-balance.component.scss'],
 })
-export class OpeningBalanceComponent {
+export class OpeningBalanceComponent implements OnInit, AfterViewInit {
   @ViewChild('openingBalanceFormGroup')
-  openingBalanceFormGroup: DxValidationGroupComponent;
-  @ViewChild('itemsGridRef') itemsGridRef: DxDataGridComponent;
-  dataGrid: DxDataGridComponent;
+  openingBalanceFormGroup!: DxValidationGroupComponent;
+  @ViewChild('itemsGridRef') itemsGridRef!: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
 
   pdfSrc: SafeResourceUrl | null = null;
   isPdfPopupVisible: boolean = false;
@@ -34,7 +29,7 @@ export class OpeningBalanceComponent {
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -61,7 +56,7 @@ export class OpeningBalanceComponent {
   isApproved: boolean = false;
   isReadOnly: boolean = false;
   transId: any;
-  isReadOnlyBalance: boolean;
+  isReadOnlyBalance!: boolean;
   addButtonOptions: any;
   isApproveDisabled = true;
   selected_Company_id: any;
@@ -71,17 +66,17 @@ export class OpeningBalanceComponent {
   appType: any;
   sessionData: any;
 
-  //========================Export data ==========================
-  onExporting(event: any) {
-    const fileName = 'Opening_Balance_Data';
-    this.dataService.exportDataGrid(event, fileName);
-  }
-
   constructor(
     private dataService: DataService,
     private router: Router,
     private sanitizer: DomSanitizer,
   ) { }
+
+  //========================Export data ==========================
+  onExporting(event: any) {
+    const fileName = 'Opening_Balance_Data';
+    this.dataService.exportDataGrid(event, fileName);
+  }
 
   ngOnInit() {
     this.openingBalance = [];
@@ -96,23 +91,16 @@ export class OpeningBalanceComponent {
     };
 
     const userDataString = localStorage.getItem('userData');
-    console.log(userDataString, 'USERDATASTRINGGGGGGGGGGG');
     if (userDataString) {
       const userData = JSON.parse(userDataString);
       const selectedCompany = userData?.SELECTED_COMPANY;
       const companyId = selectedCompany?.COMPANY_ID;
       const finId = userData?.FINANCIAL_YEARS?.[0]?.FIN_ID;
       this.selected_Financial_Year_id = finId;
-      console.log(
-        companyId,
-        finId,
-        'COMPANYID FINID===========================',
-      );
 
       this.selected_Company_id = companyId;
 
       if (companyId && finId) {
-        const payload = { COMPANY_ID: companyId, FIN_ID: finId };
         this.loadDepartment();
         this.getStoreDropdown();
 
@@ -131,8 +119,8 @@ export class OpeningBalanceComponent {
     const menuGroups = menuResponse.MenuGroups || [];
 
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === currentUrl);
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === currentUrl);
 
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
@@ -148,9 +136,8 @@ export class OpeningBalanceComponent {
   }
 
   sesstion_Details() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.appType = this.sessionData.Configuration[0]?.APP_TYPE || '';
-    console.log(this.appType, 'APPTYPE=====================');
   }
 
   loadOpeningBalance(companyId: number, finId: number) {
@@ -254,7 +241,7 @@ export class OpeningBalanceComponent {
     }
 
     // Assign SL_NO automatically
-    this.openingBalance.forEach((item, index) => {
+    this.openingBalance.forEach((item: any, index: any) => {
       item.SL_NO = index + 1;
     });
 
@@ -276,7 +263,6 @@ export class OpeningBalanceComponent {
   getLedgerCodeDropdown() {
     this.dataService.getActiveLedger().subscribe((response: any) => {
       this.ledgerList = response.Data;
-      console.log(response, 'ledgercodelist');
     });
   }
 
@@ -298,7 +284,6 @@ export class OpeningBalanceComponent {
 
     if (!store) {
       e.isValid = false;
-      // e.errorText = 'Branch/Store is required';
     }
   }
 
@@ -307,7 +292,7 @@ export class OpeningBalanceComponent {
   }
 
   onRowUpdated(e: any) {
-    const index = this.openingBalance.findIndex((item) => item === e.oldData);
+    const index = this.openingBalance.findIndex((item: any) => item === e.oldData);
     if (index !== -1) {
       this.openingBalance[index] = { ...e.newData };
     }
@@ -315,16 +300,13 @@ export class OpeningBalanceComponent {
 
   onRowRemoved(e: any): void {
     const key = e.key;
-    const index = this.openingBalance.findIndex((row) => row === key);
+    const index = this.openingBalance.findIndex((row: any) => row === key);
     if (index > -1) {
       this.openingBalance.splice(index, 1);
       this.itemsGridRef.instance.option('dataSource', [...this.openingBalance]);
     }
 
     // ✅ If grid becomes empty, add a new row automatically
-    // if (this.openingBalance.length === 0 && !this.isReadOnly) {
-    //   setTimeout(() => this.itemsGridRef.instance.addRow(), 100);
-    // }
   }
 
   onEditorPreparing(e: any) {
@@ -337,7 +319,6 @@ export class OpeningBalanceComponent {
     ) {
       e.editorOptions = e.editorOptions || {};
 
-      // Let the editor inherit row height naturally (no fixed height)
       e.editorOptions.elementAttr = {
         style: `
         height: 100%;
@@ -370,14 +351,13 @@ export class OpeningBalanceComponent {
             (r) => r?.data === e.row?.data,
           );
           setTimeout(() => {
-            grid.focus(grid.getCellElement(rowIndex, 'GST'));
+            const cellEl = grid.getCellElement(rowIndex, 'GST'); if (cellEl) { grid.focus(cellEl); }
           }, 50);
         }
       };
     }
     if (e.parentType !== 'dataRow') return;
     const rowIndex = e.row?.rowIndex;
-    console.log(rowIndex);
 
     // ➤ ledgerCode: open dropdown on Enter, move to ledgerName on second Enter
     if (e.dataField === 'ledgerCode') {
@@ -426,9 +406,6 @@ export class OpeningBalanceComponent {
       e.editorOptions.onKeyDown = (event: any) => {
         if (event.event.key === 'Enter') {
           event.event.preventDefault();
-          // setTimeout(() => {
-          //   this.itemsGridRef?.instance?.editCell(rowIndex, 'particulars');
-          // }, 50);
         }
       };
 
@@ -587,7 +564,6 @@ export class OpeningBalanceComponent {
       );
       return;
     }
-    const nextSlNo = this.openingBalance.length + 1;
     const newRow = {
       SL_NO: this.openingBalance.length + 1,
       ledgerCode: '',
@@ -609,7 +585,6 @@ export class OpeningBalanceComponent {
   cancel() { }
 
   saveOpeningBalance() {
-    console.log('SAVE CALLED');
 
     // ✅ Trigger DevExtreme validation
 
@@ -618,7 +593,6 @@ export class OpeningBalanceComponent {
 
     const userData = JSON.parse(userDataString);
     const selectedCompany = userData?.SELECTED_COMPANY;
-    // Step 1: Filter out empty rows (no ledger selected)
     const validRows = this.openingBalance.filter(
       (item: any) => item.ledgerCode || item.ledgerName,
     );
@@ -676,11 +650,10 @@ export class OpeningBalanceComponent {
             STORE_ID: item.STORE_ID || 0,
           };
         })
-        .filter((detail) => detail.HEAD_ID),
+        .filter((detail: any) => detail.HEAD_ID),
     };
-    console.log(payload, '=============payload=============');
     // Optional validation
-    const missingHeadIds = payload.Details.some((detail) => !detail.HEAD_ID);
+    const missingHeadIds = payload.Details.some((detail: any) => !detail.HEAD_ID);
     if (missingHeadIds) {
       alert('Some rows are missing valid HEAD_IDs.');
       return;
@@ -688,7 +661,6 @@ export class OpeningBalanceComponent {
     if (!this.isApproved) {
       this.dataService.insertOpeningBalance(payload).subscribe({
         next: (res) => {
-          console.log('Opening balance saved successfully', res);
           notify('Opening balance saved successfully', 'success', 3000);
           const userData = JSON.parse(localStorage.getItem('userData') || '{}');
           const companyId = userData?.SELECTED_COMPANY?.COMPANY_ID;
@@ -711,8 +683,6 @@ export class OpeningBalanceComponent {
       });
       return;
     }
-    console.log(this.isApproved, 'ISAPPROVEDDDDDDDDDDDDDDDDDDDDDDDDDDD');
-    console.log(this.transId, 'transsssssssssssss');
     if (!this.transId) {
       alert('TRANS_ID not found. Cannot commit.');
       return;
@@ -729,14 +699,12 @@ export class OpeningBalanceComponent {
     confirmResult.then((dialogResult: boolean) => {
       if (dialogResult) {
         // User clicked "Yes"
-        console.log(commitPayload, 'COMMITPAYLOADDDDDDDDDDD');
         this.dataService.approveOpeningBalance(commitPayload).subscribe({
           next: (commitRes) => {
             notify('Opening balance committed successfully', 'success', 3000);
             this.itemsGridRef.instance.refresh();
             if (commitRes?.Data?.TRANS_STATUS === 5) {
               this.isReadOnly = true;
-              console.log('Form is now read-only');
             }
           },
           error: (commitErr) => {
@@ -753,7 +721,7 @@ export class OpeningBalanceComponent {
   viewPdf(): void {
     this.isPdfPopupVisible = true;
     const userDataString = localStorage.getItem('userData');
-    const userData = JSON.parse(userDataString);
+    const userData = JSON.parse(userDataString || '{}');
     const selectedCompany = userData?.SELECTED_COMPANY;
     const companyId = selectedCompany?.COMPANY_ID;
     const finId = userData?.FINANCIAL_YEARS?.[0]?.FIN_ID;
@@ -770,9 +738,6 @@ export class OpeningBalanceComponent {
 
   get_pdf(data: any): SafeResourceUrl {
     const doc = new jsPDF('p', 'mm', 'a4');
-    const pageWidth = doc.internal.pageSize.width;
-    const margin = 12;
-    let y = 12;
 
     // ===========================
     //  RETURN PDF

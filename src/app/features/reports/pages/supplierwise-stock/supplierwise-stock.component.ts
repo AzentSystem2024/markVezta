@@ -1,23 +1,22 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from '../../../../services/index';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
+import { DataService } from '../../../../services/index';
 
 @Component({
   selector: 'app-supplierwise-stock',
   templateUrl: './supplierwise-stock.component.html',
   styleUrls: ['./supplierwise-stock.component.scss']
 })
-export class SupplierwiseStockComponent {
+export class SupplierwiseStockComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
@@ -70,7 +69,6 @@ export class SupplierwiseStockComponent {
   ) { }
 
   ngOnInit() {
-    const currentUrl = this.router.url;
 
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -84,8 +82,8 @@ export class SupplierwiseStockComponent {
     const menuGroups = menuResponse.MenuGroups || [];
 
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === '/debit');
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === '/debit');
 
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
@@ -106,13 +104,9 @@ export class SupplierwiseStockComponent {
     this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || " ");
     this.selected_vat_id = this.sessionData.VAT_ID;
     this.companyID = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
-    console.log(this.companyID)
   }
   refreshGrid() {
-    // if (this.dataGrid?.instance) {
-    //   this.dataGrid.instance.refresh(); // Or reload data from API if needed
     this.getStockViewList();
-    // }
   }
 
   toggleFilters() {
@@ -146,9 +140,9 @@ export class SupplierwiseStockComponent {
       return;
     }
 
-    const selectedNames = this.Store.filter((x) =>
+    const selectedNames = this.Store.filter((x: any) =>
       this.selectedStoreid.includes(x.ID),
-    ).map((x) => x.DESCRIPTION);
+    ).map((x: any) => x.DESCRIPTION);
 
     this.storeHint = selectedNames.join(', ');
     this.getStockViewList();

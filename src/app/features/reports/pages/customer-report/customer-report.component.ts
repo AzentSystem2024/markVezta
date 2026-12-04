@@ -1,21 +1,20 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  ViewChild,
+    ChangeDetectorRef,
+    Component, OnInit, ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 
-import { DataService } from 'src/app/services/index';
 import { Router } from '@angular/router';
 import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-customer-report',
   templateUrl: './customer-report.component.html',
   styleUrls: ['./customer-report.component.scss'],
 })
-export class CustomerReportComponent {
+export class CustomerReportComponent implements OnInit {
 
   @ViewChild(DxDataGridComponent, { static: false })
   dataGrid!: DxDataGridComponent;
@@ -42,6 +41,114 @@ export class CustomerReportComponent {
     { dataField: 'ADJUSTED_AMOUNT', caption: 'Adjusted Amount' },
     { dataField: 'BALANCE', caption: 'Balance' },
   ];
+
+  CustomerListDataSource: any;
+  isFilterRowVisible: boolean = false;
+  isViewInvoice: boolean = false;
+  BalanceSheetReport: any = [];
+  auto: string = 'auto';
+  isEmptyDatagrid: boolean = true;
+  expandedOnce = false;
+  ColumnNames:any;
+  readonly allowedPageSizes: any = [5, 10, 'all'];
+  displayMode: any = 'full';
+  company_list: any = [];
+  savedUserData: any;
+  fin_id: any;
+  company_id: any;
+  from_Date: any;
+  To_Date: any;
+  TrialBalance_datasource: any;
+  selected_Company_id: any;
+  finID: any;
+  fromDate: any;
+  ToDate: any;
+  formatted_from_date: any;
+  formatted_To_date: any;
+  HeadId: any;
+  selected_fin_id: any;
+  customer_list: any[] = [];
+  select_customer_id: any;
+  selectedInvoice: any;
+  defaultDate: Date = new Date();
+  financialYeaDate!: string;
+  selectedYear: number | null = null;
+  years: number[] = [];
+  monthDataSource: { name: string; value: any }[];
+  selectedmonth: any = '';
+  hasData = false;
+  isSummaryVisible = true;
+  isFilterOpened=false;
+  customer_details: any = {
+    CUSTOMER_ID: 0,
+    SALE_ID: 0,
+    DATE_FROM: '',
+    DATE_TO: '',
+    COMPANY_ID: 0,
+  };
+
+  refreshButtonOptions = {
+    icon: 'refresh',
+    hint: 'Refresh',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.refreshGrid(),
+    text: '',
+  };
+
+  searchButtonOptions = {
+    icon: 'search',
+    hint: 'Show / Hide Filters',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.toggleFilters(),
+  };
+
+  columnChooserButtonOptions = {
+    icon: 'columnchooser',
+    hint: 'Choose Columns',
+    stylingMode: 'outlined',
+    onClick: () => this.openColumnChooser(),
+  };
+
+  summaryButtonOptions = {
+    icon: 'chevrondown',
+    hint: 'Hide Summary',
+    stylingMode: 'outlined',
+    onClick: () => this.toggleSummary(),
+  };
+
+  summaryColumnsData: any = {
+    totalItems: [],
+    groupItems: [],
+  };
+  constructor(
+    private dataservice: DataService,
+    private cdr: ChangeDetectorRef,
+    private router: Router,
+  ) {
+    this.sesstion_Details();
+    this.get_customer_list();
+    //============Year field dataSource===============
+    const currentYear = new Date().getFullYear();
+    for (let year = currentYear; year >= 2015; year--) {
+      this.years.push(year);
+    }
+    this.selectedYear = currentYear;
+    //============Month field dataSource===============
+    this.monthDataSource = this.dataservice.getMonths();
+    const currentMonth = new Date().getMonth(); // 0 = Jan, 6 = Jul, 11 = Dec
+    this.selectedmonth = currentMonth;
+  }
+
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+   findColumnLocation = (e: any) => {
+    const columnName = e.itemData;
+    if (columnName != '' && columnName != null) {
+      this.dataservice.makeColumnVisible(this.dataGrid, columnName);
+    }
+  };
 
   openColumnChooser(): void {
     const grid = this.dataGrid?.instance;
@@ -83,70 +190,6 @@ export class CustomerReportComponent {
       visible: true,
     }));
   }
-
-  CustomerListDataSource: any;
-  isFilterRowVisible: boolean = false;
-  isViewInvoice: boolean = false;
-  BalanceSheetReport: any = [];
-  auto: string = 'auto';
-  isEmptyDatagrid: boolean = true;
-  expandedOnce = false;
-  ColumnNames:any;
-  readonly allowedPageSizes: any = [5, 10, 'all'];
-  displayMode: any = 'full';
-  company_list: any = [];
-  savedUserData: any;
-  fin_id: any;
-  company_id: any;
-  from_Date: any;
-  To_Date: any;
-  TrialBalance_datasource: any;
-  selected_Company_id: any;
-  finID: any;
-  fromDate: any;
-  ToDate: any;
-  formatted_from_date: any;
-  formatted_To_date: any;
-  HeadId: any;
-  selected_fin_id: any;
-  customer_list: any[] = [];
-  select_customer_id: any;
-  selectedInvoice: any;
-  // customer_details: {};
-  defaultDate: Date = new Date();
-  financialYeaDate: string;
-  selectedYear: number | null = null;
-  years: number[] = [];
-  monthDataSource: { name: string; value: any }[];
-  selectedmonth: any = '';
-  hasData = false;
-  isSummaryVisible = true;
-  isFilterOpened=false;
-  customer_details: any = {
-    CUSTOMER_ID: 0,
-    SALE_ID: 0,
-    DATE_FROM: '',
-    DATE_TO: '',
-    COMPANY_ID: 0,
-  };
-  constructor(
-    private dataservice: DataService,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-  ) {
-    this.sesstion_Details();
-    this.get_customer_list();
-    //============Year field dataSource===============
-    const currentYear = new Date().getFullYear();
-    for (let year = currentYear; year >= 2015; year--) {
-      this.years.push(year);
-    }
-    this.selectedYear = currentYear;
-    //============Month field dataSource===============
-    this.monthDataSource = this.dataservice.getMonths();
-    const currentMonth = new Date().getMonth(); // 0 = Jan, 6 = Jul, 11 = Dec
-    this.selectedmonth = currentMonth;
-  }
   ngOnInit() {
     this.updateSummaryColumnsData();
     const today = new Date();
@@ -169,21 +212,6 @@ export class CustomerReportComponent {
     this.showParameters = !this.showParameters;
   }
 
-  refreshButtonOptions = {
-    icon: 'refresh',
-    hint: 'Refresh',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.refreshGrid(),
-    text: '',
-  };
-
-  searchButtonOptions = {
-    icon: 'search',
-    hint: 'Show / Hide Filters',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleFilters(),
-  };
-
   refreshGrid() {
     if (this.dataGrid?.instance) {
       this.dataGrid.instance.refresh();
@@ -191,20 +219,6 @@ export class CustomerReportComponent {
       this.GET_CUSTOMER_LIST();
     }
   }
-
-  columnChooserButtonOptions = {
-    icon: 'columnchooser',
-    hint: 'Choose Columns',
-    stylingMode: 'outlined',
-    onClick: () => this.openColumnChooser(),
-  };
-
-  summaryButtonOptions = {
-    icon: 'chevrondown',
-    hint: 'Hide Summary',
-    stylingMode: 'outlined',
-    onClick: () => this.toggleSummary(),
-  };
 
   toggleSummary(): void {
     this.isSummaryVisible = !this.isSummaryVisible;
@@ -257,7 +271,7 @@ export class CustomerReportComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
 
@@ -267,11 +281,6 @@ export class CustomerReportComponent {
 
     this.formatted_from_date = this.financialYeaDate;
   }
-
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
 
@@ -283,12 +292,6 @@ export class CustomerReportComponent {
        grid.option('headerPanel.visible', this.isFilterOpened);
     }
   }
-   findColumnLocation = (e: any) => {
-    const columnName = e.itemData;
-    if (columnName != '' && columnName != null) {
-      this.dataservice.makeColumnVisible(this.dataGrid, columnName);
-    }
-  };
 
   updateVisibleColumnNames() {
   if (this.dataGrid?.instance) {
@@ -324,7 +327,7 @@ onGridOptionChanged(e: any) {
   }
 
   get_sessionstorage_data() {
-    this.savedUserData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.savedUserData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.company_list = this.savedUserData.Companies;
   }
 
@@ -409,8 +412,6 @@ onGridOptionChanged(e: any) {
     });
   }
   onViewClick(e: any) {
-    const TRANS_TYPE_ID = e.row.data.TRANS_TYPE_ID;
-    const trans_id = e.row.data.TRANS_ID;
 
     const customer_id = e.row.data.CUSTOMER_ID;
     const invoice_id = e.row.data.INVOICE_ID;
@@ -452,11 +453,6 @@ onGridOptionChanged(e: any) {
   handleClose() {
     this.isViewInvoice = false;
   }
-
-  summaryColumnsData: any = {
-    totalItems: [],
-    groupItems: [],
-  };
 
   updateSummaryColumnsData(): void {
     const moneyFormat = {

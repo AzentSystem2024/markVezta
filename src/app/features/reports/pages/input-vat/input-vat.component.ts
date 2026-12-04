@@ -1,20 +1,18 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
-import { DxDataGridComponent } from 'devextreme-angular';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services/index';
-import { filter } from 'rxjs/operators';
 @Component({
   selector: 'app-input-vat',
   templateUrl: './input-vat.component.html',
   styleUrls: ['./input-vat.component.scss'],
 })
-export class InputVatComponent {
+export class InputVatComponent implements OnInit {
 
   @ViewChild('dataGrid', { static: false })
   dataGrid!: DxDataGridComponent;
@@ -38,6 +36,167 @@ export class InputVatComponent {
     { dataField: 'TOTAL', caption: 'Total' },
   ];
   appType: any;
+
+  InputVatReport: any[] = [];
+  isFilterRowVisible: boolean = false;
+  readonly allowedPageSizes: any = [5, 10, 'all'];
+  displayMode: any = 'full';
+  formatted_from_date: any;
+  formatted_To_date!: string;
+  defaultDate: Date = new Date();
+  ledgerSummaryData: any = [];
+  auto: string = 'auto';
+  HeadId: any;
+  savedUserData: any;
+  selectedInvoice: any;
+  fin_id: any;
+  company_id: any;
+  finID: any;
+  company_list: any = [];
+  selected_Company_id: any;
+  Supplier: any;
+  selectedSupplierId: any;
+  isEditInvoice: boolean = false;
+  isEditInvoiceReadOnly: boolean = true;
+  isEditReadOnly: boolean = false;
+  SuppID: any;
+  PurchID: any;
+  PurchaseID: any;
+  loadingInvoice = false;
+  popupReady = false;
+  selectedDebitNote: any;
+  isViewDebitNote!: boolean;
+  selectedPrePayment: any;
+  editPrePaymentPopupOpened: boolean = false;
+  sessionData: any;
+  selected_vat_id: any;
+  selectedmiscellaneousData: any;
+  editMiscPopupOpened: boolean = false;
+  isReadOnlyPayment: boolean = true;
+  financialYeaDate!: string;
+  Store: any;
+  selectedStoreid: number[] = [1];
+  isSummaryVisible = true;
+  isFilterOpened = false;
+
+  searchButtonOptions = {
+    icon: 'search',
+    hint: 'Show / Hide Filters',
+    elementAttr: { class: 'toolbar-icon-btn' }, // 🔑 global style
+    onClick: () => this.toggleFilters(),
+  };
+
+  refreshButtonOptions = {
+    icon: 'refresh',
+    hint: 'Refresh',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => {
+      this.zone.run(() => this.refreshGrid());
+    },
+    text: '',
+  };
+  columnFinderButtonOptions: any = {
+    items: [],
+    displayExpr: 'text',
+    keyExpr: 'value',
+    onItemClick: (e: any) => {
+      this.findColumnLocation(e);
+    },
+    hint: 'Column location finder',
+    icon: 'increaseindent',
+    showArrowIcon: true,
+    dropDownOptions: {
+      width: 'auto',
+      height: 300
+    }
+  }; 
+
+  columnChooserButtonOptions = {
+    icon: 'columnchooser',
+    hint: 'Choose Columns',
+    stylingMode: 'outlined',
+    onClick: () => this.openColumnChooser(),
+  };
+
+  summaryButtonOptions = {
+    icon: 'chevrondown',
+    hint: 'Hide Summary',
+    stylingMode: 'outlined',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.toggleSummary(),
+  };
+
+  storeHint: string = '';
+
+  summaryColumnsData = {
+    totalItems: [
+      {
+        column: 'TAXABLE_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'TAXABLE_AMOUNT',
+        alignment: 'right',
+      },
+      {
+        column: 'TAX_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'TAX_AMOUNT',
+        alignment: 'right',
+      },
+      {
+        column: 'TOTAL',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'TOTAL',
+        alignment: 'left',
+      },
+    ],
+    groupItems: [
+      {
+        column: 'TAXABLE_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true,
+      },
+      {
+        column: 'TAX_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: ' {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true,
+      },
+      {
+        column: 'TOTAL',
+        summaryType: 'sum',
+        displayFormat: ' {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true,
+      },
+    ],
+  };
+
+  constructor(
+    private dataservice: DataService,
+    private fb: FormBuilder,
+    private cdr: ChangeDetectorRef,
+    private router: Router,
+    private zone: NgZone,
+  ) {
+    this.get_sessionstorage_data();
+    this.sesstion_Details();
+    this.get_Supplier_dropdown();
+    this.store_dropdown();
+  }
+
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
 
   openColumnChooser(): void {
     this.tempColumns = this.chooserColumns.map((column) => ({
@@ -77,61 +236,6 @@ export class InputVatComponent {
     }));
   }
 
-  InputVatReport: any[] = [];
-  isFilterRowVisible: boolean = false;
-  readonly allowedPageSizes: any = [5, 10, 'all'];
-  displayMode: any = 'full';
-  formatted_from_date: any;
-  formatted_To_date: string;
-  defaultDate: Date = new Date();
-  ledgerSummaryData: any = [];
-  auto: string = 'auto';
-  HeadId: any;
-  savedUserData: any;
-  selectedInvoice: any;
-  fin_id: any;
-  company_id: any;
-  finID: any;
-  company_list: any = [];
-  selected_Company_id: any;
-  Supplier: any;
-  selectedSupplierId: any;
-  isEditInvoice: boolean = false;
-  isEditInvoiceReadOnly: boolean = true;
-  isEditReadOnly: boolean = false;
-  SuppID: any;
-  PurchID: any;
-  PurchaseID: any;
-  loadingInvoice = false;
-  popupReady = false;
-  selectedDebitNote: any;
-  isViewDebitNote: boolean;
-  selectedPrePayment: any;
-  editPrePaymentPopupOpened: boolean = false;
-  sessionData: any;
-  selected_vat_id: any;
-  selectedmiscellaneousData: any;
-  editMiscPopupOpened: boolean = false;
-  isReadOnlyPayment: boolean = true;
-  financialYeaDate: string;
-  Store: any;
-  selectedStoreid: number[] = [1];
-  isSummaryVisible = true;
-  isFilterOpened = false;
-
-  constructor(
-    private dataservice: DataService,
-    private fb: FormBuilder,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-    private zone: NgZone,
-  ) {
-    this.get_sessionstorage_data();
-    this.sesstion_Details();
-    this.get_Supplier_dropdown();
-    this.store_dropdown();
-  }
-
   ngOnInit() {
     this.onFromDateChange({ value: this.financialYeaDate });
     // initialize with today's date
@@ -139,17 +243,6 @@ export class InputVatComponent {
     this.get_DataSource(); //get datasource======== function call==========
   }
 
-  searchButtonOptions = {
-    icon: 'search',
-    hint: 'Show / Hide Filters',
-    elementAttr: { class: 'toolbar-icon-btn' }, // 🔑 global style
-    onClick: () => this.toggleFilters(),
-  };
-
-  // toggleFilters() {
-  //   this.isFilterOpened = !this.isFilterOpened;
-  //   this.isFilterRowVisible = this.isFilterOpened;
-  // }
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
 
@@ -167,37 +260,12 @@ export class InputVatComponent {
     this.cdr.detectChanges();
   }
 
-  refreshButtonOptions = {
-    icon: 'refresh',
-    hint: 'Refresh',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => {
-      this.zone.run(() => this.refreshGrid());
-    },
-    text: '',
-  };
-
   refreshGrid() {
     if (this.dataGrid?.instance) {
       this.dataGrid.instance.refresh(); // Or reload data from API if needed
     }
     this.get_DataSource();
   }
-  columnFinderButtonOptions: any = {
-    items: [],
-    displayExpr: 'text',
-    keyExpr: 'value',
-    onItemClick: (e: any) => {
-      this.findColumnLocation(e);
-    },
-    hint: 'Column location finder',
-    icon: 'increaseindent',
-    showArrowIcon: true,
-    dropDownOptions: {
-      width: 'auto',
-      height: 300
-    }
-  }; 
            findColumnLocation(e: any): void {
              const columnName = e.itemData?.value;
            
@@ -232,21 +300,6 @@ export class InputVatComponent {
                this.updateVisibleColumnNames();
              }
            }
-
-  columnChooserButtonOptions = {
-    icon: 'columnchooser',
-    hint: 'Choose Columns',
-    stylingMode: 'outlined',
-    onClick: () => this.openColumnChooser(),
-  };
-
-  summaryButtonOptions = {
-    icon: 'chevrondown',
-    hint: 'Hide Summary',
-    stylingMode: 'outlined',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleSummary(),
-  };
 
   toggleSummary(): void {
     this.isSummaryVisible = !this.isSummaryVisible;
@@ -284,18 +337,13 @@ export class InputVatComponent {
     this.editMiscPopupOpened = false;
   }
 
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
-
   get_sessionstorage_data() {
-    this.savedUserData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.savedUserData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.company_list = this.savedUserData.Companies;
   }
 
   sesstion_Details() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
 
@@ -307,8 +355,6 @@ export class InputVatComponent {
     this.selected_vat_id = this.sessionData.VAT_ID;
   }
 
-  storeHint: string = '';
-
   updateStoreHint() {
     if (!this.selectedStoreid || this.selectedStoreid.length === 0) {
       this.storeHint = 'No store selected';
@@ -316,8 +362,8 @@ export class InputVatComponent {
     }
 
     const selectedNames = this.Store
-      .filter(x => this.selectedStoreid.includes(x.ID))
-      .map(x => x.DESCRIPTION);
+      .filter((x: any) => this.selectedStoreid.includes(x.ID))
+      .map((x: any) => x.DESCRIPTION);
 
     this.storeHint = selectedNames.join(', ');
   }
@@ -368,7 +414,7 @@ export class InputVatComponent {
     this.dataservice.exportDataGridReport(event, fileName);
   }
 
-  onRowPrepared(e) {
+  onRowPrepared(e: any) {
     if (e.rowType === 'data' && e.data.isSummary) {
       e.rowElement.style.fontWeight = 'bold';
       // e.rowElement.style.backgroundColor = '#f0f0f0';
@@ -463,58 +509,6 @@ export class InputVatComponent {
       this.InputVatReport = res.Data;
     });
   }
-
-  summaryColumnsData = {
-    totalItems: [
-      {
-        column: 'TAXABLE_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'TAXABLE_AMOUNT',
-        alignment: 'right',
-      },
-      {
-        column: 'TAX_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'TAX_AMOUNT',
-        alignment: 'right',
-      },
-      {
-        column: 'TOTAL',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'TOTAL',
-        alignment: 'left',
-      },
-    ],
-    groupItems: [
-      {
-        column: 'TAXABLE_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true,
-      },
-      {
-        column: 'TAX_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: ' {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true,
-      },
-      {
-        column: 'TOTAL',
-        summaryType: 'sum',
-        displayFormat: ' {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true,
-      },
-    ],
-  };
 
   get summaryConfig() {
     return this.isSummaryVisible

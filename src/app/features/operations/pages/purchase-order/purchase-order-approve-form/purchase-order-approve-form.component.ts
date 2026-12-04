@@ -1,16 +1,16 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnInit,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input,
+    OnChanges,
+    OnInit,
+    Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import {
-  DxDataGridComponent,
-  DxDataGridTypes,
+    DxDataGridComponent,
+    DxDataGridTypes
 } from 'devextreme-angular/ui/data-grid';
 import { DataService } from 'src/app/services';
 
@@ -25,7 +25,7 @@ export class PurchaseOrderApproveFormComponent implements OnInit, OnChanges {
   @Output() netApproveQuantityChange = new EventEmitter<number>();
   @Output() showSupplierAmount = new EventEmitter<any>();
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
 
   @Input() formdata: any;
   poHistoryList: any;
@@ -33,19 +33,6 @@ export class PurchaseOrderApproveFormComponent implements OnInit, OnChanges {
   GST_PERC: any;
   HSN_CODE: any;
   userId: any;
-
-  constructor(private service: DataService) {
-    const settingsData = sessionStorage.getItem('settings');
-    this.settingsData = settingsData ? JSON.parse(settingsData) : null;
-    // Access CURRENCY_ID
-    this.localCurrencyId = this.settingsData
-      ? this.settingsData.CURRENCY_ID
-      : null;
-    console.log(this.localCurrencyId, 'CURRENCY_ID');
-    this.localCurrencyCode = this.settingsData
-      ? this.settingsData.CURRENCY_SYMBOL
-      : null;
-  }
 
   width = '97vw';
   height = '60vh';
@@ -62,7 +49,7 @@ export class PurchaseOrderApproveFormComponent implements OnInit, OnChanges {
   showInfo = true;
   showNavButtons = true;
 
-  currentDate: Date;
+  currentDate!: Date;
   showAddItemPopup = false;
   selectedItems = [];
   savedItems = [];
@@ -139,6 +126,18 @@ export class PurchaseOrderApproveFormComponent implements OnInit, OnChanges {
     PoDetails: [],
   };
   newPoData = this.poData;
+
+  constructor(private service: DataService) {
+    const settingsData = sessionStorage.getItem('settings');
+    this.settingsData = settingsData ? JSON.parse(settingsData) : null;
+    // Access CURRENCY_ID
+    this.localCurrencyId = this.settingsData
+      ? this.settingsData.CURRENCY_ID
+      : null;
+    this.localCurrencyCode = this.settingsData
+      ? this.settingsData.CURRENCY_SYMBOL
+      : null;
+  }
   getNewPoData = () => ({ ...this.newPoData });
 
   highlightEditableColumns(event: any) {
@@ -155,7 +154,6 @@ export class PurchaseOrderApproveFormComponent implements OnInit, OnChanges {
 
     this.getSupplierByid();
 
-    console.log(this.supplierItems, 'supplier list by click');
   }
 
   // Handler for Add Item button
@@ -165,11 +163,9 @@ export class PurchaseOrderApproveFormComponent implements OnInit, OnChanges {
       // Show add item popup if supplier is selected
       this.showAddItemPopup = true;
 
-      console.log(this.selectedSupplierId, 'selected supplier id');
 
       this.getSupplierByid();
 
-      console.log(this.supplierItems, 'supplier items');
     }
   }
 
@@ -189,12 +185,10 @@ export class PurchaseOrderApproveFormComponent implements OnInit, OnChanges {
         this.showLocalCurrencyColumn =
           this.localCurrencyId !== this.newPoData.CURRENCY_ID;
 
-        console.log(this.supplierItems, 'supplier items');
 
         // Perform the calculation and emit the value here
         const shouldShowSupplierAmount =
           this.SupplierCurrencyCode !== this.localCurrencyCode;
-        console.log('showSupplierAmount:', shouldShowSupplierAmount);
         this.showSupplierAmount.emit(shouldShowSupplierAmount); // Emit after initialization
       });
   }
@@ -222,11 +216,9 @@ export class PurchaseOrderApproveFormComponent implements OnInit, OnChanges {
       // Check if supplier currency differs from local currency
       const useSupplierPrice =
         this.SupplierCurrencyCode !== this.localCurrencyCode;
-      console.log(useSupplierPrice, 'useSupplierPrice');
 
       // If they differ, set SUPP_PRICE to the value of PURCH_PRICE
       const supplierPrice = useSupplierPrice ? item.PURCH_PRICE : 0;
-      console.log(supplierPrice, 'supplier price');
 
       return {
         ...item,
@@ -240,7 +232,6 @@ export class PurchaseOrderApproveFormComponent implements OnInit, OnChanges {
         total: parseFloat(item.total) || 0,
       };
     });
-    console.log(this.savedItems, 'saved items');
     this.selectedTabIndex = 1; // Switch to the tab showing saved items
     this.showAddItemPopup = false;
   }
@@ -544,17 +535,9 @@ export class PurchaseOrderApproveFormComponent implements OnInit, OnChanges {
   }
 
   sessionDetails() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.HSN_CODE = sessionData.GeneralSettings.HSN_CODE;
-    console.log(
-      this.HSN_CODE,
-      '===========selected HSN CODE==================='
-    );
     this.GST_PERC = sessionData.GeneralSettings.GST_PERC;
-    console.log(
-      this.GST_PERC,
-      '===========selected GST PERC==================='
-    );
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.userId = sessionData.USER_ID;
   }
@@ -578,7 +561,7 @@ export class PurchaseOrderApproveFormComponent implements OnInit, OnChanges {
     };
     this.service.getPurchaseOrderHistoryList(payload).subscribe((res: any) => {
       // Add slNo to each item in the list
-      this.poHistoryList = res.data.map((item, index) => ({
+      this.poHistoryList = res.data.map((item: any, index: any) => ({
         ...item,
         slNo: index + 1, // Add slNo starting from 1
       }));
@@ -614,7 +597,7 @@ export class PurchaseOrderApproveFormComponent implements OnInit, OnChanges {
   customSum(
     options: Parameters<DxDataGridTypes.Summary['calculateCustomSummary']>[0]
   ) {
-    console.log('options:', options); // Log the entire options object
+ // Log the entire options object
     // Start each column's calculation
     if (options.summaryProcess === 'start') {
       options.totalValue = 0;
@@ -624,9 +607,7 @@ export class PurchaseOrderApproveFormComponent implements OnInit, OnChanges {
     if (options.summaryProcess === 'calculate') {
       if (options.name === 'qtySum') {
         options.totalValue += options.value.qtyOrdered || 0;
-        console.log(options.value.qtyOrdered, 'entering qty value');
 
-        console.log(options.totalValue, 'qty total value');
       } else if (options.name === 'taxableSum') {
         options.totalValue += options.value.taxable || 0;
       } else if (options.name === 'vatSum') {
@@ -639,7 +620,6 @@ export class PurchaseOrderApproveFormComponent implements OnInit, OnChanges {
     // Finalize by rounding the total value for display
     if (options.summaryProcess === 'finalize') {
       options.totalValue = parseFloat(options.totalValue.toFixed(2));
-      console.log(options.totalValue, 'finalize total value');
     }
   }
 
@@ -648,7 +628,7 @@ export class PurchaseOrderApproveFormComponent implements OnInit, OnChanges {
       this.fileDetails.DOC_ID = this.formdata.ID;
       this.newPoData = { ...this.formdata };
       this.newPoData.PoDetails = this.formdata.PoDetails;
-      this.savedItems = this.newPoData.PoDetails.map((item, index) => {
+      this.savedItems = this.newPoData.PoDetails.map((item: any, index: any) => {
         // Calculate the base amount after discount
         const baseAmount = item.QUANTITY * item.PRICE;
         const supplierAmount = item.QUANTITY * item.SUPP_PRICE;
@@ -688,8 +668,6 @@ export class PurchaseOrderApproveFormComponent implements OnInit, OnChanges {
         };
       });
 
-      console.log('Mapped PoDetails with calculated values:', this.savedItems);
-      console.log(this.newPoData.PoDetails, 'podetailsform');
 
       this.getAttachmentList();
 
@@ -702,7 +680,6 @@ export class PurchaseOrderApproveFormComponent implements OnInit, OnChanges {
       this.totalQuantity();
 
       this.selectedRowKeys = this.savedItems.map((item) => item.ITEM_CODE);
-      console.log(this.selectedRowKeys, 'selectedrowkeys');
     }
   }
 
@@ -754,7 +731,6 @@ export class PurchaseOrderApproveFormComponent implements OnInit, OnChanges {
   getAttachmentList() {
     const docId = this.fileDetails.DOC_ID;
     const docType = this.fileDetails.DOC_TYPE;
-    console.log(docId, docType, 'docid and doctype');
     this.service.getAttachmentList(docId, docType).subscribe((res: any) => {
       this.uploadedFiles = res.data;
     });

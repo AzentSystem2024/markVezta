@@ -1,12 +1,10 @@
-// import { Component } from '@angular/core';
 import {
-  ChangeDetectorRef,
-  Component,
-  ViewChild,
+    AfterViewInit, ChangeDetectorRef,
+    Component, OnInit, ViewChild
 } from '@angular/core';
-import { Router, NavigationEnd } from '@angular/router';
-import { filter } from 'rxjs/operators';
+import { NavigationEnd, Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
+import { filter } from 'rxjs/operators';
 
 import { DataService } from 'src/app/services/index';
 @Component({
@@ -14,7 +12,7 @@ import { DataService } from 'src/app/services/index';
   templateUrl: './cash-book.component.html',
   styleUrls: ['./cash-book.component.scss'],
 })
-export class CashBookComponent {
+export class CashBookComponent implements OnInit, AfterViewInit {
   @ViewChild(DxDataGridComponent, { static: false })
   dataGrid!: DxDataGridComponent;
 
@@ -35,6 +33,281 @@ export class CashBookComponent {
     { dataField: 'DR_AMOUNT', caption: 'Receipts' },
     { dataField: 'CR_AMOUNT', caption: 'Payment' },
   ];
+
+  isEditJournalVoucher: boolean = false;
+  isViewJournalVoucher: boolean = false;
+  isViewDebitNote: boolean = false;
+  selected_Company_id: any;
+  selected_fin_id: any;
+  Cash_book_datasource: any;
+  company_list: any[] = [];
+  selectedCompanyId = 1;
+  company_id: any;
+  HEAD_ID_LIST: any[] = [];
+  fin_id: any[] = [];
+  selectedYear: number | null = null;
+  years: number[] = [];
+  monthDataSource: { name: string; value: any }[];
+  selectedmonth: any = '';
+  isFilterOpened=false;
+
+  showParameters = true;
+  isFilterRowVisible = false;
+  isLoading = false;
+  isSummaryVisible = true;
+  auto: string = 'auto';
+  ColumnNames:any;
+
+  private savedSummaryItems: any = null;
+
+  searchButtonOptions = {
+    icon: 'search',
+    hint: 'Show / Hide Filters',
+    stylingMode: 'outlined',
+    onClick: () => this.toggleFilters(),
+  };
+
+  refreshButtonOptions = {
+    icon: 'refresh',
+    hint: 'Refresh',
+    stylingMode: 'outlined',
+    onClick: () => this.refreshGrid(),
+  };
+
+  columnChooserButtonOptions = {
+    icon: 'columnchooser',
+    hint: 'Choose Columns',
+    stylingMode: 'outlined',
+    onClick: () => this.openColumnChooser(),
+  };
+
+  summaryButtonOptions = {
+    icon: 'chevrondown',
+    hint: 'Hide Summary',
+    stylingMode: 'outlined',
+    onClick: () => this.toggleSummary(),
+  };
+
+ columnFinderButtonOptions: any = {
+  items: [],
+  displayExpr: 'text',
+  keyExpr: 'value',
+  onItemClick: (e: any) => {
+    this.findColumnLocation(e);
+  },
+  hint: 'Column location finder',
+  icon: 'increaseindent',
+  showArrowIcon: true,
+  dropDownOptions: {
+    width: this.auto,
+    height: 300
+  }
+};
+
+  readonly allowedPageSizes: any = [5, 10, 'all'];
+  displayMode: any = 'full';
+
+  savedUserData: any;
+  selected_from_date: any;
+  selected_To_date: any;
+  selected_Head_Id: any;
+  Cash_book_Data_Values: any = [];
+  selectedJournalVoucher: any;
+  formatted_from_date!: string;
+  formatted_To_date!: string;
+  editLedgerPopup: boolean = false;
+  selectedDebitNote: any;
+  isViewCreditNote: boolean = false;
+  selectedCreditNote: any;
+  isViewInvoice: boolean = false;
+  selectedInvoice: any;
+  isEditReadOnly: boolean = true;
+  selectedReceipt: any;
+  editMiscPopup: boolean = false;
+  isReadOnlyPayment: boolean = true;
+  selectedmiscellaneousData: any;
+  EditDepreciationPopupVisible: boolean = false;
+  Selected_Depreciation_data: any;
+  isViewReceipt: boolean = false;
+  selectedPrePayment: any;
+  editPrePaymentPopupOpened: boolean = false;
+  isEditReceipt: boolean = false;
+  isReadOnlyReceipt: boolean = true;
+  editMiscPopupOpened: boolean = false;
+  editSalaryPopup: boolean = false;
+  selectedSalaryData: any;
+
+  summaryColumnsData = {
+    totalItems: [
+      // 1. Total Debitṅ
+      {
+        column: 'REMARKS',
+        summaryType: '',
+        displayFormat: ' Total',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'REMARKS',
+        alignment: 'right',
+      },
+      {
+        column: 'REMARKS',
+        summaryType: '',
+        displayFormat: ' Closing Balance',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'REMARKS',
+        alignment: 'right',
+      },
+      {
+        column: 'REMARKS',
+        summaryType: '',
+        displayFormat: ' Grand Total',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'REMARKS',
+        alignment: 'right',
+      },
+      {
+        name: 'totalDr',
+        column: 'DR_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: ' {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'DR_AMOUNT',
+        alignment: 'right',
+      },
+
+      // 2. Total Credit
+      {
+        name: 'totalCr',
+        column: 'CR_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'CR_AMOUNT',
+        alignment: 'right',
+      },
+      {
+        name: 'closingBalanceDr',
+        summaryType: 'custom',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'DR_AMOUNT',
+        alignment: 'right',
+      },
+      {
+        name: 'closingBalanceCr',
+        summaryType: 'custom',
+        displayFormat: ' {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'CR_AMOUNT',
+        alignment: 'right',
+      },
+      {
+        name: 'grandTotalDr',
+        summaryType: 'custom',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'DR_AMOUNT',
+        alignment: 'right',
+      },
+      {
+        name: 'grandTotalCr',
+        summaryType: 'custom',
+        displayFormat: ' {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'CR_AMOUNT',
+        alignment: 'right',
+      },
+    ],
+    groupItems: [
+      {
+        column: 'DR_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true,
+      },
+      {
+        column: 'CR_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: ' {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true,
+      },
+    ],
+
+    calculateCustomSummary: (options: any) => {
+      if (options.summaryProcess === 'finalize') {
+        const items = this.Cash_book_datasource || [];
+
+        const totalDr = items.reduce((sum: any, item: any) => {
+          const val = parseFloat(
+            String(item?.DR_AMOUNT || '0')
+              .replace(/,/g, '')
+              .trim(),
+          );
+          return sum + (isNaN(val) ? 0 : val);
+        }, 0);
+
+        const totalCr = items.reduce((sum: any, item: any) => {
+          const val = parseFloat(
+            String(item?.CR_AMOUNT || '0')
+              .replace(/,/g, '')
+              .trim(),
+          );
+          return sum + (isNaN(val) ? 0 : val);
+        }, 0);
+
+        const closingBalance = totalDr - totalCr;
+
+        // Closing balance logic
+        if (options.name === 'closingBalanceDr') {
+          options.totalValue =
+            closingBalance < 0 ? Math.abs(closingBalance) : 0; // ✅ show "0" instead of null
+        }
+
+        if (options.name === 'closingBalanceCr') {
+          options.totalValue =
+            closingBalance > 0 ? Math.abs(closingBalance) : 0; // ✅ show "0" instead of null
+        }
+
+        // Grand totals
+        if (options.name === 'grandTotalDr') {
+          options.totalValue =
+            totalDr + (closingBalance < 0 ? Math.abs(closingBalance) : 0);
+        }
+
+        if (options.name === 'grandTotalCr') {
+          options.totalValue =
+            totalCr + (closingBalance > 0 ? Math.abs(closingBalance) : 0);
+        }
+
+        // ✅ Always ensure totalValue is not null
+        if (options.totalValue == null || isNaN(options.totalValue)) {
+          options.totalValue = 0;
+        }
+      }
+    },
+  };
+  constructor(
+    private dataService: DataService,
+    private cdr: ChangeDetectorRef,
+    private router: Router,
+  ) {
+    this.sesstion_Details();
+    //============Year field dataSource===============
+    const currentYear = new Date().getFullYear();
+    for (let year = currentYear; year >= 2015; year--) {
+      this.years.push(year);
+    }
+    this.selectedYear = currentYear;
+    //============Month field dataSource===============
+    this.monthDataSource = this.dataService.getMonths();
+    // IMPORTANT: reset popups whenever page is entered again
+    this.router.events
+      .pipe(filter((event) => event instanceof NavigationEnd))
+      .subscribe(() => {
+        this.resetPopups();
+      });
+  }
 
   openColumnChooser(): void {
     const grid = this.dataGrid?.instance;
@@ -77,46 +350,6 @@ export class CashBookComponent {
     }));
   }
 
-  isEditJournalVoucher: boolean = false;
-  isViewJournalVoucher: boolean = false;
-  isViewDebitNote: boolean = false;
-  selected_Company_id: any;
-  selected_fin_id: any;
-  Cash_book_datasource: any;
-  company_list: any[] = [];
-  selectedCompanyId = 1;
-  company_id: any;
-  HEAD_ID_LIST: any[] = [];
-  fin_id: any[] = [];
-  selectedYear: number | null = null;
-  years: number[] = [];
-  monthDataSource: { name: string; value: any }[];
-  selectedmonth: any = '';
-  isFilterOpened=false;
-
-  showParameters = true;
-  isFilterRowVisible = false;
-  isLoading = false;
-  isSummaryVisible = true;
-  auto: string = 'auto';
-  ColumnNames:any;
-
-  private savedSummaryItems: any = null;
-
-  searchButtonOptions = {
-    icon: 'search',
-    hint: 'Show / Hide Filters',
-    stylingMode: 'outlined',
-    onClick: () => this.toggleFilters(),
-  };
-
-  refreshButtonOptions = {
-    icon: 'refresh',
-    hint: 'Refresh',
-    stylingMode: 'outlined',
-    onClick: () => this.refreshGrid(),
-  };
-
   refreshGrid() {
     if (this.dataGrid?.instance) {
       this.dataGrid.instance.refresh();
@@ -124,20 +357,6 @@ export class CashBookComponent {
       this.Cash_book_data();
     }
   }
-
-  columnChooserButtonOptions = {
-    icon: 'columnchooser',
-    hint: 'Choose Columns',
-    stylingMode: 'outlined',
-    onClick: () => this.openColumnChooser(),
-  };
-
-  summaryButtonOptions = {
-    icon: 'chevrondown',
-    hint: 'Hide Summary',
-    stylingMode: 'outlined',
-    onClick: () => this.toggleSummary(),
-  };
 
   toggleParameters(): void {
     this.showParameters = !this.showParameters;
@@ -186,49 +405,12 @@ export class CashBookComponent {
     };
   }
 
- columnFinderButtonOptions: any = {
-  items: [],
-  displayExpr: 'text',
-  keyExpr: 'value',
-  onItemClick: (e: any) => {
-    this.findColumnLocation(e);
-  },
-  hint: 'Column location finder',
-  icon: 'increaseindent',
-  showArrowIcon: true,
-  dropDownOptions: {
-    width: this.auto,
-    height: 300
-  }
-};
-
-  //  findColumnLocation = (e: any) => {
-  //     const columnName = e.itemData;
-  //     if (columnName != '' && columnName != null) {
-  //       this.dataService.makeColumnVisible(this.dataGrid, columnName);
-  //     }
-  //   };
   
   
-  //   updateVisibleColumnNames() {
-  //   if (this.dataGrid?.instance) {
-  //     const columns = this.dataGrid.instance.getVisibleColumns();
   
-  //     this.ColumnNames = columns
-  //       .filter((col: any) => col.caption && col.dataField)
-  //       .map((col: any) => col.caption);
-  //   }
-  // }
 
   
-  // onGridOptionChanged(e: any) {
-  //   if (
   //     e.name === 'columns' ||
-  //     (e.fullName && e.fullName.includes('visible'))
-  //   ) {
-  //     this.updateVisibleColumnNames();
-  //   }
-  // }
   findColumnLocation(e: any): void {
   const columnName = e.itemData?.value;
 
@@ -299,61 +481,6 @@ updateVisibleColumnNames(): void {
       );
     }
   }
-
-  readonly allowedPageSizes: any = [5, 10, 'all'];
-  displayMode: any = 'full';
-
-  savedUserData: any;
-  selected_from_date: any;
-  selected_To_date: any;
-  selected_Head_Id: any;
-  Cash_book_Data_Values: any = [];
-  selectedJournalVoucher: any;
-  formatted_from_date: string;
-  formatted_To_date: string;
-  editLedgerPopup: boolean = false;
-  selectedDebitNote: any;
-  isViewCreditNote: boolean = false;
-  selectedCreditNote: any;
-  isViewInvoice: boolean = false;
-  selectedInvoice: any;
-  isEditReadOnly: boolean = true;
-  selectedReceipt: any;
-  editMiscPopup: boolean = false;
-  isReadOnlyPayment: boolean = true;
-  selectedmiscellaneousData: any;
-  EditDepreciationPopupVisible: boolean = false;
-  Selected_Depreciation_data: any;
-  isViewReceipt: boolean = false;
-  selectedPrePayment: any;
-  editPrePaymentPopupOpened: boolean = false;
-  isEditReceipt: boolean = false;
-  isReadOnlyReceipt: boolean = true;
-  editMiscPopupOpened: boolean = false;
-  editSalaryPopup: boolean = false;
-  selectedSalaryData: any;
-
-  constructor(
-    private dataService: DataService,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-  ) {
-    this.sesstion_Details();
-    //============Year field dataSource===============
-    const currentYear = new Date().getFullYear();
-    for (let year = currentYear; year >= 2015; year--) {
-      this.years.push(year);
-    }
-    this.selectedYear = currentYear;
-    //============Month field dataSource===============
-    this.monthDataSource = this.dataService.getMonths();
-    // IMPORTANT: reset popups whenever page is entered again
-    this.router.events
-      .pipe(filter((event) => event instanceof NavigationEnd))
-      .subscribe(() => {
-        this.resetPopups();
-      });
-  }
   ngOnInit() {
     const today = new Date();
     const SystemDate =
@@ -421,7 +548,7 @@ updateVisibleColumnNames(): void {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
 
@@ -564,156 +691,4 @@ updateVisibleColumnNames(): void {
     }
   }
 
-  summaryColumnsData = {
-    totalItems: [
-      // 1. Total Debitṅ
-      {
-        column: 'REMARKS',
-        summaryType: '',
-        displayFormat: ' Total',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'REMARKS',
-        alignment: 'right',
-      },
-      {
-        column: 'REMARKS',
-        summaryType: '',
-        displayFormat: ' Closing Balance',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'REMARKS',
-        alignment: 'right',
-      },
-      {
-        column: 'REMARKS',
-        summaryType: '',
-        displayFormat: ' Grand Total',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'REMARKS',
-        alignment: 'right',
-      },
-      {
-        name: 'totalDr',
-        column: 'DR_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: ' {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'DR_AMOUNT',
-        alignment: 'right',
-      },
-
-      // 2. Total Credit
-      {
-        name: 'totalCr',
-        column: 'CR_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'CR_AMOUNT',
-        alignment: 'right',
-      },
-      // 3. Closing Balance (shows in Debit or Credit column based on value)
-      {
-        name: 'closingBalanceDr',
-        summaryType: 'custom',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'DR_AMOUNT',
-        alignment: 'right',
-      },
-      {
-        name: 'closingBalanceCr',
-        summaryType: 'custom',
-        displayFormat: ' {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'CR_AMOUNT',
-        alignment: 'right',
-      },
-      // 4. Grand Total (sum of totals + closing balance)
-      {
-        name: 'grandTotalDr',
-        summaryType: 'custom',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'DR_AMOUNT',
-        alignment: 'right',
-      },
-      {
-        name: 'grandTotalCr',
-        summaryType: 'custom',
-        displayFormat: ' {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'CR_AMOUNT',
-        alignment: 'right',
-      },
-    ],
-    groupItems: [
-      {
-        column: 'DR_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true,
-      },
-      {
-        column: 'CR_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: ' {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true,
-      },
-    ],
-
-    calculateCustomSummary: (options: any) => {
-      if (options.summaryProcess === 'finalize') {
-        const items = this.Cash_book_datasource || [];
-
-        const totalDr = items.reduce((sum, item) => {
-          const val = parseFloat(
-            String(item?.DR_AMOUNT || '0')
-              .replace(/,/g, '')
-              .trim(),
-          );
-          return sum + (isNaN(val) ? 0 : val);
-        }, 0);
-
-        const totalCr = items.reduce((sum, item) => {
-          const val = parseFloat(
-            String(item?.CR_AMOUNT || '0')
-              .replace(/,/g, '')
-              .trim(),
-          );
-          return sum + (isNaN(val) ? 0 : val);
-        }, 0);
-
-        const closingBalance = totalDr - totalCr;
-
-        // Closing balance logic
-        if (options.name === 'closingBalanceDr') {
-          options.totalValue =
-            closingBalance < 0 ? Math.abs(closingBalance) : 0; // ✅ show "0" instead of null
-        }
-
-        if (options.name === 'closingBalanceCr') {
-          options.totalValue =
-            closingBalance > 0 ? Math.abs(closingBalance) : 0; // ✅ show "0" instead of null
-        }
-
-        // Grand totals
-        if (options.name === 'grandTotalDr') {
-          options.totalValue =
-            totalDr + (closingBalance < 0 ? Math.abs(closingBalance) : 0);
-        }
-
-        if (options.name === 'grandTotalCr') {
-          options.totalValue =
-            totalCr + (closingBalance > 0 ? Math.abs(closingBalance) : 0);
-        }
-
-        // ✅ Always ensure totalValue is not null
-        if (options.totalValue == null || isNaN(options.totalValue)) {
-          options.totalValue = 0;
-        }
-      }
-    },
-  };
 }

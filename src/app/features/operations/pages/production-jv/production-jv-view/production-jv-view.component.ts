@@ -1,9 +1,8 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnInit, Output,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
@@ -13,13 +12,13 @@ import { DataService } from 'src/app/services';
   templateUrl: './production-jv-view.component.html',
   styleUrls: ['./production-jv-view.component.scss'],
 })
-export class ProductionJvViewComponent {
+export class ProductionJvViewComponent implements OnInit {
   @Input() isEditing: boolean = false;
   @Input() EditingResponseData: any;
   @Input() isReadOnlyMode: boolean = false;
   @Output() popupClosed = new EventEmitter<void>();
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   @ViewChild('popupGridRef', { static: false })
   popupGridRef!: DxDataGridComponent;
   @ViewChild('itemsGridRef', { static: false })
@@ -27,7 +26,7 @@ export class ProductionJvViewComponent {
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -35,7 +34,6 @@ export class ProductionJvViewComponent {
   auto: string = 'auto';
   isPopupVisible: boolean = false;
   items: any[] = [];
-  // itemsForInventory: any[] = [];
   barcodeList: any;
   canAdd: any;
   canEdit: any;
@@ -54,6 +52,13 @@ export class ProductionJvViewComponent {
   GST: any;
   productionFormData: any;
   isGridLoading = false;
+  averageFormat = {
+    type: 'fixedPoint',
+    precision: 2,
+    customizeText: (e: any) => {
+      return `${e.valueText} pairs`;
+    },
+  };
 
   constructor(private dataService: DataService) {}
 
@@ -62,7 +67,7 @@ export class ProductionJvViewComponent {
   }
 
   sessionData_tax() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
 
     this.selectedCompany = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
@@ -78,12 +83,9 @@ export class ProductionJvViewComponent {
       return;
     }
     this.isGridLoading = true;
-    console.log('FULL RESPONSE:', this.EditingResponseData);
 
     // Header is OBJECT
     const header = this.EditingResponseData.Header;
-    const articles = this.EditingResponseData.ProducedArticles;
-    const rowMaterials = this.EditingResponseData.RawMaterials;
     this.productionFormData = {
       //HEADER DATA
       PRODUCTION_ID: header.PRODUCTION_ID,
@@ -108,8 +110,6 @@ export class ProductionJvViewComponent {
     this.items = this.EditingResponseData.RawMaterials || [];
     this.calculateAverageCost();
 
-    console.log('FORM DATA:', this.productionFormData);
-    console.log('GRID DATA:', this.items);
   }
 
   private calculateAverageCost(): void {
@@ -140,13 +140,6 @@ export class ProductionJvViewComponent {
       this.productionFormData.AVERAGE_COST = 0;
     }
   }
-  averageFormat = {
-    type: 'fixedPoint',
-    precision: 2,
-    customizeText: (e: any) => {
-      return `${e.valueText} pairs`;
-    },
-  };
 
   onRowRemoved(event: any) {}
 

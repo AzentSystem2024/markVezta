@@ -1,27 +1,26 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Input,
-  NgZone,
-  Output,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    EventEmitter,
+    Input,
+    NgZone, OnInit, Output,
+    ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
-import notify from 'devextreme/ui/notify';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { AddInvoiceComponent } from 'src/app/features/operations/pages/invoice/add-invoice/add-invoice.component';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-transfer-in-inventory-form',
   templateUrl: './transfer-in-inventory-form.component.html',
   styleUrls: ['./transfer-in-inventory-form.component.scss'],
 })
-export class TransferInInventoryFormComponent {
+export class TransferInInventoryFormComponent implements OnInit {
   @Input() isEditing: boolean = false;
   @Input() status: any;
   @Input() ActionStatus: any;
@@ -33,7 +32,7 @@ export class TransferInInventoryFormComponent {
   @Output() popupClosed = new EventEmitter<void>();
   @ViewChild(AddInvoiceComponent) addInvoiceComp!: AddInvoiceComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
 
   @ViewChild('popupGridRef', { static: false })
   popupGridRef!: DxDataGridComponent;
@@ -43,7 +42,7 @@ export class TransferInInventoryFormComponent {
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -53,47 +52,6 @@ export class TransferInInventoryFormComponent {
   isPopupGridLoading: boolean = false;
   isSaving: boolean = false;
   items: any[] = [];
-
-  getSaveButtonText(): string {
-    if (this.isReadOnlyMode) {
-      return 'PDF';
-    }
-
-    if (this.isSaving) {
-      if (
-        this.selectedDocStatus === 'VERIFY' ||
-        this.ActionStatus === 'Approve'
-      ) {
-        return 'Approving...';
-      }
-      if (this.selectedDocStatus === 'OPEN' && this.status === 'VerifyScreen') {
-        return 'Verifying...';
-      }
-      if (this.isEditing) {
-        return this.transferInFormData.IS_APPROVED
-          ? 'Committing...'
-          : 'Updating...';
-      }
-      return this.transferInFormData.IS_APPROVED
-        ? 'Committing...'
-        : 'Saving...';
-    }
-
-    if (
-      this.selectedDocStatus === 'VERIFY' ||
-      this.ActionStatus === 'Approve'
-    ) {
-      return 'Approve';
-    }
-    if (this.selectedDocStatus === 'OPEN' && this.status === 'VerifyScreen') {
-      return 'Verify';
-    }
-    if (this.isEditing) {
-      return this.transferInFormData.IS_APPROVED ? 'Update & Commit' : 'Update';
-    }
-    return this.transferInFormData.IS_APPROVED ? 'Save & Commit' : 'Save';
-  }
-  // itemsForInventory: any[] = [];
   barcodeList: any;
   canAdd: any;
   canEdit: any;
@@ -140,13 +98,62 @@ export class TransferInInventoryFormComponent {
     private cdr: ChangeDetectorRef,
     private ngZone: NgZone,
   ) { }
+  validateQtyReceived = (e: any) => {
+    const issued = e.data?.QUANTITY_ISSUED || 0;
+    const received = e.value || 0;
+    return received <= issued;
+  };
+
+  calculateNetAmount = (rowData: any) => {
+    const val =
+      (Number(rowData.COST) || 0) * (Number(rowData.QUANTITY_RECEIVED) || 0);
+    return Number(val.toFixed(2));
+  };
+
+  getSaveButtonText(): string {
+    if (this.isReadOnlyMode) {
+      return 'PDF';
+    }
+
+    if (this.isSaving) {
+      if (
+        this.selectedDocStatus === 'VERIFY' ||
+        this.ActionStatus === 'Approve'
+      ) {
+        return 'Approving...';
+      }
+      if (this.selectedDocStatus === 'OPEN' && this.status === 'VerifyScreen') {
+        return 'Verifying...';
+      }
+      if (this.isEditing) {
+        return this.transferInFormData.IS_APPROVED
+          ? 'Committing...'
+          : 'Updating...';
+      }
+      return this.transferInFormData.IS_APPROVED
+        ? 'Committing...'
+        : 'Saving...';
+    }
+
+    if (
+      this.selectedDocStatus === 'VERIFY' ||
+      this.ActionStatus === 'Approve'
+    ) {
+      return 'Approve';
+    }
+    if (this.selectedDocStatus === 'OPEN' && this.status === 'VerifyScreen') {
+      return 'Verify';
+    }
+    if (this.isEditing) {
+      return this.transferInFormData.IS_APPROVED ? 'Update & Commit' : 'Update';
+    }
+    return this.transferInFormData.IS_APPROVED ? 'Save & Commit' : 'Save';
+  }
 
   ngOnInit() {
     this.isEditDataAvailable();
 
     // always fetch fresh number when popup opens
-
-    const currentUrl = this.router.url;
 
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -159,8 +166,8 @@ export class TransferInInventoryFormComponent {
     this.storeFromSession = menuResponse.Configuration[0].STORE_ID;
     this.storename = menuResponse.Configuration[0].STORE_NAME;
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === '/transfer-in-inventory');
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === '/transfer-in-inventory');
     if (!this.isEditing) {
       this.getTransferNo();
     }
@@ -174,29 +181,17 @@ export class TransferInInventoryFormComponent {
       this.canApprove = packingRights.CanApprove;
     }
     if (menuResponse.GeneralSettings.ENABLE_MATRIX_CODE == true) {
-      // this.getItemsList();
     } else {
-      // this.getItemsList();
     }
     this.getStoreDropdown();
     this.getReasonsDropdown();
     this.getDepartmentsDropdown();
 
-    // this.items = [];
-    // this.addEmptyRow();
   }
 
   isEditDataAvailable() {
     if (!this.isEditing || !this.EditingResponseData) return;
     const data = this.EditingResponseData;
-    console.log(
-      this.selectedDocStatus,
-      '=================selectedDocStatus=================',
-    );
-    console.log(
-      this.status,
-      '========================statsu type=======================',
-    );
     this.StoreIDData = data.ORIGIN_STORE_ID;
     this.transferInFormData = {
       TRANS_ID: data.TRANS_ID,
@@ -226,7 +221,6 @@ export class TransferInInventoryFormComponent {
       next: (res: any) => {
         if (res) {
           this.transferInFormData.DOC_NO = res.DOC_NO;
-          console.log('New Transfer No:', res.DOC_NO);
         }
       },
       error: (err) => {
@@ -262,7 +256,6 @@ export class TransferInInventoryFormComponent {
     this.dataService.getItemDetailsForTrInInventory(payload).subscribe({
       next: (response: any) => {
         const rawData = response?.data || [];
-        // Sort items by TRANSFER_DATE descending (newest first)
         const sorted = rawData.sort((a: any, b: any) => {
           const dateA = new Date(
             a.TRANSFER_DATE || a.REC_DATE || a.DOC_DATE || 0,
@@ -356,7 +349,6 @@ export class TransferInInventoryFormComponent {
         );
       }
       this.selectedStoreId = e.value;
-      console.log('Selected Store ID:', this.selectedStoreId);
       this.getItemsList();
     }
   }
@@ -382,7 +374,6 @@ export class TransferInInventoryFormComponent {
 
   onSelectItems() {
     const selectedRows = this.popupGridRef?.instance?.getSelectedRowsData();
-    console.log(selectedRows, 'SELECTED ROWS');
 
     // Close popup immediately upon clicking Select Items
     this.isPopupVisible = false;
@@ -573,11 +564,6 @@ export class TransferInInventoryFormComponent {
     const day = String(d.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
   }
-  validateQtyReceived = (e: any) => {
-    const issued = e.data?.QUANTITY_ISSUED || 0;
-    const received = e.value || 0;
-    return received <= issued;
-  };
 
   onEditorPreparing(e: any) {
     if (e.dataField === 'QUANTITY_RECEIVED') {
@@ -616,7 +602,7 @@ export class TransferInInventoryFormComponent {
             (r) => r?.data === e.row?.data,
           );
           setTimeout(() => {
-            grid.focus(grid.getCellElement(rowIndex, 'GST'));
+            const cellEl = grid.getCellElement(rowIndex, 'GST'); if (cellEl) { grid.focus(cellEl); }
           }, 50);
         }
       };
@@ -669,12 +655,6 @@ export class TransferInInventoryFormComponent {
       e.errorText = '';
     }
   }
-
-  calculateNetAmount = (rowData: any) => {
-    const val =
-      (Number(rowData.COST) || 0) * (Number(rowData.QUANTITY_RECEIVED) || 0);
-    return Number(val.toFixed(2));
-  };
 
   onEditorPrepared(e: any) {
     if (e.parentType === 'dataRow' && e.dataField === 'QUANTITY_RECEIVED') {
@@ -774,9 +754,7 @@ export class TransferInInventoryFormComponent {
       const gridInstance = this.itemsGridRef?.instance;
       if (gridInstance) {
         setTimeout(() => {
-          gridInstance.focus(
-            gridInstance.getCellElement(zeroQtyIndex, 'QUANTITY_RECEIVED'),
-          );
+          const cellEl = gridInstance.getCellElement(zeroQtyIndex, 'QUANTITY_RECEIVED'); if (cellEl) { gridInstance.focus(cellEl); }
         }, 50);
       }
       return;
@@ -803,8 +781,6 @@ export class TransferInInventoryFormComponent {
           ? this.transferInFormData.DETAILS[0].ISSUE_DETAIL_ID
           : null,
     };
-
-    console.log('Final payload:', payload);
 
     this.isSaving = true;
 
@@ -1102,7 +1078,6 @@ export class TransferInInventoryFormComponent {
   }
 
   openPDF() {
-    console.log('Open PDF clicked');
     const returnId = this.EditingResponseData.ID;
     // Example:
     this.dataService
@@ -1113,7 +1088,6 @@ export class TransferInInventoryFormComponent {
   }
 
   generatePDF(data: any) {
-    console.log(data, 'DATA');
     const doc = new jsPDF('p', 'mm', 'a4');
     const pageWidth = doc.internal.pageSize.getWidth();
 
@@ -1137,7 +1111,6 @@ export class TransferInInventoryFormComponent {
     });
 
     // RIGHT-TOP DETAILS
-    const rightX = pageWidth - 15;
     let ty = headerY + 4;
 
     const purchDate = (data.TRANSFER_DATE || '').split('T')[0];

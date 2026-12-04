@@ -1,20 +1,19 @@
 import {
-  Component,
-  NgZone,
-  ViewChild,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
+import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services/index';
 import { PackingAddComponent } from '../packing-add-form/packing-add.component';
-import notify from 'devextreme/ui/notify';
-import { Router } from '@angular/router';
-import DataSource from 'devextreme/data/data_source';
 @Component({
   selector: 'app-packing',
   templateUrl: './packing.component.html',
   styleUrls: ['./packing.component.scss'],
 })
-export class PackingComponent {
+export class PackingComponent implements OnInit {
   @ViewChild(PackingAddComponent)
   PackingAddComponent!: PackingAddComponent;
   @ViewChild(DxDataGridComponent, { static: true })
@@ -75,17 +74,6 @@ export class PackingComponent {
   selected_Company_id: any;
   Default_company_Type: any;
 
-  constructor(
-    private dataService: DataService,
-    private ngZone: NgZone,
-    private router: Router,
-  ) {
-    this.sesstion_Details();
-    this.getPackingList();
-
-    const currentUrl = this.router.url;
-  }
-
   refreshButtonOptions = {
     icon: 'refresh',
     hint: 'Refresh',
@@ -96,8 +84,17 @@ export class PackingComponent {
     text: '',
   };
 
+  constructor(
+    private dataService: DataService,
+    private ngZone: NgZone,
+    private router: Router,
+  ) {
+    this.sesstion_Details();
+    this.getPackingList();
+
+  }
+
   ngOnInit() {
-    const currentUrl = this.router.url;
 
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',

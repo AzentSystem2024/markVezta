@@ -1,24 +1,20 @@
 import {
-  Component,
-  OnInit,
-  ViewChild,
-  NgZone,
+    Component, NgZone, OnInit,
+    ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { DataService } from 'src/app/services';
-import { LandedCostFormComponent } from 'src/app/features/master-data/pages/landed-cost/landed-cost-add-form/landed-cost-form.component';
-import notify from 'devextreme/ui/notify';
-import { ExportService } from 'src/app/services/export.service';
-import DataSource from 'devextreme/data/data_source';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
+import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
+import { LandedCostFormComponent } from 'src/app/features/master-data/pages/landed-cost/landed-cost-add-form/landed-cost-form.component';
+import { DataService } from 'src/app/services';
+import { ExportService } from 'src/app/services/export.service';
 @Component({
   selector: 'app-landed-cost-list',
   templateUrl: './landed-cost-list.component.html',
   styleUrls: ['./landed-cost-list.component.scss'],
 })
 export class LandedCostListComponent implements OnInit {
-  // @ViewChild(LandedCostFormComponent)
-  // landedcostComponent!: LandedCostFormComponent;
   @ViewChild('addForm') addFormComponent!: LandedCostFormComponent;
   @ViewChild('editForm') editFormComponent!: LandedCostFormComponent;
   @ViewChild(DxDataGridComponent, { static: true })
@@ -114,7 +110,6 @@ export class LandedCostListComponent implements OnInit {
       this.isEditMode = true;         // ✅ set edit mode
       this.currentEditId = id;
 
-      console.log(this.editingRowData, "this.editingRowData")
       this.isEditLandedcostPopupOpened = true;
     });
   }
@@ -136,7 +131,6 @@ export class LandedCostListComponent implements OnInit {
   private loadDropdownData(): void {
     this.dataservice.getDropdownData('LANDED_COST').subscribe((data) => {
       this.landedcost = data;
-      console.log(this.landedcost, 'LANDEDCOST');
     });
   }
 
@@ -157,15 +151,12 @@ export class LandedCostListComponent implements OnInit {
     });
   }
 
-  // onClickSaveLandedcost() {
-  //   // const {
   //   //   DESCRIPTION,
   //   //   IS_LOCAL_CURRENCY,
   //   //   IS_FIXED_AMOUNT,
   //   //   VALUE,
   //   //   COMPANY_ID,
   //   //   IS_INACTIVE,
-  //   // } = this.landedcostComponent.getNewLandedcost();
   //   // console.log(
   //   //   'inserted data',
   //   //   DESCRIPTION,
@@ -174,105 +165,54 @@ export class LandedCostListComponent implements OnInit {
   //   //   VALUE,
   //   //   COMPANY_ID,
   //   //   IS_INACTIVE,
-  //   // );
 
-  //   const component = this.isEditMode
   //     ? this.editFormComponent
-  //     : this.addFormComponent;
 
-  //   const data = component.getNewLandedcost();
-
-  //   console.log('FINAL DATA', data);
-
-  //   const {
   //     DESCRIPTION,
   //     IS_LOCAL_CURRENCY,
   //     IS_FIXED_AMOUNT,
   //     VALUE,
   //     COMPANY_ID,
   //     IS_INACTIVE,
-  //   } = data;
 
-  //   if (this.isEditMode && this.currentEditId) {
-  //     this.dataservice
-  //       .updateLandedcostData(
-  //         this.currentEditId,
   //         DESCRIPTION,
   //         IS_LOCAL_CURRENCY,
   //         IS_FIXED_AMOUNT,
   //         VALUE,
   //         COMPANY_ID,
   //         IS_INACTIVE
-  //       )
-  //       .subscribe((response: any) => {
-  //         if (response?.flag === '1') {
-  //           notify(
-  //             {
   //               message: 'Landed Cost updated successfully',
   //               position: { at: 'top right', my: 'top right' },
   //             },
   //             'success'
-  //           );
 
-  //           this.isEditLandedcostPopupOpened = false;
-  //           this.showLandedcost();
-  //         }
-  //       });
-
-  //     return;
-  //   }
-
-  //   this.dataservice
-  //     .postLandedcostData(
   //       DESCRIPTION,
   //       IS_LOCAL_CURRENCY,
   //       IS_FIXED_AMOUNT,
   //       VALUE,
   //       COMPANY_ID,
   //       IS_INACTIVE
-  //     )
-  //     .subscribe({
-  //       next: (response: any) => {
-  //         if (response?.flag === '1') {
-  //           notify(
-  //             {
   //               message: 'Landed Cost saved successfully',
   //               position: { at: 'top right', my: 'top right' },
   //             },
   //             'success'
-  //           );
 
-  //           this.showLandedcost();
-  //           this.isAddLandedcostPopupOpened = false;
-  //         } else {
-  //           notify(
-  //             {
   //               message: response?.message || 'Save failed',
   //               position: { at: 'top right', my: 'top right' },
   //             },
   //             'error'
-  //           );
-  //         }
   //       },
-  //       error: () => {
-  //         notify(
-  //           {
   //             message: 'Server error while saving',
   //             position: { at: 'top right', my: 'top right' },
   //           },
   //           'error'
-  //         );
   //       },
-  //     });
-  // }
   onClickSaveLandedcost() {
     const component = this.isEditMode
       ? this.editFormComponent
       : this.addFormComponent;
 
     const data = component.getNewLandedcost();
-
-    console.log('FINAL DATA', data);
 
     const {
       DESCRIPTION,
@@ -405,15 +345,6 @@ export class LandedCostListComponent implements OnInit {
       COMPANY_ID,
       IS_INACTIVE,
     } = updatedData;
-    console.log(
-      'inserted data',
-      DESCRIPTION,
-      IS_LOCAL_CURRENCY,
-      IS_FIXED_AMOUNT,
-      VALUE,
-      COMPANY_ID,
-      IS_INACTIVE,
-    );
     this.dataservice
       .updateLandedcostData(
         ID,

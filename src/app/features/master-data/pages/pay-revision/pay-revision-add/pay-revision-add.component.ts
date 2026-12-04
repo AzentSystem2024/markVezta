@@ -1,8 +1,7 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
+    Component,
+    EventEmitter,
+    Input, OnInit, Output
 } from '@angular/core';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
@@ -12,10 +11,10 @@ import { DataService } from 'src/app/services';
   templateUrl: './pay-revision-add.component.html',
   styleUrls: ['./pay-revision-add.component.scss'],
 })
-export class PayRevisionAddComponent {
+export class PayRevisionAddComponent implements OnInit {
   @Output() popupClosed = new EventEmitter<void>();
-  editPayRevisionPopupOpened = false;
   @Input() revisionData: any;
+  editPayRevisionPopupOpened = false;
   showFilterRow = true;
   salaryHead: any;
   salaryDetails: any;
@@ -56,19 +55,11 @@ export class PayRevisionAddComponent {
       .getDropdownData('EMPLOYEE_REVISION')
       .subscribe((response: any) => {
         this.employee = response;
-        //   this.employee = response.map((emp: any) => {
-        //     const match = emp.DESCRIPTION.match(/^([^-]+)-(.*)$/); // match anything before and after the first hyphen
-        //   const code = match ? match[1].trim() : null;
-        //   const nameOnly = match ? match[2].trim() : emp.DESCRIPTION;
 
-        //   return {
         //     ...emp,
         //     EMP_NO: code,           // extracted code before hyphen
-        //     EMP_NAME: nameOnly      // name after hyphen (optional but useful)
         //     // If you want, you can also replace DESCRIPTION with nameOnly:
         //     // DESCRIPTION: nameOnly
-        //   };
-        // });
 
         this.getSalaryRevisionList();
       });

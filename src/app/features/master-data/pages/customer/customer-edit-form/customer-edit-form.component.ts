@@ -1,21 +1,14 @@
-// import { Component } from '@angular/core';
 import {
-  Component,
-  Input,
-  SimpleChanges,
-  Output,
-  EventEmitter,
-  ViewChild,
-  OnChanges,
-  OnInit,
+    Component, EventEmitter, Input, OnChanges,
+    OnInit, Output, SimpleChanges, ViewChild
 } from '@angular/core';
-import { DxValidatorComponent } from 'devextreme-angular';
-import { confirm } from 'devextreme/ui/dialog';
-import { DxTextBoxComponent } from 'devextreme-angular/ui/text-box';
-import { DataService } from 'src/app/services/index';
 import CountryList from 'country-list-with-dial-code-and-flag';
-import { isValidPhoneNumber } from 'libphonenumber-js';
+import { DxValidatorComponent } from 'devextreme-angular';
+import { DxTextBoxComponent } from 'devextreme-angular/ui/text-box';
+import { confirm } from 'devextreme/ui/dialog';
 import notify from 'devextreme/ui/notify';
+import { isValidPhoneNumber } from 'libphonenumber-js';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-customer-edit-form',
@@ -112,11 +105,11 @@ export class CustomerEditFormComponent implements OnInit, OnChanges {
     { text: 'CompanyBranch', value: 3 },
   ];
 
-  isDealerVisible: boolean;
+  isDealerVisible!: boolean;
   deliveryAddress1: any;
   deliveryAddress2: any;
   deliveryAddress3: any;
-  isSubDealerPopupVisible: boolean;
+  isSubDealerPopupVisible!: boolean;
   dealerList: any;
   PhonenumberCode: any;
   mobilenocode: any;
@@ -125,7 +118,7 @@ export class CustomerEditFormComponent implements OnInit, OnChanges {
   mobile_limit: any;
   MobilecountryCode: any;
   countryCodeDeliveryaddress: any;
-  Phone_limit: number;
+  Phone_limit!: number;
   mobile_limit_Delivery_Address: number = 0;
   savedAddresses: any[] = [];
   districtData: any;
@@ -207,7 +200,6 @@ export class CustomerEditFormComponent implements OnInit, OnChanges {
       this.selectedCustomerData.MOBILE_NO || ''
 
     );
-    console.log(mobileData)
 
     this.countryCode = mobileData.code;
     this.mobilenocode = mobileData.code
@@ -218,7 +210,6 @@ export class CustomerEditFormComponent implements OnInit, OnChanges {
       this.selectedCustomerData.PHONE || ''
 
     );
-    console.log(phoneData)
 
     this.phoneCountryCode = phoneData.code;
     this.PhonenumberCode = phoneData.code;
@@ -383,7 +374,6 @@ export class CustomerEditFormComponent implements OnInit, OnChanges {
   }
 
   getStateDropDown() {
-    const id = this.selecte_countyId;
     const payload = {
       NAME: 'STATE_NAME',
       COUNTRY_ID: this.selecte_countyId,
@@ -394,7 +384,6 @@ export class CustomerEditFormComponent implements OnInit, OnChanges {
   }
 
   getDistrictDropDown() {
-    const id = this.selected_stateId;
     const payload = {
       NAME: 'DISTRICT_NAME',
       STATE_ID: this.selected_stateId,
@@ -486,7 +475,6 @@ export class CustomerEditFormComponent implements OnInit, OnChanges {
   }
 
   UpdateData() {
-    console.log(this.selectedCustomerData);
     return {
       ...this.selectedCustomerData,
       MOBILE_NO: this.mobilenocode + '-' + this.formCustomerData.MOBILE_NO,

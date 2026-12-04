@@ -1,7 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
 import { DataService } from 'src/app/services';
 import { ExportService } from 'src/app/services/export.service';
 
@@ -10,18 +8,18 @@ import { ExportService } from 'src/app/services/export.service';
   templateUrl: './item-quantity-stock.component.html',
   styleUrls: ['./item-quantity-stock.component.scss'],
 })
-export class ItemQuantityStockComponent {
+export class ItemQuantityStockComponent implements OnInit {
   ItemQuantityDatasource: any[] = [];
   displayMode: any = 'full';
   showPageSizeSelector = true;
   auto: string = 'auto';
   months: any[] = [];
-  selectedMonth: string;
-  payloadDate: string;
+  selectedMonth!: string;
+  payloadDate!: string;
   pdfData: any;
 
-  formatted_To_date: string;
-  formatted_from_date: string;
+  formatted_To_date!: string;
+  formatted_from_date!: string;
   defaultDate: Date = new Date();
   selected_Company_id: any;
   selected_Company_name: any;
@@ -31,14 +29,32 @@ export class ItemQuantityStockComponent {
 
   pdfSrc: SafeResourceUrl | null = null;
 
-  onExporting(event: any) {
-    this.exportService.onExporting(event, 'item-quantity-report');
-  }
-
-  ngOnInit() {
-    const currentYear = new Date().getFullYear();
-  }
-
+  summaryColumnsData = {
+    totalItems: [
+      {
+        column: 'QUANTITY_AVAILABLE',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'QUANTITY_AVAILABLE',
+        alignment: 'Right',
+      },
+    ],
+    groupItems: [
+      {
+        column: 'QUANTITY_AVAILABLE',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true,
+      },
+    ],
+    calculateCustomSummary: (options: any) => {
+      if (options.name === 'summaryRow') {
+        // Custom logic if needed
+      }
+    },
+  };
   constructor(
     private dataService: DataService,
     private sanitizer: DomSanitizer,
@@ -46,6 +62,14 @@ export class ItemQuantityStockComponent {
   ) {
     this.sesstion_Details();
     this.getItemQuantity();
+  }
+
+  onExporting(event: any) {
+    this.exportService.onExporting(event, 'item-quantity-report');
+  }
+
+  ngOnInit() {
+    const currentYear = new Date().getFullYear();
   }
 
   onFromDateChange(event: any) {
@@ -71,7 +95,7 @@ export class ItemQuantityStockComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
 
@@ -86,30 +110,4 @@ export class ItemQuantityStockComponent {
     this.selectedstoreId = sessionData.Configuration[0].STORE_ID;
   }
 
-  summaryColumnsData = {
-    totalItems: [
-      {
-        column: 'QUANTITY_AVAILABLE',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'QUANTITY_AVAILABLE',
-        alignment: 'Right',
-      },
-    ],
-    groupItems: [
-      {
-        column: 'QUANTITY_AVAILABLE',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true,
-      },
-    ],
-    calculateCustomSummary: (options) => {
-      if (options.name === 'summaryRow') {
-        // Custom logic if needed
-      }
-    },
-  };
 }

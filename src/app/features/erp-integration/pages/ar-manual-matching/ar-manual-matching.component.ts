@@ -1,11 +1,10 @@
 import {
-  Component,
-  ViewChild,
-  AfterViewInit,
+    AfterViewInit, Component,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services/data.service';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services/data.service';
 @Component({
   selector: 'app-ar-manual-matching',
   templateUrl: './ar-manual-matching.component.html',
@@ -198,10 +197,6 @@ export class ARManualMatchingComponent implements AfterViewInit {
     });
   }
 
-  // toggleFilters() {
-  //   this.isFilterOpened = !this.isFilterOpened;
-  //   this.showFilterRow = !this.showFilterRow;
-  // }
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
 

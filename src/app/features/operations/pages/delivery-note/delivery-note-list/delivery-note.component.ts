@@ -1,24 +1,23 @@
 import {
-  Component,
-  NgZone,
-  ViewChild,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-delivery-note',
   templateUrl: './delivery-note.component.html',
   styleUrls: ['./delivery-note.component.scss'],
 })
-export class DeliveryNoteComponent {
+export class DeliveryNoteComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -67,9 +66,9 @@ export class DeliveryNoteComponent {
     onClick: () => this.refreshGrid(),
     text: '',
   };
-  isAddTransferOut: boolean;
+  isAddTransferOut!: boolean;
   selecteTrOut: any;
-  isEditTransferOut: boolean;
+  isEditTransferOut!: boolean;
   selectedTrOut: any;
 
   dateRanges = [
@@ -86,22 +85,45 @@ export class DeliveryNoteComponent {
   showCustomDatePopup = false;
   filteredInvoiceList: any;
   filteredDeliveryList: any;
-  isReadOnlyTrOut: boolean;
-  isAddTransferIn: boolean;
-  isEditTransferIn: boolean;
-  isReadOnlyTrIn: boolean;
+  isReadOnlyTrOut!: boolean;
+  isAddTransferIn!: boolean;
+  isEditTransferIn!: boolean;
+  isReadOnlyTrIn!: boolean;
   deliveryNoteList: any;
-  isAddDelivery: boolean;
-  isEditDelivery: boolean;
+  isAddDelivery!: boolean;
+  isEditDelivery!: boolean;
   selectedDelivery: any;
-  isReadOnlyDelivery: boolean;
+  isReadOnlyDelivery!: boolean;
   selected_Company_id: any;
+
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'APPROVED',
+    },
+    {
+      text: 'Open',
+      value: 'OPEN',
+    },
+  ];
 
   constructor(
     private dataService: DataService,
     private router: Router,
     private zone: NgZone,
   ) { }
+
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} to ${to}`;
+    }
+
+    return item.label;
+  };
 
   ngOnInit() {
     const currentUrl = this.router.url;
@@ -113,8 +135,8 @@ export class DeliveryNoteComponent {
     const menuGroups = menuResponse.MenuGroups || [];
 
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === currentUrl);
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === currentUrl);
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
       this.canEdit = packingRights.CanEdit;
@@ -128,7 +150,7 @@ export class DeliveryNoteComponent {
   }
   sessionData_tax() {
     // [caption]="(selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2) ? ' VAT Amount' : ' GST Amount'"
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
     this.selected_Company_id = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
@@ -291,17 +313,6 @@ export class DeliveryNoteComponent {
     cellElement.appendChild(icon);
   }
 
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 'APPROVED',
-    },
-    {
-      text: 'Open',
-      value: 'OPEN',
-    },
-  ];
-
   onDateRangeChanged(e: any) {
     this.selectedDateRange = e.value;
 
@@ -437,29 +448,6 @@ export class DeliveryNoteComponent {
   //   this.getDeliveryNotes();
   // }
 
-  private parseDateString(dateStr: string): Date {
-    if (!dateStr || typeof dateStr !== 'string') {
-      console.warn('Invalid date string:', dateStr);
-      return new Date('Invalid'); // or new Date(0) if you want a fallback
-    }
-
-    const [day, month, year] = dateStr
-      .split('-')
-      .map((part) => parseInt(part, 10));
-    return new Date(year, month - 1, day);
-  }
-
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} to ${to}`;
-    }
-
-    return item.label;
-  };
 
   openCustomDatePopup() {
     this.customStartDate = null;
@@ -576,7 +564,6 @@ export class DeliveryNoteComponent {
 
   onDeleteDelivery(event: any) {
     const deliveryId = event.data.ID;
-    const status = event.data.STATUS;
     if (event.data.STATUS === 'APPROVED') {
       event.cancel = true;
       notify('This cannot be deleted.', 'error', 2000);

@@ -1,35 +1,23 @@
+import { formatDate } from '@angular/common';
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild } from '@angular/core';
+    ChangeDetectorRef,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
+} from '@angular/core';
 import {
-  DxButtonModule,
-  DxDataGridComponent,
-  DxDataGridModule,
-  DxDateBoxModule,
-  DxFormComponent,
-  DxFormModule,
-  DxNumberBoxModule,
-  DxPopupModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxValidationGroupComponent,
-  DxValidationGroupModule,
-  DxValidatorModule,
-  DxLoadPanelModule } from 'devextreme-angular';
+    DxDataGridComponent, DxFormComponent, DxValidationGroupComponent
+} from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
-import { formatDate } from '@angular/common';
 
 @Component({
   selector: 'app-employee-salary-settings-edit',
   templateUrl: './employee-salary-settings-edit.component.html',
   styleUrls: ['./employee-salary-settings-edit.component.scss'] })
-export class EmployeeSalarySettingsEditComponent {
+export class EmployeeSalarySettingsEditComponent implements OnInit, OnChanges {
   @Output() formClosed = new EventEmitter<boolean>();
   @Output() popupClosed = new EventEmitter<void>();
   @ViewChild(DxFormComponent, { static: false }) formRef:
@@ -85,7 +73,6 @@ export class EmployeeSalarySettingsEditComponent {
       changes['employeeData'].currentValue.ID
     ) {
       this.selectedEmployee = changes['employeeData'].currentValue;
-      console.log('this.isReadOnlyMode', this.isReadOnlyMode);
       this.selectedEmployeeId = this.selectedEmployee.ID;
 
       this.SalaryDetails = [];
@@ -134,7 +121,6 @@ export class EmployeeSalarySettingsEditComponent {
       return;
     }
 
-    // Extract the employee object (handle both array and object formats)
     const empData = Array.isArray(this.selectedEmployee)
       ? this.selectedEmployee[0]
       : this.selectedEmployee;
@@ -182,7 +168,6 @@ export class EmployeeSalarySettingsEditComponent {
       this.selectedEmployee = {
         ...selectedEmp,
         EMP_CODE: empCode };
-      // this.employeeFormData.BASIC_SALARY = selectedEmp.SALARY || 0;
     }
 
     this.get_SalaryHead_List(); // Move this here
@@ -236,7 +221,6 @@ export class EmployeeSalarySettingsEditComponent {
   }
 
   onEditorPreparing(e: any) {
-    //  this.selectedRows = e.row?.data
     const headNature = e.row?.data.HEAD_NATURE;
 
     const headId = e.row?.data.HEAD_ID;
@@ -314,10 +298,6 @@ export class EmployeeSalarySettingsEditComponent {
 
     const effectStr: any = this.stripToDateOnly(effectFrom);
     const prevStr = this.stripToDateOnly(previousRevision);
-    console.log(effectFrom);
-    console.log(previousRevision);
-    console.log(effectStr);
-    console.log(prevStr);
 
     if (prevStr && effectStr < prevStr) {
       notify(

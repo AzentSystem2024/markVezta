@@ -1,47 +1,34 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  OnInit,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone,
+    OnInit,
+    ViewChild
 } from '@angular/core';
-import {
-  DxDataGridComponent,
-} from 'devextreme-angular/ui/data-grid';
-import { eventNames } from 'process';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
-import * as XLSX from 'xlsx'; // Import xlsx library
-import { kMaxLength } from 'buffer';
-import Validator from 'devextreme/ui/validator';
-import {
-  TooltipCellComponent,
-} from 'src/app/components/utils/tooltip-cell/tooltip-cell.component';
-import { NonNullableFormBuilder } from '@angular/forms';
-import {
-  ImportItemsDialogComponent,
-} from 'src/app/features/master-data/pages/import-items/import-items-add-form/import-items-dialog.component';
-import {
-  ViewImportedItemsComponent,
-} from 'src/app/features/master-data/pages/import-items/import-items-view-form/view-imported-items.component';
-import { ImportItemTemplateFormComponent } from 'src/app/features/master-data/pages/import-items-template/import-items-template-add-form/import-item-template-form.component';
-import DataSource from 'devextreme/data/data_source';
 import { Router } from '@angular/router';
+import {
+    DxDataGridComponent
+} from 'devextreme-angular/ui/data-grid';
+import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
+import { ImportItemTemplateFormComponent } from 'src/app/features/master-data/pages/import-items-template/import-items-template-add-form/import-item-template-form.component';
+import { DataService } from 'src/app/services';
+import * as XLSX from 'xlsx'; // Import xlsx library
 
 @Component({
   selector: 'app-import-chart-of-accounts',
   templateUrl: './import-chart-of-accounts.component.html',
   styleUrls: ['./import-chart-of-accounts.component.scss'],
 })
-export class ImportChartOfAccountsComponent {
+export class ImportChartOfAccountsComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   @ViewChild(ImportItemTemplateFormComponent)
   itemComponent!: ImportItemTemplateFormComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -51,7 +38,7 @@ export class ImportChartOfAccountsComponent {
   rawData: any[] = [];
   itemTemplateData: any;
   selectedData: any;
-  columns: any[];
+  columns: any[] = [];
   isDatasourceLoaded: boolean = false;
   errorCells: Set<string> = new Set(); // To track cells with validation errors
   flag = 0;
@@ -66,7 +53,7 @@ export class ImportChartOfAccountsComponent {
   GST: any;
   HSNCODE: any;
   selectedCompanyId: any;
-  companyList: any[];
+  companyList!: any[];
   userID: any;
   finID: any;
   popupReady = false;
@@ -383,8 +370,6 @@ export class ImportChartOfAccountsComponent {
       sessionStorage.getItem('savedUserData') || '{}',
     );
     const userDataString = localStorage.getItem('userData');
-    const userData = JSON.parse(userDataString);
-    const selectedCompany = userData.SELECTED_COMPANY;
     const menuGroups = menuResponse.MenuGroups || [];
 
     const packingRights = menuGroups
@@ -419,7 +404,7 @@ export class ImportChartOfAccountsComponent {
 
     const utcDate = new Date(rowData.ImportedTime);
 
-    // ✅ Convert UTC → Local Time
+    // Convert UTC → Local Time
     return new Date(utcDate.getTime() - utcDate.getTimezoneOffset() * 60000);
   };
 

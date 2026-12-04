@@ -1,24 +1,24 @@
 import { HttpClient } from '@angular/common/http';
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  OnInit,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone,
+    OnInit,
+    ViewChild
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { environment } from 'src/environments/environment';
+import { Router } from '@angular/router';
 import { DxReportViewerComponent } from 'devexpress-reporting-angular';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { GrnNewFormComponent } from 'src/app/features/operations/pages/grn/grn-new-form/grn-new-form.component';
+import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { finalize } from 'rxjs/operators';
+import { GrnApproveFormComponent } from 'src/app/features/operations/pages/grn/grn-approve-form/grn-approve-form.component';
 import { GrnEditFormComponent } from 'src/app/features/operations/pages/grn/grn-edit-form/grn-edit-form.component';
+import { GrnNewFormComponent } from 'src/app/features/operations/pages/grn/grn-new-form/grn-new-form.component';
 import { GrnVerifyFormComponent } from 'src/app/features/operations/pages/grn/grn-verify-form/grn-verify-form.component';
 import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
-import { GrnApproveFormComponent } from 'src/app/features/operations/pages/grn/grn-approve-form/grn-approve-form.component';
-import { Router } from '@angular/router';
-import { finalize } from 'rxjs/operators';
-import { confirm } from 'devextreme/ui/dialog';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-grn',
@@ -26,9 +26,20 @@ import { confirm } from 'devextreme/ui/dialog';
   styleUrls: ['./grn.component.scss'],
 })
 export class GrnComponent implements OnInit {
-  @ViewChild(GrnNewFormComponent) GrnNewFormComponent: GrnNewFormComponent;
+  @ViewChild(GrnNewFormComponent) GrnNewFormComponent!: GrnNewFormComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
+  @ViewChild(DxReportViewerComponent, { static: false })
+  viewer!: DxReportViewerComponent;
+
+  @ViewChild(GrnNewFormComponent, { static: false })
+  grnNewForm!: GrnNewFormComponent;
+  @ViewChild(GrnEditFormComponent, { static: false })
+  grnEditForm!: GrnEditFormComponent;
+  @ViewChild(GrnVerifyFormComponent, { static: false })
+  grnVerifyForm!: GrnVerifyFormComponent;
+  @ViewChild(GrnApproveFormComponent, { static: false })
+  grnApproveForm!: GrnApproveFormComponent;
 
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
@@ -67,17 +78,6 @@ export class GrnComponent implements OnInit {
   emailSettingsData: any = null;
   isSendingEmail: boolean = false;
   currentPdfBlob: Blob | null = null;
-  @ViewChild(DxReportViewerComponent, { static: false })
-  viewer!: DxReportViewerComponent;
-
-  @ViewChild(GrnNewFormComponent, { static: false })
-  grnNewForm: GrnNewFormComponent;
-  @ViewChild(GrnEditFormComponent, { static: false })
-  grnEditForm: GrnEditFormComponent;
-  @ViewChild(GrnVerifyFormComponent, { static: false })
-  grnVerifyForm: GrnVerifyFormComponent;
-  @ViewChild(GrnApproveFormComponent, { static: false })
-  grnApproveForm: GrnApproveFormComponent;
   selectedGrnId: any;
   isApproved: boolean = false;
   selectedCompanyId: any;
@@ -106,18 +106,11 @@ export class GrnComponent implements OnInit {
   showCustomDatePopup = false;
   isSaving: boolean = false;
   canVerify: any;
-  isVerifyMode: boolean;
-  isViewOpened: boolean;
-  isApproveOpened: boolean;
-  isVerifyOpened: boolean;
+  isVerifyMode!: boolean;
+  isViewOpened!: boolean;
+  isApproveOpened!: boolean;
+  isVerifyOpened!: boolean;
   finID: any;
-
-  onCustomDateApplied(e: any) {
-    this.customStartDate = e.start;
-    this.customEndDate = e.end;
-
-    this.applyCustomDateFilter();
-  }
 
   searchButtonOptions = {
     icon: 'search',
@@ -154,13 +147,6 @@ export class GrnComponent implements OnInit {
     onClick: () => this.refreshGrid(),
     text: '',
   };
-
-  refreshGrid() {
-    if (this.dataGrid?.instance) {
-      this.dataGrid.instance.refresh();
-      this.getGrnLogData();
-    }
-  }
   allButtonsEditDelete = [
     {
       name: 'edit',
@@ -178,10 +164,67 @@ export class GrnComponent implements OnInit {
     },
   ];
 
+  constructor(
+    private service: DataService,
+    private change: ChangeDetectorRef,
+    private ngZone: NgZone,
+    private cdr: ChangeDetectorRef,
+    private router: Router,
+    private sanitizer: DomSanitizer,
+    private http: HttpClient
+  ) { }
+
   toggleFilterRow = () => {
     this.isFilterRowVisible = !this.isFilterRowVisible;
     this.cdr.detectChanges();
   };
+
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} - ${to}`;
+    }
+
+    return item.label;
+  };
+
+  onApproveClick = (e: any) => {
+    e.cancel = true;
+    const id = e.row.data.ID;
+    this.isApprovePopupOpened = true;
+    this.change.detectChanges();
+    this.service.selectGrnData(id).subscribe((res) => {
+      this.selectedRowData = res;
+    });
+  };
+
+  onViewClick = (e: any) => {
+    e.cancel = true;
+    const id = e.row.data.ID;
+    this.selectedGrnId = id;
+    this.isViewPopupOpened = true;
+    this.change.detectChanges();
+    this.service.selectGrnData(id).subscribe((res) => {
+      this.selectedRowData = res;
+    });
+  };
+
+  onCustomDateApplied(e: any) {
+    this.customStartDate = e.start;
+    this.customEndDate = e.end;
+
+    this.applyCustomDateFilter();
+  }
+
+  refreshGrid() {
+    if (this.dataGrid?.instance) {
+      this.dataGrid.instance.refresh();
+      this.getGrnLogData();
+    }
+  }
 
   toggleFilters() {
   this.isFilterOpened = !this.isFilterOpened;
@@ -194,16 +237,6 @@ export class GrnComponent implements OnInit {
     grid.option('filterPanel.visible', this.isFilterOpened);
   }
 }
-
-  constructor(
-    private service: DataService,
-    private change: ChangeDetectorRef,
-    private ngZone: NgZone,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-    private sanitizer: DomSanitizer,
-    private http: HttpClient
-  ) { }
 
   openGRNForm() {
     this.isGRNPopupVisible = true;
@@ -302,7 +335,6 @@ export class GrnComponent implements OnInit {
 
   async editGrnData() {
     const data = this.grnVerifyForm.getNewGrnData();
-    console.log(data, 'grn verified data');
     data.FIN_ID = this.finID;
     if (this.isApproved === true) {
       const confirmed = await confirm(
@@ -316,12 +348,10 @@ export class GrnComponent implements OnInit {
     }
 
     this.service.updateGrnData(data).subscribe((res) => {
-      console.log('data verified', res);
 
       if (res.Message === 'Success') {
         if (this.isApproved === true) {
           this.service.approveGrnData(data).subscribe((approveRes) => {
-            console.log('data approved', approveRes);
 
             if (approveRes.Message === 'Success') {
               notify(
@@ -381,10 +411,8 @@ export class GrnComponent implements OnInit {
       if (!dialogResult) return;
 
       const data = this.grnVerifyForm.getNewGrnData();
-      console.log(data, 'grn verified data');
       data.FIN_ID = this.finID;
       this.service.verifyGrnData(data).subscribe((res) => {
-        console.log('data verified', res);
 
         if (res.Message === 'Success') {
           if (this.isApproved === true) {
@@ -427,7 +455,6 @@ export class GrnComponent implements OnInit {
         const data = this.grnVerifyForm.getNewGrnData();
         data.FIN_ID = this.finID;
         this.service.approveGrnData(data).subscribe((res) => {
-          console.log('data approved', res);
           if ((res.Message = 'Success')) {
             notify(
               {
@@ -621,18 +648,6 @@ export class GrnComponent implements OnInit {
     this.showCustomDatePopup = true;
   }
 
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} - ${to}`;
-    }
-
-    return item.label;
-  };
-
   ngOnInit(): void {
     const currentUrl = this.router.url;
 
@@ -642,12 +657,10 @@ export class GrnComponent implements OnInit {
     this.companyID = menuResponse.SELECTED_COMPANY.COMPANY_ID;
     this.userID = menuResponse.USER_ID;
     const menuGroups = menuResponse.MenuGroups || [];
-    console.log(menuResponse.FINANCIAL_YEARS[0].FIN_ID, 'MENURESPONSEINGRN');
     this.finID = menuResponse.FINANCIAL_YEARS[0].FIN_ID;
     const packingRights = menuGroups
       .flatMap((group: any) => group.Menus)
       .find((menu: any) => menu.Path === currentUrl);
-    console.log(packingRights, 'PACKINGRIGHTSSSS');
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
       this.canEdit = packingRights.CanEdit;
@@ -690,9 +703,7 @@ export class GrnComponent implements OnInit {
   }
 
   onVerifyClick(event: any) {
-    console.log(event, 'EVENTTTTTT');
     const rowData = event.row.data;
-    console.log(event.row.data.ID, '=================');
     const invoiceId = rowData.ID;
     const transStatus = rowData.STATUS;
 
@@ -712,29 +723,6 @@ export class GrnComponent implements OnInit {
       }
     });
   }
-
-  onApproveClick = (e: any) => {
-    e.cancel = true;
-    const id = e.row.data.ID;
-    this.isApprovePopupOpened = true;
-    this.change.detectChanges();
-    this.service.selectGrnData(id).subscribe((res) => {
-      this.selectedRowData = res;
-      console.log(this.selectedRowData, 'select row data');
-    });
-  };
-
-  onViewClick = (e: any) => {
-    e.cancel = true;
-    const id = e.row.data.ID;
-    this.selectedGrnId = id;
-    this.isViewPopupOpened = true;
-    this.change.detectChanges();
-    this.service.selectGrnData(id).subscribe((res) => {
-      this.selectedRowData = res;
-      console.log(this.selectedRowData, 'select row data');
-    });
-  };
 
   async deleteGrnData(event: any) {
     const confirmed = await confirm(

@@ -1,10 +1,10 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  OnInit,
+    ChangeDetectorRef,
+    Component,
+    OnInit
 } from '@angular/core';
-import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-purchase-return-new-form',
@@ -43,7 +43,6 @@ export class PurchaseReturnNewFormComponent implements OnInit {
 
     
     newReturnData = this.returnData;
-  getNewReturnData = () => ({ ...this.newReturnData });
 
   constructor(private service:DataService,private ref: ChangeDetectorRef){
     this.today = new Date();        
@@ -51,11 +50,11 @@ export class PurchaseReturnNewFormComponent implements OnInit {
     const data = settingsData ? JSON.parse(settingsData) : null;
     // Access CURRENCY_ID
     this.localCurrencyId = data ? data.CURRENCY_ID : null;
-    console.log(this.localCurrencyId, "CURRENCY_ID");
     this.localCurrencySymbol= data ? data.CURRENCY_SYMBOL : null;
 
     this.negativeAllowed = data ? data.NEGATIVE_ALLOWED : false;
   }
+  getNewReturnData = () => ({ ...this.newReturnData });
 
   highlightEditableColumns(event: any) {
     if (event.rowType === 'data' && event.column.allowEditing) {
@@ -80,13 +79,11 @@ onGridBoxValueChanged(e: any): void {
     this.isGridBoxOpened = false;
     this.ref.detectChanges();
     const selectedGrn = e.value;
-    console.log(selectedGrn,"+")
 
     if (selectedGrn) {
       const grnId = selectedGrn[0].GRN_ID;
       this.newReturnData.GRN_ID = grnId;
       this.newReturnData.GRN_NO = this.selectedGrnNo[0].GRN_NO;
-      console.log(grnId, "grnID");
       this.SupplierCurrencySymbol=selectedGrn[0].CURRENCY_SYMBOL
       this.getGrnDetails(grnId);
     }
@@ -94,21 +91,17 @@ onGridBoxValueChanged(e: any): void {
 }
 
 updateCell(event:any){
-  console.log(event,"event");
     const updatedRow = event.key; // Get the updated row
     const updatedData = event.data; // Get the updated data
-    console.log(updatedData,"updateddata");
     if ('QTY_TO_RETURN' in updatedData) {
       const price = updatedData.RATE;
       const qty_to_return = updatedData.QTY_TO_RETURN;
-      const qty_available = updatedData.QTY_AVAILABLE; 
       const supp_price= updatedData.SUPP_PRICE;
       const disc_percentage = updatedData.DISC_PERCENT;
       const vat_percentage = updatedData.VAT_PERCENT
       const amount = qty_to_return * price;
       const supp_amount = qty_to_return * supp_price;
       const disc_amount = amount*(disc_percentage/100)
-      const supp_disc_amount = supp_amount*(disc_percentage/100);
       const grnqty = updatedData.QUANTITY ;
       const qtytoreturn = updatedData.QTY_TO_RETURN
 
@@ -143,15 +136,15 @@ updateCell(event:any){
         updatedRow.TOTAL_AMOUNT = (amount- disc_amount) + vat_amount
       }
 
-      this.newReturnData.NET_AMOUNT = this.grnDetails.reduce((sum, item) => {
+      this.newReturnData.NET_AMOUNT = this.grnDetails.reduce((sum: any, item: any) => {
         return sum + Number(item.TOTAL_AMOUNT || 0);
       }, 0).toFixed(2);
 
-      this.newReturnData.VAT_AMOUNT = this.grnDetails.reduce((sum, item) => {
+      this.newReturnData.VAT_AMOUNT = this.grnDetails.reduce((sum: any, item: any) => {
         return sum + Number(item.VAT_AMOUNT || 0);
       }, 0).toFixed(2);
 
-      this.newReturnData.GROSS_AMOUNT = this.grnDetails.reduce((sum, item) => {
+      this.newReturnData.GROSS_AMOUNT = this.grnDetails.reduce((sum: any, item: any) => {
         return sum + Number(item.AMOUNT || 0);
       }, 0).toFixed(2);
 
@@ -167,8 +160,6 @@ updateCell(event:any){
         // Add the new row to the array
         this.updatedItems.push({ ...updatedRow });
       }
-
-      console.log(this.updatedItems, "All Updated Rows");
 
       const bindedData = this.updatedItems.map((item) => ({
         COMPANY_ID: 1, // Static value or dynamically set if needed
@@ -194,8 +185,6 @@ updateCell(event:any){
         UOM_MULTIPLE:Number(item.UOM_MULTPLE)
       }));
 
-      console.log(bindedData,"binded data");
-
       // Ensure GRNDetail is initialized as an array if not already
     if (!Array.isArray(this.newReturnData.PurchDetail)) {
       this.newReturnData.PurchDetail = [];
@@ -204,7 +193,7 @@ updateCell(event:any){
     // Add only unique items to GRNDetail
     bindedData.forEach((item) => {
       const isDuplicate = this.newReturnData.PurchDetail.some(
-        (existingItem) =>
+        (existingItem: any) =>
           existingItem.GRN_DET_ID === item.GRN_DET_ID &&
           existingItem.ITEM_ID === item.ITEM_ID
       );
@@ -229,13 +218,10 @@ onContentReady(e: any) {
 
 getGrnDetails(grnId: any) {
   this.service.getReturnGrnData(grnId).subscribe((res: any) => {
-    console.log(res, "res");
 
     // // Populate poDetails with dynamic SL_NO and other calculations
-    // this.grnDetails = res.Grndata.map((item: any, index: number) => ({
     //   ...item,
     //   SL_NO: index + 1, // Add SL_NO property dynamically
-    // }));
     // Populate grnDetails with unique ITEM_ID values and dynamic SL_NO
 this.grnDetails = res.Grndata
 .filter((item: any, index: number, self: any[]) => 
@@ -251,9 +237,7 @@ this.grnDetails = res.Grndata
 }
 
 onGrnSelected(e:any){
-  const selectedRow = e.selectedRowsData[0];
 
-      console.log(selectedRow,"selected row")
     
 
       this.ref.detectChanges();
@@ -270,7 +254,6 @@ onGrnSelected(e:any){
   }
 
   clearForm() {
-    console.log("formclosed");
     this.newReturnData.SUPP_ID = 0;
     // Reset other variables
     this.updatedItems = [];

@@ -1,21 +1,20 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
-import notify from 'devextreme/ui/notify';
-import { ExportService } from 'src/app/services/export.service';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
+import { ExportService } from 'src/app/services/export.service';
 @Component({
   selector: 'app-transfer-in-inventory',
   templateUrl: './transfer-in-inventory.component.html',
   styleUrls: ['./transfer-in-inventory.component.scss'],
 })
-export class TransferInInventoryComponent {
+export class TransferInInventoryComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
@@ -46,7 +45,6 @@ export class TransferInInventoryComponent {
     type: 'default',
     stylingMode: 'contained',
     hint: 'Add new entry',
-    // onClick: () => this.addCreditNote(),
     onClick: () => {
       this.zone.run(() => {
         this.addTransferIn();
@@ -151,6 +149,25 @@ export class TransferInInventoryComponent {
   selected_Data_Status: any;
   buttonText: string='';
 
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'APPROVED',
+    },
+    {
+      text: 'Open',
+      value: 'OPEN',
+    },
+  ];
+
+  searchButtonOptions = {
+    icon: 'search',
+    hint: 'Show / Hide Filters',
+    stylingMode: 'contained',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.toggleFilters(),
+  };
+
   constructor(
     private dataService: DataService,
     private router: Router,
@@ -158,6 +175,18 @@ export class TransferInInventoryComponent {
     private exportService: ExportService,
     private cdr: ChangeDetectorRef,
   ) {}
+
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} to ${to}`;
+    }
+
+    return item.label;
+  };
 
   ngOnInit() {
     const currentUrl = this.router.url;
@@ -171,11 +200,8 @@ export class TransferInInventoryComponent {
     const packingRights = menuGroups
       .flatMap((group: any) => group.Menus)
       .find((menu: any) => menu.Path === currentUrl);
-    console.log(packingRights, 'PACKINGRIGHTSSSSSSSSSSSSSSSSSSSSSSS');
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
-      console.log('packingRights.CanAdd:', packingRights.CanAdd);
-      console.log('this.canAdd after assign:', this.canAdd);
       this.canEdit = packingRights.CanEdit;
       this.canDelete = packingRights.CanDelete;
       this.canPrint = packingRights.CanPrint;
@@ -226,17 +252,6 @@ export class TransferInInventoryComponent {
         this.applyDateFilter();
       });
   }
-
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 'APPROVED',
-    },
-    {
-      text: 'Open',
-      value: 'OPEN',
-    },
-  ];
 
   onExporting(event: any) {
     this.exportService.onExporting(event, 'Transfer In Inventory');
@@ -365,29 +380,10 @@ export class TransferInInventoryComponent {
     return new Date(year, month - 1, day);
   }
 
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} to ${to}`;
-    }
-
-    return item.label;
-  };
-
   openCustomDatePopup() {
     this.customStartDate = null;
     this.customEndDate = null;
     this.showCustomDatePopup = true;
-  }
-
-  private formatAsDDMMYYYY(d: Date): string {
-    const day = d.getDate().toString().padStart(2, '0');
-    const month = (d.getMonth() + 1).toString().padStart(2, '0');
-    const year = d.getFullYear();
-    return `${day}-${month}-${year}`;
   }
 
   get customStartDateFormatted(): string {
@@ -400,6 +396,13 @@ export class TransferInInventoryComponent {
     return this.customEndDate
       ? this.formatAsDDMMYYYY(new Date(this.customEndDate))
       : '';
+  }
+
+  private formatAsDDMMYYYY(d: Date): string {
+    const day = d.getDate().toString().padStart(2, '0');
+    const month = (d.getMonth() + 1).toString().padStart(2, '0');
+    const year = d.getFullYear();
+    return `${day}-${month}-${year}`;
   }
 
   attachItemClickHandler(e: any) {
@@ -435,14 +438,6 @@ export class TransferInInventoryComponent {
     }
   }
 
-  searchButtonOptions = {
-    icon: 'search',
-    hint: 'Show / Hide Filters',
-    stylingMode: 'contained',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleFilters(),
-  };
-
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
 
@@ -460,7 +455,6 @@ export class TransferInInventoryComponent {
 
   onEditTransferIn(event: any) {
     event.cancel = true;
-    console.log(event, '==================event=====================');
     const trInId = event.data.TRANS_ID;
     this.selected_Data_Status = event.data.STATUS;
     this.StatusType = 'Editscreen';
@@ -558,7 +552,6 @@ export class TransferInInventoryComponent {
   }
   //===========filter data based on store id in transfer in list=================
   onStoreChanged(e: any) {
-    console.log('Selected store IDs:', this.selectedStoreid);
     this.applyStoreFilter(); //     ONLY store filter
   }
 
@@ -569,7 +562,6 @@ export class TransferInInventoryComponent {
       .selectTransferInForInventory(trInId)
       .subscribe((response: any) => {
         this.selectedTrIn = response;
-        console.log(this.selectedTrIn, 'SELECTEDTROUT');
         this.isEditTransferIn = true;
         this.cdr.detectChanges();
       });
@@ -599,7 +591,6 @@ export class TransferInInventoryComponent {
       .selectTransferInForInventory(trInId)
       .subscribe((response: any) => {
         this.selectedTrIn = response;
-        console.log(this.selectedTrIn, 'SELECTEDTROUT');
         this.isEditTransferIn = true;
         if (this.isReadOnlyTrIn) {
           this.StatusType = 'viewScreen';
@@ -616,12 +607,10 @@ export class TransferInInventoryComponent {
   }
   onApproveClick(e: any) {
     const trInId = e.row.data.TRANS_ID;
-    const status = e.row.data.STATUS;
     this.dataService
       .selectTransferInForInventory(trInId)
       .subscribe((response: any) => {
         this.selectedTrIn = response;
-        console.log(this.selectedTrIn, 'SELECTEDTROUT');
         this.isEditTransferIn = true;
         this.cdr.detectChanges();
       });

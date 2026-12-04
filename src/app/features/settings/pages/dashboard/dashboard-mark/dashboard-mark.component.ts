@@ -1,15 +1,15 @@
-import { Component } from '@angular/core';
-import { map, share } from 'rxjs/operators';
-import { Observable, forkJoin } from 'rxjs';
-import { DataService } from 'src/app/services';
-import { analyticsPanelItems, Dates } from 'src/app/types/resource';
-import {
-  Sales,
-  SalesByState,
-  SalesByStateAndCity,
-  SalesOrOpportunitiesByCategory,
-} from 'src/app/types/analytics';
+import { Component, OnInit } from '@angular/core';
 import notify from 'devextreme/ui/notify';
+import { forkJoin, Observable } from 'rxjs';
+import { map, share } from 'rxjs/operators';
+import { DataService } from 'src/app/services';
+import {
+    Sales,
+    SalesByState,
+    SalesByStateAndCity,
+    SalesOrOpportunitiesByCategory
+} from 'src/app/types/analytics';
+import { analyticsPanelItems, Dates } from 'src/app/types/resource';
 type DashboardData =
   | SalesOrOpportunitiesByCategory
   | Sales
@@ -22,7 +22,7 @@ type DataLoader = (startDate: string, endDate: string) => Observable<Object>;
   templateUrl: './dashboard-mark.component.html',
   styleUrls: ['./dashboard-mark.component.scss'],
 })
-export class DashboardMarkComponent {
+export class DashboardMarkComponent implements OnInit {
   dateRanges = [
     { label: 'Today', value: 'today' },
     { label: 'All', value: 'all' },
@@ -54,7 +54,6 @@ export class DashboardMarkComponent {
   toDate: any;
   fromDate: any;
 
-  // opportunities: SalesOrOpportunitiesByCategory = null;
   sales: Sales = null;
   salesByState: SalesByState = null;
   salesByCategory: SalesByStateAndCity = null;
@@ -100,13 +99,12 @@ export class DashboardMarkComponent {
   popupVisible: boolean = false;
   buttonText: any;
   lastMonthSalesList: any;
-  regionWiseSalesList: unknown[];
+  regionWiseSalesList: unknown[] = [];
   salesmanWiseSalesList: any;
   constructor(private service: DataService) {
     const sessionData = JSON.parse(
       sessionStorage.getItem('savedUserData') || '',
     );
-    console.log(sessionData);
     this.synch_pending_intervel =
       sessionData.GeneralSettings.SYNCH_PENDING_INTERVAL;
     this.show_sync_reminder = sessionData.GeneralSettings.SHOW_SYNCH_REMINDER;
@@ -179,12 +177,7 @@ export class DashboardMarkComponent {
 
     this.selected_fin_id = sessionData.FINANCIAL_YEARS[0].FIN_ID;
     this.startDate_of_Financial_year = sessionData.FINANCIAL_YEARS[0].DATE_FROM;
-    console.log(
-      this.startDate_of_Financial_year,
-      '================startDate_of_Financial_year=================',
-    );
 
-    const sessionYear = sessionData.FINANCIAL_YEARS;
   }
   //--------------------date range selection----------------------------
 
@@ -233,9 +226,6 @@ export class DashboardMarkComponent {
   }
 
   getDashboardData() {
-    console.log('call this function');
-    console.log('From Date:', this.fromDate);
-    console.log('To Date:', this.toDate);
     this.loadingVisible = true;
     const timeoutId = setTimeout(() => {
       this.loadingVisible = false;
@@ -251,7 +241,6 @@ export class DashboardMarkComponent {
       FIN_ID: this.selected_fin_id,
     };
 
-    console.log(payload);
     this.service.dashboardMarkData(payload).subscribe(
       (res: any) => {
         clearTimeout(timeoutId); // stop timeout
@@ -263,11 +252,9 @@ export class DashboardMarkComponent {
         }));
         // this.TopMovingArticles_list = res.data.
         const article_list = res.data.TopMovingArticles;
-        console.log(article_list, '==========item_list===========');
         const maxQty = article_list.reduce((max: number, item: any) => {
           return item.TOTAL_QTY > max ? item.TOTAL_QTY : max;
         }, 0);
-        console.log(maxQty, '==========maxQty===========');
 
         this.TopMovingArticles_list = article_list.map((item: any) => ({
           ART_NO: item.ART_NO,
@@ -327,11 +314,6 @@ export class DashboardMarkComponent {
           return obj;
         });
 
-        console.log(
-          this.gross_Sales_list,
-          this.TopMovingArticles_list,
-          this.TenderSummary_list,
-        );
       },
       (error) => {
         clearTimeout(timeoutId); // stop timeout
@@ -442,10 +424,6 @@ export class DashboardMarkComponent {
   };
 
   customizeChartTooltip(arg: any) {
-    console.log(
-      arg,
-      '=================customizeChartTooltip arg=================',
-    );
     return {
       text: `
       Article  : ${arg.argumentText}
@@ -475,7 +453,6 @@ ${this.formatAmount(arg.value)}`;
   }
 
   customizePoint = (pointInfo: any) => {
-    console.log('customizePoint fired', pointInfo);
 
     const index = this.TopMovingArticles_list.findIndex(
       (x: any) => x.ARTICLE_NAME === pointInfo.argument,
@@ -587,18 +564,6 @@ ${this.formatAmount(arg.value)}`;
     this.showCustomDatePopup = false;
   }
 
-  private parseDateString(dateStr: string): Date {
-    if (!dateStr || typeof dateStr !== 'string') {
-      console.warn('Invalid date string:', dateStr);
-      return new Date('Invalid'); // or new Date(0) if you want a fallback
-    }
-
-    const [day, month, year] = dateStr
-      .split('-')
-      .map((part) => parseInt(part, 10));
-    return new Date(year, month - 1, day);
-  }
-
   displayExpr = (item: any) => {
     if (!item) return '';
 
@@ -693,11 +658,8 @@ ${this.formatAmount(arg.value)}`;
 
         this.notificationCount = this.listSyncData.length;
 
-        console.log('Pending Sync Data:', this.listSyncData);
-        console.log('Notification Count:', this.notificationCount);
       },
       error: (err) => {
-        console.log(err);
       },
     });
   }

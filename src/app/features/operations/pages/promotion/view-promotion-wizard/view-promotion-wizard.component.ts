@@ -1,22 +1,20 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
-import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-view-promotion-wizard',
   templateUrl: './view-promotion-wizard.component.html',
   styleUrls: ['./view-promotion-wizard.component.scss']
 })
-export class ViewPromotionWizardComponent {
+export class ViewPromotionWizardComponent implements OnInit, OnChanges {
 
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
@@ -99,13 +97,6 @@ export class ViewPromotionWizardComponent {
     { label: 'Set Promotion Price To', value: 'defaultPrice' },
   ];
   promotionSchema: any;
-  tagTemplate = (data: any) => {
-    return `
-        <div style="margin-right: 2px; display: inline-block; white-space: nowrap;">
-          ${data.text}
-        </div>
-      `;
-  };
   documentNo: string = '12345';
   salePrice: any; // Store the final result after operation and rounding
   selectedRowIndex: any;
@@ -177,6 +168,13 @@ export class ViewPromotionWizardComponent {
     private router: Router,
     private cdr: ChangeDetectorRef,
   ) { }
+  tagTemplate = (data: any) => {
+    return `
+        <div style="margin-right: 2px; display: inline-block; white-space: nowrap;">
+          ${data.text}
+        </div>
+      `;
+  };
   ngOnInit() {
     this.sesstion_Details()
     // this.listItemsByMultipleStoreIds()
@@ -198,7 +196,6 @@ export class ViewPromotionWizardComponent {
     if (changes['selectedData'] && changes['selectedData'].currentValue) {
       const data = changes['selectedData'].currentValue;
 
-      console.log('Changes in EditPromotionComponent:', data);
 
       this.selected_Data_id = data.ID;
 
@@ -259,7 +256,6 @@ export class ViewPromotionWizardComponent {
         : '';
     }
 
-    console.log('Selected Data in EditPromotionComponent:', this.selectedData);
   }
   formatTime(date: any): string {
     if (!date) return '';
@@ -341,7 +337,6 @@ export class ViewPromotionWizardComponent {
       this.store = response.filter(
         (store: any) => store.STORE_NAME !== 'CENTRAL STORE',
       );
-      console.log(this.store, 'Filtered Stores');
     });
   }
   onSelectionChanged(e: any) {

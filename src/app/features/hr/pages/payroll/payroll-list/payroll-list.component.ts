@@ -1,53 +1,32 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  ElementRef,
-  NgZone,
-  ViewChild } from '@angular/core';
+    ChangeDetectorRef,
+    Component,
+    ElementRef,
+    NgZone, OnInit, ViewChild
+} from '@angular/core';
 import { Router } from '@angular/router';
 import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxDateRangeBoxModule,
-  DxDataGridComponent } from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule } from 'devextreme-angular/ui/nested';
-import notify from 'devextreme/ui/notify';
+    DxDataGridComponent
+} from 'devextreme-angular';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
 
 import { DataService } from 'src/app/services';
-
 
 @Component({
   selector: 'app-payroll-list',
   templateUrl: './payroll-list.component.html',
   styleUrls: ['./payroll-list.component.scss'] })
-export class PayrollListComponent {
+export class PayrollListComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   @ViewChild('popup') popupRef!: ElementRef;
 
   // --- Grid Settings ---
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -63,7 +42,7 @@ export class PayrollListComponent {
   selectedRowKeys: any;
 
   // --- User & Company Info ---
-  companyList: any[];
+  companyList: any[] = [];
   selectedCompanyId: any;
   userId: any;
   finId: any;
@@ -90,7 +69,7 @@ export class PayrollListComponent {
   selectedMonthForAdd: any;
   calendarVisible = false;
   yearSelectorVisible = false;
-  selectedYear: number;
+  selectedYear!: number;
   years: number[] = [];
   monthNames = [
     'January',
@@ -382,7 +361,6 @@ export class PayrollListComponent {
         return;
       }
 
-      // Approved / Paid -> View Popup (only for users without Edit permission)
       if (
         (e.data.STATUS === 'Approved' || e.data.STATUS === 'Paid') &&
         !this.canEdit
@@ -535,7 +513,6 @@ export class PayrollListComponent {
   }
 
   onSelectionChanged(e: any) {
-    // Prevent selection of Approved rows (e.g. from Select All)
     const newlySelectedApprovedKeys = e.currentSelectedRowKeys.filter(
       (key: any) => {
         const row = e.selectedRowsData.find(

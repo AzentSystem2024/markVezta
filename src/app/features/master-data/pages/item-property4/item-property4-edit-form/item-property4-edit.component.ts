@@ -1,10 +1,9 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnChanges, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DxValidationGroupComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
@@ -15,7 +14,7 @@ import { DataService } from 'src/app/services/index';
   templateUrl: './item-property4-edit.component.html',
   styleUrls: ['./item-property4-edit.component.scss'],
 })
-export class ItemProperty4EditComponent {
+export class ItemProperty4EditComponent implements OnChanges {
   @ViewChild('departmentValidationGroup', { static: false })
   validationGroup!: DxValidationGroupComponent;
 
@@ -34,7 +33,6 @@ export class ItemProperty4EditComponent {
   GST_PERC: any;
   selected_Company_id: any;
   poData: any;
-  // itemproperty4: any;
 
   constructor(private service: DataService) {}
   ngOnChanges(changes: SimpleChanges): void {
@@ -53,7 +51,7 @@ export class ItemProperty4EditComponent {
     });
   }
   sessionDetails() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.HSN_CODE = sessionData.GeneralSettings.HSN_CODE;
     this.companyID = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.companyStateID = sessionData.SELECTED_COMPANY.STATE_ID;
@@ -65,10 +63,6 @@ export class ItemProperty4EditComponent {
     this.poData.USER_ID = sessionData.USER_ID;
   }
   UpdateData() {
-    //                       const result = this.validationGroup.instance.validate();
-    // if (!result.isValid) {
-    //   return;
-    // }
     const payload = {
       ...this.formItemProperty4Data,
     };
@@ -77,8 +71,6 @@ export class ItemProperty4EditComponent {
     };
     this.service.getItemProperty4Data(itemProppayload).subscribe((response) => {
       this.itemproperty4 = response;
-
-      // this.showItemProperty1()
 
       // Exclude the current record (by ID) from duplicate check
       const isCodeDuplicate = this.itemproperty4.some(

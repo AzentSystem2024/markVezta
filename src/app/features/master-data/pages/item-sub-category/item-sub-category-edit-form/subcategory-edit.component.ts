@@ -1,24 +1,20 @@
-// import { Component } from '@angular/core';
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DxValidationGroupComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services/index';
-// import { FormTextboxModule } from '../../utils/form-textbox/form-textbox.component';
-// import { FormPhotoUploaderModule } from '../../utils/form-photo-uploader/form-photo-uploader.component';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-subcategory-edit',
   templateUrl: './subcategory-edit.component.html',
   styleUrls: ['./subcategory-edit.component.scss'],
 })
-export class SubcategoryEditComponent {
+export class SubcategoryEditComponent implements OnChanges, OnInit {
   @Input() selectedData: any;
   @Output() popupClosed = new EventEmitter<void>();
   @ViewChild('departmentValidationGroup', { static: false })
@@ -42,17 +38,12 @@ export class SubcategoryEditComponent {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['selectedData'] && changes['selectedData'].currentValue) {
-      console.log(
-        'Received selectedData:',
-        changes['selectedData'].currentValue,
-      );
       this.newSubCategory = {
         ...this.selectedData,
         ...changes['selectedData'].currentValue,
       };
     }
   }
-  // getNewSubcategoryData = () => ({ ...this.newSubCategory });
 
   ngOnInit() {
     this.sesstion_Details();
@@ -62,18 +53,10 @@ export class SubcategoryEditComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
-
-  // getCategoryDropdown(){
-
-  //   this.dataService.getCategoryData().subscribe((response:any) => {
-  //     this.categories = response
-  //     console.log(response,"categories------------------------")
-  //   })
-  // }
 
   closePopup() {
     this.popupClosed.emit();
@@ -84,7 +67,6 @@ export class SubcategoryEditComponent {
     };
     this.dataService.getSubCategoryData(payload).subscribe((response) => {
       this.subCategory = response;
-      console.log(response, 'subcategoryyyyyyyyyyyyyyy');
     });
   }
 
@@ -98,9 +80,7 @@ export class SubcategoryEditComponent {
     };
     this.dataService.getSubCategoryData(payload).subscribe((response) => {
       this.subCategory = response;
-      console.log(response, 'subcategoryyyyyyyyyyyyyyy');
 
-      console.log(this.newSubCategory, '====================================');
       const payload = {
         ...this.newSubCategory,
         CODE: this.newSubCategory.CODE?.toLowerCase().trim(),
@@ -170,12 +150,8 @@ export class SubcategoryEditComponent {
       NAME: dropdownCategory,
       COMPANY_ID: this.selected_Company_id,
     };
-    console.log(payload, 'payload');
     this.dataService.getDropdownData(payload).subscribe((data: any) => {
-      // this.categoryList = data;
-      console.log(data, '}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}');
       this.categories = data;
-      // this.refresh();
     });
   }
 
@@ -187,7 +163,6 @@ export class SubcategoryEditComponent {
     };
     this.dataService.getDropdownData(payload).subscribe((data: any) => {
       this.departmetDropdownData = data;
-      console.log('dropdownnnnnnn', this.departmetDropdownData);
     });
   }
 
@@ -195,17 +170,6 @@ export class SubcategoryEditComponent {
     const payload = {
       COMPANY_ID: this.selected_Company_id,
     };
-    let departmentdata = [];
-    this.dataService.getDepartmentData(payload).subscribe((data: any) => {
-      departmentdata = data;
-      console.log('depttttttttt', data);
-      let departmentNames = departmentdata.map((department) => {
-        return {
-          ID: department.ID,
-          DESCRIPTION: department.DEPT_NAME,
-        };
-      });
-      console.log(departmentNames, 'namessssssssssssssssssssssssssssssss');
-    });
+    this.dataService.getDepartmentData(payload).subscribe(() => {});
   }
 }

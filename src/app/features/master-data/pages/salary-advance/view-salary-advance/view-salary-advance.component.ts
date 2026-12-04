@@ -1,30 +1,29 @@
-// import { Component } from '@angular/core';
 import {
-  Component,
-  Input,
-  NgZone,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    Input,
+    NgZone, OnChanges, OnInit, SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-view-salary-advance',
   templateUrl: './view-salary-advance.component.html',
   styleUrls: ['./view-salary-advance.component.scss'],
 })
-export class ViewSalaryAdvanceComponent {
-  isEditReadOnly: boolean = true;
-  @Input() advanceData: any = {};
+export class ViewSalaryAdvanceComponent implements OnChanges, OnInit {
+    @Input() advanceData: any = {};
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
+
+  isEditReadOnly: boolean = true;
   isLoading: boolean = true;
 
   formSource!: FormGroup;
-  minDateUpdate: Date;
+  minDateUpdate!: Date;
   Advance_Options: any = [];
   isAddPopUp: boolean = false;
   isEditPopUp: boolean = false;
@@ -89,16 +88,15 @@ export class ViewSalaryAdvanceComponent {
       hint: 'Delete',
       icon: 'trash',
       text: 'Delete',
-      // onClick: (e) => this.onDeleteClick(e),
-      visible: (e) => e.row.data.STATUS !== 'Approved',
+      visible: (e: any) => e.row.data.STATUS !== 'Approved',
     },
   ];
   tempPaymentMode: any = 0;
   verifiedAdvancePopUp: boolean = false;
   approveAdvancePopUp: boolean = false;
   isviewpopup: boolean = false;
-  startDate: Date;
-  endDate: Date;
+  startDate!: Date;
+  endDate!: Date;
   filterddata: any;
   trans_id: any;
   paymentModes = [
@@ -106,12 +104,11 @@ export class ViewSalaryAdvanceComponent {
     { value: '14', label: 'Bank' },
   ];
 
-  selectedPaymentMode: string; // default selection
+  selectedPaymentMode!: string; // default selection
 
-  // isEditReadOnly: boolean = false;
   selectedpayid: any;
   selected_pay_type_id: any;
-  isFilterOpened: boolean;
+  isFilterOpened!: boolean;
   auto: string = 'auto';
   isFilterRowVisible: boolean = false;
   isReadOnlyReceipt: boolean = false;
@@ -124,6 +121,14 @@ export class ViewSalaryAdvanceComponent {
     },
   ];
   selected_Company_id: any;
+  initialLoad: boolean = true;
+  minDate!: Date;
+  refreshButtonOptions = {
+    icon: 'refresh',
+    hint: 'Refresh',
+    onClick: () => this.refreshGrid(),
+    text: '',
+  };
   constructor(
     private fb: FormBuilder,
     private dataService: DataService,
@@ -202,11 +207,10 @@ export class ViewSalaryAdvanceComponent {
   //=================Add Pop up=========================
 
   onApprovedChanged(event: any) {}
-  initialLoad: boolean = true;
   //=================Get Advance List=========================
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
 
@@ -352,35 +356,20 @@ export class ViewSalaryAdvanceComponent {
 
   onEditStart(e: any) {
     e.cancel = true;
-    const statusValue = e.data.STATUS;
-    const id = e.data.TRANS_ID;
-    // this.dataService.select_Advance(id).subscribe((res: any) => {
-    // });
     this.isEditPopUp = true;
 
     const status = e.data?.STATUS?.trim();
-    // this.isEditReadOnly = (status === 'Approved');
     if (status === 'Approved') {
       this.isEditReadOnly = true;
     } else {
       this.isEditReadOnly = false;
     }
 
-    // this.select_api_Advance(e);
     this.ledgerlist();
 
     // Set a flag to determine if the form should be read-only
-    // this.isEditReceipt = true;
-    // this.isReadOnlyReceipt = (STATUS === 5); // true if status is approved
 
-    //        if( this.selected_Cheque_No){
-    //     this.selectedPaymentMode=='14'
-    //  }
-    //  else{
-    //    this.selectedPaymentMode=='13'
-    //  }
   }
-  minDate: Date;
 
   ngOnInit() {
     const today = new Date();
@@ -403,12 +392,6 @@ export class ViewSalaryAdvanceComponent {
       this.dataGrid.instance.refresh(); // Or reload data from API if needed
     }
   }
-  refreshButtonOptions = {
-    icon: 'refresh',
-    hint: 'Refresh',
-    onClick: () => this.refreshGrid(),
-    text: '',
-  };
 
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
@@ -493,7 +476,7 @@ export class ViewSalaryAdvanceComponent {
   }
 
   getAdvanceTypeName(id: any): string {
-    const item = this.ADVANCETYPE_VALUE.find((x) => x.ID === id);
+    const item = this.ADVANCETYPE_VALUE.find((x: any) => x.ID === id);
     return item ? item.DESCRIPTION : this.adv_type_name || 'Unknown Type';
   }
 
@@ -503,12 +486,11 @@ export class ViewSalaryAdvanceComponent {
 
   ledgerlist() {
     this.dataService.listledgerlist().subscribe((res: any) => {
-      // this.payment_Detilas = res;
 
       const filterdledgerlist = res.Data;
 
       this.payment_Detilas = filterdledgerlist.filter(
-        (item) => item.GROUP_ID == this.selectedPaymentMode,
+        (item: any) => item.GROUP_ID == this.selectedPaymentMode,
       );
     });
   }

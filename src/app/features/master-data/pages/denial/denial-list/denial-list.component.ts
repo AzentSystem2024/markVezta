@@ -1,12 +1,10 @@
 import {
-  Component,
-  ViewChild,
-  NgZone,
+    Component, NgZone, ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
-import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 import { DenialNewFormComponent } from '../denial-add-form/denial-new-form.component';
 
 @Component({
@@ -54,17 +52,6 @@ export class DenialListComponent {
     onClick: () => this.toggleFilters(),
   };
 
-  toggleFilters() {
-    this.isFilterOpened = !this.isFilterOpened;
-
-    const grid = this.dataGrid?.instance; // Assuming you have @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
-
-    if (grid) {
-      grid.option('filterRow.visible', this.isFilterOpened);
-      grid.option('headerFilter.visible', this.isFilterOpened);
-    }
-  }
-
   addButtonOptions = {
     type: 'default',
     stylingMode: 'contained',
@@ -100,15 +87,6 @@ export class DenialListComponent {
     this.isFilterRowVisible = !this.isFilterRowVisible;
   };
 
-  //=====================Search on Each Column===========
-  applyFilter() {
-    this.GridSource.filter();
-  }
-
-  addDenial() {
-    this.isAddDenialPopupOpened = true;
-  }
-
   refresh = () => {
     this.dataGrid.instance.refresh();
   };
@@ -126,23 +104,6 @@ export class DenialListComponent {
       resolve(!exists);
     });
   };
-
-  //================Exporting Function=====================
-  onExporting(event: any) {
-    const fileName = 'Denial';
-    this.dataService.exportDataGrid(event, fileName);
-  }
-
-  //=============Get Denial Type Drop dwn Data==============================
-  getDenial_DropDown() {
-    this.dataService.Get_GropDown('DENIALTYPE').subscribe((data: any) => {
-      this.Denial_Type_DropDownData = data;
-    });
-
-    this.dataService.Get_GropDown('DENIALCATEGORY').subscribe((data: any) => {
-      this.Denial_Category_DropDownData = data;
-    });
-  }
   //============ADD NEW DENIALS======================
 
   onClickSaveNewDenial = () => {
@@ -172,6 +133,43 @@ export class DenialListComponent {
         }
       });
   };
+
+  toggleFilters() {
+    this.isFilterOpened = !this.isFilterOpened;
+
+    const grid = this.dataGrid?.instance; // Assuming you have @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
+
+    if (grid) {
+      grid.option('filterRow.visible', this.isFilterOpened);
+      grid.option('headerFilter.visible', this.isFilterOpened);
+    }
+  }
+
+  //=====================Search on Each Column===========
+  applyFilter() {
+    this.GridSource.filter();
+  }
+
+  addDenial() {
+    this.isAddDenialPopupOpened = true;
+  }
+
+  //================Exporting Function=====================
+  onExporting(event: any) {
+    const fileName = 'Denial';
+    this.dataService.exportDataGrid(event, fileName);
+  }
+
+  //=============Get Denial Type Drop dwn Data==============================
+  getDenial_DropDown() {
+    this.dataService.Get_GropDown('DENIALTYPE').subscribe((data: any) => {
+      this.Denial_Type_DropDownData = data;
+    });
+
+    this.dataService.Get_GropDown('DENIALCATEGORY').subscribe((data: any) => {
+      this.Denial_Category_DropDownData = data;
+    });
+  }
 
   //====================Update Denial Row Data==============
   onRowUpdating(event: any) {
@@ -206,7 +204,6 @@ export class DenialListComponent {
             'error',
           );
         }
-        // event.component.refresh();
         event.component.cancelEditData(); // Close the popup
         this.dataGrid.instance.refresh();
       });
@@ -229,7 +226,6 @@ export class DenialListComponent {
           'success',
         );
 
-        // window.location.reload();
       } catch (error) {
         notify(
           {

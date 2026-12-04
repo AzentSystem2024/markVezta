@@ -1,22 +1,21 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    AfterViewInit, ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services/index';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
+import { DataService } from 'src/app/services/index';
 @Component({
   selector: 'app-consignment-summary',
   templateUrl: './consignment-summary.component.html',
   styleUrls: ['./consignment-summary.component.scss'],
 })
-export class ConsignmentSummaryComponent {
+export class ConsignmentSummaryComponent implements OnInit, AfterViewInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
-  JournalBookDataSource: DataSource; // ONLY for dx-data-grid
+  dataGrid!: DxDataGridComponent;
+  JournalBookDataSource!: DataSource; // ONLY for dx-data-grid
   journalBookArray: any[] = []; // ONLY for logic / checks
   journalBookCount = 0;
   readonly allowedPageSizes: any = [5, 10, 'all'];
@@ -33,8 +32,8 @@ export class ConsignmentSummaryComponent {
   selected_fin_id: any;
   isEditReadOnly: boolean = true;
   isViewJournalVoucher: boolean = false;
-  formatted_from_date: string;
-  formatted_To_date: string;
+  formatted_from_date!: string;
+  formatted_To_date!: string;
   editLedgerPopup: boolean = false;
   isViewDebitNote: boolean = false;
   isViewCreditNote: boolean = false;
@@ -68,7 +67,6 @@ export class ConsignmentSummaryComponent {
   editMiscPopupOpened: boolean = false;
   isReadOnlyPurchaseReturn: boolean = true;
   isEditPurchaseReturn: boolean = false;
-  // @Input() MiscReceiptId : any;
   isFilterOpened = false;
   defaultDate: Date = new Date();
   selectedmiscellaneousData: any;
@@ -97,7 +95,7 @@ export class ConsignmentSummaryComponent {
     text: '',
   };
   selectedProduction: any;
-  isViewProduction: boolean;
+  isViewProduction!: boolean;
   selectedPayroll: any;
   Store: any;
   selectedStoreid: any;
@@ -110,19 +108,49 @@ export class ConsignmentSummaryComponent {
   isFilterVisible: boolean = true;
   distributorList: any;
 
-  //  Toggle function
-  toggleFiltersPanel() {
-    this.isFilterVisible = !this.isFilterVisible;
-  }
+  searchButtonOptions = {
+    icon: 'search',
+    hint: 'Show / Hide Filters',
+    elementAttr: { class: 'toolbar-icon-btn' }, // 🔑 global style
+    onClick: () => this.toggleFilters(),
+  };
+
+  summaryColumnsData = {
+    totalItems: [
+      // 1. Total Debitṅ
+      {
+        name: 'totalDr',
+        column: 'NET_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: 'Total {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'NET_AMOUNT',
+        alignment: 'right',
+      },
+    ],
+    groupItems: [
+      {
+        column: 'NET_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true,
+      },
+    ],
+    calculateCustomSummary: (options: any) => {
+      if (options.name === 'summaryRow') {
+        // Custom logic if needed
+      }
+    },
+  };
+
+  storeHint: string = '';
   constructor(
     private dataService: DataService,
     private router: Router,
     private zone: NgZone,
     private cdr: ChangeDetectorRef,
   ) {
-    // this.get_sessionstorage_data();
-    // this.get_fin_id();
-    // this.sesstion_Details();
 
     //============Year field dataSource===============
     const currentYear = new Date().getFullYear();
@@ -134,19 +162,18 @@ export class ConsignmentSummaryComponent {
     this.monthDataSource = this.dataService.getMonths();
   }
 
+  //  Toggle function
+  toggleFiltersPanel() {
+    this.isFilterVisible = !this.isFilterVisible;
+  }
+
   ngOnInit() {
     this.resetPopups();
     const raw = sessionStorage.getItem('savedUserData');
 
-    // if (!raw) {
     //   // delay navigation until routing is ready
-    //   setTimeout(() => {
-    //     this.router.navigate(['/login']);
-    //   });
-    //   return;
-    // }
 
-    this.savedUserData = JSON.parse(raw);
+    this.savedUserData = JSON.parse(raw || '{}');
 
     this.company_list = this.savedUserData?.Companies ?? [];
     this.fin_id = this.savedUserData?.FINANCIAL_YEARS ?? [];
@@ -158,9 +185,6 @@ export class ConsignmentSummaryComponent {
       this.savedUserData?.FINANCIAL_YEARS?.[0]?.FIN_ID ?? null;
 
     if (!this.selected_Company_id || !this.selected_fin_id) return;
-
-    // this.onFromDateChange({ value: this.defaultDate });
-    // this.onToDateChange({ value: this.defaultDate });
 
     const today = new Date();
     const SystemDate =
@@ -225,13 +249,6 @@ export class ConsignmentSummaryComponent {
     this.reloadJournalBook();
   }
 
-  searchButtonOptions = {
-    icon: 'search',
-    hint: 'Show / Hide Filters',
-    elementAttr: { class: 'toolbar-icon-btn' }, // 🔑 global style
-    onClick: () => this.toggleFilters(),
-  };
-
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
 
@@ -273,7 +290,7 @@ export class ConsignmentSummaryComponent {
   sesstion_Details() {
     const sessionDataRaw = sessionStorage.getItem('savedUserData');
 
-    const sessionData = JSON.parse(sessionDataRaw);
+    const sessionData = JSON.parse(sessionDataRaw || '{}');
 
     this.selected_Company_id =
       sessionData?.SELECTED_COMPANY?.COMPANY_ID ?? null;
@@ -293,7 +310,6 @@ export class ConsignmentSummaryComponent {
     if (this.fin_id.length) {
       this.selected_fin_id = this.fin_id[0].FIN_ID;
     }
-    console.log(this.selected_fin_id, '========financial year');
   }
 
   onCompanyChange(event: any) {
@@ -371,7 +387,6 @@ export class ConsignmentSummaryComponent {
   }
 
   onViewClick(e: any) {
-    console.log(e);
     const trans_id = e.row.data.TRANS_ID;
 
     this.dataService
@@ -382,35 +397,6 @@ export class ConsignmentSummaryComponent {
         this.isViewInvoice = true;
       });
   }
-
-  summaryColumnsData = {
-    totalItems: [
-      // 1. Total Debitṅ
-      {
-        name: 'totalDr',
-        column: 'NET_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: 'Total {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'NET_AMOUNT',
-        alignment: 'right',
-      },
-    ],
-    groupItems: [
-      {
-        column: 'NET_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true,
-      },
-    ],
-    calculateCustomSummary: (options: any) => {
-      if (options.name === 'summaryRow') {
-        // Custom logic if needed
-      }
-    },
-  };
 
   handleClose() {
     this.editLedgerPopup = false;
@@ -424,8 +410,6 @@ export class ConsignmentSummaryComponent {
     this.isMiscViewInvoice = false;
     this.viewPayrollPopupOpened = false;
   }
-
-  storeHint: string = '';
 
   updateStoreHint() {
     if (!this.selectedStoreid || this.selectedStoreid.length === 0) {
@@ -466,8 +450,8 @@ export class ConsignmentSummaryComponent {
     }
 
     const selectedNames = this.items
-      .filter((x) => this.selectedItem.includes(x.ID))
-      .map((x) => x.DESCRIPTION);
+      .filter((x: any) => this.selectedItem.includes(x.ID))
+      .map((x: any) => x.DESCRIPTION);
 
     this.itemHint = selectedNames.join(', ');
   }

@@ -1,32 +1,31 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DxValidationGroupComponent } from 'devextreme-angular';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
+import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services/index';
-import DataSource from 'devextreme/data/data_source';
 
 @Component({
   selector: 'app-article-type',
   templateUrl: './article-type.component.html',
   styleUrls: ['./article-type.component.scss'],
 })
-export class ArticleTypeComponent {
+export class ArticleTypeComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   @ViewChild('formValidationGroup')
-  formValidationGroup: DxValidationGroupComponent;
+  formValidationGroup!: DxValidationGroupComponent;
 
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  Datasource: DataSource;
+  Datasource!: DataSource;
   articleTypeList: any[] = [];
   articleTypeRowCount = 0;
   showFilterRow: boolean = true;
@@ -46,28 +45,6 @@ export class ArticleTypeComponent {
   canPrint = false;
   selected_Company_id: any;
 
-  constructor(
-    private fb: FormBuilder,
-    private dataservice: DataService,
-    private router: Router,
-    private cdr: ChangeDetectorRef,
-    private ngZone: NgZone,
-  ) {
-    this.formsource = this.fb.group({
-      Description: ['', Validators.required],
-    });
-    this.sesstion_Details();
-    this.get_ArticleType_List();
-  }
-  refresh = () => {
-    this.dataGrid.instance.refresh();
-  };
-
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
-
   //=================================refresh=============================
   refreshButtonOptions = {
     icon: 'refresh',
@@ -83,14 +60,6 @@ export class ArticleTypeComponent {
     elementAttr: { class: 'toolbar-icon-btn' },
     onClick: () => this.toggleFilterRow(),
   };
-
-  refreshGrid() {
-    if (this.dataGrid?.instance) {
-      this.dataGrid.instance.refresh();
-      // Or reload data from API if needed
-      this.get_ArticleType_List();
-    }
-  }
 
   addButtonOptions = {
     type: 'default',
@@ -114,23 +83,48 @@ export class ArticleTypeComponent {
     },
   };
 
-  //         addButtonOptions = {
+  constructor(
+    private fb: FormBuilder,
+    private dataservice: DataService,
+    private router: Router,
+    private cdr: ChangeDetectorRef,
+    private ngZone: NgZone,
+  ) {
+    this.formsource = this.fb.group({
+      Description: ['', Validators.required],
+    });
+    this.sesstion_Details();
+    this.get_ArticleType_List();
+  }
+  refresh = () => {
+    this.dataGrid.instance.refresh();
+  };
+
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+
+  refreshGrid() {
+    if (this.dataGrid?.instance) {
+      this.dataGrid.instance.refresh();
+      // Or reload data from API if needed
+      this.get_ArticleType_List();
+    }
+  }
+
   //     text: 'New',
   //     icon: 'bi bi-file-earmark-plus',
   //     type: 'default',
   //     stylingMode: 'contained',
   //     hint: 'Add new entry',
 
-  //     onClick: () => {
   //       // Run inside Angular's zone
-  //       this.ngZone.run(() => this.addArticleType());
   //     },
 
   //     elementAttr: { class: 'add-button' },
-  //   };
 
   ngOnInit() {
-    const currentUrl = this.router.url;
 
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -139,8 +133,8 @@ export class ArticleTypeComponent {
     const menuGroups = menuResponse.MenuGroups || [];
 
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === '/article-type');
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === '/article-type');
 
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
@@ -173,7 +167,7 @@ export class ArticleTypeComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
@@ -265,7 +259,6 @@ export class ArticleTypeComponent {
     const validationResult = this.formValidationGroup?.instance?.validate();
     const Id = this.editingRowData.ID;
     const Description = this.editingRowData.DESCRIPTION;
-    // const COMPANY_ID = this.selected_Company_id;
 
     // Optional: Check for duplicate login name
     const isDuplicate = this.articleTypeList?.some((data: any) => {

@@ -1,19 +1,18 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges
 } from '@angular/core';
-import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-view-miscellaneous-payment',
   templateUrl: './view-miscellaneous-payment.component.html',
   styleUrls: ['./view-miscellaneous-payment.component.scss'],
 })
-export class ViewMiscellaneousPaymentComponent {
+export class ViewMiscellaneousPaymentComponent implements OnInit, OnChanges {
   @Output() popupClosed = new EventEmitter<void>();
   @Input() miscellaneousData: any;
   miscFormData: any = {
@@ -82,12 +81,12 @@ export class ViewMiscellaneousPaymentComponent {
   }
 
   onEmployeeSelected(event: any) {
-    const selected = this.employee.find((e) => e.ID === event.value);
+    const selected = this.employee.find((e: any) => e.ID === event.value);
     this.miscFormData.EMP_NAME = selected?.DESCRIPTION || '';
   }
 
   onSalaryHeadSelected(event: any) {
-    const selected = this.salaryHead.find((e) => e.ID === event.value);
+    const selected = this.salaryHead.find((e: any) => e.ID === event.value);
     this.miscFormData.AC_HEAD_ID = selected?.ID || '';
   }
 
@@ -120,30 +119,16 @@ export class ViewMiscellaneousPaymentComponent {
     this.popupClosed.emit();
   }
 
-  // printForm() {
-  //   const printSection = document.getElementById('print-section');
-  //   if (!printSection) return;
-
-  //   const popupWin = window.open('', '_blank', 'width=800,height=600');
-  //   popupWin?.document.open();
   //   popupWin?.document.write(`
   //     <html>
   //       <head>
   //         <title>Print Form</title>
   //         <style>
-  //           body {
-  //             font-family: Arial, sans-serif;
-  //             padding: 20px;
-  //           }
   //         </style>
   //       </head>
   //       <body onload="window.print(); window.close();">
-  //         ${printSection.innerHTML}
   //       </body>
   //     </html>
-  //   `);
-  //   popupWin?.document.close();
-  // }
 
   viewPdf(): void {}
 }

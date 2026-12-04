@@ -1,16 +1,14 @@
 import {
-  Component,
-  OnInit,
-  ViewChild,
-  NgZone,
+    Component, NgZone, OnInit,
+    ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { DataService } from 'src/app/services';
-import { CountryFormComponent } from 'src/app/features/master-data/pages/country/country-add-form/country-form.component';
-import notify from 'devextreme/ui/notify';
-import DataSource from 'devextreme/data/data_source';
-import { ExportService } from 'src/app/services/export.service';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
+import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
+import { CountryFormComponent } from 'src/app/features/master-data/pages/country/country-add-form/country-form.component';
+import { DataService } from 'src/app/services';
+import { ExportService } from 'src/app/services/export.service';
 
 @Component({
   selector: 'app-country-list',
@@ -38,7 +36,7 @@ export class CountryListComponent implements OnInit {
   canApprove = false;
   canPrint = false;
 
-  countryDataSource: DataSource;
+  countryDataSource!: DataSource;
   countryArray: any[] = [];
 
   searchButtonOptions = {
@@ -94,11 +92,6 @@ export class CountryListComponent implements OnInit {
   onClickSaveCountry() {
     const { CODE, COUNTRY_NAME, COMPANY_ID } =
       this.countryComponent.getNewCountryData();
-
-    // const codeExists = this.country.some(country => country.CODE === CODE);
-    // if (codeExists) {
-    //     return; // Don't proceed further
-    // }
 
     this.dataservice
       .postCountryData(CODE, COUNTRY_NAME, COMPANY_ID)
@@ -204,8 +197,8 @@ export class CountryListComponent implements OnInit {
 
     const menuGroups = menuResponse.MenuGroups || [];
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === currentUrl);
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === currentUrl);
 
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;

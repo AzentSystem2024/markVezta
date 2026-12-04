@@ -1,41 +1,14 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  OnInit,
-  Output,
-  ViewChild,
-  OnChanges,
-  SimpleChanges } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit,
+    Output, SimpleChanges, ViewChild
+} from '@angular/core';
 import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxDataGridComponent } from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule } from 'devextreme-angular/ui/nested';
-import { DataService } from 'src/app/services';
+    DxDataGridComponent
+} from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-payroll-add',
@@ -43,7 +16,7 @@ import notify from 'devextreme/ui/notify';
   styleUrls: ['./payroll-add.component.scss'] })
 export class PayrollAddComponent implements OnInit, OnChanges {
   // ================= Input & Output =================
-  @Input() selectedMonth: string;
+  @Input() selectedMonth!: string;
   @Output() popupClosed = new EventEmitter<void>();
 
   // ================= ViewChild =================
@@ -157,7 +130,6 @@ export class PayrollAddComponent implements OnInit, OnChanges {
       this.userID = menuResponse.USER_ID;
       this.fin_id = menuResponse?.FINANCIAL_YEARS?.[0]?.FIN_ID;
 
-      console.log('Financial ID:', this.fin_id);
     }
   }
 }

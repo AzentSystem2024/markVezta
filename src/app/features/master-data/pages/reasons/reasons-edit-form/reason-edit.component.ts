@@ -1,14 +1,12 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
-import { DataService } from 'src/app/services';
-// import { FormTextboxModule } from '../../utils/form-textbox/form-textbox.component';
 import { DxValidationGroupComponent } from 'devextreme-angular';
+import { DataService } from 'src/app/services';
 
 import notify from 'devextreme/ui/notify';
 @Component({
@@ -16,7 +14,7 @@ import notify from 'devextreme/ui/notify';
   templateUrl: './reason-edit.component.html',
   styleUrls: ['./reason-edit.component.scss'],
 })
-export class ReasonEditComponent {
+export class ReasonEditComponent implements OnChanges, OnInit {
   @Input() selectedData: any = {};
   @Output() formClosed = new EventEmitter<void>();
   @ViewChild('validationGroup', { static: false })
@@ -62,17 +60,7 @@ export class ReasonEditComponent {
     this.showStores();
     this.ledger_Data_Drp();
   }
-  // newReasons=this.formReasonsData;
 
-  // getNewReasonsData = () => ({ ...this.newReasons });
-
-  //   showStores(){
-  //     this.service.getStoresData().subscribe(
-  //      (response)=>{
-  //            this.stores=response;
-  //      }
-  //     )
-  //  }
   showReasons() {
     this.service.getReasonsData().subscribe((response) => {
       this.reasons = response;
@@ -196,12 +184,9 @@ export class ReasonEditComponent {
       this.ac_ledger_Data = res;
     });
   }
-  // onSelectionChanged(e: any) {
-  //   this.formReasonsData.reason_stores.STORE_ID=e.selectedRowKeys;
-  // }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
 
@@ -213,7 +198,7 @@ export class ReasonEditComponent {
       this.stores = response;
 
       setTimeout(() => {
-        this.selectedRows = this.selected_storeDate.map((x) =>
+        this.selectedRows = this.selected_storeDate.map((x: any) =>
           Number(x.STORE_ID),
         );
       });
@@ -221,10 +206,9 @@ export class ReasonEditComponent {
   }
 
   onSelectionChanged(e: any) {
-    const selected_row = e.selectedRowKeys;
     const selected_valued = e.selectedRowsData;
 
-    const restored_Data = selected_valued.map((item) => ({
+    const restored_Data = selected_valued.map((item: any) => ({
       ID: item.ID,
       STORE_ID: item.STORE_NO, // 👈 taking STORE_NO as STORE_ID
     }));

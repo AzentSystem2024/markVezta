@@ -1,15 +1,14 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  OnChanges,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input,
+    OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import {
-  DxDataGridComponent,
-  DxDataGridTypes,
+    DxDataGridComponent,
+    DxDataGridTypes
 } from 'devextreme-angular/ui/data-grid';
 import { DataService } from 'src/app/services';
 
@@ -18,13 +17,13 @@ import { DataService } from 'src/app/services';
   templateUrl: './purchase-order-verify-form.component.html',
   styleUrls: ['./purchase-order-verify-form.component.scss'],
 })
-export class PurchaseOrderVerifyFormComponent implements OnChanges {
+export class PurchaseOrderVerifyFormComponent implements OnChanges, OnInit {
   @Output() netVerifyAmountChange = new EventEmitter<any>();
   @Output() netVerifySupplierAmountChange = new EventEmitter<any>();
   @Output() netVerifyQuantityChange = new EventEmitter<number>();
   @Output() showSupplierAmount = new EventEmitter<any>();
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
 
   @Input() formdata: any;
   poHistoryList: any;
@@ -32,19 +31,6 @@ export class PurchaseOrderVerifyFormComponent implements OnChanges {
   selected_Company_id: any;
   GST_PERC: any;
   userId: any;
-
-  constructor(private service: DataService) {
-    const settingsData = sessionStorage.getItem('settings');
-    this.settingsData = settingsData ? JSON.parse(settingsData) : null;
-    // Access CURRENCY_ID
-    this.localCurrencyId = this.settingsData
-      ? this.settingsData.CURRENCY_ID
-      : null;
-    console.log(this.localCurrencyId, 'CURRENCY_ID');
-    this.localCurrencyCode = this.settingsData
-      ? this.settingsData.CURRENCY_SYMBOL
-      : null;
-  }
 
   width = '97vw';
   height = '420px';
@@ -61,7 +47,7 @@ export class PurchaseOrderVerifyFormComponent implements OnChanges {
   showInfo = true;
   showNavButtons = true;
 
-  currentDate: Date;
+  currentDate!: Date;
   showAddItemPopup = false;
   selectedItems = [];
   savedItems = [];
@@ -139,6 +125,18 @@ export class PurchaseOrderVerifyFormComponent implements OnChanges {
     PoDetails: [],
   };
   newPoData = this.poData;
+
+  constructor(private service: DataService) {
+    const settingsData = sessionStorage.getItem('settings');
+    this.settingsData = settingsData ? JSON.parse(settingsData) : null;
+    // Access CURRENCY_ID
+    this.localCurrencyId = this.settingsData
+      ? this.settingsData.CURRENCY_ID
+      : null;
+    this.localCurrencyCode = this.settingsData
+      ? this.settingsData.CURRENCY_SYMBOL
+      : null;
+  }
   getNewPoData = () => ({ ...this.newPoData });
 
   highlightEditableColumns(event: any) {
@@ -155,7 +153,6 @@ export class PurchaseOrderVerifyFormComponent implements OnChanges {
 
     this.getSupplierByid();
 
-    console.log(this.supplierItems, 'supplier list by click');
   }
 
   // Handler for Add Item button
@@ -165,11 +162,9 @@ export class PurchaseOrderVerifyFormComponent implements OnChanges {
       // Show add item popup if supplier is selected
       this.showAddItemPopup = true;
 
-      console.log(this.selectedSupplierId, 'selected supplier id');
 
       this.getSupplierByid();
 
-      console.log(this.supplierItems, 'supplier items');
     }
   }
 
@@ -190,12 +185,10 @@ export class PurchaseOrderVerifyFormComponent implements OnChanges {
         this.showLocalCurrencyColumn =
           this.localCurrencyId !== this.newPoData.CURRENCY_ID;
 
-        console.log(this.supplierItems, 'supplier items');
 
         // Perform the calculation and emit the value here
         const shouldShowSupplierAmount =
           this.SupplierCurrencyCode !== this.localCurrencyCode;
-        console.log('showSupplierAmount:', shouldShowSupplierAmount);
         this.showSupplierAmount.emit(shouldShowSupplierAmount); // Emit after initialization
       });
   }
@@ -224,11 +217,9 @@ export class PurchaseOrderVerifyFormComponent implements OnChanges {
       // Determine if supplier currency differs from local currency
       const useSupplierPrice =
         this.SupplierCurrencyCode !== this.localCurrencyCode;
-      console.log(useSupplierPrice, 'useSupplierPrice');
 
       // Supplier price logic: Use PURCH_PRICE if currencies differ
       const supplierPrice = useSupplierPrice ? item.PURCH_PRICE : 0;
-      console.log(supplierPrice, 'supplierPrice');
 
       // Calculate PURCHASE price when currencies differ
       const purchPrice = useSupplierPrice
@@ -265,7 +256,6 @@ export class PurchaseOrderVerifyFormComponent implements OnChanges {
     this.savedItems = [...this.savedItems, ...filteredNewItems];
 
     // Log the updated savedItems array for debugging
-    console.log(this.savedItems, 'savedItems');
 
     // Update the UI state
     this.selectedTabIndex = 1; // Switch to the tab showing saved items
@@ -570,17 +560,9 @@ export class PurchaseOrderVerifyFormComponent implements OnChanges {
   }
 
   sessionDetails() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.HSN_CODE = sessionData.GeneralSettings.HSN_CODE;
-    console.log(
-      this.HSN_CODE,
-      '===========selected HSN CODE==================='
-    );
     this.GST_PERC = sessionData.GeneralSettings.GST_PERC;
-    console.log(
-      this.GST_PERC,
-      '===========selected GST PERC==================='
-    );
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.userId = sessionData.USER_ID;
@@ -605,7 +587,7 @@ export class PurchaseOrderVerifyFormComponent implements OnChanges {
     };
     this.service.getPurchaseOrderHistoryList(payload).subscribe((res: any) => {
       // Add slNo to each item in the list
-      this.poHistoryList = res.data.map((item, index) => ({
+      this.poHistoryList = res.data.map((item: any, index: any) => ({
         ...item,
         slNo: index + 1, // Add slNo starting from 1
       }));
@@ -641,7 +623,7 @@ export class PurchaseOrderVerifyFormComponent implements OnChanges {
   customSum(
     options: Parameters<DxDataGridTypes.Summary['calculateCustomSummary']>[0]
   ) {
-    console.log('options:', options); // Log the entire options object
+ // Log the entire options object
     // Start each column's calculation
     if (options.summaryProcess === 'start') {
       options.totalValue = 0;
@@ -651,9 +633,7 @@ export class PurchaseOrderVerifyFormComponent implements OnChanges {
     if (options.summaryProcess === 'calculate') {
       if (options.name === 'qtySum') {
         options.totalValue += options.value.qtyOrdered || 0;
-        console.log(options.value.qtyOrdered, 'entering qty value');
 
-        console.log(options.totalValue, 'qty total value');
       } else if (options.name === 'taxableSum') {
         options.totalValue += options.value.taxable || 0;
       } else if (options.name === 'vatSum') {
@@ -666,7 +646,6 @@ export class PurchaseOrderVerifyFormComponent implements OnChanges {
     // Finalize by rounding the total value for display
     if (options.summaryProcess === 'finalize') {
       options.totalValue = parseFloat(options.totalValue.toFixed(2));
-      console.log(options.totalValue, 'finalize total value');
     }
   }
 
@@ -675,7 +654,7 @@ export class PurchaseOrderVerifyFormComponent implements OnChanges {
       this.fileDetails.DOC_ID = this.formdata.ID;
       this.newPoData = { ...this.formdata };
       this.newPoData.PoDetails = this.formdata.PoDetails;
-      this.savedItems = this.newPoData.PoDetails.map((item, index) => {
+      this.savedItems = this.newPoData.PoDetails.map((item: any, index: any) => {
         // Calculate the base amount after discount
         const baseAmount = item.QUANTITY * item.PRICE;
         const supplierAmount = item.QUANTITY * item.SUPP_PRICE;
@@ -715,15 +694,12 @@ export class PurchaseOrderVerifyFormComponent implements OnChanges {
         };
       });
 
-      console.log('Mapped PoDetails with calculated values:', this.savedItems);
-      console.log(this.newPoData.PoDetails, 'podetailsform');
 
       this.getAttachmentList();
 
       this.getPoHistoryList();
 
       this.selectedRowKeys = this.savedItems.map((item) => item.ITEM_CODE);
-      console.log(this.selectedRowKeys, 'selectedrowkeys');
 
       this.calculateTotalQuantity();
       this.calculateTotalIncludingTax();
@@ -733,7 +709,6 @@ export class PurchaseOrderVerifyFormComponent implements OnChanges {
   // This method is called when the file is selected
   onFileSelected(event: any) {
     const file: File = event.target.files[0]; // Get the selected file
-    console.log(file, 'file');
 
     if (file) {
       const reader = new FileReader();
@@ -744,7 +719,6 @@ export class PurchaseOrderVerifyFormComponent implements OnChanges {
 
         // Extract the Base64 part from the Data URL
         this.fileData = base64DataUrl.split(',')[1]; // Remove "data:*/*;base64," prefix
-        console.log(this.fileData, 'fileData (Base64)');
 
         // Set additional file details, e.g., file name
         this.fileDetails.fileName = file.name;
@@ -811,10 +785,8 @@ export class PurchaseOrderVerifyFormComponent implements OnChanges {
       USER_ID: 1,
     };
 
-    console.log(data, 'data');
 
     this.service.saveAttachmentData(data).subscribe((res) => {
-      console.log(res, 'result');
       if (res) {
         this.showPopup = false;
         this.getAttachmentList();
@@ -825,7 +797,6 @@ export class PurchaseOrderVerifyFormComponent implements OnChanges {
   getAttachmentList() {
     const docId = this.fileDetails.DOC_ID;
     const docType = this.fileDetails.DOC_TYPE;
-    console.log(docId, docType, 'docid and doctype');
     this.service.getAttachmentList(docId, docType).subscribe((res: any) => {
       this.uploadedFiles = res.data;
     });

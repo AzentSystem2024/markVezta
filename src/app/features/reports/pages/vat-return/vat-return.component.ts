@@ -1,16 +1,15 @@
-// import { Component } from '@angular/core';
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone,
+    ViewChild
 } from '@angular/core';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services/index';
+import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-vat-return',
@@ -38,6 +37,110 @@ export class VatReturnComponent {
     { dataField: 'ADJUSTMENT', caption: 'Adjustment' },
   ];
   appType: any;
+
+  readonly allowedPageSizes: any = [5, 10, 'all'];
+  displayMode: any = 'full';
+  selected_Company_id: any;
+  selected_fin_id: any;
+  gridData: any;
+  savedUserData: any;
+  selected_from_date: any;
+  selected_To_date: any;
+  selected_Head_Id: any;
+  selectedJournalVoucher: any;
+  formatted_from_date!: string;
+  formatted_To_date!: string;
+  financialYeaDate: any;
+  pdfSrc: SafeResourceUrl | null = null;
+  selected_Company_name: any;
+  defaultDate: Date = new Date();
+  VATreturn: any[] = [];
+  salesVatTotal = 0;
+  expenseVatTotal = 0;
+  netVatDue = 0;
+  isOutputVatPopup = false;
+  isStoreVatPopup = false;
+  outputVatPopupData: any[] = [];
+  storeVatPopupData: any[] = [];
+  isViewInvoice: boolean = false;
+  isReadOnlyInvoice: boolean = true;
+  selectedInvoice: any;
+  isEditInvoiceReadOnly: boolean = true;
+  isVerifyInvoice: boolean = false;
+  statusFinder: any;
+  buttonText: any;
+  canApprove: boolean = false;
+  isEditInvoice: boolean = false;
+  vatReturnDataSource: any[] = [];
+  isLoading = false;
+  isSummaryVisible = true;
+  isFilterOpened = false;
+  isFilterRowVisible: boolean = false;
+  private allVatReturnRows: any[] = [];
+  ColumnNames:any;
+
+  searchButtonOptions = {
+    icon: 'search',
+    hint: 'Show / Hide Filters',
+    elementAttr: { class: 'toolbar-icon-btn' }, // 🔑 global style
+    onClick: () => this.toggleFilters(),
+  };
+
+  applyButtonOptions = {
+    width: 100,
+    hint: 'Apply Filters',
+    text: 'Apply',
+    type: 'default',
+    stylingMode: 'contained',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.Vat_Return_Data(),
+  };
+
+  refreshButtonOptions = {
+    icon: 'refresh',
+    hint: 'Refresh',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => {
+      this.zone.run(() => this.refreshGrid());
+    },
+    text: '',
+  };
+
+  columnChooserButtonOptions = {
+    icon: 'columnchooser',
+    hint: 'Choose Columns',
+    stylingMode: 'outlined',
+    onClick: () => this.openColumnChooser(),
+  };
+
+  summaryButtonOptions = {
+    icon: 'chevrondown',
+    hint: 'Hide Summary',
+    stylingMode: 'outlined',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.toggleSummary(),
+  };
+
+  constructor(
+    private dataservice: DataService,
+    private sanitizer: DomSanitizer,
+    private zone: NgZone,
+    private cdr: ChangeDetectorRef,
+  ) {
+    this.sesstion_Details();
+    this.onToDateChange({ value: this.defaultDate });
+  }
+
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+ findColumnLocation = (e: any) => {
+    const columnName = e.itemData;
+    if (columnName != '' && columnName != null) {
+      this.dataservice.makeColumnVisible(this.dataGrid, columnName);
+    }
+  };
 
   openColumnChooser(): void {
     const grid = this.dataGrid?.instance;
@@ -84,74 +187,6 @@ export class VatReturnComponent {
     }));
   }
 
-  readonly allowedPageSizes: any = [5, 10, 'all'];
-  displayMode: any = 'full';
-  selected_Company_id: any;
-  selected_fin_id: any;
-  gridData: any;
-  savedUserData: any;
-  selected_from_date: any;
-  selected_To_date: any;
-  selected_Head_Id: any;
-  selectedJournalVoucher: any;
-  formatted_from_date: string;
-  formatted_To_date: string;
-  financialYeaDate: any;
-  pdfSrc: SafeResourceUrl | null = null;
-  selected_Company_name: any;
-  defaultDate: Date = new Date();
-  VATreturn: any[] = [];
-  salesVatTotal = 0;
-  expenseVatTotal = 0;
-  netVatDue = 0;
-  isOutputVatPopup = false;
-  isStoreVatPopup = false;
-  outputVatPopupData: any[] = [];
-  storeVatPopupData: any[] = [];
-  isViewInvoice: boolean = false;
-  isReadOnlyInvoice: boolean = true;
-  selectedInvoice: any;
-  isEditInvoiceReadOnly: boolean = true;
-  isVerifyInvoice: boolean = false;
-  statusFinder: any;
-  buttonText: any;
-  canApprove: boolean = false;
-  isEditInvoice: boolean = false;
-  vatReturnDataSource: any[] = [];
-  isLoading = false;
-  isSummaryVisible = true;
-  isFilterOpened = false;
-  isFilterRowVisible: boolean = false;
-  private allVatReturnRows: any[] = [];
-  ColumnNames:any;
-
-  constructor(
-    private dataservice: DataService,
-    private sanitizer: DomSanitizer,
-    private zone: NgZone,
-    private cdr: ChangeDetectorRef,
-  ) {
-    this.sesstion_Details();
-    this.onToDateChange({ value: this.defaultDate });
-  }
-
-  searchButtonOptions = {
-    icon: 'search',
-    hint: 'Show / Hide Filters',
-    elementAttr: { class: 'toolbar-icon-btn' }, // 🔑 global style
-    onClick: () => this.toggleFilters(),
-  };
-
-  applyButtonOptions = {
-    width: 100,
-    hint: 'Apply Filters',
-    text: 'Apply',
-    type: 'default',
-    stylingMode: 'contained',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.Vat_Return_Data(),
-  };
-
  toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
 
@@ -164,26 +199,11 @@ export class VatReturnComponent {
     }
   }
 
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
-
   // Toggle filter panel
   toggleParameters(): void {
     this.showParameters = !this.showParameters;
     this.cdr.detectChanges();
   }
-
-  refreshButtonOptions = {
-    icon: 'refresh',
-    hint: 'Refresh',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => {
-      this.zone.run(() => this.refreshGrid());
-    },
-    text: '',
-  };
 
   refreshGrid() {
     if (this.dataGrid?.instance) {
@@ -191,21 +211,6 @@ export class VatReturnComponent {
     }
     this.Vat_Return_Data();
   }
-
-  columnChooserButtonOptions = {
-    icon: 'columnchooser',
-    hint: 'Choose Columns',
-    stylingMode: 'outlined',
-    onClick: () => this.openColumnChooser(),
-  };
-
-  summaryButtonOptions = {
-    icon: 'chevrondown',
-    hint: 'Hide Summary',
-    stylingMode: 'outlined',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleSummary(),
-  };
 
   toggleSummary(): void {
     this.isSummaryVisible = !this.isSummaryVisible;
@@ -228,12 +233,6 @@ export class VatReturnComponent {
         (row: any) => !row.IS_TOTAL_ROW
       );
   }
- findColumnLocation = (e: any) => {
-    const columnName = e.itemData;
-    if (columnName != '' && columnName != null) {
-      this.dataservice.makeColumnVisible(this.dataGrid, columnName);
-    }
-  };
 
   updateVisibleColumnNames() {
   if (this.dataGrid?.instance) {
@@ -255,7 +254,7 @@ onGridOptionChanged(e: any) {
 }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
 
@@ -303,7 +302,6 @@ onGridOptionChanged(e: any) {
       return;
     }
 
-    // TYPE = 1 → Existing popup logic
     if (e.data.TYPE === 1) {
 
       const payload = {
@@ -347,7 +345,6 @@ onGridOptionChanged(e: any) {
   }
 
   onRowStoreClick(e: any) {
-    // this.isLoading = true;
 
     const payload = {
       COMPANY_ID: this.selected_Company_id,
@@ -361,17 +358,14 @@ onGridOptionChanged(e: any) {
         this.storeVatPopupData = res.Details || [];
 
         this.isStoreVatPopup = true;
-        // this.isLoading = false;
       },
       error: () => {
-        // this.isLoading = false;
       },
     });
 
   }
 
   onInvoiceRowClick(e: any) {
-    console.log(e, 'event------------')
     const trans_type = e.data.TRANS_TYPE
     const trans_id = e.data.TRANS_ID;
 
@@ -387,9 +381,7 @@ onGridOptionChanged(e: any) {
     }
     else if (trans_type === "19") {
       this.dataservice.selectPurchaseInvoice(trans_id).subscribe((res: any) => {
-        console.log(res);
         this.selectedInvoice = res.Data;
-        console.log(this.selectedInvoice, '==============select data====verify');
         if (this.selectedInvoice.STATUS == "Approved") {
           this.buttonText = 'View Purchase  Invoice'
         } else if (this.selectedInvoice.STATUS == "Open") {
@@ -401,7 +393,6 @@ onGridOptionChanged(e: any) {
           this.buttonText = 'Purchase Invoice'
 
         }
-        // this.isEditInvoiceReadOnly = transStatus === 'Approved';
         this.isVerifyInvoice = true;
       });
     }
@@ -451,12 +442,10 @@ onGridOptionChanged(e: any) {
         return acc;
       }, {});
 
-      console.log(groupVat);
       const difference =
         groupVat['VAT On Sale and Other Outputs'] -
         groupVat['VAT On Expense and Other Outputs'];
       this.netVatDue = Number(difference.toFixed(2));
-      console.log('Difference:', this.netVatDue);
       this.calculateNetVat();
 
       const dueTax =
@@ -498,7 +487,6 @@ onGridOptionChanged(e: any) {
 
       this.applySummaryVisibility();
       if (res) {
-        // this.get_pdf(res); // Update iframe source
       }
     });
   }
@@ -530,10 +518,8 @@ onGridOptionChanged(e: any) {
     const header = response.Header;
     const details = response.Details || [];
 
-    // Sales (TYPE = 1)
     const salesRows = details.filter((x: any) => x.TYPE === 1);
 
-    // Expenses (TYPE = 2)
     const purchaseRows = details.filter((x: any) => x.TYPE === 2);
 
     const totalSalesAmount = salesRows.reduce(

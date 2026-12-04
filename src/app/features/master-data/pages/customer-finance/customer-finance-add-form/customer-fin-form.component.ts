@@ -1,21 +1,19 @@
 import {
-  Component,
-  ViewChild,
-  Input,
+    Component, Input, OnInit, ViewChild
 } from '@angular/core';
 import { confirm } from 'devextreme/ui/dialog';
 
+import CountryList from 'country-list-with-dial-code-and-flag';
 import { DxTextBoxComponent } from 'devextreme-angular/ui/text-box';
 import { DxValidatorComponent } from 'devextreme-angular/ui/validator';
-import { AuthService, DataService } from 'src/app/services';
-import CountryList from 'country-list-with-dial-code-and-flag';
 import { isValidPhoneNumber } from 'libphonenumber-js';
+import { AuthService, DataService } from 'src/app/services';
 @Component({
   selector: 'app-customer-fin-form',
   templateUrl: './customer-fin-form.component.html',
   styleUrls: ['./customer-fin-form.component.scss'],
 })
-export class CustomerFinFormComponent {
+export class CustomerFinFormComponent implements OnInit {
   @ViewChild('mobileBoxRef', { static: false }) mobileBoxRef: any;
   @ViewChild('mobileValidator', { static: false })
   mobileValidator!: DxValidatorComponent;
@@ -27,6 +25,7 @@ export class CustomerFinFormComponent {
   deliveryMobileValidator!: DxValidatorComponent;
   @ViewChild('deliveryMobileBox', { static: false })
   deliveryMobileBox!: DxTextBoxComponent;
+  @Input() customersArray: any[] = [];
   CountryDropdownData: any;
   VATRuleDropdownData: any[] = [];
   Warehouse: any[] = [];
@@ -45,7 +44,6 @@ export class CustomerFinFormComponent {
   isCurrencyAccepted: boolean = true;
   selecte_countyId: any;
   selected_Company_id: any = null; // or ''
-  // dob=new Date();
   dob: string | number | Date = new Date();
   isSubDealerPopupVisible: boolean = false;
   dealerList: any;
@@ -55,7 +53,6 @@ export class CustomerFinFormComponent {
   locationValue: any;
   phoneValue: any;
   editingIndex: number | null = null;
-  @Input() customersArray: any[] = [];
 
   formCustomerData: any = {
     COMPANY_ID: this.selected_Company_id,
@@ -124,6 +121,9 @@ export class CustomerFinFormComponent {
   companyList: any = [];
   Customer_type_list: any = [];
   salesmanList: any;
+  newCustomer = this.formCustomerData;
+
+  savedAddresses: any[] = [];
 
   constructor(
     private service: DataService,
@@ -140,16 +140,6 @@ export class CustomerFinFormComponent {
     this.getStateDropDown();
     this.newCustomer.CUST_VAT_RULE_ID = 2;
   }
-  newCustomer = this.formCustomerData;
-
-  onCountrycodeChange(e: any) {
-    const payload = {
-      COUNTRY_CODE: e.value,
-    };
-    this.service.get_mobile_no_length(payload).subscribe((res: any) => {
-      this.mobile_limit = Number(res.Data[0].MOBILE_DIGITS);
-    });
-  }
 
   validateEmail = (e: any): boolean => {
     const value = (e.value || '').trim();
@@ -162,18 +152,6 @@ export class CustomerFinFormComponent {
 
     return emailRegex.test(value);
   };
-
-  onCountrycodeChangeDeliveryAddress(e: any) {
-    const payload = {
-      COUNTRY_CODE: e.value,
-    };
-    this.service.get_mobile_no_length(payload).subscribe((res: any) => {
-      this.mobile_limit_Delivery_Address = Number(res.Data[0].MOBILE_DIGITS);
-    });
-    setTimeout(() => {
-      this.mobileBoxRef?.instance?.validate();
-    });
-  }
 
   // getNewCustomerData = () => ({ ...this.newCustomer });
   getNewCustomerData = () => {
@@ -205,8 +183,106 @@ export class CustomerFinFormComponent {
     };
   };
 
+  DeliveryMobileValidate = (e: any): boolean => {
+    return this.validateDeliveryMobile(e);
+  };
+
+  MobileValidate = (e: any): boolean => {
+    const dialCode = (this.countryCode || '').trim();
+    const mobileValue = e.value ? e.value.toString().trim() : '';
+    const mobileNum = mobileValue.replace(/\D/g, '');
+    if (!mobileNum) return true;
+
+    if (dialCode === '+971' || dialCode === '971') {
+      return mobileNum.length === 9;
+    }
+
+    try {
+      return isValidPhoneNumber(dialCode + mobileNum);
+    } catch {
+      return false;
+    }
+  };
+
+  PhoneValidate = (e: any): boolean => {
+    const dialCode = (
+      this.phoneCountryCode ||
+      this.PhonenumberCode ||
+      ''
+    ).trim();
+    const phoneValue = e.value ? e.value.toString().trim() : '';
+    const phoneNum = phoneValue.replace(/\D/g, '');
+    if (!phoneNum) return true;
+
+    if (dialCode === '+971' || dialCode === '971') {
+      return phoneNum.length === 9;
+    }
+
+    try {
+      return isValidPhoneNumber(dialCode + phoneNum);
+    } catch {
+      return false;
+    }
+  };
+  validateMobileLengthdeliveryaddress = (e: any): boolean => {
+    const value = (e.value || '').trim();
+    if (!value) return true;
+
+    if (!this.mobile_limit_Delivery_Address) return false;
+
+    return value.length === this.mobile_limit_Delivery_Address;
+  };
+
+  validateCustomerCode = (e: any): boolean => {
+    const value = (e.value || '').trim().toLowerCase();
+
+    if (!value || !this.customersArray?.length) return true;
+
+    const currentId = this.newCustomer?.ID || 0;
+
+    return !this.customersArray.some((item: any) => {
+      const code = (item.CUST_CODE || '').trim().toLowerCase();
+
+      return code === value && item.ID !== currentId;
+    });
+  };
+
+  validateCustomername = (e: any): boolean => {
+    const value = (e.value || '').trim().toLowerCase();
+
+    if (!value || !this.customersArray?.length) return true;
+
+    const currentId = this.newCustomer?.ID || 0;
+
+    return !this.customersArray.some((item: any) => {
+      const code = (item.CONTACT_NAME || '').trim().toLowerCase();
+
+      return code === value && item.ID !== currentId;
+    });
+  };
+
+  onCountrycodeChange(e: any) {
+    const payload = {
+      COUNTRY_CODE: e.value,
+    };
+    this.service.get_mobile_no_length(payload).subscribe((res: any) => {
+      this.mobile_limit = Number(res.Data[0].MOBILE_DIGITS);
+    });
+  }
+
+  onCountrycodeChangeDeliveryAddress(e: any) {
+    const payload = {
+      COUNTRY_CODE: e.value,
+    };
+    this.service.get_mobile_no_length(payload).subscribe((res: any) => {
+      this.mobile_limit_Delivery_Address = Number(res.Data[0].MOBILE_DIGITS);
+    });
+    setTimeout(() => {
+      this.mobileBoxRef?.instance?.validate();
+    });
+  }
+
   showCountry() {
-    console.log('======================================;;;;;;;;;');
     this.service.getCountryDataAPi().subscribe((response) => {
       this.CountryDropdownDataList = response;
       console;
@@ -225,7 +301,6 @@ export class CustomerFinFormComponent {
       sessionStorage.getItem('savedUserData') || '{}',
     );
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
-    console.log(this.selected_Company_id, 'SELECTEDCOMPANYIDDDDDDDDDDDDDDDDD');
     this.selected_fin_id = sessionData.FINANCIAL_YEARS[0].FIN_ID;
 
     this.DEFAULT_COUNTRY_CODE =
@@ -307,7 +382,6 @@ export class CustomerFinFormComponent {
     this.get_DeliveryAddress_Dropdown_List();
   }
   getStateDropDown() {
-    const id = this.selecte_countyId;
     const payload = {
       NAME: 'STATE_NAME',
       COMPANY_ID: this.selectedCompanyId,
@@ -324,7 +398,6 @@ export class CustomerFinFormComponent {
   }
   onCountrySelectionChanged(event: any) {
     this.selecte_countyId = event.value;
-    console.log(this.selecte_countyId, 'COUNTRYID');
     this.getStateDropDown();
 
     const selectedCountry = this.CountryDropdownDataList.find(
@@ -358,9 +431,6 @@ export class CustomerFinFormComponent {
 
   ngOnInit(): void {
     const userDataString = localStorage.getItem('userData');
-    const userData = JSON.parse(
-      sessionStorage.getItem('savedUserData') || '{}',
-    );
     this.customer_Type_Dropdown();
     if (userDataString) {
       const userData = JSON.parse(userDataString);
@@ -371,7 +441,6 @@ export class CustomerFinFormComponent {
         this.companyList = [selectedCompany]; // Show only selected company
       }
 
-      const firstFinYear = userData.FINANCIAL_YEARS?.[0];
     }
     this.getSalesmanDropDown();
     this.sesstion_Details();
@@ -421,8 +490,6 @@ export class CustomerFinFormComponent {
       this.formCustomerData.DEALER_TYPE = 0;
     }
   }
-
-  savedAddresses: any[] = [];
   saveDeliveryAddress() {
     // Validate that at least one field is filled
     if (
@@ -549,10 +616,6 @@ export class CustomerFinFormComponent {
     }, 0);
   }
 
-  DeliveryMobileValidate = (e: any): boolean => {
-    return this.validateDeliveryMobile(e);
-  };
-
   validateDeliveryMobile(e: any): boolean {
     const dialCode = (this.countryCodeDeliveryaddress || '').trim();
     const mobileValue = e?.value ? e.value.toString().trim() : '';
@@ -655,44 +718,6 @@ export class CustomerFinFormComponent {
     }, 0);
   }
 
-  MobileValidate = (e: any): boolean => {
-    const dialCode = (this.countryCode || '').trim();
-    const mobileValue = e.value ? e.value.toString().trim() : '';
-    const mobileNum = mobileValue.replace(/\D/g, '');
-    if (!mobileNum) return true;
-
-    if (dialCode === '+971' || dialCode === '971') {
-      return mobileNum.length === 9;
-    }
-
-    try {
-      return isValidPhoneNumber(dialCode + mobileNum);
-    } catch {
-      return false;
-    }
-  };
-
-  PhoneValidate = (e: any): boolean => {
-    const dialCode = (
-      this.phoneCountryCode ||
-      this.PhonenumberCode ||
-      ''
-    ).trim();
-    const phoneValue = e.value ? e.value.toString().trim() : '';
-    const phoneNum = phoneValue.replace(/\D/g, '');
-    if (!phoneNum) return true;
-
-    if (dialCode === '+971' || dialCode === '971') {
-      return phoneNum.length === 9;
-    }
-
-    try {
-      return isValidPhoneNumber(dialCode + phoneNum);
-    } catch {
-      return false;
-    }
-  };
-
   onMobileInputChange(event: any) {
     const target = (event.target ||
       (event.event && event.event.target)) as HTMLInputElement;
@@ -733,14 +758,6 @@ export class CustomerFinFormComponent {
       this.Phone_limit = Number(res.Data[0].MOBILE_DIGITS);
     });
   }
-  validateMobileLengthdeliveryaddress = (e: any): boolean => {
-    const value = (e.value || '').trim();
-    if (!value) return true;
-
-    if (!this.mobile_limit_Delivery_Address) return false;
-
-    return value.length === this.mobile_limit_Delivery_Address;
-  };
 
   allowOnlyNumbers(e: any) {
     const value = e.event.target.value;
@@ -753,43 +770,13 @@ export class CustomerFinFormComponent {
       NAME: 'CUSTOMER_TYPE',
     };
     this.service.customer_type_drp(payload).subscribe((res: any) => {
-      console.log(res);
       this.Customer_type_list = res;
     });
   }
   deafulvalue() {
-    console.log('==open =====');
     this.newCustomer.CUST_VAT_RULE_ID = 2;
     this.formCustomerData.CUST_VAT_RULE_ID = 2;
   }
-
-  validateCustomerCode = (e: any): boolean => {
-    const value = (e.value || '').trim().toLowerCase();
-
-    if (!value || !this.customersArray?.length) return true;
-
-    const currentId = this.newCustomer?.ID || 0;
-
-    return !this.customersArray.some((item: any) => {
-      const code = (item.CUST_CODE || '').trim().toLowerCase();
-
-      return code === value && item.ID !== currentId;
-    });
-  };
-
-  validateCustomername = (e: any): boolean => {
-    const value = (e.value || '').trim().toLowerCase();
-
-    if (!value || !this.customersArray?.length) return true;
-
-    const currentId = this.newCustomer?.ID || 0;
-
-    return !this.customersArray.some((item: any) => {
-      const code = (item.CONTACT_NAME || '').trim().toLowerCase();
-
-      return code === value && item.ID !== currentId;
-    });
-  };
   getSalesmanDropDown() {
     const payload = {
       NAME: 'SALESMAN',

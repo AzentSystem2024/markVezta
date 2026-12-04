@@ -1,9 +1,8 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges
 } from '@angular/core';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services/index';
@@ -13,7 +12,7 @@ import { DataService } from 'src/app/services/index';
   templateUrl: './uom-edit.component.html',
   styleUrls: ['./uom-edit.component.scss'],
 })
-export class UomEditComponent {
+export class UomEditComponent implements OnChanges, OnInit {
   @Input() selectedData: any;
   @Output() formClosed = new EventEmitter<void>();
 
@@ -29,9 +28,7 @@ export class UomEditComponent {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['selectedData'] && changes['selectedData'].currentValue) {
       const data = changes['selectedData'].currentValue;
-      console.log(data, 'dataaaaaaaaaaaaaaaaaaaaaaaaaa');
       this.formUomData = data;
-      console.log(this.formUomData);
     }
   }
 
@@ -41,7 +38,7 @@ export class UomEditComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
 
@@ -52,7 +49,6 @@ export class UomEditComponent {
     this.service.getUomList(payload).subscribe(
       (data) => {
         this.uomList = data;
-        console.log(this.uomList, 'UOM');
       },
       (error) => {
         console.error('Error in fetching UOM', error);
@@ -65,19 +61,9 @@ export class UomEditComponent {
   }
 
   onRowUpdating() {
-    //  const updataDate = event.newData;
-    //  const oldData = event.oldData;
-    //  const combinedData = { ...oldData, ...updataDate };
-    //  let id = combinedData.ID;
-    //  let stateCode = combinedData.STATE_CODE;
-    //  let statename = combinedData.STATE_NAME;
-    //  let country_id = combinedData.COUNTRY_ID;
     const id = this.formUomData.ID;
     const uom = this.formUomData.UOM;
-    // const company_id = this.selected_Company_id
 
-    // DUPLICATION CHECK (ignore same ID)
-    console.log(this.uomList, '==========uomList============')
     const isDuplicate = this.uomList?.some(
       (item: any) =>
         item.UOM?.trim().toLowerCase() === uom?.toLowerCase() && item.ID !== id,
@@ -94,7 +80,6 @@ export class UomEditComponent {
       return; //  STOP UPDATE
     }
 
-    console.log(id, uom, 'payload');
     this.service.updateUom(id, uom).subscribe((data: any) => {
       if (data) {
         notify(

@@ -1,5 +1,4 @@
-import { Component } from '@angular/core';
-import { Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 
 @Component({
   selector: 'app-landed-cost-form',
@@ -37,7 +36,6 @@ export class LandedCostFormComponent implements  OnChanges {
   if (changes['formData'] && this.formData) {
     this.newLandedCost = this.formData;
 
-    console.log(this.formData, 'formData received in child');
   }
 }
 

@@ -1,36 +1,16 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  ViewChild,
-  OnInit } from '@angular/core';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxNumberBoxModule,
-  DxDataGridComponent } from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule } from 'devextreme-angular/ui/nested';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
+    ChangeDetectorRef,
+    Component,
+    EventEmitter,
+    Input, OnInit, Output,
+    ViewChild
+} from '@angular/core';
 import { Router } from '@angular/router';
+import {
+    DxDataGridComponent
+} from 'devextreme-angular';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-timesheet-add',
@@ -136,7 +116,6 @@ export class TimesheetAddComponent implements OnInit {
     });
   }
 
-  // 4. Data Fetching (API Calls)
   // =========================================================================
   fetchTimesheetList() {
     const dateObj = new Date(this.selectedMonth);
@@ -294,7 +273,7 @@ export class TimesheetAddComponent implements OnInit {
             (r) => r?.data === e.row?.data,
           );
           setTimeout(() => {
-            grid.focus(grid.getCellElement(rowIndex, 'GST'));
+            const cellEl = grid.getCellElement(rowIndex, 'GST'); if (cellEl) { grid.focus(cellEl); }
           }, 50);
         }
       };

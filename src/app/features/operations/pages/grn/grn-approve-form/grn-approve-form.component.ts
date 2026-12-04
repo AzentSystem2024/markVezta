@@ -1,10 +1,10 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  Input,
-  OnChanges,
-  OnInit,
-  SimpleChanges,
+    ChangeDetectorRef,
+    Component,
+    Input,
+    OnChanges,
+    OnInit,
+    SimpleChanges
 } from '@angular/core';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
@@ -17,10 +17,10 @@ import { DataService } from 'src/app/services';
 export class GrnApproveFormComponent implements OnInit, OnChanges {
   @Input() formdata: any;
 
-  financialYeaDate: string;
+  financialYeaDate!: string;
   selected_vat_id: any;
   sessionData: any;
-  formatted_from_date: string;
+  formatted_from_date!: string;
   selected_fin_id: any;
   selected_Company_id: any;
   costingMethodDataGrid: any;
@@ -40,7 +40,7 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
   totalQuantity: any = 0;
   totalNetAmount: any = 0;
   cwidth: any = 'auto';
-  today: Date;
+  today!: Date;
   filteredPOList: any;
   currencySymbol: any;
   dynamicColumns: any;
@@ -134,10 +134,21 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
   };
 
   newGrnData = this.grnData;
-  // demoArray: any;
   demoArray: any[] = [];
+  // purchaseOrderDataSource:any = [
+  //     PO_NO: 'PO12345',
+  //     PO_DATE: '2025-01-01',
+  //     SUPPLIER: 'Supplier 1'
+  //   },
+  //     PO_NO: 'PO12346',
+  //     PO_DATE: '2025-01-02',
+  //     SUPPLIER: 'Supplier 2'
+  //   },
+  //     PO_NO: 'PO12347',
+  //     PO_DATE: '2025-01-03',
+  //     SUPPLIER: 'Supplier 3'
 
-  // getNewGrnData = () => ({ ...this.newGrnData });
+  selectedPONo: any;
 
   constructor(
     private service: DataService,
@@ -147,9 +158,27 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
     const data = settingsData ? JSON.parse(settingsData) : null;
     // Access CURRENCY_ID
     this.localCurrencyId = data ? data.CURRENCY_ID : null;
-    console.log(this.localCurrencyId, 'CURRENCY_ID');
     this.localCurrencySymbol = data ? data.CURRENCY_SYMBOL : null;
   }
+
+  getNewGrnData = () => {
+    const prepared = this.preparePayload(); // all rows from poDetails
+
+    // Merge edits from demoArray into prepared.GRNDetails
+    const mergedDetails = prepared.GRNDetails.map((row: any) => {
+      const editedRow = this.demoArray?.find(
+        (demo: any) => demo.ITEM_ID === row.ITEM_ID,
+      );
+      return editedRow ? { ...row, ...editedRow } : row; // overwrite if edited
+    });
+
+    return {
+      ...prepared,
+      FIN_ID:this.selected_fin_id,
+      GRNDetails: mergedDetails, //  full list with edits merged
+      GRN_DATE: new Date(), //  override with current date
+    };
+  };
 
   preparePayload() {
     this.newGrnData.GRNDetails = this.poDetails.map((item: any) => ({
@@ -183,28 +212,8 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
     // Refresh costs
     this.onCostContentReady(null);
 
-    console.log(this.newGrnData, ' Final GRN Payload');
     return this.newGrnData;
   }
-
-  getNewGrnData = () => {
-    const prepared = this.preparePayload(); // all rows from poDetails
-
-    // Merge edits from demoArray into prepared.GRNDetails
-    const mergedDetails = prepared.GRNDetails.map((row: any) => {
-      const editedRow = this.demoArray?.find(
-        (demo: any) => demo.ITEM_ID === row.ITEM_ID,
-      );
-      return editedRow ? { ...row, ...editedRow } : row; // overwrite if edited
-    });
-
-    return {
-      ...prepared,
-      FIN_ID:this.selected_fin_id,
-      GRNDetails: mergedDetails, //  full list with edits merged
-      GRN_DATE: new Date(), //  override with current date
-    };
-  };
 
   highlightEditableColumns(event: any) {
     if (event.rowType === 'data' && event.column.allowEditing) {
@@ -216,7 +225,7 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
   }
 
   sesstion_Details() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
 
@@ -231,60 +240,17 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
 
     this.selected_vat_id = this.sessionData.VAT_ID;
   }
-  // purchaseOrderDataSource:any = [
-  //   {
-  //     PO_NO: 'PO12345',
-  //     PO_DATE: '2025-01-01',
-  //     SUPPLIER: 'Supplier 1'
-  //   },
-  //   {
-  //     PO_NO: 'PO12346',
-  //     PO_DATE: '2025-01-02',
-  //     SUPPLIER: 'Supplier 2'
-  //   },
-  //   {
-  //     PO_NO: 'PO12347',
-  //     PO_DATE: '2025-01-03',
-  //     SUPPLIER: 'Supplier 3'
-  //   }
-  // ];
-
-  selectedPONo: any;
-
-  // onSelectionChanged(event: any) {
-  //   const selectedRow = event.selectedRowsData[0];
-  //   console.log(selectedRow,"selectedRow")
-  //   if (selectedRow) {
-  //     this.selectedPONo = selectedRow.PO_NO;
-  //     console.log(this.selectedPONo,"selectedpono")
-  //   }
-  // }
-  // onGridBoxOptionChanged(e: any) {
-  //   if (e.name === 'value') {
-  //     this.isGridBoxOpened = false;
-  //     this.ref.detectChanges();
-  //   }
-
-  //   // console.log(this.selectedPONo, 'selectedpono');
-  //   // const poId = this.selectedPONo[0].PO_ID;
-  //   // this.newGrnData.PO_ID = poId;
-  //   // this.newGrnData.SUPP_ID = this.selectedPONo[0].SUPP_NAME;
-  //   console.log(poId, 'poID');
-  //   this.getPODetails(poId);
-  // }
 
   getPODetails(poId: any) {
     this.service
       .getGrnPoDetails(poId, this.selected_Company_id)
       .subscribe((res: any) => {
-        console.log(res, 'res');
         this.poDetails = res.Podetails.map((item: any, index: number) => ({
           ...item,
           SL_NO: index + 1, // Add SL_NO property dynamically
           QTY_TO_RECEIVE: item.PO_QUANTITY - item.RETURN_QTY_QTY,
           SUPP_PRICE: item.SUPP_PRICE.toFixed(2),
         }));
-        console.log(this.poDetails, 'Updated poDetails with SL_NO');
       });
     this.newGrnData.SUPP_GROSS_AMOUNT = this.poDetails[0].SUPP_GROSS_AMOUNT;
     this.newGrnData.SUPP_NET_AMOUNT = this.poDetails[0].SUPP_NET_AMOUNT;
@@ -299,18 +265,8 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
         this.filteredPOList = [...this.poList];
       });
   }
-  // onSupplierValueChanged(e:any){
-  //   console.log(e,"supplier event")
-  //   const supplierid=e.value;
-  //   this.supplierId=supplierid;
-  //   if (!supplierid) {
   //     // If no supplier is selected, reset the list to all purchase orders
-  //     this.filteredPOList = [...this.poList];
-  //   } else {
   //     // Filter the purchase order list based on the selected supplier ID
-  //     this.filteredPOList = this.poList.filter(po => po.SUPP_ID === supplierid);
-  //   }
-  // }
   getSupplierData() {
     this.service.getDropdownData('SUPPLIER').subscribe((res) => {
       this.supplierList = res;
@@ -323,28 +279,15 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
     });
   }
 
-  // getPurchaseOrderList(){
-  //   this.service.getPurchaseOrderList().subscribe((res:any)=>{
-  //     this.poList=res.data;
-  //     this.filteredPOList=[...this.poList];
-  //   })
-  // }
-
   updateCell(event: any) {
     const updatedRow = { ...event.oldData, ...event.data };
-    // const updatedRow = event.key; // Get the updated row
     const updatedData = event.data; // Get the updated data
-    console.log(updatedData, 'updateddata');
-    console.log(updatedRow, 'full updatedRow');
-
-    // const demmoArray=push.updateData
 
     // Ensure demoArray is initialized
     if (!Array.isArray(this.demoArray)) {
       this.demoArray = [];
     }
 
-    // Optionally match on ITEM_ID or PO_DETAIL_ID (adjust based on your key fields)
     const index = this.demoArray.findIndex(
       (item) =>
         item.ITEM_ID === updatedData.ITEM_ID &&
@@ -358,21 +301,15 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
       SUPP_AMOUNT:
         (updatedRow.RECEIVED_QTY || 0) * (updatedRow.SUPP_PRICE || 0),
     };
-    console.log(enrichedData, 'enrichedData');
 
-    // const enrichedData = {
     //   ...updatedRow, // full row data
     //   ITEM_NAME: updatedRow.DESCRIPTION ?? '',
     //   STORE_NAME: updatedRow.STORE_NAME ?? '',
     //   AMOUNT:
     //     (Number(updatedRow.RECEIVED_QTY) || 0) *
-    //     (Number(updatedRow.PRICE) || 0),
     //   SUPP_AMOUNT:
     //     (Number(updatedRow.RECEIVED_QTY) || 0) *
-    //     (Number(updatedRow.SUPP_PRICE) || 0),
-    // };
 
-    console.log(enrichedData, 'enrichedData ');
     if (index > -1) {
       // Update existing entry
       this.demoArray[index] = { ...this.demoArray[index], ...enrichedData };
@@ -381,15 +318,10 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
       this.demoArray.push({ ...enrichedData });
     }
 
-    console.log(this.demoArray, ' demoArray (stored updated rows)');
-    // this.GRNDetails
-
     if ('RECEIVED_QTY' in updatedData) {
       const receivedQty = Number(updatedData.RECEIVED_QTY);
-      console.log(receivedQty, 'receivedQty');
       const uomMultiple = Number(updatedRow.UOM_MULTIPLE);
       const price = Number(updatedRow.SUPP_PRICE);
-      console.log(price, 'price');
       const localprice = Number(updatedRow.PRICE);
       const qtyToReceive = Number(updatedRow.QTY_TO_RECEIVE);
 
@@ -412,19 +344,16 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
       }
 
       const baseUnitValue = receivedQty / uomMultiple; // Convert to base unit
-      console.log(baseUnitValue, 'baseUnitValue');
       // Format the QTY_BASE_UNIT as "<calculated value> <UOM>"
       updatedRow.QTY_BASE_UNIT = `${baseUnitValue} ${updatedRow.UOM}`;
-      console.log(updatedRow.QTY_BASE_UNIT, 'updatedRow.QTY_BASE_UNIT');
       // Calculate the amount
       updatedRow.SUPP_AMOUNT = (receivedQty * price).toFixed(2); // Format to 2 decimal places
-      console.log(updatedRow.SUPP_AMOUNT, 'updatedRow.SUPP_AMOUNT');
 
       updatedRow.AMOUNT = (receivedQty * localprice).toFixed(2); // Format to 2 decimal places
 
       // 🔑 Find and replace in poDetails
       const idx = this.poDetails.findIndex(
-        (r) =>
+        (r: any) =>
           r.PO_DETAIL_ID === updatedRow.PO_DETAIL_ID &&
           r.ITEM_ID === updatedRow.ITEM_ID,
       );
@@ -434,27 +363,23 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
         this.poDetails = [...this.poDetails]; // force Angular to detect change
       }
 
-      console.log(this.poDetails[idx], 'Updated row now bound to grid');
-
-      this.totalQuantity = this.poDetails.reduce((sum, item) => {
+      this.totalQuantity = this.poDetails.reduce((sum: any, item: any) => {
         return sum + Number(item.RECEIVED_QTY || 0);
       }, 0);
-      console.log(this.poDetails, 'poDetails');
 
       this.newGrnData.NET_AMOUNT = this.poDetails
-        .reduce((sum, item) => {
+        .reduce((sum: any, item: any) => {
           return sum + Number(item.AMOUNT || 0);
         }, 0)
         .toFixed(2); // Ensure the total is also formatted with 2 decimal places
-      console.log(this.newGrnData.NET_AMOUNT, 'net amount');
       this.LocalNetAmount = this.poDetails
-        .reduce((sum, item) => {
+        .reduce((sum: any, item: any) => {
           return sum + Number(item.AMOUNT || 0);
         }, 0)
         .toFixed(2); // Ensure the total is also formatted with 2 decimal places
 
       this.newGrnData.SUPP_NET_AMOUNT = this.poDetails
-        .reduce((sum, item) => {
+        .reduce((sum: any, item: any) => {
           return sum + Number(item.SUPP_AMOUNT || 0);
         }, 0)
         .toFixed(2); // Ensure the total is also formatted with 2 decimal places
@@ -464,7 +389,7 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
       this.formattedNetAmount = `${this.newGrnData.SUPP_NET_AMOUNT}`;
 
       // Update costingMethodDataGrid for rows with CURRENCY as 'USD %'
-      this.costingMethodDataGrid = this.costingMethodDataGrid.map((row) => {
+      this.costingMethodDataGrid = this.costingMethodDataGrid.map((row: any) => {
         if (row.CURRENCY.includes('%')) {
           row.TOTAL = ((this.LocalNetAmount * row.RATE) / 100).toFixed(2);
         }
@@ -474,10 +399,10 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
       let totalCost = Number(updatedRow.AMOUNT);
 
       // Reflect costingMethodDataGrid's Description data
-      this.poDetails = this.poDetails.map((item) => {
+      this.poDetails = this.poDetails.map((item: any) => {
         let sumCost = 0; // Initialize sumCost for the current row
 
-        this.costingMethodDataGrid.forEach((costItem) => {
+        this.costingMethodDataGrid.forEach((costItem: any) => {
           const proportionalValue =
             (Number(item.AMOUNT) / Number(this.LocalNetAmount)) *
             Number(costItem.TOTAL);
@@ -489,12 +414,10 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
           // Accumulate the proportional value in sumCost
           sumCost += proportionalValue;
 
-          console.log(sumCost, '%%%%');
         });
 
         // Add the total cost (sumCost + AMOUNT) to the item
         const totalCost = (Number(item.AMOUNT) + sumCost).toFixed(2);
-        console.log(totalCost, 'totalCost');
         // Ensure RECEIVED_QTY is greater than zero to avoid division by zero
         if (Number(item.RECEIVED_QTY) > 0) {
           item.UNIT_COST = (
@@ -506,8 +429,6 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
 
         return item;
       });
-
-      console.log(this.poDetails, 'Updated poDetails with costing data');
 
       // Add the updated row to the array of updated items
       const existingIndex = this.updatedItems.findIndex(
@@ -521,8 +442,6 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
         // Add the new row to the array
         this.updatedItems.push({ ...updatedRow });
       }
-
-      console.log(this.updatedItems, 'All Updated Rows');
 
       const bindedData = this.updatedItems.map((item) => ({
         COMPANY_ID: this.selected_Company_id, // Static value or dynamically set if needed
@@ -542,8 +461,6 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
         COST: item.UNIT_COST,
       }));
 
-      console.log(bindedData, 'binded data');
-
       // Ensure GRNDetail is initialized as an array if not already
       // if (!Array.isArray(this.newGrnData.GRNDetails)) {
       //   this.newGrnData.GRNDetails = [];
@@ -552,7 +469,7 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
       // Add only unique items to GRNDetail
       bindedData.forEach((item) => {
         const isDuplicate = this.newGrnData.GRNDetails.some(
-          (existingItem) =>
+          (existingItem: any) =>
             existingItem.PO_DETAIL_ID === item.PO_DETAIL_ID &&
             existingItem.ITEM_ID === item.ITEM_ID,
         );
@@ -580,8 +497,7 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
         this.newGrnData.GRN_Item_Cost = [];
       }
 
-      this.costingMethodDataGrid.forEach((costItem) => {
-        console.log(costItem, 'costitem');
+      this.costingMethodDataGrid.forEach((costItem: any) => {
         // Calculate the proportional value for the cost item
         const proportionalValue =
           (Number(updatedRow.AMOUNT) / Number(this.LocalNetAmount)) *
@@ -597,7 +513,7 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
 
         // Check for duplicates before adding to GRN_Item_Cost
         const isDuplicate = this.newGrnData.GRN_Item_Cost.some(
-          (existingCost) =>
+          (existingCost: any) =>
             existingCost.STORE_ID === costData.STORE_ID &&
             existingCost.COST_ID === costData.COST_ID &&
             existingCost.ITEM_ID === costData.ITEM_ID,
@@ -608,10 +524,6 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
         }
       });
 
-      console.log(
-        this.newGrnData.GRN_Item_Cost,
-        'Updated GRN_Item_Cost with Proportional Values',
-      );
     }
 
     this.newGrnData.GRNDetails = {
@@ -641,20 +553,15 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
       GRN_QUANTITY: Number(updatedData.GRN_QTY || 0),
     };
 
-    console.log(this.newGrnData.GRNDetails, ' Transformed GRNDetails');
   }
   getLandedCostDropDownData() {
     this.service.getDropdownData('LANDED_COST').subscribe((res: any[]) => {
       const landedCostDropDown = res;
 
-      console.log(landedCostDropDown, 'landedCostDropDown');
-
       // Filter out COST_IDs that already exist in this.newGrnData.GRN_Cost
       const existingCostIds = this.newGrnData.GRN_Cost.map(
         (cost: any) => cost.COST_ID,
       );
-
-      console.log(existingCostIds, 'existingCostIds');
 
       // Filter the data from formdata.GRN_Cost excluding the COST_IDs already present in newGrnData.GRN_Cost
       const filteredGRNCost = landedCostDropDown.filter(
@@ -663,17 +570,14 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
 
       this.landedCostDropDown = filteredGRNCost;
 
-      console.log(this.landedCostDropDown, 'Filtered Landed Cost DropDown');
     });
   }
 
   onCostDropdownValueChanged(e: any) {
-    console.log(e, 'evenyt');
     const id = e.value; // Get the selected ID
-    const selectedCost = this.landedCostList.find((cost) => cost.ID === id); // Find the cost by ID
+    const selectedCost = this.landedCostList.find((cost: any) => cost.ID === id); // Find the cost by ID
 
     if (selectedCost) {
-      console.log(selectedCost, '+++');
 
       this.costData.ID = id;
 
@@ -694,12 +598,10 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
         ? this.costData.RATE
         : ((this.newGrnData.NET_AMOUNT * this.costData.RATE) / 100) | 0;
     } else {
-      console.log(`No matching cost found for ID: ${id}`);
     }
   }
 
   saveCost(popupId: string) {
-    console.log(this.costData);
 
     // Check if costData is valid and contains necessary fields
     if (this.costData && this.costData.ID && this.costData.DESCRIPTION) {
@@ -766,24 +668,18 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
         this.poDetails = this.poDetails.map((item: any) => {
           const updatedItem = { ...item };
 
-          console.log(updatedItem, '!!!!!!!!!');
-
           // Calculate the value dynamically for the last added cost
           updatedItem[key] =
             (updatedItem.AMOUNT / this.newGrnData.NET_AMOUNT) *
             lastAddedCost.RATE;
 
           // Update the total cost for the item
-          const sumCost = this.costingMethodDataGrid.reduce((sum, costItem) => {
+          const sumCost = this.costingMethodDataGrid.reduce((sum: any, costItem: any) => {
             const costKey = costItem.DESCRIPTION.toUpperCase();
             return sum + (Number(updatedItem[costKey]) || 0);
           }, 0);
 
-          console.log(sumCost, 'sumcost');
-
           updatedItem.TOTAL_COST = (Number(item.AMOUNT) + sumCost).toFixed(2);
-
-          console.log(updatedItem.TOTAL_COST, 'totalcost');
 
           // Ensure QTY_RECEIVED is greater than zero to avoid division by zero
           if (Number(item.QUANTITY) > 0) {
@@ -801,9 +697,6 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
       // Optionally, reset costData if needed
       this.costData = {};
       this.isCostPopUpOpened = false;
-      console.log(this.costingMethodDataGrid, 'Updated costingMethodDataGrid');
-
-      console.log(this.poDetails, 'Updated poDetails');
 
       this.ref.detectChanges();
     } else {
@@ -814,11 +707,10 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
   }
 
   onCostContentReady(e: any) {
-    console.log(this.poDetails, 'poooooooooooo');
 
     // Create GRN_Cost based on the landedCost
     const grnCost = this.costingMethodDataGrid.map((landedCost: any) => {
-      const COST_ID = landedCost.DESCRIPTION; // or use landedCost.COST_ID if available
+       // or use landedCost.COST_ID if available
       const STORE_ID = this.newGrnData.STORE_ID; // Assuming STORE_ID is available in newGrnData
       let PERCENT = 0;
       let AMOUNT = 0;
@@ -885,16 +777,10 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
     });
 
     // Log the final GRN_Cost array for debugging
-    console.log(this.costingMethodDataGrid, 'costing method datagrid');
-    console.log(grnCost, 'GRN_Cost');
-    console.log(this.newGrnData.GRN_Cost, 'newGrnData.GRN_Cost');
 
-    console.log(this.newGrnData.GRNDetails, 'newGrnData.grn details');
   }
 
   onGrnContentReady(e: any): void {
-    console.log(e, 'Content Ready Event');
-    console.log(this.poDetails, 'poDetails Data');
 
     if (this.costingMethodDataGrid && this.poDetails) {
       this.costingMethodDataGrid.forEach((costingRow: any) => {
@@ -905,8 +791,6 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
         const matchingRows = this.poDetails.filter((poRow: any) =>
           Object.keys(poRow).some((key) => key.toUpperCase() === description),
         );
-
-        console.log(matchingRows, 'Matching Rows');
 
         if (matchingRows.length > 0) {
           matchingRows.forEach((matchingRow: any) => {
@@ -936,17 +820,12 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
                 AMOUNT: matchingRow[description],
               });
 
-              console.log(this.newGrnData.GRN_Item_Cost, 'ggg');
             }
           });
         } else {
-          console.log(
-            `No matching rows found in poDetails for description: ${description}`,
-          );
         }
       });
 
-      console.log(this.newGrnData.GRN_Item_Cost, 'Updated GRN_Item_Cost Data');
     } else {
       console.warn('Data sources are not available.');
     }
@@ -954,7 +833,7 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
 
   getTotalQuantity(): any {
     return this.poDetails.reduce(
-      (total, item) => total + (item.QUANTITY || 0),
+      (total: any, item: any) => total + (item.QUANTITY || 0),
       0,
     );
   }
@@ -968,7 +847,6 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.formdata && changes.formdata.currentValue) {
-      console.log(this.formdata, 'formdata');
 
       this.currencySymbol = this.formdata.CURRENCY_SYMBOL;
 
@@ -990,15 +868,11 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
 
       this.getLandedCostDropDownData();
 
-      console.log(this.newGrnData.GRN_Cost, 'grn cost');
-
-      console.log(this.newGrnData.GRN_Item_Cost, 'grn item cost');
-
       this.formattedNetAmount = `${this.newGrnData.SUPP_NET_AMOUNT}`;
 
       this.formattedLocalNetAmount = `${this.newGrnData.NET_AMOUNT}`;
 
-      this.costingMethodDataGrid = this.formdata.GRN_Cost.map((cost) => ({
+      this.costingMethodDataGrid = this.formdata.GRN_Cost.map((cost: any) => ({
         ...cost,
         TOTAL: cost.IS_FIXED_AMOUNT
           ? cost.VALUE
@@ -1016,7 +890,7 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
         RATE: cost.VALUE,
       }));
 
-      this.poDetails = this.newGrnData.GRNDetails.map((item, index) => ({
+      this.poDetails = this.newGrnData.GRNDetails.map((item: any, index: any) => ({
         ...item,
         SL_NO: index + 1, // Add SL_NO starting from 1
         QTY_TO_RECEIVE: item.PO_QUANTITY - item.GRN_QUANTITY,
@@ -1025,24 +899,22 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
         DESCRIPTION: item.ITEM_NAME,
       }));
 
-      console.log(this.poDetails, 'podetails');
-
       this.poDetails = this.processPoDetails(
         this.poDetails,
         this.newGrnData.GRN_Item_Cost,
       );
 
-      this.totalQuantity = this.poDetails.reduce((sum, item) => {
+      this.totalQuantity = this.poDetails.reduce((sum: any, item: any) => {
         return sum + Number(item.QUANTITY || 0);
       }, 0);
 
       this.newGrnData.NET_AMOUNT = this.poDetails
-        .reduce((sum, item) => {
+        .reduce((sum: any, item: any) => {
           return sum + Number(item.AMOUNT || 0);
         }, 0)
         .toFixed(2);
 
-      this.newGrnData.GRNDetails = this.poDetails.map((item) => ({
+      this.newGrnData.GRNDetails = this.poDetails.map((item: any) => ({
         ID: item.ID,
         COMPANY_ID: this.selected_Company_id, // Static value or dynamically set if needed
         STORE_ID: this.newGrnData.STORE_ID,
@@ -1062,7 +934,7 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
         COST: item.COST,
       }));
 
-      this.newGrnData.GRNDetails = this.poDetails.map((item) => ({
+      this.newGrnData.GRNDetails = this.poDetails.map((item: any) => ({
         ID: item.ID,
         COMPANY_ID: this.selected_Company_id,
         STORE_ID: this.newGrnData.STORE_ID,
@@ -1090,15 +962,12 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
         UOM_MULTIPLE: item.UOM_MULTIPLE || 1,
       }));
 
-      console.log(this.newGrnData.GRNDetails, 'cccccccccc');
-
       const data = this.getNewGrnData();
-      console.log('******************', data);
 
       // Step 1: Get unique DESCRIPTION values
       const uniqueDescriptions = Array.from(
         new Set(
-          this.newGrnData.GRN_Item_Cost.map((cost) =>
+          this.newGrnData.GRN_Item_Cost.map((cost: any) =>
             cost.DESCRIPTION.toUpperCase(),
           ),
         ),
@@ -1113,21 +982,17 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
         alignment: 'right',
       }));
 
-      console.log('Dynamic Columns: ', this.dynamicColumns);
     }
   }
 
   getCostsForItem(itemId: string) {
-    console.log(itemId, ':::::::::');
     const data = this.newGrnData.GRN_Item_Cost.filter(
-      (cost) => cost.ITEM_ID === itemId,
+      (cost: any) => cost.ITEM_ID === itemId,
     );
-    console.log(data, '11111111111111111111111111111111111111111');
     return data;
   }
 
   processPoDetails(poDetails: any[], grnItemCost: any[]) {
-    console.log('helloooooooooooooooooooooooooooooooo');
     console.table(poDetails);
     console.table(grnItemCost);
 
@@ -1172,12 +1037,10 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
     // Update the poDetails data grid
     this.poDetails = this.poDetails.map((item: any) => {
       const updatedItem = { ...item };
-      console.log(item, '&&&&');
 
       // Update the specific cost value for this row
       if (updatedRow.DESCRIPTION) {
         const key = updatedRow.DESCRIPTION.toUpperCase();
-        console.log(key, 'key');
         updatedItem[key] = (
           (Number(item.AMOUNT) / Number(this.newGrnData.NET_AMOUNT)) *
           Number(updatedRow.TOTAL)
@@ -1185,16 +1048,12 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
       }
 
       // Update the total cost for the item
-      const sumCost = this.costingMethodDataGrid.reduce((sum, costItem) => {
+      const sumCost = this.costingMethodDataGrid.reduce((sum: any, costItem: any) => {
         const costKey = costItem.DESCRIPTION.toUpperCase();
         return sum + (Number(updatedItem[costKey]) || 0);
       }, 0);
 
-      console.log(sumCost, 'sumcost');
-
       updatedItem.TOTAL_COST = (Number(item.AMOUNT) + sumCost).toFixed(2);
-
-      console.log(updatedItem.TOTAL_COST, 'totalcost');
 
       // Ensure QTY_RECEIVED is greater than zero to avoid division by zero
       if (Number(item.QUANTITY) > 0) {
@@ -1205,15 +1064,8 @@ export class GrnApproveFormComponent implements OnInit, OnChanges {
         updatedItem.COST = '0.00'; // Default value if QTY_RECEIVED is zero or undefined
       }
 
-      console.log('Final Cost (COST):', item.COST);
-
-      console.log(updatedItem, '+%+%+%+%+%+%');
-
       return updatedItem;
     });
-
-    console.log(this.costingMethodDataGrid, 'Updated Costing Method Data Grid');
-    console.log(this.poDetails, 'Updated PO Details');
 
     // Trigger UI update
     this.ref.detectChanges();

@@ -1,20 +1,18 @@
 import {
-  Component,
-  ViewChild,
-  NgZone,
+    Component, NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { DataService } from 'src/app/services';
-import { ReasonsFormComponent } from 'src/app/features/master-data/pages/reasons/reasons-add-form/reasons-form.component';
-import notify from 'devextreme/ui/notify';
-import { ExportService } from 'src/app/services/export.service';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
+import notify from 'devextreme/ui/notify';
+import { ReasonsFormComponent } from 'src/app/features/master-data/pages/reasons/reasons-add-form/reasons-form.component';
+import { DataService } from 'src/app/services';
+import { ExportService } from 'src/app/services/export.service';
 @Component({
   selector: 'app-reasons-list',
   templateUrl: './reasons-list.component.html',
   styleUrls: ['./reasons-list.component.scss'],
 })
-export class ReasonsListComponent {
+export class ReasonsListComponent implements OnInit {
   @ViewChild(ReasonsFormComponent) reasonComponent!: ReasonsFormComponent;
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
@@ -167,7 +165,6 @@ export class ReasonsListComponent {
     this.dataservice.getReasonsData().subscribe((response) => {
       this.reasons = response;
 
-      console.log('type', this.reasontype);
     });
   }
 
@@ -197,8 +194,6 @@ export class ReasonsListComponent {
       : this.addFormComponent;
 
     const data = component.getNewReasonsData();
-
-    console.log('FINAL DATA', data);
 
     const {
       CODE,
@@ -258,10 +253,6 @@ export class ReasonsListComponent {
       );
       return;
     }
-    console.log(data, '===========data============');
-    console.log(data.REASON_STORES, '===========data============');
-
-    // console.log(data.reason_stores,'===========data============')
 
     if (
       !data.REASON_STORES ||
@@ -386,7 +377,6 @@ export class ReasonsListComponent {
   }
 
   onValueChangedReason(event: any) {
-    console.log('customer', event);
     if (event.value === 1) {
       this.customer = true;
     } else {

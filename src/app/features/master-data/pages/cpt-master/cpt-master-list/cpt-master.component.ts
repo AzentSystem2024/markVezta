@@ -1,15 +1,15 @@
 import {
-  Component,
-  NgZone,
-  ViewChild,
+    Component,
+    NgZone,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 
 import DataSource from 'devextreme/data/data_source';
 import { DataService } from 'src/app/services';
-import { CptMasterEditFormComponent } from '../cpt-master-edit-form/cpt-master-edit-form.component';
 import { CptMasterNewFormComponent } from '../cpt-master-add-form/cpt-master-new-form.component';
+import { CptMasterEditFormComponent } from '../cpt-master-edit-form/cpt-master-edit-form.component';
 
 @Component({
   selector: 'app-cpt-master',
@@ -126,7 +126,6 @@ export class CPTMasterComponent {
     event.cancel = true;
     const ID = event.data.ID;
     this.dataService.selectCptMaster(ID).subscribe((response: any) => {
-      console.log(response, 'select!!!');
       this.selectedCptMaster = response.data[0];
       this.isEditFormPopupOpened = true;
     });

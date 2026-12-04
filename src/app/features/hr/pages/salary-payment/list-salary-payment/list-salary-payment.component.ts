@@ -1,35 +1,15 @@
 import {
-  Component,
-  NgZone,
-  OnDestroy,
-  OnInit,
-  ViewChild } from '@angular/core';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxDataGridComponent } from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule } from 'devextreme-angular/ui/nested';
-import { DataService } from 'src/app/services/data.service';
-import notify from 'devextreme/ui/notify';
-import { confirm } from 'devextreme/ui/dialog';
+    Component,
+    NgZone, OnInit,
+    ViewChild
+} from '@angular/core';
 import { Router } from '@angular/router';
+import {
+    DxDataGridComponent
+} from 'devextreme-angular';
+import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services/data.service';
 import { ExportService } from 'src/app/services/export.service';
 
 @Component({
@@ -172,7 +152,6 @@ export class ListSalaryPaymentComponent implements OnInit {
 
   sessionData_tax() {
     this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
-    // this.selected_vat_id = this.sessionData.VAT_ID;
     this.selectedCompanyId = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
 

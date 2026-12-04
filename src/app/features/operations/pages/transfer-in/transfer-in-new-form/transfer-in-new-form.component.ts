@@ -1,10 +1,10 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  OnInit,
+    ChangeDetectorRef,
+    Component,
+    OnInit
 } from '@angular/core';
-import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-transfer-in-new-form',
@@ -24,17 +24,6 @@ export class TransferInNewFormComponent implements OnInit{
   TransferOutDetailsDatagrid:any;
   NET_COST:any;
   updatedItems: any[] = [];
-  
-  constructor(private service:DataService,private ref: ChangeDetectorRef){
-    this.today = this.formatDate();
-    const settingsData=sessionStorage.getItem('settings');
-    const data = settingsData ? JSON.parse(settingsData) : null;
-    this.dateFormat = data ? data.DATE_FORMAT : 'MM/dd/yyyy';
-
-    const userData=sessionStorage.getItem('data');
-    const data1 =  userData ? JSON.parse(userData) : null;
-    this.canViewCost = data1 ? data1.CAN_VIEW_COST : false;
-  }
   transferInData:any = {
     COMPANY_ID:1,
     USER_ID:1,
@@ -47,6 +36,17 @@ export class TransferInNewFormComponent implements OnInit{
   
 
   newTransferInData = this.transferInData;
+  
+  constructor(private service:DataService,private ref: ChangeDetectorRef){
+    this.today = this.formatDate();
+    const settingsData=sessionStorage.getItem('settings');
+    const data = settingsData ? JSON.parse(settingsData) : null;
+    this.dateFormat = data ? data.DATE_FORMAT : 'MM/dd/yyyy';
+
+    const userData=sessionStorage.getItem('data');
+    const data1 =  userData ? JSON.parse(userData) : null;
+    this.canViewCost = data1 ? data1.CAN_VIEW_COST : false;
+  }
   getNewTransferInData = () => ({ ...this.newTransferInData});
 
   formatDate(): string { 
@@ -61,7 +61,7 @@ export class TransferInNewFormComponent implements OnInit{
 
   getStoreList(){
     this.service.getDropdownData('STORE').subscribe(res=>{
-      this.StoreList = res.filter(store => store.ID !== this.storeId && store.ID !==1 )
+      this.StoreList = res.filter((store: any) => store.ID !== this.storeId && store.ID !==1 )
     })
   }
 
@@ -69,9 +69,7 @@ export class TransferInNewFormComponent implements OnInit{
     const storeid=e.value;
     this.service.getPendingTransferOutList(this.storeId,storeid).subscribe((res:any)=>{
       this.transferOutList=res.data;
-      // this.newReturnData.SUPP_ID= supplierid;
       this.filteredTrOutList = [...this.transferOutList];
-      console.log(this.filteredTrOutList,"filteredoutlist")
   })
 }
 
@@ -80,14 +78,10 @@ export class TransferInNewFormComponent implements OnInit{
       this.isGridBoxOpened = false;
       this.ref.detectChanges();
       const selectedTrout = e.value;
-      console.log(selectedTrout,"+")
   
       if (selectedTrout) {
         const Trout_ID = selectedTrout[0].ID;
         this.newTransferInData.TROUT_ID = Trout_ID;
-        // this.newReturnData.GRN_NO = this.selectedTrOutNo[0].GRN_NO;
-        // console.log(grnId, "grnID");
-        // this.SupplierCurrencySymbol=selectedGrn[0].CURRENCY_SYMBOL
         this.getTransferOutDetails(Trout_ID);
       }
     }
@@ -95,7 +89,6 @@ export class TransferInNewFormComponent implements OnInit{
 
   getTransferOutDetails(troutid: any) {
     this.service.selectTransferOutData(troutid).subscribe((res: any) => {
-        console.log(res, "res");
 
         this.TransferOutDetailsDatagrid = res.TransferOutDetail
             .filter((item: any) => item.RECEIVED_QTY < item.QUANTITY) // Only include items where RECEIVED_QTY < QUANTITY
@@ -115,14 +108,10 @@ export class TransferInNewFormComponent implements OnInit{
   }
 
   updateCell(event:any){
-    console.log(event,"event");
         const updatedRow = event.key; // Get the updated row
         const updatedData = event.data; // Get the updated data
-        console.log(updatedData,"updateddata");
         if ('QTY' in updatedData) {
           
-          const qty_issued = updatedData.QUANTITY;
-          const received_qty = updatedData.RECEIVED_QTY;
           const unit_cost = updatedData.COST;
           const qty_to_receive = updatedData.QTY_TO_RECEIVE;
           const qty = updatedData.QTY
@@ -147,7 +136,7 @@ export class TransferInNewFormComponent implements OnInit{
             return; // Exit the function to prevent further processing
           }
            
-          this.NET_COST = this.TransferOutDetailsDatagrid.reduce((sum, item) => {
+          this.NET_COST = this.TransferOutDetailsDatagrid.reduce((sum: any, item: any) => {
             return sum + Number(item.TOTAL_COST || 0);
           }, 0).toFixed(2);
 
@@ -164,7 +153,6 @@ export class TransferInNewFormComponent implements OnInit{
             this.updatedItems.push({ ...updatedRow });
           }
     
-          console.log(this.updatedItems, "All Updated Rows");
     
           const bindedData = this.updatedItems.map((item) => ({
             COMPANY_ID: 1, // Static value or dynamically set if needed
@@ -180,7 +168,6 @@ export class TransferInNewFormComponent implements OnInit{
             EXPIRY_DATE: item.EXPIRY_DATE
           }));
     
-          console.log(bindedData,"binded data");
     
           // Ensure GRNDetail is initialized as an array if not already
         if (!Array.isArray(this.newTransferInData.TransferInDetail)) {
@@ -190,7 +177,7 @@ export class TransferInNewFormComponent implements OnInit{
         // Add only unique items to GRNDetail
         bindedData.forEach((item) => {
           const isDuplicate = this.newTransferInData.TransferInDetail.some(
-            (existingItem) =>
+            (existingItem: any) =>
               existingItem.ITEM_ID === item.ITEM_ID
           );
     

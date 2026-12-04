@@ -1,15 +1,15 @@
 import {
-  Component,
-  NgZone,
-  OnInit,
-  ViewChild,
+    Component,
+    NgZone,
+    OnInit,
+    ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
-import { confirm } from 'devextreme/ui/dialog';
-import validationEngine from 'devextreme/ui/validation_engine';
 import { DxDataGridComponent } from 'devextreme-angular';
+import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import validationEngine from 'devextreme/ui/validation_engine';
+import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-leave-salary-payment',
   templateUrl: './leave-salary-payment.component.html',
@@ -19,7 +19,7 @@ export class LeaveSalaryPaymentComponent implements OnInit {
   @ViewChild(DxDataGridComponent, {
     static: false,
   })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   vacationPopupVisible: boolean = false;
   selectedVacationRow: any = null;
 
@@ -92,11 +92,6 @@ export class LeaveSalaryPaymentComponent implements OnInit {
     },
     onClick: () => this.toggleFilters(),
   };
-
-  onExporting(event: any) {
-    const fileName = 'Leave Salary Payment';
-    this.dataService.exportDataGrid(event, fileName);
-  }
   // --- Data & State ---
   isLoading: boolean = false;
   leavePaymentList: any[] = [];
@@ -184,6 +179,27 @@ export class LeaveSalaryPaymentComponent implements OnInit {
     private router: Router,
     private ngZone: NgZone,
   ) { }
+    findColumnLocation = (e: any) => {
+    const columnName = e.itemData;
+    if (columnName != '' && columnName != null) {
+      this.dataService.makeColumnVisible(this.dataGrid, columnName);
+    }
+  };
+
+  displayExpr = (item: any) => {
+    if (!item) return '';
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} - ${to}`;
+    }
+    return item.label;
+  };
+
+  onExporting(event: any) {
+    const fileName = 'Leave Salary Payment';
+    this.dataService.exportDataGrid(event, fileName);
+  }
   ngOnInit() {
     const userDataString = localStorage.getItem('userData');
     if (userDataString) {
@@ -220,12 +236,6 @@ export class LeaveSalaryPaymentComponent implements OnInit {
     this.EmployeeListDropDown();
     this.getLedgerCodeDropdown();
   }
-    findColumnLocation = (e: any) => {
-    const columnName = e.itemData;
-    if (columnName != '' && columnName != null) {
-      this.dataService.makeColumnVisible(this.dataGrid, columnName);
-    }
-  };
 
   updateVisibleColumnNames() {
   if (this.dataGrid?.instance) {
@@ -377,16 +387,6 @@ toggleFilters() {
     const yyyy = date.getFullYear();
     return `${dd}-${mm}-${yyyy}`;
   }
-
-  displayExpr = (item: any) => {
-    if (!item) return '';
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} - ${to}`;
-    }
-    return item.label;
-  };
 
   attachItemClickHandler(e: any) {
     setTimeout(() => {

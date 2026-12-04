@@ -1,8 +1,7 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -15,7 +14,7 @@ import { DataService } from 'src/app/services/index';
   templateUrl: './trial-balance-report.component.html',
   styleUrls: ['./trial-balance-report.component.scss'],
 })
-export class TrialBalanceReportComponent {
+export class TrialBalanceReportComponent implements OnInit {
 
   @ViewChild(DxDataGridComponent, { static: false })
   dataGrid!: DxDataGridComponent;
@@ -46,75 +45,22 @@ export class TrialBalanceReportComponent {
     { dataField: 'ClosingBalanceDebit', caption: 'Closing Balance - Debit' },
     { dataField: 'ClosingBalanceCredit', caption: 'Closing Balance - Credit' },
   ];
-  openColumnChooser(): void {
-    const grid = this.dataGrid?.instance;
-
-    if (!grid) {
-      return;
-    }
-
-    this.tempColumns = this.chooserColumns.map((column) => ({
-      ...column,
-      visible: grid.columnOption(column.dataField, 'visible') !== false,
-    }));
-
-    this.isColumnChooserVisible = true;
-  }
-
-  applyColumnChooser(): void {
-    const grid = this.dataGrid?.instance;
-
-    if (!grid) {
-      return;
-    }
-
-    this.tempColumns.forEach((column) => {
-      grid.columnOption(column.dataField, 'visible', column.visible);
-    });
-
-    this.isColumnChooserVisible = false;
-  }
-
-  cancelColumnChooser(): void {
-    this.tempColumns = [];
-    this.isColumnChooserVisible = false;
-  }
-
-  resetColumnSelection(): void {
-    this.tempColumns = this.tempColumns.map((column) => ({
-      ...column,
-      viopenColumnsible: true,
-    }));
-  }
 
   refreshButtonOptions = {
     icon: 'refresh',
     hint: 'Refresh',
     elementAttr: { class: 'toolbar-icon-btn' },
-    // onClick: () => this.refreshGrid(),
     onClick: () => {
       this.zone.run(() => this.refreshGrid());
     },
     text: '',
   };
 
-  refreshGrid() {
-    if (this.dataGrid?.instance) {
-      this.dataGrid.instance.refresh(); // Or reload data from API if needed
-    }
-    this.get_DataSource();
-  }
-
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
     elementAttr: { class: 'toolbar-icon-btn' },
     onClick: () => this.toggleFilterRow(),
-  };
-
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
   };
 
   columnChooserButtonOptions = {
@@ -130,18 +76,6 @@ export class TrialBalanceReportComponent {
     stylingMode: 'outlined',
     onClick: () => this.toggleSummary(),
   };
-
-  toggleSummary(): void {
-    this.isSummaryVisible = !this.isSummaryVisible;
-
-    this.summaryButtonOptions = {
-      ...this.summaryButtonOptions,
-      icon: this.isSummaryVisible ? 'chevrondown' : 'chevronup',
-      hint: this.isSummaryVisible ? 'Hide Summary' : 'Show Summary',
-    };
-
-    this.cdr.detectChanges();
-  }
 
   isSummaryVisible = true;
   isFilterRowVisible: boolean = false;
@@ -170,48 +104,11 @@ export class TrialBalanceReportComponent {
   years: number[] = [];
   monthDataSource: { name: string; value: any }[];
   selectedmonth: any = '';
-  selected_from_date: string;
+  selected_from_date!: string;
   Store: any;
   selectedStoreid: any;
   storeid: any;
   appType: any;
-
-  constructor(
-    private dataservice: DataService,
-    private fb: FormBuilder,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-    private zone: NgZone,
-  ) {
-    this.get_sessionstorage_data();
-    this.get_fin_id();
-    this.sesstion_Details();
-    //============Year field dataSource===============
-    const currentYear = new Date().getFullYear();
-    for (let year = currentYear; year >= 2015; year--) {
-      this.years.push(year);
-    }
-    this.selectedYear = currentYear;
-    //============Month field dataSource===============
-    this.monthDataSource = this.dataservice.getMonths();
-    const currentMonth = new Date().getMonth(); // 0 = Jan, 6 = Jul, 11 = Dec
-    this.selectedmonth = currentMonth;
-  }
-
-  ngOnInit() {
-    const today = new Date();
-    const SystemDate =
-      today.getFullYear() +
-      '-' +
-      String(today.getMonth() + 1).padStart(2, '0') +
-      '-' +
-      String(today.getDate()).padStart(2, '0');
-
-    this.formatted_from_date = SystemDate;
-    this.formatted_To_date = SystemDate;
-    this.get_DataSource();
-    this.store_dropdown();
-  }
 
   applyButtonOptions = {
     width: 100,
@@ -222,51 +119,6 @@ export class TrialBalanceReportComponent {
     elementAttr: { class: 'toolbar-icon-btn' },
     onClick: () => this.get_DataSource(),
   };
-
-  //================ Year value change ===================
-  onYearChanged(e: any): void {
-    this.selectedYear = e.value;
-    this.selectedmonth = '';
-    const currentYear = new Date().getFullYear();
-    const today = new Date();
-    if (this.selectedYear === currentYear) {
-      // Set from date to the start of the year and to date to today
-      this.formatted_from_date = new Date(this.selectedYear, 0, 1); // January 1 of the current year
-      this.formatted_To_date = today; // Today's date
-    } else {
-      this.formatted_from_date = new Date(this.selectedYear, 0, 1); // January 1
-      this.formatted_To_date = new Date(this.selectedYear, 11, 31); // December 31
-    }
-  }
-
-  //================Month value change ===================
-  onMonthValueChanged(e: any) {
-    this.selectedmonth = e.value ?? '';
-    if (this.selectedmonth === '') {
-      this.formatted_from_date = new Date(this.selectedYear, 0, 1); // January 1 of the selected year
-      this.formatted_To_date = new Date(this.selectedYear, 11, 31); // December 31 of the selected year
-    } else {
-      this.formatted_from_date = new Date(
-        this.selectedYear,
-        this.selectedmonth,
-        1,
-      );
-      this.formatted_To_date = new Date(
-        this.selectedYear,
-        this.selectedmonth + 1,
-        0,
-      );
-    }
-  }
-
-  sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
-
-    this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
-
-    this.selected_fin_id = sessionData.FINANCIAL_YEARS[0].FIN_ID;
-    this.appType = sessionData.Configuration[0]?.APP_TYPE || '';
-  }
 
   summaryColumnsData = {
     totalItems: [
@@ -363,12 +215,151 @@ export class TrialBalanceReportComponent {
         alignByColumn: true,
       },
     ],
-    calculateCustomSummary: (options) => {
+    calculateCustomSummary: (options: any) => {
       if (options.name === 'summaryRow') {
         // Custom logic if needed
       }
     },
   };
+
+  storeHint: string = '';
+
+  constructor(
+    private dataservice: DataService,
+    private fb: FormBuilder,
+    private cdr: ChangeDetectorRef,
+    private router: Router,
+    private zone: NgZone,
+  ) {
+    this.get_sessionstorage_data();
+    this.get_fin_id();
+    this.sesstion_Details();
+    //============Year field dataSource===============
+    const currentYear = new Date().getFullYear();
+    for (let year = currentYear; year >= 2015; year--) {
+      this.years.push(year);
+    }
+    this.selectedYear = currentYear;
+    //============Month field dataSource===============
+    this.monthDataSource = this.dataservice.getMonths();
+    const currentMonth = new Date().getMonth(); // 0 = Jan, 6 = Jul, 11 = Dec
+    this.selectedmonth = currentMonth;
+  }
+
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+  openColumnChooser(): void {
+    const grid = this.dataGrid?.instance;
+
+    if (!grid) {
+      return;
+    }
+
+    this.tempColumns = this.chooserColumns.map((column) => ({
+      ...column,
+      visible: grid.columnOption(column.dataField, 'visible') !== false,
+    }));
+
+    this.isColumnChooserVisible = true;
+  }
+
+  applyColumnChooser(): void {
+    const grid = this.dataGrid?.instance;
+
+    if (!grid) {
+      return;
+    }
+
+    this.tempColumns.forEach((column) => {
+      grid.columnOption(column.dataField, 'visible', column.visible);
+    });
+
+    this.isColumnChooserVisible = false;
+  }
+
+  cancelColumnChooser(): void {
+    this.tempColumns = [];
+    this.isColumnChooserVisible = false;
+  }
+
+  resetColumnSelection(): void {
+    this.tempColumns = this.tempColumns.map((column) => ({
+      ...column,
+      viopenColumnsible: true,
+    }));
+  }
+
+  refreshGrid() {
+    if (this.dataGrid?.instance) {
+      this.dataGrid.instance.refresh(); // Or reload data from API if needed
+    }
+    this.get_DataSource();
+  }
+
+  toggleSummary(): void {
+    this.isSummaryVisible = !this.isSummaryVisible;
+
+    this.summaryButtonOptions = {
+      ...this.summaryButtonOptions,
+      icon: this.isSummaryVisible ? 'chevrondown' : 'chevronup',
+      hint: this.isSummaryVisible ? 'Hide Summary' : 'Show Summary',
+    };
+
+    this.cdr.detectChanges();
+  }
+
+  ngOnInit() {
+    const today = new Date();
+    const SystemDate =
+      today.getFullYear() +
+      '-' +
+      String(today.getMonth() + 1).padStart(2, '0') +
+      '-' +
+      String(today.getDate()).padStart(2, '0');
+
+    this.formatted_from_date = SystemDate;
+    this.formatted_To_date = SystemDate;
+    this.get_DataSource();
+    this.store_dropdown();
+  }
+
+  //================ Year value change ===================
+  onYearChanged(e: any): void {
+    this.selectedYear = e.value;
+    this.selectedmonth = '';
+    const currentYear = new Date().getFullYear();
+    const today = new Date();
+    if (this.selectedYear === currentYear) {
+      // Set from date to the start of the year and to date to today
+      this.formatted_from_date = new Date(this.selectedYear, 0, 1); // January 1 of the current year
+      this.formatted_To_date = today; // Today's date
+    } else {
+      this.formatted_from_date = new Date(this.selectedYear, 0, 1); // January 1
+      this.formatted_To_date = new Date(this.selectedYear, 11, 31); // December 31
+    }
+  }
+
+  //================Month value change ===================
+  onMonthValueChanged(e: any) {
+    this.selectedmonth = e.value ?? '';
+    if (this.selectedmonth === '') {
+      this.formatted_from_date = new Date(this.selectedYear, 0, 1); // January 1 of the selected year
+      this.formatted_To_date = new Date(this.selectedYear, 11, 31); // December 31 of the selected year
+    } else {
+      this.formatted_from_date = new Date(
+        this.selectedYear,
+        this.selectedmonth,
+        1,
+      );
+      this.formatted_To_date = new Date(
+        this.selectedYear,
+        this.selectedmonth + 1,
+        0,
+      );
+    }
+  }
 
   get summaryConfig() {
     if (this.isSummaryVisible) {
@@ -379,6 +370,15 @@ export class TrialBalanceReportComponent {
       totalItems: [],
       groupItems: [],
     };
+  }
+
+  sesstion_Details() {
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
+
+    this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
+
+    this.selected_fin_id = sessionData.FINANCIAL_YEARS[0].FIN_ID;
+    this.appType = sessionData.Configuration[0]?.APP_TYPE || '';
   }
 
   onExporting(event: any) {
@@ -396,12 +396,10 @@ export class TrialBalanceReportComponent {
     if (this.fin_id.length) {
       this.finID = this.fin_id[0].FIN_ID;
     }
-    console.log(this.fin_id, '========financial year');
   }
 
   onCompanyChange(event: any) {
     this.company_id = event.value;
-    console.log(this.company_id, '=====company id');
   }
 
   onFromDateChange(event: any) {
@@ -434,17 +432,12 @@ export class TrialBalanceReportComponent {
 
     sessionStorage.setItem('viewclickvalue', JSON.stringify(payload));
 
-    console.log(JSON.parse(sessionStorage.getItem('viewclickvalue')));
-
     this.dataservice.Trial_Balance_Api(payload).subscribe((res: any) => {
       this.isEmptyDatagrid = false;
 
       this.TrialBalanceReport = res.data;
-      console.log(this.TrialBalanceReport);
     });
   }
-
-  storeHint: string = '';
 
   updateStoreHint() {
     if (!this.selectedStoreid || this.selectedStoreid.length === 0) {
@@ -453,8 +446,8 @@ export class TrialBalanceReportComponent {
     }
 
     const selectedNames = this.Store
-      .filter(x => this.selectedStoreid.includes(x.ID))
-      .map(x => x.DESCRIPTION);
+      .filter((x: any) => this.selectedStoreid.includes(x.ID))
+      .map((x: any) => x.DESCRIPTION);
 
     this.storeHint = selectedNames.join(', ');
   }
@@ -472,11 +465,8 @@ export class TrialBalanceReportComponent {
   onViewClick(e: any) {
     this.HeadId = e.row.data.HeadID;
     this.storeid = e.row.data.STORE_ID;
-    console.log(this.storeid)
-    console.log(this.HeadId);
 
     sessionStorage.setItem('HEADID', this.HeadId);
-    console.log(sessionStorage.getItem('HEADID'));
 
     sessionStorage.setItem('STOREID', this.storeid);
 

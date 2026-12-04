@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { DxValidationGroupComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
 @Component({
@@ -6,9 +6,9 @@ import { DataService } from 'src/app/services';
   templateUrl: './salesman-form.component.html',
   styleUrls: ['./salesman-form.component.scss'],
 })
-export class SalesmanFormComponent {
+export class SalesmanFormComponent implements OnInit {
   @ViewChild(DxValidationGroupComponent)
-  validationGroup: DxValidationGroupComponent;
+  validationGroup!: DxValidationGroupComponent;
   genderOptions: { text: string; value: boolean }[] = [
     { text: 'Male', value: true },
     { text: 'Female', value: false },
@@ -37,8 +37,8 @@ export class SalesmanFormComponent {
     IQAMA_NO: '',
     INCENTIVE_PERCENT: '',
   };
-  constructor(private service: DataService) {}
   newSalesman = this.formSalesmanData;
+  constructor(private service: DataService) {}
 
   getNewSalesmanData = () => ({ ...this.newSalesman });
 

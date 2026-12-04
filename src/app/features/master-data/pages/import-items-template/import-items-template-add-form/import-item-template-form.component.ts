@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { DataService } from 'src/app/services/index';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-import-item-template-form',
@@ -11,7 +11,13 @@ export class ImportItemTemplateFormComponent implements OnInit {
   TemplateColumnsData: any;
   selectedRows: any[] = [];
   itemTemplate:any;
-
+  formModel: any = {
+    TEMPLATE_NAME: '',
+    REMARKS: '',
+    UserID: 1,
+    import_entry: [],
+  };
+  newItemTemplate = this.formModel;
   constructor(private service: DataService) {
     service.getTemplateColumnData().subscribe((res) => {
       service.getTemplateColumnData().subscribe((res) => {
@@ -19,8 +25,8 @@ export class ImportItemTemplateFormComponent implements OnInit {
 
         // Initialize selectedRows based on IS_MANDATORY property
         this.selectedRows = this.TemplateColumnsData.filter(
-          (column) => column.IS_MANDATORY,
-        ).map((column) => column.ID);
+          (column: any) => column.IS_MANDATORY,
+        ).map((column: any) => column.ID);
 
         // Update formModel with initial import_entry values
         this.formModel.import_entry = this.selectedRows.map((id) => ({
@@ -29,15 +35,36 @@ export class ImportItemTemplateFormComponent implements OnInit {
       });
     });
   }
-  formModel: any = {
-    TEMPLATE_NAME: '',
-    REMARKS: '',
-    UserID: 1,
-    import_entry: [],
-  };
-  newItemTemplate = this.formModel;
 
   getNewItemTemplateData = () => ({ ...this.newItemTemplate });
+
+  onReorder = (e: Parameters<DxDataGridTypes.RowDragging['onReorder']>[0]) => {
+    const visibleRows = e.component.getVisibleRows();
+    const toIndex = this.TemplateColumnsData.findIndex(
+      (item: any) => item.ID === visibleRows[e.toIndex].data.ID,
+    );
+    const fromIndex = this.TemplateColumnsData.findIndex(
+      (item: any) => item.ID === e.itemData.ID,
+    );
+
+    this.TemplateColumnsData.splice(fromIndex, 1);
+    this.TemplateColumnsData.splice(toIndex, 0, e.itemData);
+
+    e.component.refresh();
+  };
+
+  validateTemplateNameExists = (e: any) => {
+    if (!e.value) return true;
+
+    const inputName = e.value.toString().trim().toLowerCase();
+
+    const exists = this.itemTemplate?.some(
+      (item: any) =>
+        item.TEMPLATE_NAME?.toLowerCase().trim() === inputName
+    );
+
+    return !exists; // false → show error
+  };
 
   ngOnInit(): void {
     this.getItemsTemplateData();
@@ -55,28 +82,10 @@ export class ImportItemTemplateFormComponent implements OnInit {
     }));
   }
 
-  onReorder = (e: Parameters<DxDataGridTypes.RowDragging['onReorder']>[0]) => {
-    const visibleRows = e.component.getVisibleRows();
-    const toIndex = this.TemplateColumnsData.findIndex(
-      (item) => item.ID === visibleRows[e.toIndex].data.ID,
-    );
-    const fromIndex = this.TemplateColumnsData.findIndex(
-      (item) => item.ID === e.itemData.ID,
-    );
-
-    this.TemplateColumnsData.splice(fromIndex, 1);
-    this.TemplateColumnsData.splice(toIndex, 0, e.itemData);
-
-    e.component.refresh();
-  };
-
-  // onSelectionChanged(e: any) {
-  //   this.formModel.import_entry=e.selectedRowsData;
-  // }
   onSelectionChanged(e: any) {
     const selectedKeys = e.selectedRowKeys;
     const newlySelectedKeys = selectedKeys.filter(
-      (key) => !this.selectedRows.includes(key),
+      (key: any) => !this.selectedRows.includes(key),
     );
     const newlyUnselectedKeys = this.selectedRows.filter(
       (key) => !selectedKeys.includes(key),
@@ -91,10 +100,10 @@ export class ImportItemTemplateFormComponent implements OnInit {
     // Reorder TemplateColumnsData based on selected keys
     const selectedColumnsSet = new Set(this.selectedRows);
     const remainingColumns = this.TemplateColumnsData.filter(
-      (col) => !selectedColumnsSet.has(col.ID),
+      (col: any) => !selectedColumnsSet.has(col.ID),
     );
     this.TemplateColumnsData = [
-      ...this.TemplateColumnsData.filter((col) =>
+      ...this.TemplateColumnsData.filter((col: any) =>
         selectedColumnsSet.has(col.ID),
       ),
       ...remainingColumns,
@@ -105,16 +114,4 @@ export class ImportItemTemplateFormComponent implements OnInit {
     }));
   }
 
-  validateTemplateNameExists = (e: any) => {
-    if (!e.value) return true;
-
-    const inputName = e.value.toString().trim().toLowerCase();
-
-    const exists = this.itemTemplate?.some(
-      (item: any) =>
-        item.TEMPLATE_NAME?.toLowerCase().trim() === inputName
-    );
-
-    return !exists; // false → show error
-  };
 }

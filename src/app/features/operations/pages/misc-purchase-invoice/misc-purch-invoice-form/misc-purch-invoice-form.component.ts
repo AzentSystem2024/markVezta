@@ -1,22 +1,21 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnInit, Output,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
  
-import { DataService } from 'src/app/services';
 import { confirm } from 'devextreme/ui/dialog';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-misc-purch-invoice-form',
   templateUrl: './misc-purch-invoice-form.component.html',
   styleUrls: ['./misc-purch-invoice-form.component.scss'],
 })
-export class MiscPurchInvoiceFormComponent {
+export class MiscPurchInvoiceFormComponent implements OnInit {
   @ViewChild('popupGridRef', { static: false }) popupGridRef: any;
   @ViewChild('itemsGridRef', { static: false })
   itemsGridRef!: DxDataGridComponent;
@@ -91,20 +90,12 @@ export class MiscPurchInvoiceFormComponent {
   supplierList: any;
   constructor(private dataService: DataService) {}
 
-  ngOnChanges() {
-    console.log(this.EditingResponseData, 'EditingResponseData');
-    // if (this.isEditing && this.EditingResponseData) {
-    //   this.isEditDataAvailable();
-    // }
-  }
-
   ngOnInit() {
     const userDataString = localStorage.getItem('userData');
     if (!userDataString) return;
 
     const userData = JSON.parse(userDataString);
     this.storeID = userData.Configuration[0].STORE_ID;
-    console.log(userData.Configuration[0].STORE_ID, 'USERDATA');
     const selectedCompany = userData.SELECTED_COMPANY;
     this.vatTitle = userData.GeneralSettings.VAT_TITLE;
     // SINGLE SOURCE OF TRUTH
@@ -112,8 +103,6 @@ export class MiscPurchInvoiceFormComponent {
     this.userID = userData.USER_ID;
     this.finID = userData.FINANCIAL_YEARS[0].FIN_ID;
     this.invoiceFormData.COMPANY_ID = selectedCompany.COMPANY_ID;
-    // this.HSNCODE = userData.GeneralSettings.HSN_CODE;
-    // this.GST = userData.GeneralSettings.GST_PERC;
 
     if (userData.USER_ID) {
       this.invoiceFormData.USER_ID = userData.USER_ID;
@@ -154,8 +143,6 @@ export class MiscPurchInvoiceFormComponent {
 
     const data = this.EditingResponseData;
     const details = data.Details || [];
-    console.log(data.TRANS_ID, 'TRANSIDDDDDDDDDDDD');
-    // PATCH HEADER (no breaking changes)
     this.invoiceFormData = {
       ...this.invoiceFormData,
 
@@ -177,7 +164,6 @@ export class MiscPurchInvoiceFormComponent {
       IS_APPROVED: data.IS_APPROVED,
     };
 
-    // ✅ PATCH GRID (IMPORTANT PART)
     this.invoiceFormData.Details = details.map((item: any, index: number) => {
       const ledger = this.ledgerList?.find(
         (l: any) => l.HEAD_ID == item.HEAD_ID,
@@ -195,7 +181,6 @@ export class MiscPurchInvoiceFormComponent {
         Amount: item.AMOUNT,
         GST_PERC: item.VAT_PERC,
 
-        // ✅ calculated (optional but good)
         gstAmount: item.VAT_AMOUNT,
         TOTAL: item.TOTAL_AMOUNT,
       };
@@ -285,7 +270,6 @@ export class MiscPurchInvoiceFormComponent {
     ) {
       e.editorOptions = e.editorOptions || {};
 
-      // Let the editor inherit row height naturally (no fixed height)
       e.editorOptions.elementAttr = {
         style: `
         height: 100%;
@@ -339,7 +323,6 @@ export class MiscPurchInvoiceFormComponent {
             selectedLedger.HEAD_NAME,
           );
           e.component.cellValue(rowIndex, 'HEAD_ID', selectedLedger.HEAD_ID);
-          // 🔥 MOVE FOCUS HERE (THIS IS THE FIX)
           setTimeout(() => {
             const grid = this.itemsGridRef?.instance;
             grid.editCell(rowIndex, 'ledgerName');
@@ -382,7 +365,6 @@ export class MiscPurchInvoiceFormComponent {
         }, 50);
       };
 
-      // optional: Enter also moves (keyboard users)
       e.editorOptions.onKeyDown = (event: any) => {
         if (event.event.key === 'Enter') {
           const grid = this.itemsGridRef?.instance;
@@ -409,7 +391,6 @@ export class MiscPurchInvoiceFormComponent {
     if (e.dataField === 'Amount') {
       e.editorOptions.onKeyDown = (event: any) => {
         if (event.event.key === 'Enter') {
-          //simulate TAB key (DevExtreme handles this correctly)
           const eKey = event.event;
 
           const tabEvent = new KeyboardEvent('keydown', {
@@ -425,7 +406,6 @@ export class MiscPurchInvoiceFormComponent {
       };
     }
     if (e.dataField === 'GST_PERC') {
-      // existing logic (keep it)
       const original = e.editorOptions.onValueChanged;
       e.editorOptions.onValueChanged = (args: any) => {
         if (original) original(args);

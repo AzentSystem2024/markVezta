@@ -1,12 +1,12 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import DataSource from 'devextreme/data/data_source';
+import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-article-production-view',
   templateUrl: './article-production-view.component.html',
@@ -14,11 +14,11 @@ import DataSource from 'devextreme/data/data_source';
 })
 export class ArticleProductionViewComponent {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
-  ArticleProductionDataSource: DataSource;
+  dataGrid!: DxDataGridComponent;
+  ArticleProductionDataSource!: DataSource;
   articleProductionArray: any[] = [];
   articleProductionCount = 0;
-  isFilterRowVisible: boolean;
+  isFilterRowVisible!: boolean;
   displayMode: any = 'full';
   showPageSizeSelector = true;
   auto: string = 'auto';
@@ -26,8 +26,8 @@ export class ArticleProductionViewComponent {
   CompanyDetails: any;
   customStartDate: any = null;
   customEndDate: any = null;
-  startDate: Date;
-  EndDate: Date;
+  startDate!: Date;
+  EndDate!: Date;
   showCustomDatePopup: boolean = false;
   company_id: any;
   listofArticlesView: any;
@@ -55,17 +55,38 @@ export class ArticleProductionViewComponent {
     icon: 'refresh',
     hint: 'Refresh',
     elementAttr: { class: 'toolbar-icon-btn' },
-    // onClick: () => this.refreshGrid(),
     onClick: () => {
       this.zone.run(() => this.refreshGrid());
     },
     text: '',
   };
-  //========================Export data ==========================
-  onExporting(event: any) {
-    const fileName = 'Credit_Note';
-    this.dataservice.exportDataGrid(event, fileName);
-  }
+
+  summaryColumnsData = {
+    totalItems: [
+      {
+        column: 'QUANTITY',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'QUANTITY',
+        alignment: 'Right',
+      },
+    ],
+    groupItems: [
+      {
+        column: 'QUANTITY',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true,
+      },
+    ],
+    calculateCustomSummary: (options: any) => {
+      if (options.name === 'summaryRow') {
+        // Custom logic if needed
+      }
+    },
+  };
   constructor(
     private dataservice: DataService,
     private cdr: ChangeDetectorRef,
@@ -77,13 +98,6 @@ export class ArticleProductionViewComponent {
   toggleFilterRow = () => {
     this.isFilterRowVisible = !this.isFilterRowVisible;
   };
-
-  refreshGrid() {
-    if (this.dataGrid?.instance) {
-      this.dataGrid.instance.refresh(); // Or reload data from API if needed
-    }
-    this.get_DataSource();
-  }
   displayExpr = (item: any) => {
     if (!item) return '';
 
@@ -95,11 +109,17 @@ export class ArticleProductionViewComponent {
 
     return item.label;
   };
-  private parseDateString(dateStr: string): Date {
-    const [day, month, year] = dateStr
-      .split('-')
-      .map((part) => parseInt(part, 10));
-    return new Date(year, month - 1, day);
+  //========================Export data ==========================
+  onExporting(event: any) {
+    const fileName = 'Credit_Note';
+    this.dataservice.exportDataGrid(event, fileName);
+  }
+
+  refreshGrid() {
+    if (this.dataGrid?.instance) {
+      this.dataGrid.instance.refresh(); // Or reload data from API if needed
+    }
+    this.get_DataSource();
   }
   private formatAsDDMMYYYY(d: Date): string {
     const day = d.getDate().toString().padStart(2, '0');
@@ -149,7 +169,7 @@ export class ArticleProductionViewComponent {
 
     this.startDate;
 
-    const endDate = new Date(); // today
+     // today
 
     switch (this.selectedDateRange) {
       case 'today':
@@ -183,9 +203,6 @@ export class ArticleProductionViewComponent {
   }
 
   // Helper method to format dates consistently
-  private formatDate(date: Date): string {
-    return date.toISOString().split('T')[0];
-  }
 
   // applyCustomDateFilter() {
   //   if (!(this.customStartDate && this.customEndDate)) return;
@@ -235,17 +252,8 @@ export class ArticleProductionViewComponent {
 
   //     this.selectedDateRange = {
   //       label: `${this.formatDate(this.startDate)} - ${this.formatDate(
-  //         this.EndDate
   //       )}`,
   //       value: 'custom',
-  //     };
-
-  //     setTimeout(() => {
-  //   this.showCustomDatePopup = false;
-  // }, 100);
-
-  //     this.cdr.detectChanges(); // optional
-  //   }
 
   applyCustomDateFilter() {
     if (!this.customStartDate || !this.customEndDate) {
@@ -341,33 +349,6 @@ export class ArticleProductionViewComponent {
         }),
     });
   }
-
-  summaryColumnsData = {
-    totalItems: [
-      {
-        column: 'QUANTITY',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'QUANTITY',
-        alignment: 'Right',
-      },
-    ],
-    groupItems: [
-      {
-        column: 'QUANTITY',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true,
-      },
-    ],
-    calculateCustomSummary: (options) => {
-      if (options.name === 'summaryRow') {
-        // Custom logic if needed
-      }
-    },
-  };
 
   onCustomDateApplied(e: any) {
     this.customStartDate = e.start;

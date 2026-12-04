@@ -1,36 +1,32 @@
-// import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import notify from 'devextreme/ui/notify';
 
-import { DxDataGridComponent, DxValidationGroupComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
+import { DxDataGridComponent, DxValidationGroupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
+import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-category',
   templateUrl: './category.component.html',
   styleUrls: ['./category.component.scss'],
 })
-export class CategoryComponent {
+export class CategoryComponent implements OnInit {
   @ViewChild('formValidationGroup')
-  formValidationGroup: DxValidationGroupComponent;
+  formValidationGroup!: DxValidationGroupComponent;
 
-  //   @ViewChild('PackformValidationGroup')
-  // PackformValidationGroup: DxValidationGroupComponent;
   @ViewChild('PackformValidationGroup', { static: false })
-  PackformValidationGroup: DxValidationGroupComponent;
-  readonly allowedPageSizes: any = [5, 10, 'all'];
+  PackformValidationGroup!: DxValidationGroupComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
+  readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -42,7 +38,7 @@ export class CategoryComponent {
   isPackagesPopup: boolean = false;
   selectedTabIndex = 0;
   list_packs: any = [];
-  CategoryDataSource: DataSource;
+  CategoryDataSource!: DataSource;
   CategoryList: any[] = []; // 🔑 KEEP for duplicates & logic
   categoryRowCount = 0;
   sizeOptions: number[] = [];
@@ -79,7 +75,7 @@ export class CategoryComponent {
     { packing: '8X10', pair: 30 },
     { packing: 'CUTSUZE 8X10', pair: 30 },
   ];
-  newPackEntry: {
+  newPackEntry!: {
     PACK_NAME: string;
     PAIR_QTY: number;
     PACKCOMBINATIONS: { SIZE: string; QUANTITY: number }[];
@@ -87,14 +83,14 @@ export class CategoryComponent {
     ISEXPORT: boolean;
   };
 
-  updatedPackEntry: {
+  updatedPackEntry!: {
     PACK_NAME: string;
     PAIR_QTY: number;
     ISANYCOMBINATION: any;
     ISEXPORT: any;
     PACKCOMBINATIONS: { size: any; pairQty: any }[];
   };
-  newPack: {
+  newPack!: {
     PACK_NAME: string;
     PAIR_QTY: number;
     ISANYCOMBINATION: boolean;
@@ -107,7 +103,7 @@ export class CategoryComponent {
     ISANYCOMBINATION: any;
     ISEXPORT: any;
     PACKCOMBINATIONS: any;
-  }[];
+  }[] = [];
 
   PACKING: {
     NAME: any; // ✅ This must not be empty
@@ -115,7 +111,7 @@ export class CategoryComponent {
     PAIR_QTY: any;
     ISANYCOMBINATION: any;
     PACKCOMBINATIONS: any;
-  }[];
+  }[] = [];
   packNameValue: any;
   Pair_quantity_value: any;
   totalPairQtyVLUE: any = 5;
@@ -174,10 +170,10 @@ export class CategoryComponent {
     text: '',
   };
 
-  isEditing: boolean;
-  editIndex: number;
+  isEditing!: boolean;
+  editIndex!: number;
   selected_Company_id: any;
-  isSaving: boolean;
+  isSaving!: boolean;
   constructor(
     private fb: FormBuilder,
     private dataservice: DataService,
@@ -197,8 +193,33 @@ export class CategoryComponent {
     this.get_list_data_category();
   }
 
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+  openPopup = () => {
+    this.isAddPopup = true;
+    this.formsource.reset();
+    setTimeout(() => {
+      this.formValidationGroup?.instance?.reset();
+    });
+    // Reset text & checkbox values
+    this.packData.PACK_NAME = '';
+    this.packData.ISEXPORT = false;
+    this.packData.ISANYCOMBINATION = false;
+
+    // Reset only pairQty (not size) in grid
+    this.packData.SIZEDETAILS = this.packData.SIZEDETAILS.map((item: any) => ({
+      ...item,
+      pairQty: 0,
+    }));
+    this.packingData = [];
+
+    // Reset total pair quantity field
+    this.totalPairQty = 0;
+  };
+
   ngOnInit() {
-    const currentUrl = this.router.url;
 
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -207,9 +228,9 @@ export class CategoryComponent {
     const menuGroups = menuResponse.MenuGroups || [];
 
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
+      .flatMap((group: any) => group.Menus)
 
-      .find((menu) => menu.Path === '/category');
+      .find((menu: any) => menu.Path === '/category');
 
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
@@ -221,15 +242,10 @@ export class CategoryComponent {
     }
   }
 
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
-
   //===========================Calculate total pair Quantity=========================
   calculateTotal() {
     if (this.packData?.SIZEDETAILS?.length) {
-      this.totalPairQty = this.packData.SIZEDETAILS.reduce((acc, item) => {
+      this.totalPairQty = this.packData.SIZEDETAILS.reduce((acc: any, item: any) => {
         const qty = parseFloat(item.pairQty) || 0;
         return acc + qty;
       }, 0);
@@ -278,7 +294,6 @@ export class CategoryComponent {
     // ✅ Update the selected size array to reflect sorted order in tag-box
     this.size_value = selectedSizes;
 
-    // ✅ Preserve existing pairQty values (if any)
     const existingMap = new Map<number, number>();
     this.packData_values?.forEach((item) => {
       existingMap.set(item.size, item.pairQty || 0);
@@ -312,7 +327,7 @@ export class CategoryComponent {
     const updatedPackEntry = {
       PACK_NAME: packName,
       PAIR_QTY: totalqty,
-      PACKCOMBINATIONS: this.packData.SIZEDETAILS.map((item) => ({ ...item })),
+      PACKCOMBINATIONS: this.packData.SIZEDETAILS.map((item: any) => ({ ...item })),
       ISANYCOMBINATION: this.packData.ISANYCOMBINATION,
       ISEXPORT: this.packData.ISEXPORT,
     };
@@ -365,13 +380,13 @@ export class CategoryComponent {
     this.packData.ISEXPORT = selectedData.ISEXPORT;
     this.packData.ISANYCOMBINATION = selectedData.ISANYCOMBINATION;
 
-    this.packData.SIZEDETAILS = selectedData.PACKCOMBINATIONS.map((item) => ({
+    this.packData.SIZEDETAILS = selectedData.PACKCOMBINATIONS.map((item: any) => ({
       size: item.size,
       pairQty: item.pairQty,
     }));
 
     this.totalPairQty = this.packData.SIZEDETAILS.reduce(
-      (sum, item) => sum + (item.pairQty || 0),
+      (sum: any, item: any) => sum + (item.pairQty || 0),
       0,
     );
 
@@ -387,7 +402,7 @@ export class CategoryComponent {
     this.packData.PACK_NAME = null;
     this.packData.ISEXPORT = false;
     this.packData.ISANYCOMBINATION = false;
-    this.packData.SIZEDETAILS.forEach((item) => (item.pairQty = 0));
+    this.packData.SIZEDETAILS.forEach((item: any) => (item.pairQty = 0));
     this.totalPairQty = 0;
     setTimeout(() => {
       this.PackformValidationGroup?.instance?.reset();
@@ -478,7 +493,7 @@ export class CategoryComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
@@ -588,7 +603,6 @@ export class CategoryComponent {
 
     if (!validationResult.isValid) {
       // Optional: show a DevExtreme notify message
-      // notify('Please correct the validation errors before saving.', 'error', 3000);
       return; // ❌ Prevent saving if form is invalid
     }
     this.isSaving = true;
@@ -649,7 +663,6 @@ export class CategoryComponent {
       // COMPANY_ID: this.selected_Company_id,
     };
 
-    // Check for duplicates in CategoryList (excluding current item)
     const isCodeDuplicate = this.CategoryList.some(
       (item: any) =>
         item.CODE?.toLowerCase() === updatedPayload.CODE?.toLowerCase() &&
@@ -756,27 +769,6 @@ export class CategoryComponent {
       this.PackformValidationGroup?.instance?.reset();
     }, 0);
   }
-  openPopup = () => {
-    this.isAddPopup = true;
-    this.formsource.reset();
-    setTimeout(() => {
-      this.formValidationGroup?.instance?.reset();
-    });
-    // Reset text & checkbox values
-    this.packData.PACK_NAME = '';
-    this.packData.ISEXPORT = false;
-    this.packData.ISANYCOMBINATION = false;
-
-    // Reset only pairQty (not size) in grid
-    this.packData.SIZEDETAILS = this.packData.SIZEDETAILS.map((item) => ({
-      ...item,
-      pairQty: 0,
-    }));
-    this.packingData = [];
-
-    // Reset total pair quantity field
-    this.totalPairQty = 0;
-  };
   onSelectPack(e: any) {
     const selectedPack = e.data;
     const index = this.packing_values.findIndex(
@@ -785,7 +777,7 @@ export class CategoryComponent {
     this.selectedPackIndex = index !== -1 ? index : null;
 
     if (selectedPack?.PACKCOMBINATIONS) {
-      this.packData_values = selectedPack.PACKCOMBINATIONS.map((x) => ({
+      this.packData_values = selectedPack.PACKCOMBINATIONS.map((x: any) => ({
         ...x,
       }));
       this.totalPairQty = this.packData_values.reduce(
@@ -872,7 +864,6 @@ export class CategoryComponent {
     this.packData_values = selectedPack.PACKCOMBINATIONS || [];
     this.Pair_quantity_value = selectedPack.PAIR_QTY || 0;
 
-    // this.calculateTotalPairQty(); // optional re-calculate if needed
   }
 
   onEditPackUpdateedit(e: any) { }

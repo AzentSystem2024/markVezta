@@ -1,31 +1,30 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    AfterViewInit, Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import {
-  DomSanitizer,
-  SafeResourceUrl,
+    DomSanitizer,
+    SafeResourceUrl
 } from '@angular/platform-browser';
-import { DxDataGridComponent, DxTextBoxComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
-import { confirm } from 'devextreme/ui/dialog';
 import { Router } from '@angular/router';
+import { DxDataGridComponent, DxTextBoxComponent } from 'devextreme-angular';
+import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-edit-journal-voucher',
   templateUrl: './edit-journal-voucher.component.html',
   styleUrls: ['./edit-journal-voucher.component.scss'],
 })
-export class EditJournalVoucherComponent {
-  @ViewChild('refBoxRef') refBoxRef: DxTextBoxComponent;
-  @ViewChild('partyNameRef') partyNameRef: DxTextBoxComponent;
-  @ViewChild('narrationRefBox') narrationRefBox: DxTextBoxComponent;
-  @ViewChild('itemsGridRef') itemsGridRef: DxDataGridComponent;
+export class EditJournalVoucherComponent implements OnInit, OnChanges, AfterViewInit {
+  @ViewChild('refBoxRef') refBoxRef!: DxTextBoxComponent;
+  @ViewChild('partyNameRef') partyNameRef!: DxTextBoxComponent;
+  @ViewChild('narrationRefBox') narrationRefBox!: DxTextBoxComponent;
+  @ViewChild('itemsGridRef') itemsGridRef!: DxDataGridComponent;
   @Output() popupClosed = new EventEmitter<void>();
   @Input() isVerifyMode: boolean = false;
   @Input() canApprove: boolean = false;
@@ -42,11 +41,11 @@ export class EditJournalVoucherComponent {
     DETAILS: [],
   };
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -60,7 +59,6 @@ export class EditJournalVoucherComponent {
   canEdit = false;
   canView = false;
   canDelete = false;
-  // canApprove = false;
   canPrint = false;
   Company_list: any = [];
   selectedDeptId: any;
@@ -80,8 +78,6 @@ export class EditJournalVoucherComponent {
   ) { }
 
   ngOnInit() {
-    console.log(this.isApproveMode, 'ISVERIFYMODEEEEEEEEEEEEEEE');
-    const currentUrl = this.router.url;
 
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -114,7 +110,6 @@ export class EditJournalVoucherComponent {
       changes['journalVoucherFormData'].currentValue
     ) {
       const incomingData = changes['journalVoucherFormData'].currentValue;
-      console.log(incomingData, 'INCOMINGDATAAAAAAAAAAAAAAA');
       this.journalVoucherFormData.DEPT_ID = incomingData.DEPT_ID || null;
       const transformedDetails = (incomingData.DETAILS || []).map(
         (item: any) => {
@@ -186,27 +181,17 @@ export class EditJournalVoucherComponent {
 
   Deparment_Drop_down() {
     this.dataService.Department_Dropdown().subscribe((res: any) => {
-      console.log(
-        res,
-        '========================department data=========================',
-      );
 
       this.Company_list = res;
       if (this.journalVoucherFormData?.DEPT_ID) {
         setTimeout(() => {
           this.journalVoucherFormData.DEPT_ID =
             this.journalVoucherFormData.DEPT_ID;
-          console.log(
-            'Department set after data load:',
-            this.journalVoucherFormData.DEPT_ID,
-          );
         }, 100);
       }
     });
   }
   onDeptChanged(e: any) {
-    console.log('Selected Dept:', e.value);
-    console.log('Form value:', this.journalVoucherFormData.DEPT_ID);
     this.journalVoucherFormData.DEPT_ID = e.value;
   }
   ngAfterViewInit(): void {
@@ -331,14 +316,13 @@ export class EditJournalVoucherComponent {
             (r) => r?.data === e.row?.data,
           );
           setTimeout(() => {
-            grid.focus(grid.getCellElement(rowIndex, 'GST'));
+            const cellEl = grid.getCellElement(rowIndex, 'GST'); if (cellEl) { grid.focus(cellEl); }
           }, 50);
         }
       };
     }
     if (e.parentType !== 'dataRow') return;
     const rowIndex = e.row?.rowIndex;
-    console.log(rowIndex);
 
     // ➤ SL_NO: Move to ledgerCode on Enter
     if (e.dataField === 'billNo') {
@@ -352,7 +336,7 @@ export class EditJournalVoucherComponent {
           );
 
           setTimeout(() => {
-            grid.focus(grid.getCellElement(rowIndex, 'ledgerCode'));
+            const cellEl = grid.getCellElement(rowIndex, 'ledgerCode'); if (cellEl) { grid.focus(cellEl); }
           }, 50);
         }
       };
@@ -528,7 +512,6 @@ export class EditJournalVoucherComponent {
           event.event.preventDefault();
 
           const grid = this.itemsGridRef?.instance;
-          const rowIndex = e.row.rowIndex;
 
           // ✅ Force the editor to lose focus and commit its value
           const editorElement = event.event.target as HTMLElement;
@@ -666,14 +649,14 @@ export class EditJournalVoucherComponent {
 
     // Check for an empty row: only rows with no ledgerCode and ledgerName are empty
     const hasEmptyRow = this.journalVoucherFormData.DETAILS.some(
-      (r) => !r.ledgerCode && !r.ledgerName,
+      (r: any) => !r.ledgerCode && !r.ledgerName,
     );
 
     if (hasEmptyRow) {
       // Focus on the first empty row instead of adding a new one
       const grid = this.itemsGridRef?.instance;
       const emptyRowIndex = this.journalVoucherFormData.DETAILS.findIndex(
-        (r) => !r.ledgerCode && !r.ledgerName,
+        (r: any) => !r.ledgerCode && !r.ledgerName,
       );
       setTimeout(() => {
         grid?.editCell(emptyRowIndex, 'ledgerCode');
@@ -685,7 +668,7 @@ export class EditJournalVoucherComponent {
     const nextSlNo =
       this.journalVoucherFormData.DETAILS.length > 0
         ? Math.max(
-          ...this.journalVoucherFormData.DETAILS.map((r) => r.billNo),
+          ...this.journalVoucherFormData.DETAILS.map((r: any) => r.billNo),
         ) + 1
         : 1;
 
@@ -745,7 +728,6 @@ export class EditJournalVoucherComponent {
   onRowUpdating(e: any) {
     // This is where you can auto-save to API or update state
     const updatedData = { ...e.oldData, ...e.newData };
-    console.log('Auto-saving row:', updatedData);
   }
 
   onCellValueChanged(e: any) {
@@ -754,7 +736,7 @@ export class EditJournalVoucherComponent {
     // Update ledger name if ledger code is edited
     if (e.column.dataField === 'ledgerCode') {
       const selectedLedger = this.ledgerList.find(
-        (item) => item.HEAD_CODE === e.value,
+        (item: any) => item.HEAD_CODE === e.value,
       );
       if (selectedLedger) {
         e.data.ledgerName = selectedLedger.HEAD_NAME;
@@ -789,7 +771,6 @@ export class EditJournalVoucherComponent {
   }
 
   onApprovedChanged(e: any) {
-    console.log('Checkbox value changed:', e.value);
     this.journalVoucherFormData.IS_APPROVED = e.value;
   }
 
@@ -810,7 +791,7 @@ export class EditJournalVoucherComponent {
 
       .map((item: any) => {
         const matchedLedger = this.ledgerList.find(
-          (l) => l.HEAD_CODE === item.ledgerCode,
+          (l: any) => l.HEAD_CODE === item.ledgerCode,
         );
         return {
           BILL_NO: String(item.billNo),
@@ -825,11 +806,11 @@ export class EditJournalVoucherComponent {
       });
 
     const debitTotal = transformedDetails.reduce(
-      (sum, item) => sum + (item.DEBIT_AMOUNT || 0),
+      (sum: any, item: any) => sum + (item.DEBIT_AMOUNT || 0),
       0,
     );
     const creditTotal = transformedDetails.reduce(
-      (sum, item) => sum + (item.CREDIT_AMOUNT || 0),
+      (sum: any, item: any) => sum + (item.CREDIT_AMOUNT || 0),
       0,
     );
 
@@ -845,13 +826,11 @@ export class EditJournalVoucherComponent {
 
     // Step 3: handle APPROVED flow
     if (this.journalVoucherFormData.IS_APPROVED || this.isApproveMode) {
-      console.log('approved???????????????????????????????????');
 
       confirm(
         'It will approve and commit. Are you sure you want to commit?',
         'Confirm Commit',
       ).then((result) => {
-        console.log('Confirm dialog result:', result);
         if (result) {
           const payload = {
             TRANS_ID: this.journalVoucherFormData.TRANS_ID,

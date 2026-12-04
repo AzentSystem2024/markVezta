@@ -1,12 +1,12 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  OnInit,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    OnInit,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
-import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
 
 import { DataService } from 'src/app/services';
@@ -69,7 +69,6 @@ export class DispatchSalesThroughReportComponent implements OnInit {
   private dealerMap = new Map<any, string>();
   private subDealerMap = new Map<any, any>();
 
-  // Brand (with 'All' as default)
   brandList: any[] = [];
   selectedBrand: any = 'ALL';
 
@@ -203,7 +202,6 @@ export class DispatchSalesThroughReportComponent implements OnInit {
 
   // ================= LOAD ALL FILTER DROPDOWNS =================
   loadDropdowns(): void {
-    // 1. Unit from common dropdown "COMPANY_CODE" (with fallback to "UNIT")
     this.dataService
       .getDropdownData({ NAME: 'COMPANY_CODE', name: 'COMPANY_CODE' })
       .subscribe({
@@ -536,7 +534,6 @@ export class DispatchSalesThroughReportComponent implements OnInit {
     }
 
     const payload = this.buildFilterPayload();
-    console.log('Dispatch Sales Through Report Payload:', payload);
 
     this.dataService.getSalesThroughReport(payload).subscribe({
       next: (res: any) => {

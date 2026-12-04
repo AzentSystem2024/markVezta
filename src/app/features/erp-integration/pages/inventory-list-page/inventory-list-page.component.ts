@@ -1,13 +1,13 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  OnInit,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone,
+    OnInit,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services/data.service';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services/data.service';
 import { ERPJVComponent } from '../erp-jv/erp-jv.component';
 @Component({
   selector: 'app-inventory-list-page',

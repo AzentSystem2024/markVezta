@@ -1,51 +1,20 @@
-import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReportsRoutingModule } from './reports-routing.module';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import {
+    DxAutocompleteModule, DxButtonModule, DxCheckBoxModule, DxDataGridModule, DxDateBoxModule, DxDropDownBoxModule, DxDropDownButtonModule, DxFileUploaderModule, DxFormModule, DxListModule, DxLoadIndicatorModule, DxLoadPanelModule, DxNumberBoxModule, DxPopupModule, DxProgressBarModule, DxRadioGroupModule, DxSelectBoxModule, DxSortableModule, DxTabPanelModule,
+    DxTabsModule, DxTagBoxModule, DxTextAreaModule, DxTextBoxModule, DxToolbarModule, DxValidationGroupModule, DxValidatorModule
+} from 'devextreme-angular';
+import {
+    DxiGroupModule, DxiItemModule, DxoFormItemModule, DxoItemModule, DxoLoadPanelModule, DxoLookupModule, DxoSummaryModule
+} from 'devextreme-angular/ui/nested';
+import { FormTextboxModule } from 'src/app/components';
+import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 import { AccountsModule } from 'src/app/features/accounts/accounts.module';
-import { OperationsModule } from 'src/app/features/operations/operations.module';
 import { HrModule } from 'src/app/features/hr/hr.module';
 import { InventoryModule } from 'src/app/features/inventory/inventory.module';
 import { MasterDataModule } from 'src/app/features/master-data/master-data.module';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxValidationGroupModule,
-  DxAutocompleteModule,
-  DxTagBoxModule,
-  DxLoadPanelModule,
-  DxLoadIndicatorModule,
-  DxSortableModule,
-  DxListModule,
-  DxDropDownButtonModule,
-} from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-  DxoSummaryModule,
-  DxoLoadPanelModule,
-} from 'devextreme-angular/ui/nested';
-import { FormTextboxModule } from 'src/app/components';
-import { FormsModule } from '@angular/forms';
-import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
+import { OperationsModule } from 'src/app/features/operations/operations.module';
 import { AbsentListComponent } from './pages/absent-list/absent-list.component';
 import { AgedPayableDetailsComponent } from './pages/aged-payable-details/aged-payable-details.component';
 import { AgedPayablesComponent } from './pages/aged-payables/aged-payables.component';
@@ -53,8 +22,8 @@ import { AgedReceivableDetailsComponent } from './pages/aged-receivable-details/
 import { AgedReceivablesComponent } from './pages/aged-receivables/aged-receivables.component';
 import { ARReportPageComponent } from './pages/ar-report-page/ar-report-page.component';
 import { AttendanceSheetComponent } from './pages/attendance-sheet/attendance-sheet.component';
-import { BalanceSheetComponent } from './pages/balance-sheet/balance-sheet.component';
 import { BalanceSheetDimensionComponent } from './pages/balance-sheet-dimension/balance-sheet-dimension.component';
+import { BalanceSheetComponent } from './pages/balance-sheet/balance-sheet.component';
 import { CashBookComponent } from './pages/cash-book/cash-book.component';
 import { ConsignmentReturnDetailComponent } from './pages/consignment-return-detail/consignment-return-detail.component';
 import { ConsignmentSummaryComponent } from './pages/consignment-summary/consignment-summary.component';
@@ -69,9 +38,9 @@ import { ExcessBreakDetailsComponent } from './pages/excess-break-details/excess
 import { ExcessBreaksComponent } from './pages/excess-breaks/excess-breaks.component';
 import { FinalSettlementReportComponent } from './pages/final-settlement-report/final-settlement-report.component';
 import { FixedAssetRegisterComponent } from './pages/fixed-asset-register/fixed-asset-register.component';
-import { GstReportComponent } from './pages/gst-report/gst-report.component';
 import { GstReportB2CLComponent } from './pages/gst-report-b2-cl/gst-report-b2-cl.component';
 import { GstReportCDNRComponent } from './pages/gst-report-cdnr/gst-report-cdnr.component';
+import { GstReportComponent } from './pages/gst-report/gst-report.component';
 import { InputVatComponent } from './pages/input-vat/input-vat.component';
 import { ItemQuantityStockComponent } from './pages/item-quantity-stock/item-quantity-stock.component';
 import { ItemStockValueComponent } from './pages/item-stock-value/item-stock-value.component';
@@ -81,8 +50,8 @@ import { ItemwisesalesComponent } from './pages/itemwisesales/itemwisesales.comp
 import { JournalBookComponent } from './pages/journal-book/journal-book.component';
 import { LateComerListComponent } from './pages/late-comer-list/late-comer-list.component';
 import { LeavelistComponent } from './pages/leavelist/leavelist.component';
-import { LedgerStatementComponent } from './pages/ledger-statement/ledger-statement.component';
 import { LedgerStatementDimensionComponent } from './pages/ledger-statement-dimension/ledger-statement-dimension.component';
+import { LedgerStatementComponent } from './pages/ledger-statement/ledger-statement.component';
 import { OutputVatComponent } from './pages/output-vat/output-vat.component';
 import { PaySlipComponent } from './pages/pay-slip/pay-slip.component';
 import { PayrollOtReportComponent } from './pages/payroll-ot-report/payroll-ot-report.component';
@@ -90,26 +59,26 @@ import { PayrollReportComponent } from './pages/payroll-report/payroll-report.co
 import { PayrollViewReportComponent } from './pages/payroll-view-report/payroll-view-report.component';
 import { PDCReportComponent } from './pages/pdc-report/pdc-report.component';
 import { PrepaymentPostingReportComponent } from './pages/prepayment-posting-report/prepayment-posting-report.component';
-import { ProfitAndLossComponent } from './pages/profit-and-loss/profit-and-loss.component';
 import { ProfitAndLossBranchComponent } from './pages/profit-and-loss-branch/profit-and-loss-branch.component';
 import { ProfitAndLossDimensionComponent } from './pages/profit-and-loss-dimension/profit-and-loss-dimension.component';
+import { ProfitAndLossComponent } from './pages/profit-and-loss/profit-and-loss.component';
 import { ProfitLossDepartmentwiseComponent } from './pages/profit-loss-departmentwise/profit-loss-departmentwise.component';
-import { PurchaseReportComponent } from './pages/purchase-report/purchase-report.component';
 import { PurchaseReportMarkComponent } from './pages/purchase-report-mark/purchase-report-mark.component';
+import { PurchaseReportComponent } from './pages/purchase-report/purchase-report.component';
 import { SalaryWPSComponent } from './pages/salary-wps/salary-wps.component';
 import { SalesDetailComponent } from './pages/sales-detail/sales-detail.component';
 import { SalesReportComponent } from './pages/sales-report/sales-report.component';
 import { SalesSummaryComponent } from './pages/sales-summary/sales-summary.component';
-import { ShiftMasterComponent } from './pages/shift-master/shift-master/shift-master.component';
 import { ShiftMasterAddComponent } from './pages/shift-master/shift-master-add/shift-master-add.component';
 import { ShiftMasterEditComponent } from './pages/shift-master/shift-master-edit/shift-master-edit.component';
+import { ShiftMasterComponent } from './pages/shift-master/shift-master/shift-master.component';
 import { StaffShiftChangeReportComponent } from './pages/staff-shift-change-report/staff-shift-change-report.component';
 import { SupplierReportComponent } from './pages/supplier-report/supplier-report.component';
 import { SupplierStatementDetailsComponent } from './pages/supplier-statement-details/supplier-statement-details.component';
 import { SupplierwiseSalesComponent } from './pages/supplierwise-sales/supplierwise-sales.component';
 import { SupplierwiseStockComponent } from './pages/supplierwise-stock/supplierwise-stock.component';
-import { TenderComponent } from './pages/tender/tender.component';
 import { TenderSummaryComponent } from './pages/tender-summary/tender-summary.component';
+import { TenderComponent } from './pages/tender/tender.component';
 import { TimesheetReportComponent } from './pages/timesheet-report/timesheet-report.component';
 import { TrialBalanceBranchWiseComponent } from './pages/trial-balance-branch-wise/trial-balance-branch-wise.component';
 import { TrialBalanceDimensionAdvanceComponent } from './pages/trial-balance-dimension-advance/trial-balance-dimension-advance.component';
@@ -118,6 +87,7 @@ import { TrialBalanceReportComponent } from './pages/trial-balance-report/trial-
 import { VatReturnComponent } from './pages/vat-return/vat-return.component';
 import { WageRegisterComponent } from './pages/wage-register/wage-register.component';
 import { ZReportComponent } from './pages/zreport/zreport.component';
+import { ReportsRoutingModule } from './reports-routing.module';
 
 @NgModule({
   declarations: [

@@ -1,34 +1,32 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Output,
-  ViewChild,
+    AfterViewInit, ChangeDetectorRef,
+    Component,
+    EventEmitter, OnInit, Output,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent, DxTextBoxComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-add-invoice',
   templateUrl: './add-invoice.component.html',
   styleUrls: ['./add-invoice.component.scss'],
 })
-export class AddInvoiceComponent {
+export class AddInvoiceComponent implements OnInit, AfterViewInit {
   @ViewChild('itemsGridRef', { static: false }) itemsGridRef: any;
-  //  @Output()  sesstion_Details = new EventEmitter<void>();
 
   @ViewChild('popupGridRef', { static: false })
   popupGridRef!: DxDataGridComponent;
   @ViewChild('refBoxRef', { static: false }) refBoxRef!: DxTextBoxComponent;
   @Output() popupClosed = new EventEmitter<void>();
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -94,7 +92,7 @@ export class AddInvoiceComponent {
   selectedCustomerType: any;
   selectedCustomerId: any;
   selectedCustomer: any;
-  selectedCustomerName: void;
+  selectedCustomerName!: void;
   HSNCODE: any;
   GST: any;
   companyState: any;
@@ -104,8 +102,8 @@ export class AddInvoiceComponent {
   showCGST: boolean = false;
   showSGST: boolean = false;
   netAmount: any;
-  isSaving: boolean;
-  isTransfersLoading: boolean;
+  isSaving!: boolean;
+  isTransfersLoading!: boolean;
   vatTitle: any;
   salesmanName: any;
 
@@ -115,7 +113,7 @@ export class AddInvoiceComponent {
   ) {}
 
   sessionData_tax() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
   }
 
@@ -148,8 +146,6 @@ export class AddInvoiceComponent {
         this.invoiceFormData.FIN_ID = firstFinYear.FIN_ID;
       }
     }
-    // this.getInvoiceListForGrid();
-    // this.getCompanyListDropdown();
     this.getCustomerOrUnitLst();
     this.getInvoiceNo();
     this.sessionData_tax();
@@ -228,7 +224,6 @@ export class AddInvoiceComponent {
         ? response[0].EMP_NAME
         : '';
 
-      console.log(this.salesmanName);
     },
     (error) => {
       console.error(error);
@@ -334,38 +329,12 @@ export class AddInvoiceComponent {
       return; // stop execution here
     }
     const selectedTransferNos =
-      this.mainInvoiceGridList?.map((t) => t.DN_DETAIL_ID) || [];
+      this.mainInvoiceGridList?.map((t: any) => t.DN_DETAIL_ID) || [];
     // Filter the full list before showing in popup
     this.invoiceGridList = this.staticTransfers.filter(
       (item: any) => !selectedTransferNos.includes(item.DN_DETAIL_ID),
     );
     this.isTrOutPopupVisible = true;
-  }
-
-  private applyGstMode() {
-    const company = this.companyState?.trim().toLowerCase();
-    const customer = this.selectedCustomer?.STATE_NAME?.trim().toLowerCase();
-
-    const isSameState = company === customer;
-
-    this.showCGST = isSameState;
-    this.showSGST = isSameState;
-    this.showGST = !isSameState;
-
-    this.mainInvoiceGridList?.forEach((row: any) => {
-      const rowGst = Number(row.GST_PERC || row.GST || 0); // ✅ ITEM GST
-
-      if (isSameState) {
-        const half = rowGst / 2;
-        row.CGST = half;
-        row.SGST = half;
-        row.GST = 0;
-      } else {
-        row.GST = rowGst;
-        row.CGST = 0;
-        row.SGST = 0;
-      }
-    });
   }
 
   onTransferSelectClick() {
@@ -403,8 +372,6 @@ export class AddInvoiceComponent {
       row.HSN_CODE = row.HSN_CODE || row.HSN || row.HSNCODE;
 
       const rowGst = Number(row.GST_PERC || 0); // ✅ GST FROM API
-      const company = this.companyState?.trim().toLowerCase();
-      const customer = this.selectedCustomer?.STATE_NAME?.trim().toLowerCase();
 
       row.GST = Number(row.GST_PERC || 0);
       row.CGST = 0;
@@ -485,7 +452,7 @@ export class AddInvoiceComponent {
           const visibleRows = grid.getVisibleRows();
 
           const rowIndex = visibleRows.findIndex(
-            (r) => r?.data === e.row?.data,
+            (r: any) => r?.data === e.row?.data,
           );
           setTimeout(() => {
             grid.focus(grid.getCellElement(rowIndex, 'GST'));

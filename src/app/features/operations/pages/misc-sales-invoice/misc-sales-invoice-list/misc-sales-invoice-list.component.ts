@@ -1,22 +1,21 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
 import { MiscSalesInvoiceFormComponent } from 'src/app/features/operations/pages/misc-sales-invoice/misc-sales-invoice-form/misc-sales-invoice-form.component';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-misc-sales-invoice-list',
   templateUrl: './misc-sales-invoice-list.component.html',
   styleUrls: ['./misc-sales-invoice-list.component.scss'],
 })
-export class MiscSalesInvoiceListComponent {
+export class MiscSalesInvoiceListComponent implements OnInit {
   @ViewChild(MiscSalesInvoiceFormComponent) addInvoiceComp!: MiscSalesInvoiceFormComponent;
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid: DxDataGridComponent | undefined;
@@ -102,6 +101,17 @@ export class MiscSalesInvoiceListComponent {
   canPrint = true;
   companyID: any;
 
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'Approved',
+    },
+    {
+      text: 'Open',
+      value: 'Open',
+    },
+  ];
+
   constructor(
     private dataService: DataService,
     private cdr: ChangeDetectorRef,
@@ -110,6 +120,18 @@ export class MiscSalesInvoiceListComponent {
   ) {
     this.sesstion_Details();
   }
+
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} to ${to}`;
+    }
+
+    return item.label;
+  };
 
   ngOnInit() {
     const currentUrl = this.router.url;
@@ -399,36 +421,11 @@ export class MiscSalesInvoiceListComponent {
     this.getInvoiceList('custom');
   }
 
-  private parseDateString(dateStr: string): Date {
-    const [day, month, year] = dateStr
-      .split('-')
-      .map((part) => parseInt(part, 10));
-    return new Date(year, month - 1, day);
-  }
-
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} to ${to}`;
-    }
-
-    return item.label;
-  };
 
   openCustomDatePopup() {
     this.customStartDate = null;
     this.customEndDate = null;
     this.showCustomDatePopup = true;
-  }
-
-  private formatAsDDMMYYYY(d: Date): string {
-    const day = d.getDate().toString().padStart(2, '0');
-    const month = (d.getMonth() + 1).toString().padStart(2, '0');
-    const year = d.getFullYear();
-    return `${day}-${month}-${year}`;
   }
 
   get customStartDateFormatted(): string {
@@ -441,6 +438,13 @@ export class MiscSalesInvoiceListComponent {
     return this.customEndDate
       ? this.formatAsDDMMYYYY(new Date(this.customEndDate))
       : '';
+  }
+
+  private formatAsDDMMYYYY(d: Date): string {
+    const day = d.getDate().toString().padStart(2, '0');
+    const month = (d.getMonth() + 1).toString().padStart(2, '0');
+    const year = d.getFullYear();
+    return `${day}-${month}-${year}`;
   }
 
   attachItemClickHandler(e: any) {
@@ -478,17 +482,6 @@ export class MiscSalesInvoiceListComponent {
     cellElement.appendChild(icon);
   }
 
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 'Approved',
-    },
-    {
-      text: 'Open',
-      value: 'Open',
-    },
-  ];
-
   onCellPrepared(e: any) {
     if (e.rowType === 'data' && e.column.command === 'edit') {
       if (e.data.TRANS_STATUS === 5) {
@@ -507,7 +500,6 @@ export class MiscSalesInvoiceListComponent {
 
     this.dataService.getMiscSalesInvoiceByID(invoiceId).subscribe((response: any) => {
       this.selectedInvoice = response;
-      console.log(this.selectedInvoice, "selectedInvoice")
       if (transStatus === 5) {
         // Open view popup
         this.isViewInvoice = true;

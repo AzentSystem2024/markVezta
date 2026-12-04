@@ -1,28 +1,26 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services/index';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import DataSource from 'devextreme/data/data_source';
+import { DataService } from 'src/app/services/index';
 @Component({
   selector: 'app-shift-master',
   templateUrl: './shift-master.component.html',
   styleUrls: ['./shift-master.component.scss']
 })
-export class ShiftMasterComponent {
+export class ShiftMasterComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: false })
   dataGrid!: DxDataGridComponent;
 
   shift_datasource: any[] = [];
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
-  formatted_from_date: string;
-  formatted_To_date: string;
+  formatted_from_date!: string;
+  formatted_To_date!: string;
   defaultDate: Date = new Date();
   loadingInvoice = false;
   isFilterRowVisible: boolean = false;
@@ -91,35 +89,11 @@ export class ShiftMasterComponent {
   isEditPopupVisible = false;
   selectedShift: any = {};
 
-  constructor(
-    private dataService: DataService,
-    private router: Router,
-    private cdr: ChangeDetectorRef,
-    private ngZone: NgZone
-  ) {
-    this.sesstion_Details();
-    this.get_fin_id();
-
-    //============Year field dataSource===============
-    const currentYear = new Date().getFullYear();
-    for (let year = currentYear; year >= 2015; year--) {
-      this.years.push(year);
-    }
-    this.selectedYear = currentYear;
-    //============Month field dataSource===============
-    this.monthDataSource = this.dataService.getMonths();
-  }
-
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
     elementAttr: { class: 'toolbar-icon-btn' },
     onClick: () => this.toggleFilterRow(),
-  };
-
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
   };
 
   refreshButtonOptions = {
@@ -130,32 +104,12 @@ export class ShiftMasterComponent {
     text: '',
   };
 
-  refreshGrid() {
-    if (this.dataGrid?.instance) {
-      this.dataGrid.instance.refresh();
-      // Or reload data from API if needed
-      this.load_shift_data();
-    }
-  }
-
   summaryButtonOptions = {
     icon: 'chevrondown',
     hint: 'Hide Summary',
     stylingMode: 'outlined',
     onClick: () => this.toggleSummary(),
   };
-
-  toggleSummary(): void {
-    this.isSummaryVisible = !this.isSummaryVisible;
-
-    this.summaryButtonOptions = {
-      ...this.summaryButtonOptions,
-      icon: this.isSummaryVisible ? 'chevrondown' : 'chevronup',
-      hint: this.isSummaryVisible ? 'Hide Summary' : 'Show Summary',
-    };
-
-    this.cdr.detectChanges();
-  }
 
   addButtonOptions = {
     type: 'default',
@@ -178,6 +132,96 @@ export class ShiftMasterComponent {
      `;
     },
   };
+
+  summaryColumnsData = {
+    totalItems: [
+      // 1. Total Debitṅ
+      {
+        name: 'totalDr',
+        column: 'INVOICE_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: 'Total {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'INVOICE_AMOUNT',
+        alignment: 'right',
+      },
+      // 2. Total Credit
+      {
+        name: 'totalCr',
+        column: 'TAXABLE_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: 'Total {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'CreditAmount',
+        alignment: 'right',
+      },
+    ],
+    groupItems: [
+      {
+        column: 'INVOICE_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true,
+      },
+      {
+        column: 'TAXABLE_AMOUNT',
+        summaryType: 'sum',
+        displayFormat: ' {0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true,
+      },
+    ],
+    calculateCustomSummary: (options: any) => {
+      if (options.name === 'summaryRow') {
+        // Custom logic if needed
+      }
+    },
+  };
+
+  constructor(
+    private dataService: DataService,
+    private router: Router,
+    private cdr: ChangeDetectorRef,
+    private ngZone: NgZone
+  ) {
+    this.sesstion_Details();
+    this.get_fin_id();
+
+    //============Year field dataSource===============
+    const currentYear = new Date().getFullYear();
+    for (let year = currentYear; year >= 2015; year--) {
+      this.years.push(year);
+    }
+    this.selectedYear = currentYear;
+    //============Month field dataSource===============
+    this.monthDataSource = this.dataService.getMonths();
+  }
+
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+
+  refreshGrid() {
+    if (this.dataGrid?.instance) {
+      this.dataGrid.instance.refresh();
+      // Or reload data from API if needed
+      this.load_shift_data();
+    }
+  }
+
+  toggleSummary(): void {
+    this.isSummaryVisible = !this.isSummaryVisible;
+
+    this.summaryButtonOptions = {
+      ...this.summaryButtonOptions,
+      icon: this.isSummaryVisible ? 'chevrondown' : 'chevronup',
+      hint: this.isSummaryVisible ? 'Hide Summary' : 'Show Summary',
+    };
+
+    this.cdr.detectChanges();
+  }
 
   addShift() {
     this.isAddPopupVisible = true;
@@ -222,7 +266,7 @@ export class ShiftMasterComponent {
     this.load_shift_data();
   }
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
 
@@ -270,7 +314,6 @@ export class ShiftMasterComponent {
     if (this.fin_id.length) {
       this.selected_fin_id = this.fin_id[0].FIN_ID;
     }
-    console.log(this.selected_fin_id, '========financial year');
   }
 
   onExporting(event: any) {
@@ -311,12 +354,10 @@ export class ShiftMasterComponent {
 
     const shiftId = e.data.ID;
 
-    console.log('Selected Shift ID:', shiftId);
 
     this.dataService.SelectShiftMasterReport(shiftId).subscribe({
       next: (response: any) => {
 
-        console.log('API Response:', response);
 
         if (response?.Data?.length > 0) {
 
@@ -330,7 +371,6 @@ export class ShiftMasterComponent {
             // ENTRY_VALID_TO: new Date(data.ENTRY_VALID_TO)
           };
 
-          console.log('Selected Shift Data:', this.selectedShift);
 
           this.isEditPopupVisible = true;
 
@@ -391,52 +431,6 @@ export class ShiftMasterComponent {
     this.editMiscPopup = false;
   }
 
-  summaryColumnsData = {
-    totalItems: [
-      // 1. Total Debitṅ
-      {
-        name: 'totalDr',
-        column: 'INVOICE_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: 'Total {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'INVOICE_AMOUNT',
-        alignment: 'right',
-      },
-      // 2. Total Credit
-      {
-        name: 'totalCr',
-        column: 'TAXABLE_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: 'Total {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'CreditAmount',
-        alignment: 'right',
-      },
-    ],
-    groupItems: [
-      {
-        column: 'INVOICE_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true,
-      },
-      {
-        column: 'TAXABLE_AMOUNT',
-        summaryType: 'sum',
-        displayFormat: ' {0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true,
-      },
-    ],
-    calculateCustomSummary: (options) => {
-      if (options.name === 'summaryRow') {
-        // Custom logic if needed
-      }
-    },
-  };
-
   load_shift_data() {
     const payload = {
       COMPANY_ID: this.selected_Company_id
@@ -444,11 +438,9 @@ export class ShiftMasterComponent {
 
     this.dataService.ShiftMasterReport(payload).subscribe({
       next: (res: any) => {
-        console.log('API Response:', res);
 
         this.shift_datasource = res?.Data || [];
 
-        console.log('Grid Data:', this.shift_datasource);
       },
       error: (err) => {
         console.error('Absent List API Error:', err);
@@ -458,7 +450,6 @@ export class ShiftMasterComponent {
   }
 
   onShiftSaved(payload: any) {
-    console.log('Received Shift Payload:', payload);
 
     // Call your Shift Master Save API here.
 

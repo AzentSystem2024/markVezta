@@ -1,8 +1,7 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
@@ -14,17 +13,17 @@ import { DataService } from 'src/app/services';
   templateUrl: './promotion-verify.component.html',
   styleUrls: ['./promotion-verify.component.scss'],
 })
-export class PromotionVerifyComponent {
+export class PromotionVerifyComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   worksheetData: any;
-  AllowCommitWithSave: string;
-  userId: string;
+  AllowCommitWithSave!: string;
+  userId!: string;
   store: any;
   itemsList: any;
   selectedStoreId: any;
   itemStoresList: any;
-  itemIds: any[];
+  itemIds: any[] = [];
   filteredItems: any;
   selectedRowKeys: any;
   readonly allowedPageSizes: any = [5, 10, 'all'];
@@ -73,11 +72,11 @@ export class PromotionVerifyComponent {
     { value: 2, text: 'Price Level 2' },
     { value: 3, text: 'Price Level 3' },
   ];
-  selectedPriceLevel: string;
+  selectedPriceLevel!: string;
   operationValue: string = '';
   selectedSchema: any;
   schemaLevelPromotion: any;
-  roundingValue: string;
+  roundingValue!: string;
   onSaleStatus: boolean = false;
   selectedOperation: string = '';
   promotionName: any;
@@ -88,16 +87,9 @@ export class PromotionVerifyComponent {
     { label: 'Set Promotion Price To', value: 'defaultPrice' },
   ];
   promotionSchema: any;
-  tagTemplate = (data) => {
-    return `
-      <div style="margin-right: 2px; display: inline-block; white-space: nowrap;">
-        ${data.text}
-      </div>
-    `;
-  };
   documentNo: string = '12345';
-  salePrice: number; // Store the final result after operation and rounding
-  selectedRowIndex: number;
+  salePrice!: number; // Store the final result after operation and rounding
+  selectedRowIndex!: number;
   selectedItem: any;
   selectedPrice: number = 0;
   selectedCost: any[] = [];
@@ -109,12 +101,12 @@ export class PromotionVerifyComponent {
   selectedId: any;
   selectedPromotionSchemaId: any;
   updatedItems: { [key: number]: any } = {};
-  selectedSchemaId: number; // To store the selected ID
-  selectedSchemaName: string;
+  selectedSchemaId!: number; // To store the selected ID
+  selectedSchemaName!: string;
   disableRightColumn = false;
   combinedData: any[] = [];
   promotionLevel: any;
-  showDropdown: boolean;
+  showDropdown!: boolean;
   selectedPromotionLevel: any;
   selectedOption: string = 'onSaleStatus';
   defaultTextValue: any;
@@ -124,15 +116,15 @@ export class PromotionVerifyComponent {
   heading: string = 'Items on Promotion';
   filteredItemStoresList: any;
   originalGridHeight = '540px';
-  popupForItemsToGet: boolean;
+  popupForItemsToGet!: boolean;
   selectedItems: any;
   selectedRowNew: any;
   selectedRowForNewList: any;
   combinedItem: any;
   selectedSchemaType: any;
-  isGet: number;
-  isBuy: number;
-  showError: boolean;
+  isGet!: number;
+  isBuy!: number;
+  showError!: boolean;
   TimeFromArray: string[] = [];
   TimeToArray: string[] = [];
   isTimeRangeEnabled: boolean = false;
@@ -146,14 +138,14 @@ export class PromotionVerifyComponent {
   filteredItemsWithIsGetTrue: any;
   remainingItemStoresList: any;
   filteredItemStoresListRemaining: any;
-  isLoading: boolean;
-  isGridVisible: boolean;
-  showGrid: boolean;
+  isLoading!: boolean;
+  isGridVisible!: boolean;
+  showGrid!: boolean;
   selectedRowsData: any;
   selectedRowKeysNew: any;
   selectedRowsOfPopup: any;
   isRowsSelected: boolean = false;
-  timeError: boolean;
+  timeError!: boolean;
   narration: any;
   wsNo: any;
   wsDate: any;
@@ -193,6 +185,13 @@ export class PromotionVerifyComponent {
       }
     });
   }
+  tagTemplate = (data: any) => {
+    return `
+      <div style="margin-right: 2px; display: inline-block; white-space: nowrap;">
+        ${data.text}
+      </div>
+    `;
+  };
 
   ngOnInit() {
     this.AllowCommitWithSave = sessionStorage.getItem('AllowCommitWithSave');
@@ -231,7 +230,6 @@ export class PromotionVerifyComponent {
         this.worksheetData.worksheet_promotion_schema.filter(
           (item: any) => item.IS_BUY === true,
         );
-      console.log(this.worksheetPromotionSchema, 'WORKSHEETPROMOTIONSCHEMAAAA');
       // console.log(this.worksheetpromotionSchema,"WORKSHEETPROMOTIONSCHEMAAAAA")
       this.wsNo = this.worksheetData.WS_NO;
 
@@ -240,16 +238,15 @@ export class PromotionVerifyComponent {
         : '';
       this.narration =
         this.worksheetData.worksheet_promotion_schema[0].NARRATION;
-      console.log(this.narration, 'NARRATION');
       this.itemIds = this.worksheetData.worksheet_promotion_schema.map(
-        (item) => +item.ITEM_ID,
+        (item: any) => +item.ITEM_ID,
       );
       // console.log(this.worksheetpromotionSchema, "WORKSHEET DATA IN EDITTTT");
       this.isBuy = this.worksheetpromotionSchema.some(
-        (item) => item.IS_BUY === true,
+        (item: any) => item.IS_BUY === true,
       );
       this.isGet = this.worksheetpromotionSchema.some(
-        (item) => item.IS_GET === true,
+        (item: any) => item.IS_GET === true,
       );
       // console.log(this.isBuy,this.isGet,"ISBUYGET")
       this.timeFrom = this.worksheetpromotionSchema[0]?.TIME_FROM.split(
@@ -261,12 +258,12 @@ export class PromotionVerifyComponent {
 
       // console.log(this.timeFrom,this.timeTo,"???????????????????????????time")
       this.isHappyHoursEnabled = this.worksheetpromotionSchema.some(
-        (item) => item.IS_HAPPY_HOUR,
+        (item: any) => item.IS_HAPPY_HOUR,
       );
       // console.log(this.isHappyHoursEnabled, "ISHAPPYHOUR");
 
       this.filteredItemStoresList = this.worksheetpromotionSchema.filter(
-        (worksheetItem) => worksheetItem.IS_GET === true,
+        (worksheetItem: any) => worksheetItem.IS_GET === true,
       );
       if (this.worksheetpromotionSchema?.length) {
         this.fromDate = new Date(this.worksheetpromotionSchema[0].DATE_FROM);
@@ -288,14 +285,14 @@ export class PromotionVerifyComponent {
         this.worksheetpromotionSchema.length > 0
       ) {
         const hasSchemaId = this.worksheetpromotionSchema.some(
-          (promotion) => promotion.PROMOTION_SCHEMA_ID > 0,
+          (promotion: any) => promotion.PROMOTION_SCHEMA_ID > 0,
         );
         this.selectedOption = hasSchemaId
           ? 'schemaLevelPromotion'
           : 'onSaleStatus';
       }
       this.selectedRowKeys = this.worksheetpromotionSchema.map(
-        (item) => item.ITEM_ID,
+        (item: any) => item.ITEM_ID,
       );
       this.selectedIds = this.combinedData
         .filter((item) => !item.Selected) // Invert the condition to filter items where Selected is false
@@ -306,7 +303,7 @@ export class PromotionVerifyComponent {
         this.worksheetpromotionSchema[0].PROMOTION_SCHEMA_ID || null;
       // console.log(this.selectedSchemaId,"==========ID")
       const storeIds = this.worksheetData.worksheet_item_store.map(
-        (store) => store.STORE_ID,
+        (store: any) => store.STORE_ID,
       );
       this.selectedStoreId = storeIds;
       if (
@@ -353,23 +350,23 @@ export class PromotionVerifyComponent {
       // console.log(this.worksheetpromotionSchema, "==========???");
 
       // Create a mapping for REMARKS and DESCRIPTION from promotionSchema
-      const remarksMapping = this.promotionSchema.reduce((acc, curr) => {
+      const remarksMapping = this.promotionSchema.reduce((acc: any, curr: any) => {
         acc[curr.DESCRIPTION] = curr.REMARKS;
         return acc;
       }, {});
 
       // Now, for each worksheetpromotionSchema, find the REMARKS by matching the PROMOTION_NAME
-      worksheetpromotionSchema.forEach((item) => {
+      worksheetpromotionSchema.forEach((item: any) => {
         const promotionName = item.PROMOTION_NAME;
         const remarksCode = remarksMapping[promotionName];
 
         if (remarksCode === '4') {
           // If REMARKS is 4, filter the items with isGet = true
           this.filteredItems = worksheetpromotionSchema.filter(
-            (worksheetItem) => worksheetItem.IS_GET === true,
+            (worksheetItem: any) => worksheetItem.IS_GET === true,
           );
           this.selectedRowForNewList = this.filteredItems.map(
-            (item) => item.ID,
+            (item: any) => item.ID,
           );
           // console.log('Filtered items with isGet = true and REMARKS = 4:', this.filteredItems);
           if (this.filteredItems.length > 0) {
@@ -402,7 +399,7 @@ export class PromotionVerifyComponent {
   // }
 
   listItemsByMultipleStoreIds(storeIds: string): void {
-    const allStoreIds = '2,3,4'; // Define all store IDs here
+     // Define all store IDs here
 
     // Determine the payload based on the storeId
     // const payloadStoreIds = storeIds === '1' ? allStoreIds : storeIds;
@@ -413,11 +410,6 @@ export class PromotionVerifyComponent {
       (response: any) => {
         this.itemStoresList = response.PriceWizardData;
         this.isLoading = false;
-        console.log(
-          this.itemStoresList,
-          'Items loaded for store IDs:',
-          allStoreIds,
-        );
       },
       (error) => {
         this.isLoading = false;
@@ -427,7 +419,7 @@ export class PromotionVerifyComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
@@ -441,7 +433,6 @@ export class PromotionVerifyComponent {
       this.store = response.filter(
         (store: any) => store.STORE_NAME !== 'CENTRAL STORE',
       );
-      console.log(this.store, 'Filtered Stores');
     });
   }
 
@@ -475,7 +466,7 @@ export class PromotionVerifyComponent {
     }
   }
 
-  onSelectionChanged(e) {
+  onSelectionChanged(e: any) {
     this.selectedRowKeys = e.selectedRowKeys;
     // console.log(this.selectedRowKeys, 'SELECTED');
     this.selectedRow = e.selectedRowsData; // Gets the first selected row
@@ -483,7 +474,7 @@ export class PromotionVerifyComponent {
     this.selectedId = [];
     this.selectedCost = [];
     this.selectedSalePrice = [];
-    this.selectedRow.forEach((row) => {
+    this.selectedRow.forEach((row: any) => {
       this.selectedId.push(row.ID);
       this.selectedCost.push(row.COST);
       this.selectedSalePrice.push(row.PRICE);
@@ -491,7 +482,7 @@ export class PromotionVerifyComponent {
     // console.log(this.selectedSalePrice,this.selectedCost,"price and cost")
   }
 
-  onRowClick(event) {
+  onRowClick(event: any) {
     this.selectedRowIndex = event.rowIndex;
     // console.log('Selected Row:', event.data);
   }
@@ -504,15 +495,14 @@ export class PromotionVerifyComponent {
     // If a schema is selected
     if (this.selectedSchemaId) {
       const selectedSchema = this.promotionSchema.find(
-        (schema) => schema.ID === this.selectedSchemaId,
+        (schema: any) => schema.ID === this.selectedSchemaId,
       );
       if (selectedSchema) {
-        console.log(selectedSchema.REMARKS);
         if (selectedSchema.REMARKS == '4') {
           this.heading = 'Items To Buy';
-          this.filteredItemStoresList = this.itemStoresList.filter((item) => {
+          this.filteredItemStoresList = this.itemStoresList.filter((item: any) => {
             const isItemSelected = this.selectedRow.some(
-              (row) => row.ID === item.ID,
+              (row: any) => row.ID === item.ID,
             );
             return !isItemSelected; // Keep only items that are NOT selected
           });
@@ -524,10 +514,10 @@ export class PromotionVerifyComponent {
         // console.log('Selected Schemaaaaaaaaaaaaaa:', selectedSchema.DESCRIPTION);
         this.selectedSchemaName = selectedSchema.DESCRIPTION; // Store the selected schema name
         // console.log(this.selectedSchemaName,"NAME")
-        this.selectedRow.forEach((row, index) => {
+        this.selectedRow.forEach((row: any, index: any) => {
           // Find the corresponding row in `itemStoresList` by ID
           const selectedRowIndex = this.worksheetpromotionSchema.findIndex(
-            (item) => item.ID === row.ID,
+            (item: any) => item.ID === row.ID,
           );
 
           if (selectedRowIndex !== -1) {
@@ -537,9 +527,6 @@ export class PromotionVerifyComponent {
               selectedRowIndex
             ].PROMOTION_SCHEMA_ID = this.selectedSchemaId;
           } else {
-            console.log(
-              `Selected row with ID ${row.ID} not found in worksheetpromotionSchema.`,
-            );
           }
         });
       }
@@ -567,26 +554,23 @@ export class PromotionVerifyComponent {
     // this.isLoading = true;
     this.cdr.detectChanges();
     if (!this.filteredItems) {
-      console.log('NO SELECTEDITEMSS');
       const excludedIDs = new Set([
         ...this.worksheetData.worksheet_promotion_schema.map(
-          (item) => item.BARCODE,
+          (item: any) => item.BARCODE,
         ),
       ]);
-      console.log(excludedIDs, 'EXCLUDEDIDSSSSSSSSSSS');
       this.filteredItemStoresListRemaining = this.itemStoresList.filter(
-        (item) => !excludedIDs.has(item.ID),
+        (item: any) => !excludedIDs.has(item.ID),
       );
     } else {
       const excludedIDs = new Set([
         ...this.worksheetData.worksheet_promotion_schema.map(
-          (item) => item.BARCODE,
+          (item: any) => item.BARCODE,
         ),
-        ...this.filteredItems.map((item) => item.BARCODE),
+        ...this.filteredItems.map((item: any) => item.BARCODE),
       ]);
-      console.log(excludedIDs, 'EXCLUDEDIDSSSSSSSSSSSINDUUUUUUUU');
       this.filteredItemStoresListRemaining = this.itemStoresList.filter(
-        (item) => !excludedIDs.has(item.BARCODE),
+        (item: any) => !excludedIDs.has(item.BARCODE),
       );
     }
     this.cdr.detectChanges();
@@ -607,7 +591,7 @@ export class PromotionVerifyComponent {
       // Push the selectedRowsOfPopup to filteredItems, ensuring no duplicates
       this.filteredItems = [
         ...this.filteredItems,
-        ...this.selectedRowsOfPopup.map((row) => ({
+        ...this.selectedRowsOfPopup.map((row: any) => ({
           ...row,
           ITEM_ID: row.ID,
           ITEM_DESCRIPTION: row.DESCRIPTION, // Map DESCRIPTION to ITEM_DESCRIPTION
@@ -631,7 +615,7 @@ export class PromotionVerifyComponent {
     }
 
     // Ensure filteredItems are shown as selected in the grid
-    this.selectedRowKeysNew = this.filteredItems.map((item) => item.ID); // Update selectedRowKeys with filtered items' IDs
+    this.selectedRowKeysNew = this.filteredItems.map((item: any) => item.ID); // Update selectedRowKeys with filtered items' IDs
 
     // console.log(this.selectedRowKeysNew, "Updated selectedRowKeysNew for default selection");
 
@@ -650,7 +634,7 @@ export class PromotionVerifyComponent {
     // console.log(this.selectedRowsOfPopup, 'Manually fetched selected rows data');
 
     this.selectedRowForNewList = [
-      ...this.filteredItems.map((item) => item.ID), // Include IDs from filteredItems
+      ...this.filteredItems.map((item: any) => item.ID), // Include IDs from filteredItems
       ...this.selectedRowKeys, // Include IDs from selected rows
     ];
     // console.log(this.selectedRowForNewList,"<<<<<<<<<<<<,,selectedRowForNewList>>>>>>>>>>>>>>>>>")
@@ -661,7 +645,7 @@ export class PromotionVerifyComponent {
 
     // If you want the selected row data as well, you can merge both
     this.selectedRowNew = [
-      ...this.filteredItems.filter((item) =>
+      ...this.filteredItems.filter((item: any) =>
         this.selectedRowForNewList.includes(item.ID),
       ),
       ...this.selectedRowsData,
@@ -680,10 +664,10 @@ export class PromotionVerifyComponent {
       }
 
       // Iterate over each selected row and update its PROMOTION_PRICE with the calculated result
-      this.selectedRow.forEach((row, index) => {
+      this.selectedRow.forEach((row: any, index: any) => {
         // Find the corresponding row in `itemStoresList` by ID
         const selectedRowIndex = this.worksheetpromotionSchema.findIndex(
-          (item) => item.ID === row.ID,
+          (item: any) => item.ID === row.ID,
         );
 
         if (selectedRowIndex !== -1) {
@@ -697,9 +681,6 @@ export class PromotionVerifyComponent {
           //   this.worksheetpromotionSchema[selectedRowIndex]
           // );
         } else {
-          console.log(
-            `Selected row with ID ${row.ID} not found in worksheetpromotionSchema.`,
-          );
         }
       });
     } else {
@@ -817,7 +798,7 @@ export class PromotionVerifyComponent {
     const selectedValue = event.value; // This is the ID of the selected schema
     //  console.log("onchemachanged triggered")
     this.selectedSchema = this.promotionSchema.find(
-      (schema) => schema.ID === selectedValue,
+      (schema: any) => schema.ID === selectedValue,
     );
     // console.log(this.selectedSchema.REMARKS,"--------------===")
     if (!this.selectedSchema) {
@@ -833,11 +814,11 @@ export class PromotionVerifyComponent {
     }
     // this.showGrid = this.selectedSchema.REMARKS === '4';
     const selectedSchema = this.promotionSchema.find(
-      (schema) => schema.ID === event.value, // Use event.value to get the selected ID
+      (schema: any) => schema.ID === event.value, // Use event.value to get the selected ID
     );
     // console.log(selectedSchema, "SELECTEDSCHEMA");
     this.selectedSchemaType = this.promotionSchema.find(
-      (schema) => schema.REMARKS,
+      (schema: any) => schema.REMARKS,
     );
     if (selectedSchema) {
       this.selectedSchemaId = selectedSchema.ID;
@@ -869,14 +850,14 @@ export class PromotionVerifyComponent {
     if (this.firstDropdownValue === 'cost') {
       this.valueToUse = this.selectedCost; // Assign array of costs
       // Log each row's cost with its ID
-      this.selectedRow.forEach((row, index) => {
+      this.selectedRow.forEach((row: any, index: any) => {
         // console.log(`Row ID: ${row.ID}, Cost: ${this.selectedCost[index]}`);
       });
       // console.log(this.valueToUse, 'COSTS OF SELECTED ROWS');
     } else if (this.firstDropdownValue === 'salePrice') {
       this.valueToUse = this.selectedSalePrice; // Assign array of sale prices
       // Log each row's sale price with its ID
-      this.selectedRow.forEach((row, index) => {
+      this.selectedRow.forEach((row: any, index: any) => {
         // console.log(
         //   `Row ID: ${row.ID}, Sale Price: ${this.selectedSalePrice[index]}`
         // );
@@ -890,10 +871,10 @@ export class PromotionVerifyComponent {
         return;
       }
       // console.log('Default value entered:', this.defaultTextValue);
-      const fieldName = 'PROMOTION_PRICE'; // This could be dynamic too if needed
-      this.selectedRow.forEach((row) => {
+       // This could be dynamic too if needed
+      this.selectedRow.forEach((row: any) => {
         const matchingRow = this.worksheetpromotionSchema.find(
-          (gridRow) => gridRow.ID === row.ID,
+          (gridRow: any) => gridRow.ID === row.ID,
         );
         if (matchingRow) {
           matchingRow.PROMOTION_PRICE = this.defaultTextValue; // Directly updating the field
@@ -927,7 +908,7 @@ export class PromotionVerifyComponent {
   savePromotion() {
     const companyId = 1; // example company ID
     const userId = this.userId; // example user ID
-    const narration = ''; // Provide a meaningful narration
+     // Provide a meaningful narration
 
     if (!this.selectedRow) {
       // console.error('Selected row or promotion price is missing');
@@ -940,13 +921,13 @@ export class PromotionVerifyComponent {
       // console.log(this.selectedSchemaId, "]]]");
 
       const selectedSchema = this.promotionSchema.find(
-        (schema) => schema.ID === this.selectedSchemaId,
+        (schema: any) => schema.ID === this.selectedSchemaId,
       );
       // console.log(selectedSchema.DESCRIPTION,"SELECTEDSCHEMAAAAAAAAAAAAAAAA")
 
       if (selectedSchema) {
         if (selectedSchema.REMARKS !== '4') {
-          worksheetPromotionSchema = this.selectedRow.map((row) => ({
+          worksheetPromotionSchema = this.selectedRow.map((row: any) => ({
             ITEM_ID: row.ITEM_ID, // ITEM_ID from the selected row
             PRICE: row.SALE_PRICE ?? row.PRICE, // SALE_PRICE from the selected row
             COST: row.COST || 0, // COST from the selected row
@@ -970,7 +951,7 @@ export class PromotionVerifyComponent {
           }));
         } else {
           // console.log(this.filteredItems,"-----------------------")
-          const additionalSchemaItems = this.filteredItems.map((item) => ({
+          const additionalSchemaItems = this.filteredItems.map((item: any) => ({
             ITEM_ID: item.ITEM_ID,
             PRICE: item.SALE_PRICE ?? item.PRICE,
             COST: item.COST || 0,
@@ -994,7 +975,7 @@ export class PromotionVerifyComponent {
             IS_HAPPY_HOUR: this.isHappyHoursEnabled,
           }));
           worksheetPromotionSchema = [
-            ...this.selectedRow.map((row) => ({
+            ...this.selectedRow.map((row: any) => ({
               ITEM_ID: row.ITEM_ID,
               PRICE: row.SALE_PRICE ?? row.PRICE,
               COST: row.COST || 0,
@@ -1024,7 +1005,7 @@ export class PromotionVerifyComponent {
       }
     } else {
       // If selectedSchemaId is not set, default behavior (without schema logic)
-      worksheetPromotionSchema = this.selectedRow.map((row) => ({
+      worksheetPromotionSchema = this.selectedRow.map((row: any) => ({
         ITEM_ID: row.ITEM_ID, // ITEM_ID from the selected row
         PRICE: row.SALE_PRICE ?? row.PRICE, // SALE_PRICE from the selected row
         COST: row.COST || 0, // COST from the selected row
@@ -1057,11 +1038,9 @@ export class PromotionVerifyComponent {
       worksheet_promotion_schema: worksheetPromotionSchema,
     };
 
-    console.log('Payload for save:', payload);
 
     this.dataservice.verifyPromotion(payload).subscribe(
       (response: any) => {
-        console.log(response, 'SAVE RESPONSE');
         try {
           notify(
             {
@@ -1102,7 +1081,6 @@ export class PromotionVerifyComponent {
       this.selectedStoreId.length === 1 &&
       this.selectedStoreId[0] === 1
     ) {
-      console.log('CENTRAL STORE cannot be selected for promotion.');
       notify(
         {
           message:

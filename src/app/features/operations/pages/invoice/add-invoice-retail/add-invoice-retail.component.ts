@@ -1,28 +1,38 @@
+import { HttpClient } from '@angular/common/http';
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    ViewChild
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { HttpClient } from '@angular/common/http';
-import { environment } from 'src/environments/environment';
 import { DxDataGridComponent } from 'devextreme-angular';
-import notify from 'devextreme/ui/notify';
-import { DataService } from 'src/app/services';
-import { confirm } from 'devextreme/ui/dialog';
-import dxSelectBox from 'devextreme/ui/select_box';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
-import { tap, of, throwError, catchError, shareReplay, Observable } from 'rxjs';
+import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import dxSelectBox from 'devextreme/ui/select_box';
+import { catchError, Observable, of, shareReplay, tap, throwError } from 'rxjs';
+import { DataService } from 'src/app/services';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-add-invoice-retail',
   templateUrl: './add-invoice-retail.component.html',
   styleUrls: ['./add-invoice-retail.component.scss'],
 })
-export class AddInvoiceRetailComponent {
+export class AddInvoiceRetailComponent implements OnChanges, OnInit {
+    @ViewChild('popupGridRef', { static: false }) popupGridRef: any;
+  @ViewChild('itemsGridRef', { static: false })
+  itemsGridRef!: DxDataGridComponent;
+  @Input() isEditing: boolean = false;
+  @Input() EditingResponseData: any;
+  @Input() isReadOnlyMode: boolean = false;
+  @Output() popupClosed = new EventEmitter<void>();
+  @Input() canApprove: boolean = false;
+  @Input() isVerifyMode: boolean = false;
+  @Input() isApproveMode: boolean = false;
+
   // PDF Preview & Email Variables
   isPreviewPopupVisible: boolean = false;
   selectedTemplate: string = '';
@@ -37,16 +47,6 @@ export class AddInvoiceRetailComponent {
   emailBody: string = '';
   isSendingEmail: boolean = false;
   availableUsers: any[] = [];
-  @ViewChild('popupGridRef', { static: false }) popupGridRef: any;
-  @ViewChild('itemsGridRef', { static: false })
-  itemsGridRef!: DxDataGridComponent;
-  @Input() isEditing: boolean = false;
-  @Input() EditingResponseData: any;
-  @Input() isReadOnlyMode: boolean = false;
-  @Output() popupClosed = new EventEmitter<void>();
-  @Input() canApprove: boolean = false;
-  @Input() isVerifyMode: boolean = false;
-  @Input() isApproveMode: boolean = false;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
@@ -114,28 +114,150 @@ export class AddInvoiceRetailComponent {
   invalidQtyRowIndex: number | null = null;
   totalDiscAmount: number = 0;
   isHQApp: any;
-  filteredStoreList: { ID: any; DESCRIPTION: any }[];
-  storeList: { ID: any; DESCRIPTION: any }[];
+  filteredStoreList: { ID: any; DESCRIPTION: any }[] = [];
+  storeList: { ID: any; DESCRIPTION: any }[] = [];
   inclVAT: any;
   pendingDeliveryPopupVisible = false;
   pendingDeliveryList: any[] = [];
-  // invoiceMode: 'MANUAL' | 'DELIVERY' = 'MANUAL';
   selectedDeliveryRows: any[] = [];
+
+  selectedEmails: any = [];
   constructor(
     private dataService: DataService,
     private http: HttpClient,
     private sanitizer: DomSanitizer,
   ) {}
+
+  calculateItemCode = (rowData: any) => {
+    if (!rowData) return '';
+    const itemId =
+      rowData.ITEM_ID != null ? rowData.ITEM_ID : rowData.ITEM_CODE;
+    const item = this.itemsMap.get(itemId);
+    if (item && item.ITEM_CODE) {
+      return item.ITEM_CODE;
+    }
+    if (
+      rowData.ITEM_CODE &&
+      typeof rowData.ITEM_CODE === 'string' &&
+      isNaN(Number(rowData.ITEM_CODE))
+    ) {
+      return rowData.ITEM_CODE;
+    }
+    return rowData.ITEM_CODE || '';
+  };
+
+  calculateDescription = (rowData: any) => {
+    if (!rowData) return '';
+    const itemId =
+      rowData.ITEM_ID != null ? rowData.ITEM_ID : rowData.DESCRIPTION;
+    const item = this.itemsMap.get(itemId);
+    if (item && item.DESCRIPTION) {
+      return item.DESCRIPTION;
+    }
+    if (
+      rowData.DESCRIPTION &&
+      typeof rowData.DESCRIPTION === 'string' &&
+      isNaN(Number(rowData.DESCRIPTION))
+    ) {
+      return rowData.DESCRIPTION;
+    }
+    return rowData.DESCRIPTION || rowData.ITEM_NAME || '';
+  };
+
+  calculateAmount = (rowData: any) => {
+    const qty = rowData?.QUANTITY || 0;
+    const cost = rowData?.PRICE || 0;
+
+    return qty * cost;
+  };
+
+  calculateDiscAmt = (rowData: any) => {
+    const qty = Number(rowData?.QUANTITY) || 0;
+    const price = Number(rowData?.PRICE) || 0;
+
+    const amount = qty * price; //  recompute instead of using rowData.AMOUNT
+    const discPerc = Number(rowData?.DISC_PERC) || 0;
+
+    return (amount * discPerc) / 100;
+  };
+
+  calculateTax = (rowData: any) => {
+    const amount = (rowData?.QUANTITY || 0) * (rowData?.PRICE || 0);
+
+    const discPerc = Number(rowData?.DISC_PERC) || 0;
+    const discount = (amount * discPerc) / 100;
+
+    const totalAfterDiscount = amount - discount;
+
+    const vat = Number(rowData?.TAX_PERC) || 0;
+
+    // VAT already included in price
+    if (this.inclVAT) {
+      const amountWithoutVAT = totalAfterDiscount / (1 + vat / 100);
+
+      return totalAfterDiscount - amountWithoutVAT;
+    }
+
+    // Existing logic
+    return (totalAfterDiscount * vat) / 100;
+  };
+
+  //   // View mode → bind backend response
+
+  //   // Add/Edit → calculate in frontend
+
+  calculateTotal = (rowData: any) => {
+    const amount = this.calculateAmount(rowData);
+
+    const discPerc = Number(rowData?.DISC_PERC) || 0;
+    const discount = (amount * discPerc) / 100;
+
+    const totalAfterDiscount = amount - discount;
+
+    // If price already includes VAT → don't add VAT again
+    if (this.inclVAT) {
+      return totalAfterDiscount;
+    }
+
+    // Existing logic for Excl. VAT
+    const tax = (totalAfterDiscount * (Number(rowData?.TAX_PERC) || 0)) / 100;
+
+    return totalAfterDiscount + tax;
+  };
+
+  validateQuantity = (e: any) => {
+    if (e.data?.SOURCE === 'DELIVERY') {
+      return true;
+    }
+
+    const enteredQty = Number(e.value) || 0;
+    const stockQty = Number(e.data?.QTY_STOCK) || 0;
+
+    return enteredQty <= stockQty;
+  };
+
+  getDeliveryNo = (row: any) => {
+    return row.SOURCE === 'DELIVERY' ? row.DN_NO : '';
+  };
+
+  isRowEmpty = (row: any) => {
+    return (
+      !row.ITEM_CODE &&
+      !row.DESCRIPTION &&
+      (!row.QUANTITY || row.QUANTITY === 0)
+    );
+  };
+
+  calculateStockQty = (row: any) => {
+    return row.SOURCE === 'DELIVERY' ? '' : row.QTY_STOCK;
+  };
   ngOnChanges() {
-    console.log(this.EditingResponseData, 'EditingResponseData');
     if (this.isEditing && this.EditingResponseData) {
       this.isEditDataAvailable();
     }
   }
   ngOnInit() {
-    console.log(this.EditingResponseData, 'EditingResponseData');
     const userDataString = localStorage.getItem('userData');
-    console.log('userData', userDataString);
     if (!userDataString) return;
 
     const userData = JSON.parse(userDataString);
@@ -143,8 +265,6 @@ export class AddInvoiceRetailComponent {
     const configStore = userData.Configuration?.[0];
     this.storeID = userData.Configuration[0].STORE_ID;
     this.inclVAT = userData.GeneralSettings.INCL_VAT;
-    // this.inclVAT = false;
-    console.log(this.inclVAT, 'USERDATA');
     const selectedCompany = userData.SELECTED_COMPANY;
     this.vatTitle = userData.GeneralSettings.VAT_TITLE;
     // SINGLE SOURCE OF TRUTH
@@ -152,8 +272,6 @@ export class AddInvoiceRetailComponent {
     this.userID = userData.USER_ID;
     this.finID = userData.FINANCIAL_YEARS[0].FIN_ID;
     this.invoiceFormData.COMPANY_ID = selectedCompany.COMPANY_ID;
-    // this.HSNCODE = userData.GeneralSettings.HSN_CODE;
-    // this.GST = userData.GeneralSettings.GST_PERC;
 
     if (userData.USER_ID) {
       this.invoiceFormData.USER_ID = userData.USER_ID;
@@ -164,50 +282,30 @@ export class AddInvoiceRetailComponent {
       this.invoiceFormData.FIN_ID = firstFinYear.FIN_ID;
     }
     this.getStoreData();
-    // this.getStoreData();
 
     if (!this.isEditing && this.isHQApp && configStore) {
       this.invoiceFormData.STORE_ID = configStore.STORE_ID;
     }
-    // if (this.isHQApp && configStore) {
-    //   this.filteredStoreList = [
-    //     {
     //       ID: configStore.STORE_ID,
     //       DESCRIPTION: configStore.STORE_NAME,
     //     },
-    //   ];
 
-    //   if (!this.isEditing) {
-    //     this.invoiceFormData.STORE_ID = configStore.STORE_ID;
-    //   }
-    // } else {
-    //   this.filteredStoreList = this.storeList;
-    // }
     this.initItemsDataSource();
     this.getItems()?.subscribe();
-    // this.getItemsDescription();
     if (!this.isEditing) {
       this.getDocNo();
     }
     this.getCustomerOrUnitLst();
     this.sessionData_tax();
-    // setTimeout(() => {
-    //   this.isEditDataAvailable();
-    // }, 300);
     this.mainGridData = [
       {
         ITEM_ID: null,
         TRANSFER_NO: '',
       },
     ];
-    // const imagePath = 'assets/markLogo.jpg';
-    // this.convertToBase64(imagePath).then((base64) => {
-    //   this.logoBase64 = base64;
-    // });
   }
 
   getDocNo() {
-    console.log('getDocNo called');
     const payload = {
       TRANS_TYPE: 25,
       COMPANY_ID: this.selectedCompanyId,
@@ -219,7 +317,6 @@ export class AddInvoiceRetailComponent {
   }
 
   getStoreData() {
-    console.log('getStoreData called');
     const payload = {
       NAME: 'STORE',
       COMPANY_ID: this.selectedCompanyId,
@@ -248,9 +345,6 @@ export class AddInvoiceRetailComponent {
         }
       }
 
-      console.log('isEditing', this.isEditing);
-      console.log('isHQApp', this.isHQApp);
-      console.log('filteredStoreList', this.filteredStoreList);
     });
   }
 
@@ -358,6 +452,53 @@ export class AddInvoiceRetailComponent {
     return this.itemsObservable$;
   }
 
+  get totalQty(): number {
+    return (this.invoiceFormData.Details || []).reduce(
+      (sum: number, row: any) => sum + (Number(row.QUANTITY) || 0),
+      0,
+    );
+  }
+
+  get totalExclVAT(): number {
+    const total = (this.invoiceFormData.Details || []).reduce(
+      (sum: number, row: any) => {
+        const amount = (Number(row?.PRICE) || 0) * (Number(row?.QUANTITY) || 0);
+
+        const disc = (amount * (Number(row?.DISC_PERC) || 0)) / 100;
+
+        const totalAfterDiscount = amount - disc;
+
+        const vat = Number(row?.TAX_PERC) || 0;
+
+        const taxableAmount =
+          vat > 0 ? totalAfterDiscount / (1 + vat / 100) : totalAfterDiscount;
+
+        return sum + taxableAmount;
+      },
+      0,
+    );
+
+    return Number(total.toFixed(2));
+  }
+
+  get totalVAT(): number {
+    const total = (this.invoiceFormData.Details || []).reduce(
+      (sum: number, row: any) => sum + this.calculateTax(row),
+      0,
+    );
+
+    return Number(total.toFixed(2));
+  }
+
+  get totalInclVAT(): number {
+    const total = (this.invoiceFormData.Details || []).reduce(
+      (sum: number, row: any) => sum + this.calculateTotal(row),
+      0,
+    );
+
+    return Number(total.toFixed(2));
+  }
+
   private populateItemData(data: any[], cacheKey?: string) {
     this.items = data || [];
     this.itemsList = this.items;
@@ -380,42 +521,6 @@ export class AddInvoiceRetailComponent {
     this.itemsMap.clear();
     this.getItems()?.subscribe();
   }
-
-  calculateItemCode = (rowData: any) => {
-    if (!rowData) return '';
-    const itemId =
-      rowData.ITEM_ID != null ? rowData.ITEM_ID : rowData.ITEM_CODE;
-    const item = this.itemsMap.get(itemId);
-    if (item && item.ITEM_CODE) {
-      return item.ITEM_CODE;
-    }
-    if (
-      rowData.ITEM_CODE &&
-      typeof rowData.ITEM_CODE === 'string' &&
-      isNaN(Number(rowData.ITEM_CODE))
-    ) {
-      return rowData.ITEM_CODE;
-    }
-    return rowData.ITEM_CODE || '';
-  };
-
-  calculateDescription = (rowData: any) => {
-    if (!rowData) return '';
-    const itemId =
-      rowData.ITEM_ID != null ? rowData.ITEM_ID : rowData.DESCRIPTION;
-    const item = this.itemsMap.get(itemId);
-    if (item && item.DESCRIPTION) {
-      return item.DESCRIPTION;
-    }
-    if (
-      rowData.DESCRIPTION &&
-      typeof rowData.DESCRIPTION === 'string' &&
-      isNaN(Number(rowData.DESCRIPTION))
-    ) {
-      return rowData.DESCRIPTION;
-    }
-    return rowData.DESCRIPTION || rowData.ITEM_NAME || '';
-  };
 
   // getItems() {
   //   const payload = {
@@ -524,141 +629,6 @@ export class AddInvoiceRetailComponent {
       (item: any) => item !== removedData,
     );
   }
-
-  calculateAmount = (rowData: any) => {
-    const qty = rowData?.QUANTITY || 0;
-    const cost = rowData?.PRICE || 0;
-
-    return qty * cost;
-  };
-
-  calculateDiscAmt = (rowData: any) => {
-    const qty = Number(rowData?.QUANTITY) || 0;
-    const price = Number(rowData?.PRICE) || 0;
-
-    const amount = qty * price; //  recompute instead of using rowData.AMOUNT
-    const discPerc = Number(rowData?.DISC_PERC) || 0;
-
-    return (amount * discPerc) / 100;
-  };
-
-  calculateTax = (rowData: any) => {
-    const amount = (rowData?.QUANTITY || 0) * (rowData?.PRICE || 0);
-
-    const discPerc = Number(rowData?.DISC_PERC) || 0;
-    const discount = (amount * discPerc) / 100;
-
-    const totalAfterDiscount = amount - discount;
-
-    const vat = Number(rowData?.TAX_PERC) || 0;
-
-    // VAT already included in price
-    if (this.inclVAT) {
-      const amountWithoutVAT = totalAfterDiscount / (1 + vat / 100);
-
-      return totalAfterDiscount - amountWithoutVAT;
-    }
-
-    // Existing logic
-    return (totalAfterDiscount * vat) / 100;
-  };
-
-  // calculateTax = (rowData: any) => {
-  //   // View mode → bind backend response
-  //   // if (this.isReadOnlyMode) {
-  //   //   return rowData?.TAX_AMOUNT ?? 0;
-  //   // }
-
-  //   // Add/Edit → calculate in frontend
-  //   const amount = (rowData?.QUANTITY || 0) * (rowData?.PRICE || 0);
-
-  //   const discPerc = Number(rowData?.DISC_PERC) || 0;
-
-  //   const discount = (amount * discPerc) / 100;
-
-  //   const taxableAmount = amount - discount;
-
-  //   const vat = Number(rowData?.TAX_PERC) || 0;
-
-  //   return (taxableAmount * vat) / 100;
-  // };
-
-  calculateTotal = (rowData: any) => {
-    const amount = this.calculateAmount(rowData);
-
-    const discPerc = Number(rowData?.DISC_PERC) || 0;
-    const discount = (amount * discPerc) / 100;
-
-    const totalAfterDiscount = amount - discount;
-
-    // If price already includes VAT → don't add VAT again
-    if (this.inclVAT) {
-      return totalAfterDiscount;
-    }
-
-    // Existing logic for Excl. VAT
-    const tax = (totalAfterDiscount * (Number(rowData?.TAX_PERC) || 0)) / 100;
-
-    return totalAfterDiscount + tax;
-  };
-
-  get totalQty(): number {
-    return (this.invoiceFormData.Details || []).reduce(
-      (sum: number, row: any) => sum + (Number(row.QUANTITY) || 0),
-      0,
-    );
-  }
-
-  get totalExclVAT(): number {
-    const total = (this.invoiceFormData.Details || []).reduce(
-      (sum: number, row: any) => {
-        const amount = (Number(row?.PRICE) || 0) * (Number(row?.QUANTITY) || 0);
-
-        const disc = (amount * (Number(row?.DISC_PERC) || 0)) / 100;
-
-        const totalAfterDiscount = amount - disc;
-
-        const vat = Number(row?.TAX_PERC) || 0;
-
-        const taxableAmount =
-          vat > 0 ? totalAfterDiscount / (1 + vat / 100) : totalAfterDiscount;
-
-        return sum + taxableAmount;
-      },
-      0,
-    );
-
-    return Number(total.toFixed(2));
-  }
-
-  get totalVAT(): number {
-    const total = (this.invoiceFormData.Details || []).reduce(
-      (sum: number, row: any) => sum + this.calculateTax(row),
-      0,
-    );
-
-    return Number(total.toFixed(2));
-  }
-
-  get totalInclVAT(): number {
-    const total = (this.invoiceFormData.Details || []).reduce(
-      (sum: number, row: any) => sum + this.calculateTotal(row),
-      0,
-    );
-
-    return Number(total.toFixed(2));
-  }
-
-  validateQuantity = (e: any) => {
-    if (e.data?.SOURCE === 'DELIVERY') {
-      return true;
-    }
-
-    const enteredQty = Number(e.value) || 0;
-    const stockQty = Number(e.data?.QTY_STOCK) || 0;
-
-    return enteredQty <= stockQty;
-  };
   // validateQuantity = (e: any) => {
   //   if (this.invoiceMode === 'DELIVERY') {
   //     return true;
@@ -669,7 +639,6 @@ export class AddInvoiceRetailComponent {
   //   return enteredQty <= stockQty;
   // };
   getCustomerOrUnitLst() {
-    console.log('getCustomer called');
     const payload = {
       COMPANY_ID: this.selectedCompanyId,
     };
@@ -710,7 +679,7 @@ export class AddInvoiceRetailComponent {
   }
 
   sessionData_tax() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
   }
 
@@ -719,8 +688,6 @@ export class AddInvoiceRetailComponent {
 
     const data = this.EditingResponseData;
     const Details = data.Details || [];
-
-    console.log(Details, 'DETAILS');
 
     const customerId =
       data.CUSTOMER_ID != null && data.CUSTOMER_ID !== 0
@@ -1067,10 +1034,6 @@ export class AddInvoiceRetailComponent {
     const [day, month, year] = dateStr.split('-');
     return new Date(+year, +month - 1, +day);
   }
-
-  getDeliveryNo = (row: any) => {
-    return row.SOURCE === 'DELIVERY' ? row.DN_NO : '';
-  };
   onEditorPreparing(e: any) {
     if (
       e.parentType === 'dataRow' &&
@@ -1315,14 +1278,6 @@ export class AddInvoiceRetailComponent {
     }
   }
 
-  isRowEmpty = (row: any) => {
-    return (
-      !row.ITEM_CODE &&
-      !row.DESCRIPTION &&
-      (!row.QUANTITY || row.QUANTITY === 0)
-    );
-  };
-
   onAddRow() {
     if (this.isReadOnlyMode) return;
 
@@ -1399,10 +1354,6 @@ export class AddInvoiceRetailComponent {
       }, 150); // ⬅️ THIS is the real fix
     }, 0);
   }
-
-  calculateStockQty = (row: any) => {
-    return row.SOURCE === 'DELIVERY' ? '' : row.QTY_STOCK;
-  };
   moveNextCell(field: string, rowIndex: number, grid: any) {
     if (field === 'ITEM_CODE') {
       grid.editCell(rowIndex, 'DESCRIPTION');
@@ -1698,18 +1649,12 @@ export class AddInvoiceRetailComponent {
     this.isSaving = true;
 
     // const grid = this.itemsGridRef.instance;
-    console.log('invoiceFormData.Details', this.invoiceFormData.Details);
-    console.log('grid.getVisibleRows()', grid.getVisibleRows());
-    console.log("grid.option('dataSource')", grid.option('dataSource'));
     const allRows = grid.getVisibleRows().map((r: any) => r.data);
 
     const validDetails = allRows.filter(
       (item: any) =>
         (item.ITEM_ID > 0 || item.DN_DETAIL_ID > 0) && item.QUANTITY > 0,
     );
-
-    console.log('validDetails', validDetails);
-    console.log('Details before payload', this.invoiceFormData.Details);
 
     if (validDetails.length === 0) {
       this.isSaving = false;
@@ -1751,10 +1696,6 @@ export class AddInvoiceRetailComponent {
     this.invoiceFormData.NET_AMOUNT = net;
     this.invoiceFormData.DISCOUNT_AMOUNT = discamt;
     this.invoiceFormData.Details = validDetails;
-    console.log(
-      'Details after assigning validDetails',
-      this.invoiceFormData.Details,
-    );
     this.invoiceFormData.PARTY_NAME = String(this.invoiceFormData.CUSTOMER_ID);
 
     this.invoiceFormData.TRANS_DATE = this.formatDateOnly(
@@ -1769,8 +1710,6 @@ export class AddInvoiceRetailComponent {
     const payload = {
       ...this.invoiceFormData,
     };
-    console.log('Final Payload', payload);
-    console.log('SAVE/UPDATE/APPROVE PAYLOAD', payload);
 
     //API DECISION LOGIC
     let apiCall;
@@ -1926,8 +1865,6 @@ export class AddInvoiceRetailComponent {
     document.body.appendChild(iframe);
     iframe.contentWindow?.print();
   }
-
-  selectedEmails: any = [];
 
   sendPdf(): void {
     this.isEmailPopupVisible = true;

@@ -1,41 +1,16 @@
-import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
-  DxDataGridModule,
-  DxButtonModule,
-  DxPopupModule,
-  DxTextBoxModule,
-  DxFormModule,
-  DxCheckBoxModule,
-  DxValidatorModule,
-  DxValidationGroupModule,
-  DxLoadPanelModule,
-  DxLoadIndicatorModule,
-  DxSelectBoxModule,
-  DxRadioGroupModule,
-  DxDateBoxModule,
-  DxTextAreaModule,
-  DxFileUploaderModule,
-  DxProgressBarModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxBoxModule,
+    DxBoxModule, DxButtonModule, DxCheckBoxModule, DxDataGridModule, DxDateBoxModule, DxDropDownBoxModule, DxFileUploaderModule, DxFormModule, DxLoadIndicatorModule, DxLoadPanelModule, DxNumberBoxModule, DxPopupModule, DxProgressBarModule, DxRadioGroupModule, DxSelectBoxModule, DxTabPanelModule,
+    DxTabsModule, DxTextAreaModule, DxTextBoxModule, DxToolbarModule, DxValidationGroupModule, DxValidatorModule
 } from 'devextreme-angular';
 import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule,
-  DxoSummaryModule,
+    DxiGroupModule, DxiItemModule, DxoFormItemModule, DxoItemModule, DxoLookupModule, DxoSummaryModule
 } from 'devextreme-angular/ui/nested';
+import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 import { FormPopupModule } from 'src/app/components/utils/form-popup/form-popup.component';
 import { FormTextboxModule } from 'src/app/components/utils/form-textbox/form-textbox.component';
-import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
 
 import { ErpIntegrationRoutingModule } from './erp-integration-routing.module';
 import { ApListPageComponent } from './pages/ap-list-page/ap-list-page.component';

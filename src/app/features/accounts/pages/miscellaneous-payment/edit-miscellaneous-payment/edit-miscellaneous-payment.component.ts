@@ -1,40 +1,38 @@
 import {
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    AfterViewInit, Component,
+    ElementRef,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import {
-  DomSanitizer,
-  SafeResourceUrl,
+    DomSanitizer,
+    SafeResourceUrl
 } from '@angular/platform-browser';
 import {
-  DxButtonComponent,
-  DxDataGridComponent,
-  DxNumberBoxComponent,
-  DxSelectBoxComponent,
-  DxTextBoxComponent,
-  DxValidationGroupComponent,
+    DxButtonComponent,
+    DxDataGridComponent,
+    DxNumberBoxComponent,
+    DxSelectBoxComponent,
+    DxTextBoxComponent,
+    DxValidationGroupComponent
 } from 'devextreme-angular';
-import { AddMiscellaneousPaymentComponent } from '../add-miscellaneous-payment/add-miscellaneous-payment.component';
-import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-edit-miscellaneous-payment',
   templateUrl: './edit-miscellaneous-payment.component.html',
   styleUrls: ['./edit-miscellaneous-payment.component.scss'],
 })
-export class EditMiscellaneousPaymentComponent {
+export class EditMiscellaneousPaymentComponent implements OnInit, OnChanges, AfterViewInit {
   @Output() popupClosed = new EventEmitter<void>();
   @Input() miscellaneousData: any;
   @Input() isReadOnlyMode: boolean = false;
-  @ViewChild('miscFormGroup') miscFormGroup: DxValidationGroupComponent;
-  @ViewChild('creditNoteGroup') invoiceFormGroup: DxValidationGroupComponent;
+  @ViewChild('miscFormGroup') miscFormGroup!: DxValidationGroupComponent;
+  @ViewChild('creditNoteGroup') invoiceFormGroup!: DxValidationGroupComponent;
   @ViewChild('invoiceBoxRef', { static: false })
   invoiceBoxRef!: DxTextBoxComponent;
   @ViewChild('customerRef', { static: false })
@@ -53,13 +51,13 @@ export class EditMiscellaneousPaymentComponent {
   beneficiaryNameRef!: DxTextBoxComponent;
   @ViewChild('taxRegnRef', { static: false })
   taxRegnRef!: DxTextBoxComponent;
-  @ViewChild('itemsGridRef') itemsGridRef: DxDataGridComponent;
-  dataGrid: DxDataGridComponent;
+  @ViewChild('itemsGridRef') itemsGridRef!: DxDataGridComponent;
   @Input() MiscPaymentId: any;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -90,7 +88,6 @@ export class EditMiscellaneousPaymentComponent {
     private sanitizer: DomSanitizer,
   ) {
     this.getLedgerCodeDropdown();
-    // this.get_Department_dropdown();
   }
 
   ngOnInit() {
@@ -115,7 +112,6 @@ export class EditMiscellaneousPaymentComponent {
       }
     }
     this.getLedgerCodeDropdown();
-    // this.get_Department_dropdown();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -157,8 +153,6 @@ export class EditMiscellaneousPaymentComponent {
           this.miscFormData.LEDGER_CODE,
         );
       }
-      const lastRow =
-        this.miscFormData.MISC_DETAIL[this.miscFormData.MISC_DETAIL.length - 1];
       this.pendingInvoicelist = (data.DetailList || []).map((item: any) => {
         const ledger = this.ledgerList.find(
           (l: any) => l.HEAD_CODE === item.HEAD_ID,
@@ -185,7 +179,6 @@ export class EditMiscellaneousPaymentComponent {
         });
       }
 
-      // this.receiptMode = this.getReceiptModeFromPayTypeId(data.PAY_TYPE_ID);
     }
   }
 
@@ -209,8 +202,7 @@ export class EditMiscellaneousPaymentComponent {
   }
 
   sessionData_tax() {
-    // [caption]="(selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2) ? ' VAT Amount' : ' GST Amount'"
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
   }
   ngAfterViewInit() {
@@ -314,9 +306,6 @@ export class EditMiscellaneousPaymentComponent {
       e.editorOptions.onKeyDown = (event: any) => {
         if (event.event.key === 'Enter') {
           event.event.preventDefault();
-          // setTimeout(() => {
-          //   this.itemsGridRef?.instance?.editCell(rowIndex, 'particulars');
-          // }, 50);
         }
       };
 
@@ -605,12 +594,6 @@ export class EditMiscellaneousPaymentComponent {
     });
   }
 
-  //     get_Department_dropdown(){
-  //   this.dataService.Department_Dropdown().subscribe((res: any) => {
-  //     this.Department = res;
-  //   });
-  // }
-
   handleClose() {
     this.popupClosed.emit();
   }
@@ -632,9 +615,6 @@ export class EditMiscellaneousPaymentComponent {
 
   get_pdf(data: any): SafeResourceUrl {
     const doc = new jsPDF('p', 'mm', 'a4');
-    const pageWidth = doc.internal.pageSize.width;
-    const margin = 12;
-    let y = 12;
 
     // ===========================
     //  RETURN PDF

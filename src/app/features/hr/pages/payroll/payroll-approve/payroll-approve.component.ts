@@ -1,54 +1,30 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+    ChangeDetectorRef,
+    Component,
+    EventEmitter,
+    Input, OnChanges, Output,
+    SimpleChanges,
+    ViewChild
+} from '@angular/core';
 import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule,
-  DxDataGridComponent } from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule } from 'devextreme-angular/ui/nested';
-import { DataService } from 'src/app/services';
+    DxDataGridComponent
+} from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-payroll-approve',
   templateUrl: './payroll-approve.component.html',
   styleUrls: ['./payroll-approve.component.scss'] })
-export class PayrollApproveComponent {
+export class PayrollApproveComponent implements OnChanges {
   @Output() popupClosed = new EventEmitter<void>();
   @Input() payroll: any;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -91,7 +67,7 @@ export class PayrollApproveComponent {
       // Update the payRollData object with the incoming payroll
       this.payRollData = {
         ...incomingPayroll,
-        PAY_DETAILS: incomingPayroll.PAY_DETAILS.map((detail) => ({
+        PAY_DETAILS: incomingPayroll.PAY_DETAILS.map((detail: any) => ({
           ...detail,
           GROSS: parseFloat(detail.GROSS) || 0,
           DEDUCT: parseFloat(detail.DEDUCT) || 0 })) };
@@ -104,8 +80,7 @@ export class PayrollApproveComponent {
     // Log old and new data
 
     // Access the updated GROSS value
-    const updatedGross = event.newData.GROSS;
-    const totalGross = this.payRollData.PAY_DETAILS.reduce((sum, detail) => {
+    const totalGross = this.payRollData.PAY_DETAILS.reduce((sum: any, detail: any) => {
       return sum + parseFloat(detail.GROSS);
     }, 0);
 
@@ -115,11 +90,11 @@ export class PayrollApproveComponent {
 
   onContentReady(event: any) {
     event.component.updateDimensions();
-    const totalGross = this.payRollData.PAY_DETAILS.reduce((sum, detail) => {
+    const totalGross = this.payRollData.PAY_DETAILS.reduce((sum: any, detail: any) => {
       return sum + parseFloat(detail.GROSS);
     }, 0);
 
-    const totalDeduct = this.payRollData.PAY_DETAILS.reduce((sum, detail) => {
+    const totalDeduct = this.payRollData.PAY_DETAILS.reduce((sum: any, detail: any) => {
       return sum + parseFloat(detail.DEDUCT);
     }, 0);
     this.payRollData.GROSS = totalGross;
@@ -132,12 +107,12 @@ export class PayrollApproveComponent {
 
   calculateGross() {
     // Assuming payRollData contains the employee's data
-    const totalGross = this.payRollData.PAY_DETAILS.reduce((sum, detail) => {
+    const totalGross = this.payRollData.PAY_DETAILS.reduce((sum: any, detail: any) => {
       return sum + parseFloat(detail.GROSS);
     }, 0);
 
     const totalNetAmount = this.payRollData.PAY_DETAILS.reduce(
-      (sum, detail) => {
+      (sum: any, detail: any) => {
         return sum + parseFloat(detail.NET_AMOUNT);
       },
       0,
@@ -162,20 +137,20 @@ export class PayrollApproveComponent {
       minimumFractionDigits: 2 }).format(value);
   }
 
-  onSummaryCalculated(e) {
+  onSummaryCalculated(e: any) {
     if (e.name === 'netAmount') {
       // Calculate NET_AMOUNT dynamically
       const totalGross = e.component
         .getDataSource()
         .items()
-        .reduce((sum, item) => {
+        .reduce((sum: any, item: any) => {
           return sum + parseFloat(item.GROSS || 0);
         }, 0);
 
       const totalDeduct = e.component
         .getDataSource()
         .items()
-        .reduce((sum, item) => {
+        .reduce((sum: any, item: any) => {
           return sum + parseFloat(item.DEDUCT || 0);
         }, 0);
 
@@ -203,7 +178,7 @@ export class PayrollApproveComponent {
   }
 
   approve() {
-    const formatValue = (value) => {
+    const formatValue = (value: any) => {
       // Ensure the value is a string before removing commas
       if (typeof value === 'string') {
         return parseFloat(value.replace(/,/g, ''));

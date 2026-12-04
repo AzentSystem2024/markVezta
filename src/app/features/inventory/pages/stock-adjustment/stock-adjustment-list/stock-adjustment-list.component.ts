@@ -1,25 +1,24 @@
 import {
-  Component,
-  NgZone,
-  ViewChild,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 import { ExportService } from 'src/app/services/export.service';
 @Component({
   selector: 'app-stock-adjustment-list',
   templateUrl: './stock-adjustment-list.component.html',
   styleUrls: ['./stock-adjustment-list.component.scss'],
 })
-export class StockAdjustmentListComponent {
+export class StockAdjustmentListComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -36,8 +35,8 @@ export class StockAdjustmentListComponent {
   selected_vat_id: any;
   customStartDate: any = null;
   customEndDate: any = null;
-  startDate: Date;
-  EndDate: Date;
+  startDate!: Date;
+  EndDate!: Date;
   showCustomDatePopup = false;
   refreshButtonOptions = {
     icon: 'refresh',
@@ -97,7 +96,28 @@ export class StockAdjustmentListComponent {
   filteredStockList: any;
   selectedCompanyId: any;
   Store: any[] = [];
-  buttonText: string;
+  buttonText!: string;
+
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'Approved',
+    },
+    {
+      text: 'Open',
+      value: 'Open',
+    },
+  ];
+
+  //       // Open -> Edit
+
+  searchButtonOptions = {
+    icon: 'search',
+    hint: 'Show / Hide Filters',
+    stylingMode: 'contained',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.toggleFilters(),
+  };
   constructor(
     private dataService: DataService,
     private router: Router,
@@ -110,30 +130,22 @@ export class StockAdjustmentListComponent {
 
       this.startDate = new Date(today);
       this.EndDate = new Date(today);
-      console.log(this.startDate, '=======start date=====');
-      console.log(this.EndDate, '=======End date=====');
     }
   }
 
   ngOnInit() {
     const currentUrl = this.router.url;
-    console.log('Current URL:', currentUrl);
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
-    console.log('Parsed ObjectData:', menuResponse);
     this.sessionData_tax();
     const menuGroups = menuResponse.MenuGroups || [];
-    console.log('MenuGroups:', menuGroups);
 
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === currentUrl);
-    console.log(packingRights, 'PACKINGRIGHTSSSSSSSSSSSSSSSSSSSSSSS');
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === currentUrl);
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
-      console.log('packingRights.CanAdd:', packingRights.CanAdd);
-      console.log('this.canAdd after assign:', this.canAdd);
       this.canEdit = packingRights.CanEdit;
       this.canDelete = packingRights.CanDelete;
       this.canPrint = packingRights.CanPrint;
@@ -242,7 +254,6 @@ export class StockAdjustmentListComponent {
     this.sessionData = JSON.parse(
       sessionStorage.getItem('savedUserData') || '',
     );
-    // this.selected_vat_id = this.sessionData.VAT_ID;
     this.selectedCompanyId = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
 
     this.store_dropdown();
@@ -252,38 +263,13 @@ export class StockAdjustmentListComponent {
     this.exportService.onExporting(event, 'Stock Adjustment');
   }
 
-  // get_stock_adjustment_list() {
-
-  //   const datePayload = this.getDateRangePayload();
-
-  //   const payload = {
   //     COMPANY_ID: this.selectedCompanyId,
   //     DATE_FROM: datePayload.DATE_FROM,
   //     DATE_TO: datePayload.DATE_TO,
-  //   };
-
-  //   this.dataService.List_Stock_Adjustment_Data(payload).subscribe((res: any) => {
-  //     console.log(res);
-  //     const allData = res.Data;
-  //     const dateField = 'ADJ_DATE';
 
   //     // If 'all' is selected, skip filtering
-  //     if (this.selectedDateRange === 'all') {
-  //       this.filteredStockList = allData;
-  //     } else {
-  //       const start = new Date(this.startDate);
-  //       const end = new Date(this.EndDate);
-  //       end.setHours(23, 59, 59, 999);
-
-  //       this.filteredStockList = allData.filter((item: any) => {
-  //         const itemDate = new Date(item[dateField]);
-  //         return itemDate >= start && itemDate <= end;
-  //       });
-  //     }
 
   //     // this.filteredStockList=res.Data
-  //   });
-  // }
   get_stock_adjustment_list() {
     const datePayload = this.getDateRangePayload();
 
@@ -335,7 +321,6 @@ export class StockAdjustmentListComponent {
   delete_Data(e: any) {
     const id = e.data.ID;
     this.dataService.Delete_Stock_Adjustment_Data(id).subscribe((res: any) => {
-      console.log(res);
       notify(
         {
           message: ' Stock Adjustment Deleted successfully',
@@ -359,17 +344,6 @@ export class StockAdjustmentListComponent {
       this.get_stock_adjustment_list();
     }
   }
-
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 'Approved',
-    },
-    {
-      text: 'Open',
-      value: 'Open',
-    },
-  ];
 
   onEditStock(event: any) {
     event.cancel = true;
@@ -398,39 +372,6 @@ export class StockAdjustmentListComponent {
     });
   }
 
-  // onEditStock(event: any) {
-  //   event.cancel = true;
-
-  //   const id = event.data.ID;
-  //   const status = event.data.TRANS_STATUS;
-
-  //   this.dataService.select_Stock_Adjustment_Data(id).subscribe((res: any) => {
-  //     this.selected_Data = res.Data;
-
-  //     if (status === 1) {
-  //       // Open -> Edit
-  //       this.isReadOnlyMode = false;
-  //       this.StatusType = 'Editscreen';
-  //       this.buttonText = 'Update Stock Adjustment';
-  //     } else if (status === 2) {
-  //       // Verified -> View (Read Only)
-  //       this.isReadOnlyMode = true;
-  //       this.StatusType = 'viewScreen';
-  //       this.buttonText = 'View Stock Adjustment';
-  //     }
-
-  //     this.is_Edit_popup = true;
-  //   });
-  // }
-
-  searchButtonOptions = {
-    icon: 'search',
-    hint: 'Show / Hide Filters',
-    stylingMode: 'contained',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleFilters(),
-  };
-
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
 
@@ -445,40 +386,29 @@ export class StockAdjustmentListComponent {
   onDateRangeChanged(e: any) {
     const today = new Date();
     this.selectedDateRange = e.value;
-    console.log('selected data=======', this.selectedDateRange);
     if (this.selectedDateRange === 'today') {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
 
       this.startDate = new Date(today);
       this.EndDate = new Date(today);
-      console.log(this.startDate, '=======start date=====');
-      console.log(this.EndDate, '=======End date=====');
     } else if (this.selectedDateRange === 'all') {
       // this.get_stock_adjustment_list()
     } else if (this.selectedDateRange === 'last7') {
       this.startDate = new Date(today);
       this.startDate.setDate(today.getDate() - 6);
       this.EndDate = new Date(today);
-      console.log(this.startDate, '=======start date=====');
-      console.log(this.EndDate, '=======End date=====');
     } else if (this.selectedDateRange === 'last15') {
       this.startDate = new Date(today);
       this.startDate.setDate(today.getDate() - 14);
       this.EndDate = new Date(today);
-      console.log(this.startDate, '=======start date=====');
-      console.log(this.EndDate, '=======End date=====');
     } else if (this.selectedDateRange === 'last30') {
       this.startDate = new Date(today.getFullYear(), today.getMonth(), 1);
       this.EndDate = new Date(today);
-      console.log(this.startDate, '=======start date=====');
-      console.log(this.EndDate, '=======End date=====');
     } else if (this.selectedDateRange === 'lastMonth') {
       const lastMonth = today.getMonth() - 1;
       this.startDate = new Date(today.getFullYear(), lastMonth, 1);
       this.EndDate = new Date(today.getFullYear(), today.getMonth(), 0);
-      console.log(this.startDate, '=======start date=====');
-      console.log(this.EndDate, '=======End date=====');
     } else {
       this.showCustomDatePopup = true;
     }
@@ -493,7 +423,6 @@ export class StockAdjustmentListComponent {
   }
 
   onStoreChanged(e: any) {
-    console.log('Selected store IDs:', this.selectedStoreid);
 
     this.get_stock_adjustment_list(); //    re-fetch + apply both filters
   }
@@ -511,8 +440,6 @@ export class StockAdjustmentListComponent {
     const id = e.row.data.ID;
 
     this.dataService.select_Stock_Adjustment_Data(id).subscribe((res: any) => {
-      console.log('STATUS:', res.Data.STATUS);
-      console.log('buttonText before:', this.buttonText);
 
       this.selected_Data = res.Data;
 
@@ -526,7 +453,6 @@ export class StockAdjustmentListComponent {
         this.StatusType = 'viewScreen';
         this.buttonText = 'View Stock Adjustment';
       }
-      console.log('buttonText after:', this.buttonText);
       this.is_Edit_popup = true;
     });
   }
@@ -558,7 +484,6 @@ export class StockAdjustmentListComponent {
 
   // }
   onverifyClick(e: any) {
-    console.log(e, '----event----');
     this.is_Edit_popup = true;
     const id = e.row.data.ID;
     this.StatusType = 'verifyscreen';

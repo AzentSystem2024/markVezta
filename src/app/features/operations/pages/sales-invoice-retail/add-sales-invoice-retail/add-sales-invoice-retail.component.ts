@@ -1,14 +1,13 @@
 import {
-  Component,
-  Input,
-  SimpleChanges,
+    Component,
+    Input, OnChanges, SimpleChanges
 } from '@angular/core';
 @Component({
   selector: 'app-add-sales-invoice-retail',
   templateUrl: './add-sales-invoice-retail.component.html',
   styleUrls: ['./add-sales-invoice-retail.component.scss']
 })
-export class AddSalesInvoiceRetailComponent {
+export class AddSalesInvoiceRetailComponent implements OnChanges {
  @Input() EditingResponseData: any;
   
     // MAIN FORM MODEL
@@ -39,12 +38,10 @@ ngOnChanges(changes: SimpleChanges) {
 
   // ✅ MAIN BIND FUNCTION
   bindData(data: any) {
-    console.log('Incoming Data:', data);
 
     const header = data?.Header;
     if (!header) return;
 
-    // 🔹 Assign values (DO NOT replace whole object)
     this.invoiceFormData.DOC_NO = header.INVOICE_NO;
     this.invoiceFormData.TRANS_DATE = header.SALE_DATE ? new Date(header.SALE_DATE) : null;
     this.invoiceFormData.STORE_NAME = header.STORE_NAME || '';
@@ -98,6 +95,5 @@ this.totalTender = this.tenderList.reduce(
   }
 
   cancel() {
-    console.log('Cancelled');
   }
 }

@@ -1,27 +1,21 @@
 import {
-  Component,
-  EventEmitter,
-  Output,
-  ViewChild,
+    AfterViewInit, Component,
+    EventEmitter, OnInit, Output,
+    ViewChild
 } from '@angular/core';
 import {
-  DxDataGridComponent,
-  DxTextBoxComponent,
-  DxSelectBoxComponent,
-  DxNumberBoxComponent,
+    DxDataGridComponent, DxNumberBoxComponent, DxSelectBoxComponent, DxTextBoxComponent
 } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
-import dxSelectBox from 'devextreme/ui/select_box';
-import DevExpress from 'devextreme';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-miscellaneous-invoice-add',
   templateUrl: './miscellaneous-invoice-add.component.html',
   styleUrls: ['./miscellaneous-invoice-add.component.scss'],
 })
-export class MiscellaneousInvoiceAddComponent {
+export class MiscellaneousInvoiceAddComponent implements OnInit, AfterViewInit {
   @ViewChild('companyRef', { static: false }) companyRef!: DxSelectBoxComponent;
   @ViewChild('invoiceBoxRef', { static: false })
   invoiceBoxRef!: DxTextBoxComponent;
@@ -32,12 +26,12 @@ export class MiscellaneousInvoiceAddComponent {
   @ViewChild('narrationRef', { static: false })
   narrationRef!: DxTextBoxComponent;
   @ViewChild('saveButtonRef', { static: false }) saveButtonRef!: any;
-  @ViewChild('itemsGridRef') itemsGridRef: DxDataGridComponent;
+  @ViewChild('itemsGridRef') itemsGridRef!: DxDataGridComponent;
   @Output() popupClosed = new EventEmitter<void>();
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -87,23 +81,23 @@ export class MiscellaneousInvoiceAddComponent {
   netAmountDisplay: any;
   supplierList: any;
   selectedSupplierId: any;
-  invoicePopupVisible: boolean;
+  invoicePopupVisible!: boolean;
   pendingInvoices: any;
   pendingInvoicelist: any;
   selectedSupplier: any;
   selectedstoreId: any;
-  net: string;
+  net!: string;
   HSN_CODE: any;
   GST_PERC: any;
-  netAmount: string;
+  netAmount!: string;
   selectedCompany: any;
   companyState: any;
   GST: any;
   distributorList: any;
-  grandTotal: number;
-  netTotal: number;
+  grandTotal!: number;
+  netTotal!: number;
   companyStateID: any;
-  selectedInvoiceGST: number;
+  selectedInvoiceGST!: number;
   selectedInvoiceHSN: any;
 
   isSaving = false;
@@ -116,7 +110,7 @@ export class MiscellaneousInvoiceAddComponent {
   }
 
   sessionDetails() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selectedstoreId = sessionData.Configuration[0].STORE_ID;
 
     this.HSN_CODE = sessionData.GeneralSettings.HSN_CODE;
@@ -125,7 +119,7 @@ export class MiscellaneousInvoiceAddComponent {
   }
 
   sessionData_tax() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
 
     this.selectedCompany = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
@@ -159,13 +153,11 @@ export class MiscellaneousInvoiceAddComponent {
         this.debitFormData.FIN_ID = firstFinYear.FIN_ID;
       }
     }
-    // this.debitFormData.TRANS_DATE = this.formatAsDDMMYYYY(new Date());
     this.debitFormData.TRANS_DATE = new Date();
     this.getSupTypeList();
     this.getDocNo();
     this.getLedgerCodeDropdown();
     this.getCompanyListDropdown();
-    // this.getSupplierDropdown();
     this.getSupplierOrUnitLst();
     this.sessionData_tax();
     this.getPendingInvoices();
@@ -488,7 +480,6 @@ export class MiscellaneousInvoiceAddComponent {
   };
 
   onEditorPreparing(e: any) {
-    console.log(e, 'editor preparing event');
     if (
       e.dataField === 'SL_NO' ||
       e.dataField === 'ledgerCode' ||
@@ -534,14 +525,13 @@ export class MiscellaneousInvoiceAddComponent {
             (r) => r?.data === e.row?.data,
           );
           setTimeout(() => {
-            grid.focus(grid.getCellElement(rowIndex, 'GST'));
+            const cellEl = grid.getCellElement(rowIndex, 'GST'); if (cellEl) { grid.focus(cellEl); }
           }, 50);
         }
       };
     }
     if (e.parentType !== 'dataRow') return;
     const rowIndex = e.row?.rowIndex;
-    console.log(rowIndex);
 
     // ➤ SL_NO: Move to ledgerCode on Enter
     if (e.dataField === 'SL_NO') {
@@ -555,7 +545,7 @@ export class MiscellaneousInvoiceAddComponent {
           );
 
           setTimeout(() => {
-            grid.focus(grid.getCellElement(rowIndex, 'ledgerCode'));
+            const cellEl = grid.getCellElement(rowIndex, 'ledgerCode'); if (cellEl) { grid.focus(cellEl); }
           }, 50);
         }
       };
@@ -767,7 +757,6 @@ export class MiscellaneousInvoiceAddComponent {
   }
 
   validateGstAmount(e: any) {
-    console.log(e, 'sasas');
     const row = e.data;
     // If Amount is null or undefined, allow editing
     if (row.Amount == null) return true;
@@ -887,7 +876,6 @@ export class MiscellaneousInvoiceAddComponent {
         SALE_DATE: this.formatDate(new Date()),
       }),
     );
-    console.log('FRONTEND FINAL PAYLOAD:', JSON.stringify(payload, null, 2));
 
     this.dataService.insertDebitNote(payload).subscribe(
       (response: any) => {
@@ -929,10 +917,8 @@ export class MiscellaneousInvoiceAddComponent {
 
     const netAmount = totalAmount + totalGST;
     const dueAmount = Number(this.debitFormData?.DUE_AMOUNT) || 0;
-    console.log(netAmount, dueAmount, 'netadmount,dueamount');
 
     if (Number(netAmount) > dueAmount) {
-      console.log(netAmount, dueAmount, 'NOTIFYNETAMOUNT');
       notify('Net Amount cannot exceed Due Amount.', 'error', 2500);
       return;
     }
@@ -1035,7 +1021,6 @@ export class MiscellaneousInvoiceAddComponent {
       this.debitFormData.SALE_DATE,
     );
     this.debitFormData.COMPANY_ID = this.selectedCompany;
-    console.log(this.debitFormData.NET_AMOUNT, 'NETAMOUNT');
 
     //  NEW LOGIC HERE
     if (this.debitFormData.IS_APPROVED) {

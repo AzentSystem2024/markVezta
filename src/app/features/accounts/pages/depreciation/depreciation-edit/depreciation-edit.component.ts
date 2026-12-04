@@ -1,32 +1,20 @@
 import {
-  Component,
-  EventEmitter,
-  Output,
-  SimpleChanges,
-  ViewChild,
-  Input,
+    Component,
+    EventEmitter, Input, OnChanges, OnInit, Output,
+    SimpleChanges
 } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  Validators,
-} from '@angular/forms';
 import notify from 'devextreme/ui/notify';
 
-import {
-  DxDataGridComponent,
-  DxValidationGroupComponent,
-} from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import { confirm } from 'devextreme/ui/dialog';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { confirm } from 'devextreme/ui/dialog';
 import jsPDF from 'jspdf';
+import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-depreciation-edit',
   templateUrl: './depreciation-edit.component.html',
   styleUrls: ['./depreciation-edit.component.scss'],
 })
-export class DepreciationEditComponent {
+export class DepreciationEditComponent implements OnChanges, OnInit {
   @Output() popupClosed = new EventEmitter<void>();
   @Input() SelectDepreciationData: any = {};
   @Input() DepreciationId: any;
@@ -91,9 +79,7 @@ export class DepreciationEditComponent {
       (row: any) => row.Depreciation_amount > 0,
     ).map((row: any) => row.ID);
 
-    // this.Process_function()
     this.selectedStatus = this.SelectDepreciationData.TRANS_STATUS;
-
 
     if (this.status === 'viewScreen') {
       this.readOnly = true;
@@ -119,8 +105,8 @@ export class DepreciationEditComponent {
     if (!payload || !payload.ASSET_IDS) return;
 
     // Update Days & Depreciation_amount in grid source
-    this.Active_fixed_asset_list = this.Active_fixed_asset_list.map((asset) => {
-      const match = payload.ASSET_IDS.find((d) => d.Asset_ID === asset.ID);
+    this.Active_fixed_asset_list = this.Active_fixed_asset_list.map((asset: any) => {
+      const match = payload.ASSET_IDS.find((d: any) => d.Asset_ID === asset.ID);
       if (match) {
         return {
           ...asset,
@@ -152,9 +138,8 @@ export class DepreciationEditComponent {
     );
 
     // Reset depreciation fields for ALL assets first
-    this.Active_fixed_asset_list = this.Active_fixed_asset_list.map((asset) => {
+    this.Active_fixed_asset_list = this.Active_fixed_asset_list.map((asset: any) => {
       if (selectedIds.includes(asset.ID)) {
-        // Keep data for selected rows (if already processed)
         return asset;
       } else {
         // Reset unselected rows
@@ -179,53 +164,23 @@ export class DepreciationEditComponent {
     this.Active_fixed_asset_list = [...this.Active_fixed_asset_list];
   }
 
-  // onSelectionChanged(event: any) {
-  //   if (this.readOnly) {
   //     // Deselect all that were just selected
-  //     const newlySelectedIds = event.currentSelectedRowKeys;
-  //     if (newlySelectedIds.length) {
-  //       event.component.deselectRows(newlySelectedIds);
-  //     }
-  //     return;
-  //   }
 
   //   // Normal selection logic
-  //   this.selectedData_in_Fixed_asset = event.selectedRowsData;
-  //   this.recordsCount = this.selectedData_in_Fixed_asset.length;
-
-  //   const selectedIds = this.selectedData_in_Fixed_asset.map((row: any) => row.ID);
 
   //   // Reset depreciation fields for unselected rows
-  //   this.Active_fixed_asset_list = this.Active_fixed_asset_list.map(asset => {
-  //     if (selectedIds.includes(asset.ID)) {
-  //       return asset;
-  //     } else {
-  //       return {
   //         ...asset,
   //         Days: null,
   //         Depreciation_amount: null
-  //       };
-  //     }
-  //   });
 
   //   // Prepare payload
-  //   this.DepreciationPayload.ASSET_IDS = this.selectedData_in_Fixed_asset.map((row: any) => ({
   //     Asset_ID: row.ID,
   //     Days: row.Days || 0,
   //     Depr_Amount: row.Depreciation_amount || 0
-  //   }));
 
   //   // Refresh grid
-  //   this.Active_fixed_asset_list = [...this.Active_fixed_asset_list];
-  // }
 
   onSelectAllChange(event: any) { }
-  // formatDateToDMY(date: Date): string {
-  //   const day = date.getDate(); // no leading zero
-  //   const month = date.getMonth() + 1; // January is 0
-  //   const year = date.getFullYear();
-  //   return `${year}/${month}/${day}`;
-  // }
   formatDateToDMY(date: any): string {
     // Ensure we always have a Date object
     const d = date instanceof Date ? date : new Date(date);
@@ -243,10 +198,7 @@ export class DepreciationEditComponent {
   }
   onEditorPreparing(event: any) { }
   calculateDepreciationDays() {
-    const currentDate = this.depreciationDate;
 
-    const lastDeprDateStr = this.selectedData_in_Fixed_asset.LAST_DEPR_DATE;
-    const purchaseDateStr = this.selectedData_in_Fixed_asset.PURCH_DATE;
   }
   parseDateString(dateStr: string): Date | null {
     if (!dateStr) return null;
@@ -274,7 +226,7 @@ export class DepreciationEditComponent {
       : new Date();
 
     // ✅ Clear only currently selected rows' old values
-    this.Active_fixed_asset_list = this.Active_fixed_asset_list.map((asset) => {
+    this.Active_fixed_asset_list = this.Active_fixed_asset_list.map((asset: any) => {
       if (this.selectedRowsInGrid.includes(asset.ID)) {
         return { ...asset, Days: null, Depreciation_amount: null };
       }
@@ -285,7 +237,7 @@ export class DepreciationEditComponent {
 
     // ✅ Process only selected rows
     this.selectedRowsInGrid.forEach((id: number) => {
-      const asset = this.Active_fixed_asset_list.find((item) => item.ID === id);
+      const asset = this.Active_fixed_asset_list.find((item: any) => item.ID === id);
       if (!asset) return;
 
       const baseDateStr = asset.LAST_DEPR_DATE || asset.PURCH_DATE;
@@ -329,8 +281,8 @@ export class DepreciationEditComponent {
 
     // ✅ Prepare formatted assets for API
     this.formattedAssets = this.Active_fixed_asset_list.filter(
-      (item) => item.Days > 0 && item.Depreciation_amount > 0,
-    ).map((item) => ({
+      (item: any) => item.Days > 0 && item.Depreciation_amount > 0,
+    ).map((item: any) => ({
       Asset_ID: item.ID,
       Days: item.Days,
       Depr_Amount: item.Depreciation_amount,
@@ -364,7 +316,6 @@ export class DepreciationEditComponent {
     };
     this.dataService.list_Depreciation_api(payload).subscribe((res: any) => {
       const allData = res.Data;
-      const dateField = 'DEPR_DATE';
       this.Depreciation_List = allData;
       //   // If 'all' is selected, skip filtering
       //   if (this.selectedDateRange === 'all') {
@@ -421,7 +372,6 @@ export class DepreciationEditComponent {
     this.isSaving = true;
     if (this.approveValue === true || this.statusId == '2') {
 
-      console.log(payload, '=================pay===')
       confirm(
         'It will approve and commit. Are you sure you want to commit?',
         'Confirm Commit',
@@ -531,9 +481,6 @@ export class DepreciationEditComponent {
 
   get_pdf(data: any): SafeResourceUrl {
     const doc = new jsPDF('p', 'mm', 'a4');
-    const pageWidth = doc.internal.pageSize.width;
-    const margin = 12;
-    let y = 12;
 
     // ===========================
     //  RETURN PDF

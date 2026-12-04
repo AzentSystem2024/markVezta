@@ -1,18 +1,14 @@
-import {
-  ChangeDetectorRef,
-  Component,
-  ViewChild,
-} from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-bank-reconciliation-add',
   templateUrl: './bank-reconciliation-add.component.html',
   styleUrls: ['./bank-reconciliation-add.component.scss'],
 })
-export class BankReconciliationAddComponent {
+export class BankReconciliationAddComponent implements OnInit {
   @ViewChild('dataGrid', { static: false }) dataGrid: any;
   BankReconciliationdatasource: any[] = [];
   closingBalance: any;
@@ -30,8 +26,8 @@ export class BankReconciliationAddComponent {
   selected_Head_Id: any;
   selected_fin_id: any;
   selectedJournalVoucher: any;
-  formatted_from_date: string;
-  formatted_To_date: string;
+  formatted_from_date!: string;
+  formatted_To_date!: string;
   editLedgerPopup: boolean = false;
 
   readonly allowedPageSizes: any = [5, 10, 'all'];
@@ -76,109 +72,6 @@ export class BankReconciliationAddComponent {
   selectedBankName: any;
   selectedBankId: any;
 
-  canAdd = false;
-  canEdit = false;
-  canView = false;
-  canDelete = false;
-  canApprove = false;
-  canPrint = false;
-
-  constructor(
-    private dataService: DataService,
-    private router: Router,
-    private cdr: ChangeDetectorRef,
-  ) {
-    this.sesstion_Details();
-    this.get_Bank_dropdown();
-
-    // initial remaining = totals
-    this.remainingDebit = this.totalDebit;
-    this.remainingCredit = this.totalCredit;
-  }
-
-  ngOnInit() {
-
-    const currentUrl = this.router.url;
-
-    const menuResponse = JSON.parse(
-      sessionStorage.getItem('savedUserData') || '{}',
-    );
-    const userDataString = localStorage.getItem('userData');
-    const userData = JSON.parse(userDataString);
-    const selectedCompany = userData.SELECTED_COMPANY;
-    const menuGroups = menuResponse.MenuGroups || [];
-
-    const packingRights = menuGroups
-      .flatMap((group: any) => group.Menus)
-      .find((menu: any) => menu.Path === currentUrl);
-
-    if (packingRights) {
-      this.canAdd = packingRights.CanAdd;
-      this.canEdit = packingRights.CanEdit;
-      this.canDelete = packingRights.CanDelete;
-      this.canPrint = packingRights.CanEdit;
-      this.canView = packingRights.CanView;
-      this.canApprove = packingRights.CanApprove;
-    }
-
-    // If you want to format or adjust it, you can do that here
-    this.selected_To_date = new Date();
-  }
-
-  sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
-
-    this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
-    console.log(
-      this.selected_Company_id,
-      '============selected_Company_id==============',
-    );
-  }
-
-  onToDateChange(event: any) {
-    const rawDate: Date = new Date(event.value);
-    this.formatted_To_date = this.formatDate(rawDate);
-  }
-
-  get_Bank_dropdown() {
-    this.dataService
-      .Bank_Dropdown(this.selected_Company_id)
-      .subscribe((res: any) => {
-        this.Bank = res;
-      });
-  }
-
-  calculateTotals() {
-    this.totalDebit = this.BankReconciliationdatasource.reduce(
-      (sum, item) => sum + (Number(item.DR_AMOUNT) || 0),
-      0,
-    );
-    this.totalCredit = this.BankReconciliationdatasource.reduce(
-      (sum, item) => sum + (Number(item.CR_AMOUNT) || 0),
-      0,
-    );
-    //  this.closingBalance = this.runningbalance -(this.remainingDebit + this.remainingCredit);
-  }
-
-  onSelectionChanged(e: any) {
-    this.selectedRows = e.selectedRowKeys;
-
-    const selectedDebitSum = this.selectedRows.reduce(
-      (s: number, r: any) => s + (Number(r.DR_AMOUNT) || 0),
-      0,
-    );
-    const selectedCreditSum = this.selectedRows.reduce(
-      (s: number, r: any) => s + (Number(r.CR_AMOUNT) || 0),
-      0,
-    );
-
-    // remaining = original totals - selected sums
-    this.remainingDebit = this.totalDebit - selectedDebitSum;
-    this.remainingCredit = this.totalCredit - selectedCreditSum;
-
-    this.closingBalance =
-      this.runningbalance - (this.remainingDebit + this.remainingCredit);
-  }
   summaryColumnsData = {
     calculateCustomSummary: (options: any) => {
       if (options.summaryProcess === 'finalize') {
@@ -207,6 +100,102 @@ export class BankReconciliationAddComponent {
       }
     },
   };
+
+  canAdd = false;
+  canEdit = false;
+  canView = false;
+  canDelete = false;
+  canApprove = false;
+  canPrint = false;
+
+  constructor(
+    private dataService: DataService,
+    private router: Router,
+    private cdr: ChangeDetectorRef,
+  ) {
+    this.sesstion_Details();
+    this.get_Bank_dropdown();
+
+    // initial remaining = totals
+    this.remainingDebit = this.totalDebit;
+    this.remainingCredit = this.totalCredit;
+  }
+
+  ngOnInit() {
+    const currentUrl = this.router.url;
+
+    const menuResponse = JSON.parse(
+      sessionStorage.getItem('savedUserData') || '{}',
+    );
+    const menuGroups = menuResponse.MenuGroups || [];
+
+    const packingRights = menuGroups
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === currentUrl);
+
+    if (packingRights) {
+      this.canAdd = packingRights.CanAdd;
+      this.canEdit = packingRights.CanEdit;
+      this.canDelete = packingRights.CanDelete;
+      this.canPrint = packingRights.CanEdit;
+      this.canView = packingRights.CanView;
+      this.canApprove = packingRights.CanApprove;
+    }
+
+    // If you want to format or adjust it, you can do that here
+    this.selected_To_date = new Date();
+  }
+
+  sesstion_Details() {
+    const sessionData = JSON.parse(
+      sessionStorage.getItem('savedUserData') || '{}',
+    );
+
+    this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
+  }
+
+  onToDateChange(event: any) {
+    const rawDate: Date = new Date(event.value);
+    this.formatted_To_date = this.formatDate(rawDate);
+  }
+
+  get_Bank_dropdown() {
+    this.dataService
+      .Bank_Dropdown(this.selected_Company_id)
+      .subscribe((res: any) => {
+        this.Bank = res;
+      });
+  }
+
+  calculateTotals() {
+    this.totalDebit = this.BankReconciliationdatasource.reduce(
+      (sum, item) => sum + (Number(item.DR_AMOUNT) || 0),
+      0,
+    );
+    this.totalCredit = this.BankReconciliationdatasource.reduce(
+      (sum, item) => sum + (Number(item.CR_AMOUNT) || 0),
+      0,
+    );
+  }
+
+  onSelectionChanged(e: any) {
+    this.selectedRows = e.selectedRowKeys;
+
+    const selectedDebitSum = this.selectedRows.reduce(
+      (s: number, r: any) => s + (Number(r.DR_AMOUNT) || 0),
+      0,
+    );
+    const selectedCreditSum = this.selectedRows.reduce(
+      (s: number, r: any) => s + (Number(r.CR_AMOUNT) || 0),
+      0,
+    );
+
+    this.remainingDebit = this.totalDebit - selectedDebitSum;
+    this.remainingCredit = this.totalCredit - selectedCreditSum;
+
+    this.closingBalance =
+      this.runningbalance - (this.remainingDebit + this.remainingCredit);
+  }
 
   formatDate(date: Date): string {
     const year = date.getFullYear();

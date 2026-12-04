@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxValidationGroupComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
@@ -9,9 +9,9 @@ import { AuthService, DataService } from 'src/app/services';
   templateUrl: './change-password.component.html',
   styleUrls: ['./change-password.component.scss'],
 })
-export class ChangePasswordComponent {
+export class ChangePasswordComponent implements OnInit {
   @ViewChild('validationGroup', { static: true })
-  validationGroup: DxValidationGroupComponent;
+  validationGroup!: DxValidationGroupComponent;
 
   securityPolicyData: any;
   UserID: any;
@@ -31,13 +31,10 @@ export class ChangePasswordComponent {
   isSaving: boolean = false; // Property to track saving state
 
   constructor(
-    // private service: MasterReportService,
     private authService: AuthService,
     private route: Router,
     private dataService: DataService,
-    // private reuseStrategy: CustomReuseStrategy
   ) {
-    // this.UserID = sessionStorage.getItem('USER_ID');
     this.sesstion_Details();
   }
 
@@ -47,7 +44,7 @@ export class ChangePasswordComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.UserID = sessionData.USER_ID;
   }
 

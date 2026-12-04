@@ -1,23 +1,22 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from '../../../../../services';
 import { Router } from '@angular/router';
-import notify from 'devextreme/ui/notify';
+import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
+import { DataService } from '../../../../../services';
 
 @Component({
   selector: 'app-stock-view',
   templateUrl: './stock-view.component.html',
   styleUrls: ['./stock-view.component.scss'],
 })
-export class StockViewComponent {
+export class StockViewComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
 
   // Custom Column Chooser
   isColumnChooserVisible = false;
@@ -43,51 +42,10 @@ export class StockViewComponent {
     { dataField: 'CURRENT_STOCK', caption: 'Stock' },
   ];
 
-  openColumnChooser(): void {
-    this.tempColumns = this.chooserColumns.map((column) => ({
-      ...column,
-      caption:
-        column.dataField === 'STORE_NAME' && this.appType === 'VEZTA'
-          ? 'Facility'
-          : column.caption,
-      visible:
-        this.dataGrid.instance.columnOption(
-          column.dataField,
-          'visible'
-        ) !== false,
-    }));
-
-    this.isColumnChooserVisible = true;
-  }
-
-  applyColumnChooser(): void {
-    this.tempColumns.forEach((column) => {
-      this.dataGrid.instance.columnOption(
-        column.dataField,
-        'visible',
-        column.visible
-      );
-    });
-
-    this.isColumnChooserVisible = false;
-  }
-
-  cancelColumnChooser(): void {
-    this.tempColumns = [];
-    this.isColumnChooserVisible = false;
-  }
-
-  resetColumnSelection(): void {
-    this.tempColumns = this.tempColumns.map((column) => ({
-      ...column,
-      visible: true,
-    }));
-  }
-
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -130,6 +88,21 @@ export class StockViewComponent {
   itemtype: any;
   selectedItemType: any;
   appType: any;
+
+  columnChooserButtonOptions = {
+    icon: 'columnchooser',
+    hint: 'Choose Columns',
+    stylingMode: 'outlined',
+    onClick: () => this.openColumnChooser(),
+  };
+
+  summaryButtonOptions = {
+    icon: 'chevrondown',
+    hint: 'Hide Summary',
+    stylingMode: 'outlined',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.toggleSummary(),
+  };
   constructor(
     private dataService: DataService,
     private cdr: ChangeDetectorRef,
@@ -137,9 +110,48 @@ export class StockViewComponent {
     private ngZone: NgZone,
   ) { }
 
+  openColumnChooser(): void {
+    this.tempColumns = this.chooserColumns.map((column) => ({
+      ...column,
+      caption:
+        column.dataField === 'STORE_NAME' && this.appType === 'VEZTA'
+          ? 'Facility'
+          : column.caption,
+      visible:
+        this.dataGrid.instance.columnOption(
+          column.dataField,
+          'visible'
+        ) !== false,
+    }));
+
+    this.isColumnChooserVisible = true;
+  }
+
+  applyColumnChooser(): void {
+    this.tempColumns.forEach((column) => {
+      this.dataGrid.instance.columnOption(
+        column.dataField,
+        'visible',
+        column.visible
+      );
+    });
+
+    this.isColumnChooserVisible = false;
+  }
+
+  cancelColumnChooser(): void {
+    this.tempColumns = [];
+    this.isColumnChooserVisible = false;
+  }
+
+  resetColumnSelection(): void {
+    this.tempColumns = this.tempColumns.map((column) => ({
+      ...column,
+      visible: true,
+    }));
+  }
+
   ngOnInit() {
-    console.log("ITEMSTOCKVIEW")
-    const currentUrl = this.router.url;
 
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -154,8 +166,8 @@ export class StockViewComponent {
     const menuGroups = menuResponse.MenuGroups || [];
 
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === '/debit');
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === '/debit');
 
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
@@ -177,34 +189,15 @@ export class StockViewComponent {
     this.selected_vat_id = this.sessionData.VAT_ID;
     this.companyID = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.appType = this.sessionData.Configuration[0]?.APP_TYPE || '';
-    console.log(this.companyID)
   }
   refreshGrid() {
-    // if (this.dataGrid?.instance) {
-    //   this.dataGrid.instance.refresh(); // Or reload data from API if needed
     this.getStockViewList();
-    // }
   }
 
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
     this.isFilterRowVisible = this.isFilterOpened;
   }
-
-  columnChooserButtonOptions = {
-    icon: 'columnchooser',
-    hint: 'Choose Columns',
-    stylingMode: 'outlined',
-    onClick: () => this.openColumnChooser(),
-  };
-
-  summaryButtonOptions = {
-    icon: 'chevrondown',
-    hint: 'Hide Summary',
-    stylingMode: 'outlined',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleSummary(),
-  };
 
   toggleSummary(): void {
     this.isSummaryVisible = !this.isSummaryVisible;
@@ -223,9 +216,9 @@ export class StockViewComponent {
       return;
     }
 
-    const selectedNames = this.Store.filter((x) =>
+    const selectedNames = this.Store.filter((x: any) =>
       this.selectedStoreid.includes(x.ID),
-    ).map((x) => x.DESCRIPTION);
+    ).map((x: any) => x.DESCRIPTION);
 
     this.storeHint = selectedNames.join(', ');
     this.getStockViewList();

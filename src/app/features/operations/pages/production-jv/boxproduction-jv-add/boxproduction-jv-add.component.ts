@@ -1,22 +1,21 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  NgZone,
-  Output,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input,
+    NgZone, OnInit, Output,
+    ViewChild
 } from '@angular/core';
-import { confirm } from 'devextreme/ui/dialog';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from '../../../../../services';
+import { confirm } from 'devextreme/ui/dialog';
 import notify from 'devextreme/ui/notify';
+import { DataService } from '../../../../../services';
 
 @Component({
   selector: 'app-boxproduction-jv-add',
   templateUrl: './boxproduction-jv-add.component.html',
   styleUrls: ['./boxproduction-jv-add.component.scss'],
 })
-export class BoxproductionJvAddComponent {
+export class BoxproductionJvAddComponent implements OnInit {
   @ViewChild('itemsGridRef', { static: false })
   itemsGrid!: DxDataGridComponent;
   @Output() formClosed = new EventEmitter<void>();
@@ -27,10 +26,9 @@ export class BoxproductionJvAddComponent {
   gridData: any[] = [];
   totalAmount: number = 0;
   finalCost: number = 0;
-  // additionalCost: number = 0;
   unitProductCost: number = 0;
   isApproved: boolean = false;
-  selectedItemId: number;
+  selectedItemId!: number;
   selectedArticleProductionId: any;
 
   productionJVFormData: any = {
@@ -95,15 +93,13 @@ export class BoxproductionJvAddComponent {
       return;
     }
 
-    // Update form model explicitly (safe)
     this.productionJVFormData.PRODUCT_ID = selectedProductId;
 
     //  Call API
-    // this.get_Product_In_Article_Production();
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
 
     this.selected_fin_id = sessionData.FINANCIAL_YEARS[0].FIN_ID;
@@ -118,7 +114,6 @@ export class BoxproductionJvAddComponent {
     if (e.dataField === 'USED_QTY') {
       e.editorOptions = e.editorOptions || {};
 
-      // Let the editor inherit row height naturally (no fixed height)
       e.editorOptions.elementAttr = {
         style: `
         height: 100%;
@@ -158,7 +153,6 @@ export class BoxproductionJvAddComponent {
         //  Update totals
         this.calculateTotalAmount();
 
-        // Call default handler (important!)
         if (originalOnValueChanged) {
           originalOnValueChanged(args);
         }
@@ -177,60 +171,23 @@ export class BoxproductionJvAddComponent {
     row.AMOUNT = qtyUsed * price;
   }
 
-  // fillComponents() {
-  //   const prodQty = Number(this.productionJVFormData.PROD_QTY) || 0;
-
   //   //  VALIDATION: Product required
-  //   if (!this.productionJVFormData.PRODUCT_ID) {
-  //     notify(
-  //       {
   //         message: 'Please select a Product',
   //         position: { at: 'top right', my: 'top right' },
   //       },
   //       'warning',
   //       3000,
-  //     );
-  //     return;
-  //   }
 
   //   //  VALIDATION: Production Qty required
-  //   if (!prodQty || prodQty <= 0) {
-  //     notify(
-  //       {
   //         message: 'Please enter Production Quantity',
   //         position: { at: 'top right', my: 'top right' },
   //       },
   //       'warning',
   //       3000,
-  //     );
-  //     return; //  STOP execution
-  //   }
 
-  //   const payload = {
   //     ITEM_ID: this.productionJVFormData.PRODUCT_ID,
-  //   };
 
-  //   this.dataservice
-  //     .get_Product_In_Bom_Production_Api(payload)
-  //     .subscribe((response: any) => {
   //       //  Set grid data ONLY here
-  //       this.gridData = response.Data;
-
-  //       //  Apply existing logic (UNCHANGED)
-  //       this.gridData.forEach((item) => {
-  //         const bomQty = Number(item.QUANTITY) || 0;
-  //         item.QTY_AVAILABLE = item.QTY_AVAILABLE;
-  //         item.REQUIRED_QTY = prodQty * bomQty;
-  //         item.USED_QTY = item.REQUIRED_QTY;
-  //         // item.COST = 1000;
-
-  //         this.calculateAmount(item);
-  //       });
-
-  //       this.calculateTotalAmount();
-  //       this.itemsGrid.instance.refresh();
-  //     });
-  // }
 
   fillComponents(): void {
     this.isComponentsPopupVisible = true;
@@ -252,13 +209,11 @@ export class BoxproductionJvAddComponent {
 
     this.dataservice.get_Product_In_Bom_Production_Api(payload).subscribe({
       next: (response: any) => {
-        console.log('Full API response:', response);
 
         if (response?.Flag === 1 && Array.isArray(response?.Header)) {
           // Bind all API records to the grid
           this.componentPopupData = response.Header;
 
-          console.log('Popup grid data:', this.componentPopupData);
         } else {
           this.componentPopupData = [];
         }
@@ -283,9 +238,6 @@ export class BoxproductionJvAddComponent {
 
   onComponentSelected(e: any): void {
     const selectedArticle = e.data;
-
-    console.log('Selected Article:', selectedArticle);
-    console.log('Items Details:', selectedArticle.Items);
 
     this.productionJVFormData.PROD_QTY =
       Number(selectedArticle.QUANTITY_PRODUCED) || 0;

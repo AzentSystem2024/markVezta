@@ -1,7 +1,6 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  ViewChild,
+    ChangeDetectorRef,
+    Component, OnInit, ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
@@ -13,7 +12,7 @@ import { DataService } from 'src/app/services';
   templateUrl: './promotion-edit.component.html',
   styleUrls: ['./promotion-edit.component.scss'],
 })
-export class PromotionEditComponent {
+export class PromotionEditComponent implements OnInit {
 
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
@@ -88,13 +87,6 @@ export class PromotionEditComponent {
     { label: 'Set Promotion Price To', value: 'defaultPrice' },
   ];
   promotionSchema: any;
-  tagTemplate = (data: any) => {
-    return `
-      <div style="margin-right: 2px; display: inline-block; white-space: nowrap;">
-        ${data.text}
-      </div>
-    `;
-  };
   documentNo: string = '12345';
   salePrice: any; // Store the final result after operation and rounding
   selectedRowIndex: any;
@@ -191,6 +183,13 @@ export class PromotionEditComponent {
       }
     });
   }
+  tagTemplate = (data: any) => {
+    return `
+      <div style="margin-right: 2px; display: inline-block; white-space: nowrap;">
+        ${data.text}
+      </div>
+    `;
+  };
 
   ngOnInit() {
     this.AllowCommitWithSave = sessionStorage.getItem('AllowCommitWithSave');
@@ -202,7 +201,6 @@ export class PromotionEditComponent {
     this.getPromotionData();
     // this.listStoreItemProperty();
     this.loadStores();
-    const defaultStoreId = this.selectedStoreId.join(',');
 
   }
 
@@ -224,7 +222,6 @@ export class PromotionEditComponent {
   // }
 
   getPromotionData() {
-    console.log(this.itemStoresList, '=======grid coloum and data')
 
     this.dataservice.getWorksheetData().subscribe((data) => {
       this.worksheetData = data;
@@ -247,10 +244,8 @@ export class PromotionEditComponent {
       this.wsDate = this.worksheetData.WS_DATE
         ? new Date(this.worksheetData.WS_DATE).toISOString().split('T')[0]
         : '';
-      console.log(this.worksheetData, 'WORKSHEETPROMOTIONSCHEMAAAAA');
       this.narration =
         this.worksheetData.worksheet_promotion_schema[0].NARRATION;
-      console.log(this.narration, 'NARRATION');
       this.itemIds = this.worksheetData.worksheet_promotion_schema.map(
         (item: any) => +item.ITEM_ID,
       );
@@ -342,7 +337,6 @@ export class PromotionEditComponent {
       const worksheetpromotionSchema =
         this.worksheetData.worksheet_promotion_schema; // Assuming this contains [{PROMOTION_NAME: 'buy 3 bread get 1 jam free'}, ...]
 
-      console.log(this.worksheetpromotionSchema, '==========???');
 
       // Create a mapping for REMARKS and DESCRIPTION from promotionSchema
       const remarksMapping = this.promotionSchema.reduce((acc: any, curr: any) => {
@@ -363,10 +357,6 @@ export class PromotionEditComponent {
           this.selectedRowForNewList = this.filteredItems.map(
             (item: any) => item.ID,
           );
-          console.log(
-            'Filtered items with isGet = true and REMARKS = 4:',
-            this.filteredItems,
-          );
           if (this.filteredItems.length > 0) {
             this.originalGridHeight = '300px';
           } else {
@@ -374,11 +364,7 @@ export class PromotionEditComponent {
           }
           // Store the filtered items in a variable or perform the desired action
           this.filteredItemsWithIsGetTrue = this.filteredItems;
-          console.log(this.filteredItemsWithIsGetTrue, "==???''");
         } else {
-          console.log(
-            `No action needed for PROMOTION_NAME: '${promotionName}' as REMARKS is not 4`,
-          );
         }
       });
     });
@@ -392,7 +378,7 @@ export class PromotionEditComponent {
   }
 
   listItemsByMultipleStoreIds(): void {
-    const allStoreIds = '2,3,4'; // Define all store IDs here
+     // Define all store IDs here
 
     // Determine the payload based on the storeId
     // const payloadStoreIds = storeIds === '1' ? allStoreIds : storeIds;
@@ -403,11 +389,6 @@ export class PromotionEditComponent {
       (response: any) => {
         this.itemStoresList = response.PriceWizardData;
         this.isLoading = false;
-        console.log(
-          this.itemStoresList,
-          'Items loaded for store IDs:',
-          allStoreIds,
-        );
       },
       (error) => {
         this.isLoading = false;
@@ -431,12 +412,10 @@ export class PromotionEditComponent {
       this.store = response.filter(
         (store: any) => store.STORE_NAME !== 'CENTRAL STORE',
       );
-      console.log(this.store, 'Filtered Stores');
     });
   }
   onOptionChange(event: any) {
     this.selectedOption = event.value;
-    console.log(this.selectedSchemaType, 'SCHEMATYPE');
 
     if (this.selectedOption !== 'schemaLevelPromotion') {
       this.clearFilter();
@@ -487,7 +466,6 @@ export class PromotionEditComponent {
 
   onRowClick(event: any) {
     this.selectedRowIndex = event.rowIndex;
-    console.log('Selected Row:', event.data);
   }
 
   closePopup(): void {
@@ -501,7 +479,6 @@ export class PromotionEditComponent {
         (schema: any) => schema.ID === this.selectedSchemaId,
       );
       if (selectedSchema) {
-        console.log(selectedSchema.REMARKS);
         if (selectedSchema.REMARKS == '4') {
           this.heading = 'Items To Buy';
           this.filteredItemStoresList = this.itemStoresList.filter((item: any) => {
@@ -510,17 +487,11 @@ export class PromotionEditComponent {
             );
             return !isItemSelected; // Keep only items that are NOT selected
           });
-          console.log(this.filteredItemStoresList, 'FILTERED');
           this.originalGridHeight = '300px';
         }
         this.selectedSchemaName = selectedSchema.DESCRIPTION;
         // Log the schema name when a schema is selected
-        console.log(
-          'Selected Schemaaaaaaaaaaaaaa:',
-          selectedSchema.DESCRIPTION,
-        );
         this.selectedSchemaName = selectedSchema.DESCRIPTION; // Store the selected schema name
-        console.log(this.selectedSchemaName, 'NAME');
         this.selectedRow.forEach((row: any, index: any) => {
           // Find the corresponding row in `itemStoresList` by ID
           const selectedRowIndex = this.worksheetpromotionSchema.findIndex(
@@ -534,9 +505,6 @@ export class PromotionEditComponent {
               selectedRowIndex
             ].PROMOTION_SCHEMA_ID = this.selectedSchemaId;
           } else {
-            console.log(
-              `Selected row with ID ${row.ID} not found in worksheetpromotionSchema.`,
-            );
           }
         });
       }
@@ -561,17 +529,14 @@ export class PromotionEditComponent {
 
   onAddClick() {
     this.selectedItems = this.selectedRowNew;
-    console.log(this.selectedItems, 'SELECTEDITEMSSSSSSSSS');
     this.popupForItemsToGet = true;
     // console.log("FILTEREDSTORESITEMS======<<<<<>>>>>>>>")
     if (!this.filteredItems) {
-      console.log('NO SELECTEDITEMSS');
       const excludedIDs = new Set([
         ...this.worksheetData.worksheet_promotion_schema.map(
           (item: any) => item.BARCODE,
         ),
       ]);
-      console.log(excludedIDs, 'EXCLUDEDIDSSSSSSSSSSS');
       this.filteredItemStoresListRemaining = this.itemStoresList.filter(
         (item: any) => !excludedIDs.has(item.ID),
       );
@@ -582,7 +547,6 @@ export class PromotionEditComponent {
         ),
         ...this.filteredItems.map((item: any) => item.BARCODE),
       ]);
-      console.log(excludedIDs, 'EXCLUDEDIDSSSSSSSSSSS');
       this.filteredItemStoresListRemaining = this.itemStoresList.filter(
         (item: any) => !excludedIDs.has(item.BARCODE),
       );
@@ -599,11 +563,9 @@ export class PromotionEditComponent {
       this.filteredItems = []; // Initialize as an empty array if it's undefined or not an array
     }
 
-    console.log(this.filteredItems, 'FILTEREDITEMSSSSSS?>>>>>>>>');
 
     // Add selectedRowsOfPopup to filteredItems, ensuring no duplicates based on a unique key (e.g., ID)
     if (this.selectedRowsOfPopup && this.selectedRowsOfPopup.length > 0) {
-      console.log(this.selectedRowsOfPopup, 'SELECTED ROWS OF POPUP');
 
       // Push the selectedRowsOfPopup to filteredItems, ensuring no duplicates
       this.filteredItems = [
@@ -627,30 +589,19 @@ export class PromotionEditComponent {
       //   )
       // ];
 
-      console.log(
-        this.filteredItems,
-        'Updated filteredItems after adding selectedRowsOfPopup',
-      );
     } else {
-      console.log('No rows selected in selectedRowsOfPopup');
     }
 
     // Ensure filteredItems are shown as selected in the grid
     this.selectedRowKeysNew = this.filteredItems.map((item: any) => item.ID); // Update selectedRowKeys with filtered items' IDs
 
-    console.log(
-      this.selectedRowKeysNew,
-      'Updated selectedRowKeysNew for default selection',
-    );
 
     // Close the popup or any other required actions
     this.popupForItemsToGet = false;
   }
 
   onSelectionChangedforNewItem(event: any) {
-    console.log(event, 'Entire event object');
     this.selectedRowKeysNew = event.selectedRowKeys;
-    console.log(this.selectedRowKeysNew, 'SELECTED ROW KEYS<<<<<<<<<');
     this.selectedRowsOfPopup = this.filteredItemStoresListRemaining.filter(
       (item: any) => this.selectedRowKeysNew.includes(item.ID), // Replace `ID` with your keyExpr field
     );
@@ -658,23 +609,14 @@ export class PromotionEditComponent {
     setTimeout(() => {
       this.isRowsSelected = this.selectedRowsOfPopup.length > 0;
     });
-    console.log(
-      this.selectedRowsOfPopup,
-      'Manually fetched selected rows data',
-    );
 
     this.selectedRowForNewList = [
       ...this.filteredItems.map((item: any) => item.ITEM_ID), // Include IDs from filteredItems
       ...this.selectedRowKeys, // Include IDs from selected rows
     ];
-    console.log(
-      this.selectedRowForNewList,
-      '<<<<<<<<<<<<,,selectedRowForNewList>>>>>>>>>>>>>>>>>',
-    );
     // Make sure to remove duplicates if any
     this.selectedRowForNewList = [...new Set(this.selectedRowForNewList)];
 
-    console.log(this.selectedRowForNewList, 'UPDATED SELECTED ROW KEYS');
 
     // If you want the selected row data as well, you can merge both
     this.selectedRowNew = [
@@ -684,7 +626,6 @@ export class PromotionEditComponent {
       ...this.selectedRowsData,
     ];
     this.cdr.detectChanges();
-    console.log(this.selectedRowNew, 'UPDATED SELECTED ROWS DATA');
   }
 
   updatePromotionPrice() {
@@ -692,7 +633,6 @@ export class PromotionEditComponent {
     if (this.selectedRow && this.operationResult != null) {
       // Ensure that the number of operation results matches the number of selected rows
       if (this.selectedRow.length !== this.operationResult.length) {
-        console.log('Mismatch between selected rows and operation results.');
         return;
       }
 
@@ -709,18 +649,10 @@ export class PromotionEditComponent {
             this.operationResult[index];
           this.worksheetpromotionSchema[selectedRowIndex].PROMOTION_NAME =
             this.promotionName;
-          console.log(
-            `Updated PROMOTION_PRICE for row ID ${row.ID}:`,
-            this.worksheetpromotionSchema[selectedRowIndex],
-          );
         } else {
-          console.log(
-            `Selected row with ID ${row.ID} not found in worksheetpromotionSchema.`,
-          );
         }
       });
     } else {
-      console.log('No selected rows or operation result is null.');
     }
   }
 
@@ -730,14 +662,12 @@ export class PromotionEditComponent {
 
     // Check if the entered value is a valid number
     if (isNaN(value)) {
-      console.log('Please enter a valid number.');
       this.operationResult = []; // Reset result if input is invalid
       return;
     }
 
     // Check for valid operation selection
     if (!this.operationValue) {
-      console.log('Please select a valid operation.');
       this.operationResult = []; // Reset result if operation is not selected
       return;
     }
@@ -762,7 +692,6 @@ export class PromotionEditComponent {
           if (value !== 0) {
             updatedValue /= value;
           } else {
-            console.log(`Cannot divide by zero for row ${index + 1}.`);
             return NaN; // Return NaN instead of null for invalid result
           }
           break;
@@ -774,7 +703,6 @@ export class PromotionEditComponent {
           updatedValue -= (updatedValue * value) / 100;
           break;
         default:
-          console.log('Invalid operation.');
           return NaN; // Return NaN for invalid operations
       }
 
@@ -782,25 +710,17 @@ export class PromotionEditComponent {
       const roundedValue = this.roundValue(updatedValue);
 
       // Log the row ID and the updated value
-      console.log(
-        `Row ID: ${this.selectedRow[index].ID}, Updated Value: ${roundedValue}`,
-      );
 
       // Return the rounded value
       return roundedValue;
     });
 
     // Log the result for each row
-    console.log(
-      'Updated Values for Each Selected Row (After Operation and Rounding):',
-      this.operationResult,
-    );
   }
 
   roundValue(updatedValue: number) {
     // Check if we have a valid number to round
     if (isNaN(updatedValue)) {
-      console.log('Invalid value for rounding.');
       return updatedValue; // Return the value as is if it's invalid
     }
 
@@ -815,7 +735,6 @@ export class PromotionEditComponent {
       case 'up':
         return Math.ceil(updatedValue); // Round up (ceil)
       default:
-        console.log('Invalid rounding option.');
         return updatedValue; // Default to no rounding if invalid option
     }
   }
@@ -832,17 +751,14 @@ export class PromotionEditComponent {
 
   onSchemaChanged(event: any) {
     const selectedValue = event.value; // This is the ID of the selected schema
-    console.log('onchemachanged triggered');
     this.selectedSchema = this.promotionSchema.find(
       (schema: any) => schema.ID === selectedValue,
     );
-    console.log(this.selectedSchema.REMARKS, '--------------===');
     if (!this.selectedSchema) {
       console.error('Selected schema not found');
       return; // Exit the function if schema is not found
     }
     if (this.selectedSchema.REMARKS == '4') {
-      console.log('REMARKS IS 4');
       this.originalGridHeight = '300px'; // Set the height to 540px if REMARKS is not 4
     } else {
       // Optionally, you can set the height back to the default if REMARKS is '4'
@@ -852,23 +768,16 @@ export class PromotionEditComponent {
     const selectedSchema = this.promotionSchema.find(
       (schema: any) => schema.ID === event.value, // Use event.value to get the selected ID
     );
-    console.log(selectedSchema, 'SELECTEDSCHEMA');
     this.selectedSchemaType = this.promotionSchema.find(
       (schema: any) => schema.REMARKS,
     );
     if (selectedSchema) {
       this.selectedSchemaId = selectedSchema.ID;
       this.selectedSchemaName = selectedSchema.DESCRIPTION;
-      console.log(this.selectedSchemaName, 'ONSCHEMACHANGEDDD');
       // if(this.selectedSchemaType.REMARKS == '4'){
       //   this.isBuy = 1;
       //   this.isGet = 1
       // }
-      console.log(
-        'Selected Schema:',
-        this.selectedSchemaName,
-        this.selectedSchemaId,
-      );
     }
   }
 
@@ -887,16 +796,12 @@ export class PromotionEditComponent {
       this.valueToUse = this.selectedCost; // Assign array of costs
       // Log each row's cost with its ID
       this.selectedRow.forEach((row: any, index: any) => {
-        console.log(`Row ID: ${row.ID}, Cost: ${this.selectedCost[index]}`);
       });
       // console.log(this.valueToUse, 'COSTS OF SELECTED ROWS');
     } else if (this.firstDropdownValue === 'salePrice') {
       this.valueToUse = this.selectedSalePrice; // Assign array of sale prices
       // Log each row's sale price with its ID
       this.selectedRow.forEach((row: any, index: any) => {
-        console.log(
-          `Row ID: ${row.ID}, Sale Price: ${this.selectedSalePrice[index]}`,
-        );
       });
       // console.log(this.valueToUse, 'SALE PRICES OF SELECTED ROWS');
     } else if (this.firstDropdownValue === 'defaultPrice') {
@@ -905,7 +810,7 @@ export class PromotionEditComponent {
         return;
       }
       // console.log('Default value entered:', this.defaultTextValue);
-      const fieldName = 'PROMOTION_PRICE'; // This could be dynamic too if needed
+       // This could be dynamic too if needed
       this.selectedRow.forEach((row: any) => {
         const matchingRow = this.worksheetpromotionSchema.find(
           (gridRow: any) => gridRow.ID === row.ID,
@@ -916,14 +821,11 @@ export class PromotionEditComponent {
         }
       });
     } else {
-      console.log('Please select a valid option.');
       return;
     }
-    console.log('Using values for processing:', this.valueToUse);
   }
 
   onSaleStatusChange(event: any) {
-    console.log('Radio button value changed:', event.value);
     this.toggleFields(event.value === true);
   }
 
@@ -942,7 +844,7 @@ export class PromotionEditComponent {
   savePromotion() {
     const companyId = 1; // example company ID
     const userId = this.userId; // example user ID
-    const narration = ''; // Provide a meaningful narration
+     // Provide a meaningful narration
 
     if (!this.selectedRow) {
       console.error('Selected row or promotion price is missing');
@@ -952,7 +854,6 @@ export class PromotionEditComponent {
     let worksheetPromotionSchema = [];
 
     if (this.selectedSchemaId) {
-      console.log(this.selectedSchemaId, ']]]');
       if (this.selectedSchemaId) {
         if (this.selectedSchemaId) {
           worksheetPromotionSchema = this.selectedRow.map((row: any) => ({
@@ -1028,8 +929,6 @@ export class PromotionEditComponent {
             ...additionalSchemaItems, // Add the selectedItems to the schema
           ];
           // worksheetPromotionSchema = [...additionalSchemaItems];
-          console.log(worksheetPromotionSchema, 'WORKSHEEETPROMOTION1234555');
-          console.log(additionalSchemaItems, 'ADDITIONAL1234566');
         }
       }
     } else {
@@ -1056,7 +955,6 @@ export class PromotionEditComponent {
       }));
     }
 
-    console.log('Worksheet Promotion Schema:', worksheetPromotionSchema);
 
     const payload = {
       ID: this.worksheetData.ID,
@@ -1067,11 +965,9 @@ export class PromotionEditComponent {
       worksheet_promotion_schema: worksheetPromotionSchema,
     };
 
-    console.log('Payload for save:', payload);
 
     this.dataservice.updatePromotion(payload).subscribe(
       (response: any) => {
-        console.log(response, 'SAVE RESPONSE');
         try {
           notify(
             {
@@ -1100,7 +996,6 @@ export class PromotionEditComponent {
 
   setPromotion(selectedRowKeys: any[]) {
     if (!this.selectedDays) {
-      console.log('Please select at least one day to set promotion.');
       notify(
         {
           message: 'Please select at least one day to set promotion.',
@@ -1123,30 +1018,22 @@ export class PromotionEditComponent {
       // Join the selected days into a comma-separated string
       const selectedDaysString = selectedDaysArray.join(',');
 
-      console.log(
-        'Promotion applied on the following days:',
-        selectedDaysString,
-      );
       return selectedDaysString; // Return or use the joined string where needed
     }
   }
   onPriceLevelChanged(event: any): void {
     // Handle change in promotion level selection
     this.selectedPromotionLevel = event.value;
-    console.log('Selected promotion level:', this.selectedPromotionLevel);
   }
 
   onDropdownValueChanged(event: any) {
     const selectedStoreIds = event.value;
-    console.log(selectedStoreIds, 'selectedstoreids');
     this.storeIds =
       selectedStoreIds.length > 0 ? selectedStoreIds.join(',') : '1';
-    console.log(this.storeIds, 'storeids');
     // this.listItemsByMultipleStoreIds();
   }
   handleDaySelection(event: any) {
     this.selectedDays = event.value;
-    console.log('Selected Days:', this.selectedDays);
   }
   checkDateSelection(event: any) {
     if (this.fromDate && !(this.fromDate instanceof Date)) {
@@ -1158,9 +1045,6 @@ export class PromotionEditComponent {
     this.fromDate = this.fromDate ? this.formatDate(this.fromDate) : null;
     this.toDate = this.toDate ? this.formatDate(this.toDate) : null;
     this.areDatesSelected = !!this.fromDate && !!this.toDate;
-    console.log('From Date:', this.fromDate);
-    console.log('To Date:', this.toDate);
-    console.log('Are Dates Selected?', this.areDatesSelected);
   }
 
   onDateTimeChanged(event: any) {
@@ -1172,8 +1056,6 @@ export class PromotionEditComponent {
     // Extract the time part
     const timePart = selectedDateTime.toISOString().split('T')[1].slice(0, 8); // 'HH:mm:ss'
 
-    console.log('Selected Date:', datePart);
-    console.log('Selected Time:', timePart);
 
     // Optionally store the extracted date and time separately
     this.fromTime = timePart; // You can store it in a variable like this

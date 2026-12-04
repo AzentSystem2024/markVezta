@@ -1,28 +1,27 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  NgZone,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input,
+    NgZone, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { DxValidationGroupComponent } from 'devextreme-angular';
+import { confirm } from 'devextreme/ui/dialog';
 import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { DataService } from 'src/app/services';
-import { confirm } from 'devextreme/ui/dialog';
 
 @Component({
   selector: 'app-pre-payment-edit',
   templateUrl: './pre-payment-edit.component.html',
   styleUrls: ['./pre-payment-edit.component.scss'],
 })
-export class PrePaymentEditComponent {
+export class PrePaymentEditComponent implements OnInit, OnChanges {
   @ViewChild('formValidationGroup', { static: false })
-  formValidationGroup: DxValidationGroupComponent;
+  formValidationGroup!: DxValidationGroupComponent;
 
   @Output() formClosed = new EventEmitter<void>();
   @Input() selectedPrePayment: any;
@@ -30,6 +29,9 @@ export class PrePaymentEditComponent {
   @Input() PrepaymentId: any;
   @Input() canApprove: boolean = false;
   @Input() verifyPrePaymentPopupOpened = false;
+  @Input() approvePrePaymentPopupOpened: boolean = false;
+
+  @Input() mode: string = 'new';
 
   selectedRows: any[] = [];
   ExpenseAmountDetails: any[] = [];
@@ -46,7 +48,7 @@ export class PrePaymentEditComponent {
   sessionData: any;
   selected_vat_id: any;
   selectedstoreId: any;
-  logoBase64: string;
+  logoBase64!: string;
 
   fieldChanged = false;
   scheduleGenerated = false;
@@ -94,9 +96,6 @@ export class PrePaymentEditComponent {
   gstPercent: number = 0; // GST %
   gstAmount: number = 0;
   netAmount: number = 0; // Calculated GST Amount
-  transStatus: any;
-  @Input() approvePrePaymentPopupOpened: boolean = false;
-  // isSaving = false;
 
   get popupTitle(): string {
     if (this.isReadOnly) {
@@ -113,8 +112,7 @@ export class PrePaymentEditComponent {
 
     return 'Edit PrePayment Invoice';
   }
-
-  @Input() mode: string = 'new';
+  transStatus: any;
 
   get actionButtonText(): string {
     switch (this.mode) {
@@ -176,7 +174,6 @@ export class PrePaymentEditComponent {
         (this.PrePaymentFormData.TAX_PERCENT / 100)
       ).toFixed(2);
 
-      // Calculate Net Amount (Amount + GST)
       this.PrePaymentFormData.NET_AMOUNT = +(
         this.PrePaymentFormData.EXPENSE_AMOUNT +
         this.PrePaymentFormData.TAX_AMOUNT
@@ -189,7 +186,7 @@ export class PrePaymentEditComponent {
   }
 
   sessionData_tax() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
   }
   convertToISO(dateValue: any): string {
@@ -296,10 +293,7 @@ export class PrePaymentEditComponent {
       );
     }
     const totalDays = this.daysBetween(startDate, endDateFinal);
-    console.log(totalDays)
-    console.log(this.PrePaymentFormData.EXPENSE_AMOUNT)
     const perDayAmount = this.PrePaymentFormData.EXPENSE_AMOUNT / totalDays;
-    console.log(perDayAmount)
 
     let schedule: any[] = [];
     let current = new Date(startDate);
@@ -328,9 +322,7 @@ export class PrePaymentEditComponent {
       }
 
       const daysInPeriod = this.daysBetween(periodStart, periodEnd);
-      console.log(daysInPeriod)
       const rowAmount = +(perDayAmount * daysInPeriod).toFixed(2);
-      console.log(rowAmount)
 
       schedule.push({
         HEAD_ID: schedule.length + 1,
@@ -373,21 +365,11 @@ export class PrePaymentEditComponent {
 
   onSelectionChanged(e: any) {
     this.selectedRows = e.selectedRowKeys;
-    console.log('User selected:', this.selectedRows);
   }
 
   onEditorPreparing(e: any) {
     // console.log(e, 'Editor Preparing Event');
 
-    console.log(e, 'Editor Preparing Event');
-
-    const headNature = e.row?.data.HEAD_NATURE;
-    console.log(headNature, '=======error===============');
-    console.log(headNature, 'HEAD_NATURE in Editor Preparing Event');
-
-    const headId = e.row?.data.HEAD_ID;
-
-    const isRowSelected = this.selectedRows?.includes(headId);
   }
 
   onSupplierChanged(event: any) {
@@ -401,21 +383,18 @@ export class PrePaymentEditComponent {
       USER_ID: this.selected_user_id || null,
     };
     this.dataservice.getDropdownData(payload).subscribe((res: any) => {
-      console.log('supplier dropdown', res);
       this.Supplier = res;
     });
   }
 
   get_ExpenseLedger_dropdown() {
     this.dataservice.ExxpenseLedger_Dropdown().subscribe((res: any) => {
-      console.log('customer dropdown', res);
       this.ExpenseLedger = res;
     });
   }
 
   get_PrePaymentLedger_dropdown() {
     this.dataservice.ExxpenseLedger_Dropdown().subscribe((res: any) => {
-      console.log('customer dropdown', res);
       this.PrePaymentLedger = res;
     });
   }
@@ -487,17 +466,13 @@ export class PrePaymentEditComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
 
     this.selected_fin_id = sessionData.FINANCIAL_YEARS[0].FIN_ID;
 
     this.selected_user_id = sessionData.USER_ID;
-    console.log(
-      this.selected_user_id,
-      '===========selected user id===================',
-    );
     this.selectedstoreId = sessionData.Configuration[0].STORE_ID;
   }
 
@@ -514,25 +489,17 @@ export class PrePaymentEditComponent {
       changes['selectedPrePayment'].currentValue
     ) {
       const data = changes['selectedPrePayment'].currentValue;
-      console.log(data, 'dataaaaaaaaaaaaaaaaaaaaaaaaaa');
-      console.log(data.TRANS_STATUS, '===========statusss')
       this.transStatus = data.TRANS_STATUS
-      console.log(this.transStatus)
       this.PrePaymentFormData = data;
-      console.log(this.PrePaymentFormData)
 
       // Bind details to grid data source
-      this.ExpenseAmountDetails = (data.Details || []).map((item) => ({
+      this.ExpenseAmountDetails = (data.Details || []).map((item: any) => ({
         ...item,
         DUE_DATE: new Date(item.DUE_DATE), // Ensure it's a Date object
       }));
       this.calculateTotalExpense();
       this.showGrid = true; // Ensure grid is shown
     }
-    console.log(
-      this.ExpenseAmountDetails,
-      '=================ExpenseAmountDetails==========',
-    );
   }
 
   savePrePayment() {
@@ -555,7 +522,6 @@ export class PrePaymentEditComponent {
       DUE_DATE: this.convertToISO(item.DUE_DATE),
       DUE_AMOUNT: item.DUE_AMOUNT,
     }));
-    console.log(result);
 
     const payload = {
       TRANS_ID: this.PrePaymentFormData.TRANS_ID || 0,
@@ -587,12 +553,8 @@ export class PrePaymentEditComponent {
       PREPAY_DETAIL: result,
     };
 
-    console.log('Payload to save PrePayment:', payload);
-
     const currentStatus = this.transStatus;
 
-    console.log(currentStatus, 'current status')
-    console.log(this.verifyPrePaymentPopupOpened, 'verifyprepaymnetpopup')
     if (
       this.verifyPrePaymentPopupOpened &&
       currentStatus === 'Open'
@@ -663,7 +625,6 @@ export class PrePaymentEditComponent {
       this.dataservice.Update_PrePayment(payload).subscribe(
         (res: any) => {
           this.isSaving = false;
-          console.log('Response from save PrePayment:', res);
 
           notify({
             message: 'PrePayment Updated successfully',

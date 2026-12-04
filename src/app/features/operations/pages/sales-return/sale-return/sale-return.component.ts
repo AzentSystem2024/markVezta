@@ -1,25 +1,24 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
-import notify from 'devextreme/ui/notify';
+import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 import { SaleReturnFormComponent } from '../sale-return-form/sale-return-form.component';
 @Component({
   selector: 'app-sale-return',
   templateUrl: './sale-return.component.html',
   styleUrls: ['./sale-return.component.scss'],
 })
-export class SaleReturnComponent {
+export class SaleReturnComponent implements OnInit {
   @ViewChild(SaleReturnFormComponent)
   SaleReturnFormComponent!: SaleReturnFormComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
@@ -107,15 +106,38 @@ export class SaleReturnComponent {
   isViewSaleReturn: boolean = false;
   vatTitle: any;
   canVerify: any;
-  isViewSalesReturn: boolean;
-  isApproveSalesReturn: boolean;
-  isVerifySalesReturn: boolean;
+  isViewSalesReturn!: boolean;
+  isApproveSalesReturn!: boolean;
+  isVerifySalesReturn!: boolean;
+
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'Approved',
+    },
+    {
+      text: 'Open',
+      value: 'Open',
+    },
+  ];
   constructor(
     private dataService: DataService,
     private cdr: ChangeDetectorRef,
     private router: Router,
     private ngZone: NgZone,
   ) {}
+
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} to ${to}`;
+    }
+
+    return item.label;
+  };
 
   sessionData_tax() {
     this.sessionData = JSON.parse(
@@ -132,7 +154,7 @@ export class SaleReturnComponent {
       sessionStorage.getItem('savedUserData') || '{}',
     );
     const userDataString = localStorage.getItem('userData');
-    const userData = JSON.parse(userDataString);
+    const userData = JSON.parse(userDataString || '{}');
     this.vatTitle = userData.GeneralSettings.VAT_TITLE;
     this.companyID = menuResponse.SELECTED_COMPANY.COMPANY_ID;
     this.userID = userData?.USER_ID || menuResponse?.USER_ID;
@@ -291,17 +313,6 @@ export class SaleReturnComponent {
     this.applyCustomDateFilter(); // your existing function
   }
 
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 'Approved',
-    },
-    {
-      text: 'Open',
-      value: 'Open',
-    },
-  ];
-
   onDateRangeChanged(e: any) {
     this.selectedDateRange = e.value;
 
@@ -390,18 +401,6 @@ export class SaleReturnComponent {
       .map((part) => parseInt(part, 10));
     return new Date(year, month - 1, day);
   }
-
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} to ${to}`;
-    }
-
-    return item.label;
-  };
 
   openCustomDatePopup() {
     this.customStartDate = null;
@@ -525,15 +524,12 @@ export class SaleReturnComponent {
 
   onDeleteSaleReturn(event: any) {
     const returnId = event.data.TRANS_ID;
-    console.log(returnId);
-    const status = event.data.TRANS_STATUS;
     if (event.data.TRANS_STATUS === 5) {
       event.cancel = true;
       notify('This cannot be deleted.', 'error', 2000);
       return;
     }
     event.cancel = true;
-    console.log(returnId, 'CREDITNOTEIDDDDDDDDDDDDDDDDDD');
     // Call your delete API
     this.dataService.deleteSaleReturn(returnId).subscribe(
       (response: any) => {

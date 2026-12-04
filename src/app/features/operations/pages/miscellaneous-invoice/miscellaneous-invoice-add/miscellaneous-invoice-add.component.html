@@ -206,7 +206,7 @@
         <dxi-column
           dataField="GST_PERC"
           [caption]="
-            selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2
+            selected_vat_id === sessionData.VAT_ID && sessionData.VAT_ID === 2
               ? ' VAT %'
               : ' IGST %'
           "
@@ -236,7 +236,7 @@
         <dxi-column
           dataField="gstAmount"
           [caption]="
-            selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2
+            selected_vat_id === sessionData.VAT_ID && sessionData.VAT_ID === 2
               ? 'VAT Amount'
               : ' GST Amount'
           "
@@ -346,7 +346,7 @@
             [inputAttr]="{ style: 'text-align: right;' }"
           ></dx-text-box>
           <!-- <dx-text-box
-              [value]="netAmountDisplay | number : '1.2-2'"
+              [value]="(netAmountDisplay | number : '1.2-2') ?? ''"
               label="Net Amount"
               labelMode="floating"
               [width]="200"

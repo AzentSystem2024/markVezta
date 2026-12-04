@@ -1,10 +1,10 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 @Component({
   selector: 'app-item-property4-form',
   templateUrl: './item-property4-form.component.html',
   styleUrls: ['./item-property4-form.component.scss'],
 })
-export class ItemProperty4FormComponent {
+export class ItemProperty4FormComponent implements OnInit {
   @Input() EditingResponseData: any;
   formItemProperty4Data = {
     CODE: '',
@@ -24,7 +24,6 @@ export class ItemProperty4FormComponent {
   isEditDataAvailable() {
     if (!this.EditingResponseData) return;
 
-    const data = this.EditingResponseData;
 
     this.formItemProperty4Data = {
       CODE: this.EditingResponseData.CODE,

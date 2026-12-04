@@ -1,49 +1,34 @@
 import {
+  AfterViewInit,
   Component,
   EventEmitter,
   Input,
+  OnChanges,
+  OnInit,
   Output,
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
 import {
   DxDataGridComponent,
-  DxTextBoxComponent,
-  DxSelectBoxComponent,
   DxNumberBoxComponent,
+  DxSelectBoxComponent,
+  DxTextBoxComponent,
 } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
-import dxSelectBox from 'devextreme/ui/select_box';
-import DevExpress from 'devextreme';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-miscellaneous-invoice-edit',
   templateUrl: './miscellaneous-invoice-edit.component.html',
   styleUrls: ['./miscellaneous-invoice-edit.component.scss'],
 })
-export class MiscellaneousInvoiceEditComponent {
+export class MiscellaneousInvoiceEditComponent
+  implements OnInit, OnChanges, AfterViewInit
+{
   @Output() popupClosed = new EventEmitter<void>();
   @Input() debitFormData: any;
-  popupVisible = false;
-  readonly allowedPageSizes: any = [5, 10, 'all'];
-  displayMode: any = 'full';
-  showPageSizeSelector = true;
-  showHeaderFilter: true;
-  showFilterRow = true;
-  isFilterOpened = false;
-  filterRowVisible: boolean = false;
-
-  isFilterRowVisible: boolean = false;
-  auto: string = 'auto';
-  creditNoteList: any;
-  ledgerList: any;
-  companyList: any;
-  transDate: Date;
-  noteDetails: any;
-  selectedCompanyId: any;
-  dropdownJustOpened: boolean = false;
   @ViewChild('companyRef', { static: false }) companyRef!: DxSelectBoxComponent;
   @ViewChild('invoiceBoxRef', { static: false })
   invoiceBoxRef!: DxTextBoxComponent;
@@ -56,24 +41,42 @@ export class MiscellaneousInvoiceEditComponent {
   @ViewChild('saveButtonRef', { static: false }) saveButtonRef!: any;
   @ViewChild('itemsGridRef', { static: false })
   itemsGridRef!: DxDataGridComponent;
+  popupVisible = false;
+  readonly allowedPageSizes: any = [5, 10, 'all'];
+  displayMode: any = 'full';
+  showPageSizeSelector = true;
+  showHeaderFilter = true;
+  showFilterRow = true;
+  isFilterOpened = false;
+  filterRowVisible: boolean = false;
+
+  isFilterRowVisible: boolean = false;
+  auto: string = 'auto';
+  creditNoteList: any;
+  ledgerList: any;
+  companyList: any;
+  transDate!: Date;
+  noteDetails: any;
+  selectedCompanyId: any;
+  dropdownJustOpened: boolean = false;
 
   netAmountDisplay: any;
-  formattedTransDate: string;
+  formattedTransDate!: string;
   userId: any;
   finId: any;
-  invoicePopupVisible: boolean;
+  invoicePopupVisible!: boolean;
   selectedSupplierId: any;
   pendingInvoicelist: any;
   supplierList: any;
   docNo: any;
-  invoiceNo: string;
+  invoiceNo!: string;
   sessionData: any;
   selected_vat_id: any;
   selectedSupplier: any;
   selectedstoreId: any;
-  net: string;
+  net!: string;
   HSNCODE: any;
-  hsnLoaded: boolean;
+  hsnLoaded!: boolean;
   GST: any;
   showCGST: boolean = false;
   showSGST: boolean = false;
@@ -103,17 +106,39 @@ export class MiscellaneousInvoiceEditComponent {
     this.sessionData_tax();
   }
 
+  calculateAmount = (rowData: any): number => {
+    const amt = parseFloat(rowData?.AMOUNT) || 0;
+    const gst = parseFloat(rowData?.GST_AMOUNT) || 0;
+    this.netAmountDisplay = amt + gst;
+    return amt + gst;
+  };
+
+  calculateTaxAmount = (rowData: any) => {
+    const amount = Number(rowData.Amount) || 0;
+    const gstPerc = Number(rowData.GST_PERC) || 0;
+    return +((amount * gstPerc) / 100).toFixed(2);
+  };
+
+  calculateTotal = (row: any) => {
+    const amount = Number(row.Amount) || 0;
+    const gst = this.calculateTaxAmount(row) || 0;
+    return amount + gst;
+  };
+
   sessionData_tax() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(
+      sessionStorage.getItem('savedUserData') || '{}',
+    );
     this.selected_vat_id = this.sessionData.VAT_ID;
 
     this.selectedCompany = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.companyState = this.sessionData.SELECTED_COMPANY.STATE_NAME;
-    // this.GST = this.sessionData.GeneralSettings.GST_PERC;
   }
 
   sessionDetails() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(
+      sessionStorage.getItem('savedUserData') || '{}',
+    );
     this.selectedstoreId = sessionData.Configuration[0].STORE_ID;
   }
 
@@ -133,9 +158,7 @@ export class MiscellaneousInvoiceEditComponent {
       this.userId = userData.USER_ID;
       this.finId = userData.FINANCIAL_YEARS?.[0]?.FIN_ID;
     }
-    // this.getDocNo();
     this.getLedgerCodeDropdown();
-    // this.getSupplierDropdown();
     this.getSupplierOrUnitLst();
     this.sessionData_tax();
   }
@@ -170,7 +193,6 @@ export class MiscellaneousInvoiceEditComponent {
         .trim()
         .toLowerCase();
 
-      // COMPANY STATE (already from session)
       const companyState = this.companyState?.trim().toLowerCase();
 
       if (companyState === customerState) {
@@ -320,13 +342,6 @@ export class MiscellaneousInvoiceEditComponent {
     e.component.option('value', this.debitFormData.TRANS_DATE);
   }
 
-  getCompanyListDropdown() {
-    // this.dataService.getDropdownData('COMPANY_LIST').subscribe((response: any) => {
-    //   this.companyList = response
-    //   console.log(this.companyList,"COMPANYLIST")
-    // })
-  }
-
   getSupplierDropdown() {
     this.dataService.getDropdownData('SUPPLIER').subscribe((response: any) => {
       this.supplierList = response;
@@ -346,23 +361,16 @@ export class MiscellaneousInvoiceEditComponent {
 
   onSupplierChanged(event: any) {
     this.selectedSupplierId = event.value;
-    console.log(this.selectedSupplierId);
 
     const selectedSupplier = this.distributorList.find(
       (supplier: any) => supplier.ID === this.selectedSupplierId,
     );
 
-    console.log(selectedSupplier);
     const company = this.companyState?.trim().toLowerCase();
-    console.log(company);
     const supplier = selectedSupplier.STATE_NAME?.trim().toLowerCase();
-    console.log(supplier);
     const sessionGst = parseFloat(this.GST) || 0; // main GST%
-    console.log(sessionGst);
 
     if (company === supplier) {
-      console.log('Both states SAME → CGST + SGST apply');
-
       this.showCGST = true;
       this.showSGST = true;
       this.showGST = false;
@@ -377,8 +385,6 @@ export class MiscellaneousInvoiceEditComponent {
         row.GST = 0; // GST becomes zero in same-state case
       });
     } else {
-      console.log('States DIFFERENT → GST applies');
-
       this.showGST = true;
       this.showCGST = false;
       this.showSGST = false;
@@ -394,7 +400,6 @@ export class MiscellaneousInvoiceEditComponent {
 
     if (this.selectedSupplierId) {
       this.debitFormData.PARTY_NAME = this.selectedSupplier.DESCRIPTION;
-      console.log(this.selectedSupplier.DESCRIPTION, 'PARTYNAMEEEEEEEEEEEEEE');
     }
 
     if (this.selectedSupplierId) {
@@ -413,7 +418,6 @@ export class MiscellaneousInvoiceEditComponent {
   // }
 
   selectInvoice(e: any) {
-    console.log('Invoice selected:', e);
     const selected = e.data;
     this.debitFormData.INVOICE_NO = String(selected.INVOICE_NO);
     this.debitFormData.DUE_AMOUNT = selected.PENDING_AMOUNT;
@@ -582,14 +586,16 @@ export class MiscellaneousInvoiceEditComponent {
             (r) => r?.data === e.row?.data,
           );
           setTimeout(() => {
-            grid.focus(grid.getCellElement(rowIndex, 'GST'));
+            const cellEl = grid.getCellElement(rowIndex, 'GST');
+            if (cellEl) {
+              grid.focus(cellEl);
+            }
           }, 50);
         }
       };
     }
     if (e.parentType !== 'dataRow') return;
     const rowIndex = e.row?.rowIndex;
-    console.log(rowIndex);
 
     // ➤ SL_NO: Move to ledgerCode on Enter
     if (e.dataField === 'SL_NO') {
@@ -603,7 +609,10 @@ export class MiscellaneousInvoiceEditComponent {
           );
 
           setTimeout(() => {
-            grid.focus(grid.getCellElement(rowIndex, 'ledgerCode'));
+            const cellEl = grid.getCellElement(rowIndex, 'ledgerCode');
+            if (cellEl) {
+              grid.focus(cellEl);
+            }
           }, 50);
         }
       };
@@ -649,9 +658,6 @@ export class MiscellaneousInvoiceEditComponent {
           );
 
           // 2️⃣ Get HSN & GST from session
-          const sessionData = JSON.parse(
-            sessionStorage.getItem('savedUserData'),
-          );
           // DO NOT TOUCH GST HERE
           // GST already exists from saved data
 
@@ -974,29 +980,15 @@ export class MiscellaneousInvoiceEditComponent {
     }
   }
 
-  calculateAmount = (rowData: any): number => {
-    const amt = parseFloat(rowData?.AMOUNT) || 0;
-    const gst = parseFloat(rowData?.GST_AMOUNT) || 0;
-    this.netAmountDisplay = amt + gst;
-    return amt + gst;
-  };
-
   cancel() {
     this.popupClosed.emit();
   }
 
   onApprovedChanged(e: any) {
-    console.log('Checkbox value changed:', e.value);
     this.debitFormData.IS_APPROVED = e.value;
   }
 
-  calculateTaxAmount = (rowData: any) => {
-    const amount = Number(rowData.Amount) || 0;
-    const gstPerc = Number(rowData.GST_PERC) || 0;
-    return +((amount * gstPerc) / 100).toFixed(2);
-  };
-
-  get netAmountString(): string {
+  get netAmountString(): any {
     const details = this.noteDetails || [];
     let totalAmount = 0;
     let totalGST = 0;
@@ -1006,10 +998,9 @@ export class MiscellaneousInvoiceEditComponent {
       const gstPerc = Number(item.GST_PERC) || 0;
 
       totalAmount += amount;
-      totalGST += (amount * gstPerc) / 100; // Recalculate GST live
+      totalGST += (amount * gstPerc) / 100;
     });
     this.net = (totalAmount + totalGST).toFixed(2);
-    console.log('Net Amount (from getter):', this.net);
     return (totalAmount + totalGST).toFixed(2);
   }
 
@@ -1028,29 +1019,14 @@ export class MiscellaneousInvoiceEditComponent {
 
     this.isUpdating = true;
 
-    const details = this.noteDetails || [];
-    let totalAmount = 0;
-    let totalGST = 0;
-
-    details.forEach((item: any) => {
-      const amount = Number(item.Amount) || 0;
-      const gstPerc = Number(item.GST_PERC) || 0;
-      totalAmount += amount;
-      totalGST += (amount * gstPerc) / 100;
-    });
-
-    const netAmount = totalAmount + totalGST;
     const dueAmount = Number(this.debitFormData[0]?.DUE_AMOUNT) || 0;
-    console.log(this.net, dueAmount, 'NOTIFY');
 
     // ✅ Validation check
     if (Number(this.net) > dueAmount) {
-      console.log(netAmount, dueAmount, 'NOTIFYNETAMOUNT');
       notify('Net Amount cannot exceed Due Amount.', 'error', 2500);
       return;
     }
     if (this.debitFormData.IS_APPROVED) {
-      console.log('approved???????????????????????????????????');
       confirm(
         'It will approve and commit. Are you sure you want to commit?',
         'Confirm Commit',
@@ -1076,7 +1052,7 @@ export class MiscellaneousInvoiceEditComponent {
             ROUND_OFF: this.debitFormData[0].ROUND_OFF,
             NOTE_DETAIL: this.noteDetails
               .filter(
-                (item) =>
+                (item: any) =>
                   item.ledgerCode ||
                   item.ledgerName ||
                   item.Amount ||
@@ -1088,7 +1064,7 @@ export class MiscellaneousInvoiceEditComponent {
               )
               .map((item: any, index: number) => {
                 const match = this.ledgerList.find(
-                  (l) =>
+                  (l: any) =>
                     l.HEAD_CODE === item.ledgerCode ||
                     l.HEAD_NAME === item.ledgerName,
                 );
@@ -1161,7 +1137,7 @@ export class MiscellaneousInvoiceEditComponent {
         ROUND_OFF: this.debitFormData[0].ROUND_OFF,
         NOTE_DETAIL: this.noteDetails
           .filter(
-            (item) =>
+            (item: any) =>
               item.ledgerCode ||
               item.ledgerName ||
               item.Amount ||
@@ -1172,7 +1148,7 @@ export class MiscellaneousInvoiceEditComponent {
           )
           .map((item: any, index: number) => {
             const match = this.ledgerList.find(
-              (l) =>
+              (l: any) =>
                 l.HEAD_CODE === item.ledgerCode ||
                 l.HEAD_NAME === item.ledgerName,
             );
@@ -1189,8 +1165,6 @@ export class MiscellaneousInvoiceEditComponent {
             };
           }),
       };
-
-      console.log('Update Payload:', payload);
 
       // ✅ FINAL TAX CLEANUP (UPDATE)
       payload.NOTE_DETAIL.forEach((row: any) => {
@@ -1242,13 +1216,6 @@ export class MiscellaneousInvoiceEditComponent {
       ],
     };
   }
-
-  calculateTotal = (row: any) => {
-    console.log(row);
-    const amount = Number(row.Amount) || 0;
-    const gst = this.calculateTaxAmount(row) || 0;
-    return amount + gst;
-  };
 
   onRoundOffChange() {}
 }

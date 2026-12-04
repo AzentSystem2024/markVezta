@@ -1,12 +1,12 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import {
-  DxDataGridComponent,
-  DxValidationGroupComponent,
+    DxDataGridComponent,
+    DxValidationGroupComponent
 } from 'devextreme-angular';
+import { exportDataGrid as exportDataGridToXLSX } from 'devextreme/excel_exporter';
 import notify from 'devextreme/ui/notify';
 import { Workbook } from 'exceljs';
 import { saveAs } from 'file-saver-es';
-import { exportDataGrid as exportDataGridToXLSX } from 'devextreme/excel_exporter';
 import { DataService } from 'src/app/services';
 
 @Component({

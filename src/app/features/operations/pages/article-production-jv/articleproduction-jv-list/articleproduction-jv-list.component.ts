@@ -1,28 +1,27 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from '../../../../../services';
-import { Router } from '@angular/router';
 import { ProductionJvAddComponent } from '../../production-jv/production-jv-add/production-jv-add.component';
 @Component({
   selector: 'app-articleproduction-jv-list',
   templateUrl: './articleproduction-jv-list.component.html',
   styleUrls: ['./articleproduction-jv-list.component.scss'],
 })
-export class ArticleproductionJvListComponent {
+export class ArticleproductionJvListComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   @ViewChild(ProductionJvAddComponent)
   productionForm!: ProductionJvAddComponent;
 
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -79,10 +78,9 @@ export class ArticleproductionJvListComponent {
   customEndDate: any = null;
   showCustomDatePopup = false;
   filteredproductionList: any;
-  // productionList: any;
   isEditInvoice: boolean = false;
   selectedInvoice: any;
-  isViewInvoice: boolean;
+  isViewInvoice!: boolean;
 
   sessionData: any;
   selected_Company_id: any;
@@ -97,7 +95,7 @@ export class ArticleproductionJvListComponent {
   canDelete = false;
   canApprove = false;
   canPrint = false;
-  isReadOnlyInvoice: boolean;
+  isReadOnlyInvoice!: boolean;
   isAddPopupVisible: boolean = false;
   isBoxPopupVisible: boolean = false;
   selectedProduction: any;
@@ -107,8 +105,19 @@ export class ArticleproductionJvListComponent {
   ];
 
   selectedProductionType = 'ARTICLE';
-  isViewProduction: boolean;
-  isViewBoxProduction: boolean;
+  isViewProduction!: boolean;
+  isViewBoxProduction!: boolean;
+
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'Approved',
+    },
+    {
+      text: 'Open',
+      value: 'Open',
+    },
+  ];
 
   constructor(
     private dataService: DataService,
@@ -117,16 +126,27 @@ export class ArticleproductionJvListComponent {
     private ngZone: NgZone,
   ) {}
 
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} to ${to}`;
+    }
+
+    return item.label;
+  };
+
   ngOnInit() {
-    const currentUrl = this.router.url;
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
 
     const menuGroups = menuResponse.MenuGroups || [];
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === '/invoice');
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === '/invoice');
     this.sesstion_Details();
     this.getProductionList();
     if (packingRights) {
@@ -247,7 +267,7 @@ export class ArticleproductionJvListComponent {
   }
 
   sesstion_Details() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
 
@@ -331,36 +351,10 @@ export class ArticleproductionJvListComponent {
     this.showCustomDatePopup = false;
   }
 
-  private parseDateString(dateStr: string): Date {
-    const [day, month, year] = dateStr
-      .split('-')
-      .map((part) => parseInt(part, 10));
-    return new Date(year, month - 1, day);
-  }
-
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} to ${to}`;
-    }
-
-    return item.label;
-  };
-
   openCustomDatePopup() {
     this.customStartDate = null;
     this.customEndDate = null;
     this.showCustomDatePopup = true;
-  }
-
-  private formatAsDDMMYYYY(d: Date): string {
-    const day = d.getDate().toString().padStart(2, '0');
-    const month = (d.getMonth() + 1).toString().padStart(2, '0');
-    const year = d.getFullYear();
-    return `${day}-${month}-${year}`;
   }
 
   get customStartDateFormatted(): string {
@@ -373,6 +367,13 @@ export class ArticleproductionJvListComponent {
     return this.customEndDate
       ? this.formatAsDDMMYYYY(new Date(this.customEndDate))
       : '';
+  }
+
+  private formatAsDDMMYYYY(d: Date): string {
+    const day = d.getDate().toString().padStart(2, '0');
+    const month = (d.getMonth() + 1).toString().padStart(2, '0');
+    const year = d.getFullYear();
+    return `${day}-${month}-${year}`;
   }
 
   attachItemClickHandler(e: any) {
@@ -409,17 +410,6 @@ export class ArticleproductionJvListComponent {
     cellElement.appendChild(icon);
   }
 
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 'Approved',
-    },
-    {
-      text: 'Open',
-      value: 'Open',
-    },
-  ];
-
   onCellPrepared(e: any) {
     if (e.rowType === 'data' && e.column.command === 'edit') {
       if (e.data.STATUS === 5) {
@@ -454,7 +444,6 @@ export class ArticleproductionJvListComponent {
     event.cancel = true;
 
     const productionId = event.data.PRODUCTION_ID;
-    const status = event.data.TRANS_STATUS;
 
     const isArticle = this.selectedProductionType === 'ARTICLE';
 

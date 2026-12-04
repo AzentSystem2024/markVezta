@@ -1,17 +1,17 @@
 import {
-  Component,
-  NgZone,
-  ViewChild,
+    Component,
+    NgZone,
+    ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
 import {
-  FormBuilder,
-  FormGroup,
-  Validators,
+    FormBuilder,
+    FormGroup,
+    Validators
 } from '@angular/forms';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 import { ExportService } from 'src/app/services/export.service';
 
 @Component({
@@ -77,17 +77,6 @@ export class DepartmentGroupComponent {
     onClick: () => this.toggleFiltersRow(),
   };
 
-  toggleFiltersRow() {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-
-    const grid = this.dataGrid?.instance; // Assuming you have @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
-
-    if (grid) {
-      grid.option('filterRow.visible', this.isFilterRowVisible);
-      grid.option('headerFilter.visible', this.isFilterRowVisible);
-    }
-  }
-
   refreshButtonOptions = {
     icon: 'refresh',
     hint: 'Refresh',
@@ -98,14 +87,6 @@ export class DepartmentGroupComponent {
     text: '',
   };
 
-  refreshGrid() {
-    if (this.dataGrid?.instance) {
-      this.dataGrid.instance.refresh(); // Or reload data from API if needed
-    }
-    this.get_Department_List();
-  }
-
-  // isFilterOpened: boolean = false;
   sessionData: any;
   COMPANY_ID: any;
   COMPANY_NAME: any;
@@ -146,6 +127,76 @@ export class DepartmentGroupComponent {
     this.sesstion_Details();
     this.get_Department_List();
   }
+
+  getSerialNumber = (rowIndex: number) => {
+    return rowIndex + 1;
+  };
+
+  statusCellTemplate = (cellElement: any, cellInfo: any) => {
+    const status = cellInfo.value;
+    const text = status;
+
+    // Apply the dynamic styles and content
+    cellElement.innerHTML = `
+      <span style="
+        padding: 2px 3px;
+        border-radius: 5px;
+        display: inline-block;
+        text-align: center;
+        min-width: 60px;"
+      >
+        ${text}
+      </span>`;
+  };
+
+  validateDepartmentGroupCode = (e: any): boolean => {
+    const value = (e.value || '').trim().toLowerCase();
+
+    if (!value || !this.Department?.length) return true;
+
+    // edit popup row id
+    const currentId = this.editingRowData?.ID || null;
+
+    return !this.Department.some((item: any) => {
+      const code = (item.CODE || '').trim().toLowerCase();
+
+      return code === value && item.ID !== currentId;
+    });
+  };
+
+  validateDepartmentGroupName = (e: any): boolean => {
+    const value = (e.value || '').trim().toLowerCase();
+
+    if (!value || !this.Department?.length) return true;
+
+    const currentId = this.editingRowData?.ID || null;
+
+    return !this.Department.some((item: any) => {
+      const name = (item.DEPT_NAME || item.DESCRIPTION || '')
+        .trim()
+        .toLowerCase();
+
+      return name === value && item.ID !== currentId;
+    });
+  };
+
+  toggleFiltersRow() {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+
+    const grid = this.dataGrid?.instance; // Assuming you have @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
+
+    if (grid) {
+      grid.option('filterRow.visible', this.isFilterRowVisible);
+      grid.option('headerFilter.visible', this.isFilterRowVisible);
+    }
+  }
+
+  refreshGrid() {
+    if (this.dataGrid?.instance) {
+      this.dataGrid.instance.refresh(); // Or reload data from API if needed
+    }
+    this.get_Department_List();
+  }
   addDepartment() {
     this.AddDepartmentPopup = true;
   }
@@ -169,27 +220,6 @@ export class DepartmentGroupComponent {
   formatStatus(data: any) {
     return data.IS_INACTIVE ? 'Active' : 'Inactive';
   }
-
-  getSerialNumber = (rowIndex: number) => {
-    return rowIndex + 1;
-  };
-
-  statusCellTemplate = (cellElement: any, cellInfo: any) => {
-    const status = cellInfo.value;
-    const text = status;
-
-    // Apply the dynamic styles and content
-    cellElement.innerHTML = `
-      <span style="
-        padding: 2px 3px;
-        border-radius: 5px;
-        display: inline-block;
-        text-align: center;
-        min-width: 60px;"
-      >
-        ${text}
-      </span>`;
-  };
 
   onPopupCancel() {
     this.formsource.reset({
@@ -379,37 +409,6 @@ export class DepartmentGroupComponent {
       .Delete_Department_Group_Api(ID)
       .subscribe((response: any) => {});
   }
-
-  validateDepartmentGroupCode = (e: any): boolean => {
-    const value = (e.value || '').trim().toLowerCase();
-
-    if (!value || !this.Department?.length) return true;
-
-    // edit popup row id
-    const currentId = this.editingRowData?.ID || null;
-
-    return !this.Department.some((item: any) => {
-      const code = (item.CODE || '').trim().toLowerCase();
-
-      return code === value && item.ID !== currentId;
-    });
-  };
-
-  validateDepartmentGroupName = (e: any): boolean => {
-    const value = (e.value || '').trim().toLowerCase();
-
-    if (!value || !this.Department?.length) return true;
-
-    const currentId = this.editingRowData?.ID || null;
-
-    return !this.Department.some((item: any) => {
-      const name = (item.DEPT_NAME || item.DESCRIPTION || '')
-        .trim()
-        .toLowerCase();
-
-      return name === value && item.ID !== currentId;
-    });
-  };
 
   getStatusFlagClass(status: any): string {
     return status?.toLowerCase() === 'active' ? 'green-flag' : 'red-flag';

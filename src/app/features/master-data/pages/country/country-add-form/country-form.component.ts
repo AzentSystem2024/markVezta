@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import Validator from 'devextreme/ui/validator';
 import { DataService } from 'src/app/services';
 
 @Component({
@@ -9,7 +8,7 @@ import { DataService } from 'src/app/services';
 })
 export class CountryFormComponent {
   country: any;
-  isEditing: boolean;
+  isEditing!: boolean;
   formCountryData = {
     CODE: '',
     COUNTRY_NAME: '',
@@ -20,11 +19,40 @@ export class CountryFormComponent {
   companyID: any;
   finID: any;
 
+  newCountry = this.formCountryData;
+
   constructor(dataservice: DataService) {
     dataservice.getCountryData().subscribe((response) => {
       this.country = response;
     });
   }
+
+  getNewCountryData = () => ({
+    ...this.newCountry,
+    COMPANY_ID: this.companyID,
+  });
+
+  
+
+  validateCountryCode = (e: any): boolean => {
+    const value = (e.value || '').trim();
+
+    if (!value || !this.country?.length) return true;
+
+    return !this.country.some((item: any) => {
+      return (item.CODE || '').trim() === value;
+    });
+  };
+
+  validateCountryName = (e: any): boolean => {
+    const value = (e.value || '').trim();
+
+    if (!value || !this.country?.length) return true;
+
+    return !this.country.some((item: any) => {
+      return (item.COUNTRY_NAME || '').trim() === value;
+    });
+  };
 
   session_Data() {
     const menuResponse = JSON.parse(
@@ -34,13 +62,6 @@ export class CountryFormComponent {
     this.finID = menuResponse.FINANCIAL_YEARS[0].FIN_ID;
     this.companyID = menuResponse.Companies[0].COMPANY_ID;
   }
-
-  newCountry = this.formCountryData;
-
-  getNewCountryData = () => ({
-    ...this.newCountry,
-    COMPANY_ID: this.companyID,
-  });
 
   keyPressNumbers(event: any) {
     var charCode = event.which ? event.which : event.keyCode;
@@ -75,10 +96,10 @@ export class CountryFormComponent {
       return true;
     }
   }
-  checkCountryCode(e) {
+  checkCountryCode(e: any) {
     return new Promise((resolve, reject) => {
       const codeExists = this.country.some(
-        (country) => country.CODE === e.value,
+        (country: any) => country.CODE === e.value,
       );
       if (codeExists) {
         resolve(false); // Validation failed
@@ -87,28 +108,6 @@ export class CountryFormComponent {
       }
     });
   }
-
-  
-
-  validateCountryCode = (e: any): boolean => {
-    const value = (e.value || '').trim();
-
-    if (!value || !this.country?.length) return true;
-
-    return !this.country.some((item: any) => {
-      return (item.CODE || '').trim() === value;
-    });
-  };
-
-  validateCountryName = (e: any): boolean => {
-    const value = (e.value || '').trim();
-
-    if (!value || !this.country?.length) return true;
-
-    return !this.country.some((item: any) => {
-      return (item.COUNTRY_NAME || '').trim() === value;
-    });
-  };
 
   onCodeChange(e: any) {
     let value = e.value || '';

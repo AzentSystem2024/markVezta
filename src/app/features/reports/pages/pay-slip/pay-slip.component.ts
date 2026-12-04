@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { DataService } from 'src/app/services/index';
+import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services/index';
 
 interface jsPDFWithAutoTable extends jsPDF {
   lastAutoTable?: { finalY: number };

@@ -1,25 +1,24 @@
 import {
-  Component,
-  NgZone,
-  ViewChild,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
+import { Router } from '@angular/router';
 import {
-  DxDataGridComponent,
+    DxDataGridComponent
 } from 'devextreme-angular';
+import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
 import {
-  AddJournalVoucharComponent,
+    AddJournalVoucharComponent
 } from '../add-journal-vouchar/add-journal-vouchar.component';
-import notify from 'devextreme/ui/notify';
-import { Router } from '@angular/router';
-import { confirm } from 'devextreme/ui/dialog';
 
 @Component({
   selector: 'app-journal-voucher-list',
   templateUrl: './journal-voucher-list.component.html',
   styleUrls: ['./journal-voucher-list.component.scss'],
 })
-export class JournalVoucherListComponent {
+export class JournalVoucherListComponent implements OnInit {
   @ViewChild(AddJournalVoucharComponent)
   addJournalVoucherFormComponent!: AddJournalVoucharComponent;
   @ViewChild(DxDataGridComponent, { static: true })
@@ -86,12 +85,6 @@ export class JournalVoucherListComponent {
   isApproveJV: boolean = false;
   isVerifyJV: boolean = false;
 
-  //========================Export data ==========================
-  onExporting(event: any) {
-    const fileName = 'Journal_Voucher';
-    this.dataService.exportDataGrid(event, fileName);
-  }
-
   dateRanges = [
     { label: 'Today', value: 'today' },
     { label: 'All', value: 'all' },
@@ -122,7 +115,6 @@ export class JournalVoucherListComponent {
     icon: 'refresh',
     hint: 'Refresh',
     elementAttr: { class: 'toolbar-icon-btn' },
-    // onClick: () => this.refreshGrid(),
     onClick: () => {
       this.zone.run(() => this.refreshGrid());
     },
@@ -145,6 +137,24 @@ export class JournalVoucherListComponent {
     private router: Router,
     private zone: NgZone,
   ) { }
+
+  displayExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
+      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
+      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
+      return `${from} to ${to}`;
+    }
+
+    return item.label;
+  };
+
+  //========================Export data ==========================
+  onExporting(event: any) {
+    const fileName = 'Journal_Voucher';
+    this.dataService.exportDataGrid(event, fileName);
+  }
 
   ngOnInit() {
     const currentUrl = this.router.url;
@@ -446,18 +456,6 @@ export class JournalVoucherListComponent {
     this.getJournalVouchers();
   }
 
-  displayExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.customStartDate && this.customEndDate) {
-      const from = this.formatAsDDMMYYYY(new Date(this.customStartDate));
-      const to = this.formatAsDDMMYYYY(new Date(this.customEndDate));
-      return `${from} to ${to}`;
-    }
-
-    return item.label;
-  };
-
   openCustomDatePopup() {
     this.customStartDate = null;
     this.customEndDate = null;
@@ -522,7 +520,6 @@ export class JournalVoucherListComponent {
     this.JVid = event.data.TRANS_ID;
     this.selectedJV = journalId;
     const transStatus = event.data.TRANS_STATUS;
-    console.log(event, 'JOURNALID');
 
     this.dataService
       .selectJournalVoucher(journalId)
@@ -537,10 +534,6 @@ export class JournalVoucherListComponent {
           this.isReadOnlyJV = true;
           this.isViewJournalVoucher = true;
         }
-        console.log(
-          this.selectedJournalVoucher,
-          'SELECTEDJOURNALVOUCHERRRRRRRRRRRR',
-        );
       });
   }
 

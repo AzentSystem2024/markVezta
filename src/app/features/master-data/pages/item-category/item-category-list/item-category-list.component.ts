@@ -1,16 +1,16 @@
 import {
-  Component,
-  NgZone,
-  OnInit,
-  ViewChild,
+    Component,
+    NgZone,
+    OnInit,
+    ViewChild
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services/index';
+import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
 import { CategoryFormComponent } from 'src/app/features/master-data/pages/item-category/item-category-add-form/category-form.component';
 import { ExportService } from 'src/app/services/export.service';
-import { Router } from '@angular/router';
-import DataSource from 'devextreme/data/data_source';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-item-category-list',
@@ -285,22 +285,12 @@ export class ItemCategoryListComponent implements OnInit {
     });
   }
 
-  // getDepartmentDropDown() {
-  //   const dropdowndepartment = 'DEPARTMENT';
-  //   this.dataservice
-  //     .getDropdownData(dropdowndepartment)
-  //     .subscribe((data: any) => {
-  //       this.DepartmentDropdownData = data;
-  //     });
-  // }
   ngOnInit(): void {
     const currentUrl = this.router.url;
 
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
-
-    console.log(menuResponse, 'menuResponse');
 
     const menuGroups = menuResponse.MenuGroups || [];
 
@@ -320,7 +310,6 @@ export class ItemCategoryListComponent implements OnInit {
 
     this.sesstion_Details();
     this.showCategory();
-    // this.getDepartmentDropDown();
   }
   refresh = () => {
     this.dataGrid.instance.refresh();
@@ -328,7 +317,6 @@ export class ItemCategoryListComponent implements OnInit {
   };
   toggleFilterRow = () => {
     this.isFilterRowVisible = !this.isFilterRowVisible;
-    // this.cdr.detectChanges();
   };
   handleClose() {
     this.isAddCategoryPopupOpened = false;

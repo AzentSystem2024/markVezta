@@ -438,7 +438,7 @@
           label="VAT Registration Number *"
           [(value)]="newSupplier.VAT_REGNO"
           labelMode="floating"
-          [disabled]="newSupplier.VAT_RULE_ID != 2"
+          [disabled]="newSupplier.VAT_RULE_ID !== 2"
         >
           <dx-validator>
             <dxi-validation-rule

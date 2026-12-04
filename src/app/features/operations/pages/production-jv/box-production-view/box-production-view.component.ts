@@ -7,8 +7,8 @@ import { DataService } from 'src/app/services';
   styleUrls: ['./box-production-view.component.scss'],
 })
 export class BoxProductionViewComponent {
-  ArticleProductionDatasource: any[];
-  isFilterRowVisible: boolean;
+  ArticleProductionDatasource: any[] = [];
+  isFilterRowVisible!: boolean;
   displayMode: any = 'full';
   showPageSizeSelector = true;
   auto: string = 'auto';
@@ -16,8 +16,8 @@ export class BoxProductionViewComponent {
   CompanyDetails: any;
   customStartDate: any = null;
   customEndDate: any = null;
-  startDate: Date;
-  EndDate: Date;
+  startDate!: Date;
+  EndDate!: Date;
   showCustomDatePopup: boolean = false;
   company_id: any;
   listofArticlesView: any;
@@ -34,6 +34,33 @@ export class BoxProductionViewComponent {
       value: 'custom',
     },
   ];
+
+  summaryColumnsData = {
+    totalItems: [
+      {
+        column: 'QUANTITY',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'QUANTITY',
+        alignment: 'Right',
+      },
+    ],
+    groupItems: [
+      {
+        column: 'QUANTITY',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true,
+      },
+    ],
+    calculateCustomSummary: (options: any) => {
+      if (options.name === 'summaryRow') {
+        // Custom logic if needed
+      }
+    },
+  };
   constructor(
     private dataservice: DataService,
     private cdr: ChangeDetectorRef,
@@ -55,12 +82,6 @@ export class BoxProductionViewComponent {
 
     return item.label;
   };
-  private parseDateString(dateStr: string): Date {
-    const [day, month, year] = dateStr
-      .split('-')
-      .map((part) => parseInt(part, 10));
-    return new Date(year, month - 1, day);
-  }
   private formatAsDDMMYYYY(d: Date): string {
     const day = d.getDate().toString().padStart(2, '0');
     const month = (d.getMonth() + 1).toString().padStart(2, '0');
@@ -122,7 +143,7 @@ export class BoxProductionViewComponent {
 
     this.startDate;
 
-    const endDate = new Date(); // today
+     // today
 
     switch (this.selectedDateRange) {
       case 'today':
@@ -156,9 +177,6 @@ export class BoxProductionViewComponent {
   }
 
   // Helper method to format dates consistently
-  private formatDate(date: Date): string {
-    return date.toISOString().split('T')[0];
-  }
 
   // applyCustomDateFilter() {
   //   if (!(this.customStartDate && this.customEndDate)) return;
@@ -208,17 +226,8 @@ export class BoxProductionViewComponent {
 
   //     this.selectedDateRange = {
   //       label: `${this.formatDate(this.startDate)} - ${this.formatDate(
-  //         this.EndDate
   //       )}`,
   //       value: 'custom',
-  //     };
-
-  //     setTimeout(() => {
-  //   this.showCustomDatePopup = false;
-  // }, 100);
-
-  //     this.cdr.detectChanges(); // optional
-  //   }
 
   applyCustomDateFilter() {
     if (!this.customStartDate || !this.customEndDate) {
@@ -306,30 +315,4 @@ export class BoxProductionViewComponent {
     });
   }
 
-  summaryColumnsData = {
-    totalItems: [
-      {
-        column: 'QUANTITY',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'QUANTITY',
-        alignment: 'Right',
-      },
-    ],
-    groupItems: [
-      {
-        column: 'QUANTITY',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true,
-      },
-    ],
-    calculateCustomSummary: (options) => {
-      if (options.name === 'summaryRow') {
-        // Custom logic if needed
-      }
-    },
-  };
 }

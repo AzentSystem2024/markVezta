@@ -1,16 +1,16 @@
+import { HttpClient } from '@angular/common/http';
 import {
-  Component,
-  NgZone,
-  OnInit,
-  ViewChild,
+    Component,
+    NgZone,
+    OnInit,
+    ViewChild
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { HttpClient } from '@angular/common/http';
-import { environment } from 'src/environments/environment';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
+import { environment } from 'src/environments/environment';
 @Component({
   selector: 'app-sales-order',
   templateUrl: './sales-order.component.html',
@@ -18,11 +18,11 @@ import notify from 'devextreme/ui/notify';
 })
 export class SalesOrderComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -100,7 +100,7 @@ export class SalesOrderComponent implements OnInit {
   isEditSalesOrder: boolean = false;
   selectedSalesOrder: any;
   salesOrderList: any;
-  isAddSalesOrder: boolean;
+  isAddSalesOrder!: boolean;
   companyID: any;
   userId: any;
 
@@ -143,13 +143,10 @@ export class SalesOrderComponent implements OnInit {
     const menuGroups = menuResponse.MenuGroups || userData.MenuGroups || [];
 
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === currentUrl);
-    console.log(packingRights, 'PACKINGRIGHTSSSSSSSSSSSSSSSSSSSSSSS');
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === currentUrl);
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
-      console.log('packingRights.CanAdd:', packingRights.CanAdd);
-      console.log('this.canAdd after assign:', this.canAdd);
       this.canEdit = packingRights.CanEdit;
       this.canDelete = packingRights.CanDelete;
       this.canPrint = packingRights.CanPrint;
@@ -160,7 +157,6 @@ export class SalesOrderComponent implements OnInit {
   }
 
   sessionData_tax() {
-    // [caption]="(selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2) ? ' VAT Amount' : ' GST Amount'"
     this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     const userData = JSON.parse(localStorage.getItem('userData') || '{}');
     this.selected_vat_id = this.sessionData?.VAT_ID || userData?.VAT_ID;
@@ -507,21 +503,18 @@ export class SalesOrderComponent implements OnInit {
     const status = event.data.TRANS_STATUS;
     this.dataService.selectSalesOrder(orderId).subscribe((response: any) => {
       this.selectedSalesOrder = response.Data;
-      console.log(this.selectedSalesOrder, 'SELECTEDTROUT');
       this.isEditSalesOrder = true;
       this.isReadOnlySalesOrder = status === 5;
     });
   }
   onDeleteSalesOrder(event: any) {
     const orderId = event.data.ID;
-    const status = event.data.TRANS_STATUS;
     if (event.data.TRANS_STATUS === 5) {
       event.cancel = true;
       notify('This cannot be deleted.', 'error', 2000);
       return;
     }
     event.cancel = true;
-    console.log(orderId, 'CREDITNOTEIDDDDDDDDDDDDDDDDDD');
     // Call your delete API
     this.dataService.deleteSalesOrder(orderId).subscribe(
       (response: any) => {

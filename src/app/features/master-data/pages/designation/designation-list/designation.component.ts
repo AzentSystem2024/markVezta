@@ -1,12 +1,10 @@
 import { Component, ViewChild } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
 import {
-  FormGroup,
-  FormBuilder,
-  Validators,
+    FormBuilder, FormGroup, Validators
 } from '@angular/forms';
+import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-designation',
@@ -15,26 +13,14 @@ import notify from 'devextreme/ui/notify';
 })
 export class DesignationComponent {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
 
-  Designation: any[];
+  Designation: any[] = [];
   formsource: FormGroup;
   formData = { IS_INACTIVE: false };
   designationComponent: any;
   list_for_duplication: any;
   isLoading: any;
-
-  constructor(
-    private fb: FormBuilder,
-    private dataservice: DataService,
-  ) {
-    this.formsource = this.fb.group({
-      CODE: ['', Validators.required],
-      DESG_NAME: ['', Validators.required],
-      IS_INACTIVE: [false],
-    });
-    this.get_Designation_List();
-  }
 
   showFilterRow: boolean = true;
   currentFilter: string = 'auto';
@@ -46,21 +32,16 @@ export class DesignationComponent {
   designation: any;
   selectedData: any;
 
-  addDesignation() {
-    this.AddDesignationPopup = true;
-  }
-  UpdateDesignation() {
-    this.UpdateDesignationPopup = true;
-  }
-  formatStatus(data: any) {
-    return data.IS_INACTIVE ? 'Inactive' : 'Active';
-  }
-  onEditingStart(event: any) {
-    event.cancel = true;
-    this.editingRowData = { ...event.data }; // Store the selected row data
-    this.UpdateDesignationPopup = true;
-
-    this.Select_Designation(event);
+  constructor(
+    private fb: FormBuilder,
+    private dataservice: DataService,
+  ) {
+    this.formsource = this.fb.group({
+      CODE: ['', Validators.required],
+      DESG_NAME: ['', Validators.required],
+      IS_INACTIVE: [false],
+    });
+    this.get_Designation_List();
   }
 
   refresh = () => {
@@ -88,6 +69,23 @@ export class DesignationComponent {
   ${text}
 </span>`;
   };
+
+  addDesignation() {
+    this.AddDesignationPopup = true;
+  }
+  UpdateDesignation() {
+    this.UpdateDesignationPopup = true;
+  }
+  formatStatus(data: any) {
+    return data.IS_INACTIVE ? 'Inactive' : 'Active';
+  }
+  onEditingStart(event: any) {
+    event.cancel = true;
+    this.editingRowData = { ...event.data }; // Store the selected row data
+    this.UpdateDesignationPopup = true;
+
+    this.Select_Designation(event);
+  }
 
   //===================get data list========================
   get_Designation_List() {
@@ -242,7 +240,4 @@ export class DesignationComponent {
       .Delete_Designation_Api(ID)
       .subscribe((response: any) => {});
   }
-}
-function get_Designation_List() {
-  throw new Error('Function not implemented.');
 }

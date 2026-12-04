@@ -1,12 +1,12 @@
 import {
-  Component,
-  OnInit,
-  ViewChild,
+    Component,
+    OnInit,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { DataService } from 'src/app/services';
-import { CategoryFormComponent } from 'src/app/features/master-data/pages/item-category/item-category-add-form/category-form.component';
 import notify from 'devextreme/ui/notify';
+import { CategoryFormComponent } from 'src/app/features/master-data/pages/item-category/item-category-add-form/category-form.component';
+import { DataService } from 'src/app/services';
 import { ExportService } from 'src/app/services/export.service';
 
 @Component({
@@ -15,9 +15,9 @@ import { ExportService } from 'src/app/services/export.service';
   styleUrls: ['./category-list.component.scss'],
 })
 export class CategoryListComponent implements OnInit {
-  @ViewChild(CategoryFormComponent) categoryComponent: CategoryFormComponent;
+  @ViewChild(CategoryFormComponent) categoryComponent!: CategoryFormComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   category: any;
   DepartmentDropdownData: any;
   isAddCategoryPopupOpened = false;
@@ -105,43 +105,22 @@ export class CategoryListComponent implements OnInit {
     const updataDate = event.newData;
     const oldData = event.oldData;
     const combinedData = { ...oldData, ...updataDate };
-    let id = combinedData.ID;
-    let code = combinedData.CODE;
-    let catname = combinedData.CAT_NAME;
-    let loyaltypoint = combinedData.LOYALTY_POINT;
-    let cost_head_id = combinedData.COST_HEAD_ID;
-    let dept_id = combinedData.DEPT_ID;
-    let company_id = combinedData.COMPANY_ID;
 
     this.dataservice;
-    // .updateCategory(id, code, catname,loyaltypoint,cost_head_id,dept_id,company_id)
-    // .subscribe((data: any) => {
-    //   if (data) {
-    //     notify(
-    //       {
     //         message: 'Item Category updated Successfully',
     //         position: { at: 'top center', my: 'top center' },
     //       },
     //       'success'
-    //     );
-    //     this.dataGrid.instance.refresh();
-    //     this.showCategory();
-    //   } else {
-    //     notify(
-    //       {
     //         message: 'Your Data Not Saved',
     //         position: { at: 'top right', my: 'top right' },
     //       },
     //       'error'
-    //     );
-    //   }
-    // });
 
     event.cancel = true; // Prevent the default update operation
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
 

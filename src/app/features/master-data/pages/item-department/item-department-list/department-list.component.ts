@@ -1,16 +1,13 @@
 import {
-  Component,
-  OnInit,
-  ViewChild,
-  NgZone,
-  ChangeDetectorRef,
+    ChangeDetectorRef, Component, NgZone, OnInit,
+    ViewChild
 } from '@angular/core';
-import { DataService } from 'src/app/services/index';
-import { DepartmentFormComponent } from 'src/app/features/master-data/pages/item-department/item-department-add-form/department-form.component';
+import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import notify from 'devextreme/ui/notify';
+import { DepartmentFormComponent } from 'src/app/features/master-data/pages/item-department/item-department-add-form/department-form.component';
 import { ExportService } from 'src/app/services/export.service';
-import { Router } from '@angular/router';
+import { DataService } from 'src/app/services/index';
 @Component({
   selector: 'app-department-list',
   templateUrl: './department-list.component.html',
@@ -239,7 +236,6 @@ export class DepartmentListComponent implements OnInit {
         if (response) {
           this.showDepartment();
           this.isAddDepartmentPopupOpened = false;
-          // this.DepartmentFormComponent.resetButton()
           notify(
             {
               message: 'Department Updated successfully',

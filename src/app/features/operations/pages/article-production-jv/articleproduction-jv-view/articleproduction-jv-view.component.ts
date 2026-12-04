@@ -1,9 +1,8 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnInit, Output,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { DataService } from '../../../../../services';
@@ -13,13 +12,13 @@ import { DataService } from '../../../../../services';
   templateUrl: './articleproduction-jv-view.component.html',
   styleUrls: ['./articleproduction-jv-view.component.scss'],
 })
-export class ArticleproductionJvViewComponent {
+export class ArticleproductionJvViewComponent implements OnInit {
   @Input() isEditing: boolean = false;
   @Input() EditingResponseData: any;
   @Input() isReadOnlyMode: boolean = false;
   @Output() popupClosed = new EventEmitter<void>();
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   @ViewChild('popupGridRef', { static: false })
   popupGridRef!: DxDataGridComponent;
   @ViewChild('itemsGridRef', { static: false })
@@ -27,7 +26,7 @@ export class ArticleproductionJvViewComponent {
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -35,7 +34,6 @@ export class ArticleproductionJvViewComponent {
   auto: string = 'auto';
   isPopupVisible: boolean = false;
   items: any[] = [];
-  // itemsForInventory: any[] = [];
   barcodeList: any;
   canAdd: any;
   canEdit: any;
@@ -61,7 +59,7 @@ export class ArticleproductionJvViewComponent {
   }
 
   sessionData_tax() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
 
     this.selectedCompany = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
@@ -79,8 +77,6 @@ export class ArticleproductionJvViewComponent {
 
     // Header is OBJECT
     const header = this.EditingResponseData.Header;
-    const articles = this.EditingResponseData.ProducedArticles;
-    const rowMaterials = this.EditingResponseData.RawMaterials;
     this.productionFormData = {
       //HEADER DATA
       PRODUCTION_ID: header.PRODUCTION_ID,
@@ -93,7 +89,6 @@ export class ArticleproductionJvViewComponent {
       ADDL_COST: header.ADDL_COST,
       ADDL_DESCRIPTION: header.ADDL_DESCRIPTION,
       VOUCHER_NO: header.VOUCHER_NO,
-      //Footer DATA(RAW MATERIALS)
       ADDL_ADDL_DESCRIPTION: header.ADDL_DESCRIPTION,
       REF_NO: header.REF_NO,
       DESCRIPTION: header.DESCRIPTION,

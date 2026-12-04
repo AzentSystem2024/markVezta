@@ -1,27 +1,25 @@
 import {
-  Component,
-  EventEmitter,
-  NgZone,
-  Output,
-  ViewChild,
+    Component,
+    EventEmitter,
+    NgZone, OnInit, Output,
+    ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { error } from 'console';
 import { DxDataGridComponent } from 'devextreme-angular';
+import { confirm } from 'devextreme/ui/dialog';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
-import { confirm } from 'devextreme/ui/dialog';
 
 @Component({
   selector: 'app-promotion',
   templateUrl: './promotion.component.html',
   styleUrls: ['./promotion.component.scss'],
 })
-export class PromotionComponent {
+export class PromotionComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
-  itemsList: any;
   @Output() popupClosed = new EventEmitter<void>();
+  itemsList: any;
 
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
@@ -49,7 +47,6 @@ export class PromotionComponent {
     { text: 'Saturday', value: 5 },
     { text: 'Sunday', value: 6 },
   ];
-  // selectedDays: (number | string)[] = [];
   selectedDays: any;
   isAllDaysSelected = false;
   roundingOptions = [
@@ -77,7 +74,6 @@ export class PromotionComponent {
   operationValue: string = '+';
   selectedSchema: any;
   roundingValue: any;
-  // onSaleStatus: boolean = false;
   onSaleStatus: boolean | null = null;
   schemaLevelPromotion: boolean | null = null;
   selectedOperation: string = '';
@@ -89,13 +85,6 @@ export class PromotionComponent {
     // { label: 'Set Promotion Price To', value: 'defaultPrice' },
   ];
   promotionSchema: any;
-  tagTemplate = (data: any) => {
-    return `
-      <div style="margin-right: 2px; display: inline-block; white-space: nowrap;">
-        ${data.text}
-      </div>
-    `;
-  };
   documentNo: string = '12345';
   selectedRowKeys: any;
   salePrice: any;
@@ -127,7 +116,6 @@ export class PromotionComponent {
   filteredItemStoresList: any;
   selectedRowForNewList: any;
   selectedRowNew: any;
-  // heading: any = 'Items on Promotion';
   popupForItemsToGet: boolean = false;
   selectedItems: any;
   isBuy: any;
@@ -145,12 +133,12 @@ export class PromotionComponent {
   price_level: any;
   isSaving: boolean = false;
   storeDetails: any;
+  isLoading: boolean = true;
   get displayTimeRange(): string {
     return this.fromTime && this.toTime
       ? `${this.fromTime} - ${this.toTime}`
       : 'Select Time Range';
   }
-  isLoading: boolean = true;
   isPromotionApplied: boolean = false;
   isRowsSelected: boolean = false;
   isHappyHoursEnabledvalue: any;
@@ -164,11 +152,7 @@ export class PromotionComponent {
   canApprove = false;
   canPrint = false;
   isFilterOpened = false;
-  canVerify = false; constructor(
-    private dataservice: DataService,
-    private router: Router,
-    private ngZone: NgZone,
-  ) { }
+  canVerify = false;
   addButtonOptions = {
     type: 'default',
     stylingMode: 'contained',
@@ -192,6 +176,23 @@ export class PromotionComponent {
     `;
     },
   };
+ constructor(
+    private dataservice: DataService,
+    private router: Router,
+    private ngZone: NgZone,
+  ) { }
+  tagTemplate = (data: any) => {
+    return `
+      <div style="margin-right: 2px; display: inline-block; white-space: nowrap;">
+        ${data.text}
+      </div>
+    `;
+  };
+  validateToDate = (e: any) => {
+    if (!this.fromDate || !e.value) return true;
+
+    return new Date(e.value) >= new Date(this.fromDate);
+  };
 
   ngOnInit() {
     const currentUrl = this.router.url;
@@ -207,7 +208,6 @@ export class PromotionComponent {
       .find((menu: any) => menu.Path === currentUrl);
 
     if (packingRights) {
-      console.log(packingRights, '====packing rights====');
       this.canAdd = packingRights.CanAdd;
       this.canEdit = packingRights.CanEdit;
       this.canDelete = packingRights.CanDelete;
@@ -215,15 +215,12 @@ export class PromotionComponent {
       this.canView = packingRights.CanView;
       this.canApprove = packingRights.CanApprove;
       this.canVerify = packingRights.CanVerify;
-      console.log(this.canVerify, 'VERIFY RIGHTS');
     }
 
-    console.log('==========test data=============');
     this.AllowCommitWithSave = sessionStorage.getItem('AllowCommitWithSave');
     this.userId = sessionStorage.getItem('UserId');
     this.sesstion_Details();
     this.loadStores();
-    const defaultStoreId = '1';
     this.listItemsByMultipleStoreIds();
     this.schemaOptions();
     this.loadDropdownData();
@@ -274,7 +271,6 @@ export class PromotionComponent {
 
   onModeChange(e: any) {
     const mode = e.value;
-    console.log(e, '==================');
 
     if (mode === 'price') {
       // reset schema
@@ -400,7 +396,7 @@ export class PromotionComponent {
   }
 
   listItemsByMultipleStoreIds(): void {
-    const allStoreIds = '2,3,4'; // Define all store IDs here
+     // Define all store IDs here
 
     // Determine the payload based on the storeId
     // const payloadStoreIds = storeIds === '1' ? allStoreIds : storeIds;
@@ -411,11 +407,6 @@ export class PromotionComponent {
       (response: any) => {
         this.itemStoresList = response.PriceWizardData;
         this.isLoading = false;
-        console.log(
-          this.itemStoresList,
-          'Items loaded for store IDs:',
-          allStoreIds,
-        );
       },
       (error) => {
         this.isLoading = false;
@@ -452,7 +443,6 @@ export class PromotionComponent {
       this.store = response.filter(
         (store: any) => store.STORE_NAME !== 'CENTRAL STORE',
       );
-      console.log(this.store, 'Filtered Stores');
     });
   }
 
@@ -464,7 +454,6 @@ export class PromotionComponent {
   }
 
   setPromotion(selectedRowKeys: any[]) {
-    console.log(this.selectedStoreId, 'INSETPROMOTION');
     this.isVisible = true; // Open the popup when rows are selected
   }
 
@@ -526,8 +515,6 @@ export class PromotionComponent {
         }
       });
 
-      console.log('Schema applied ✅');
-
       this.closePopup();
       return; //  STOP here
     }
@@ -566,13 +553,19 @@ export class PromotionComponent {
         }
       });
 
-      console.log('Price applied ✅');
-
       this.closePopup();
     }
   }
   onAddClick() {
     this.popupForItemsToGet = true;
+  }
+
+  get isPriceLevel() {
+    return this.selectedTabIndex === 0;
+  }
+
+  get isSchemaLevel() {
+    return this.selectedTabIndex === 1;
   }
 
   AddSelectedItems() {
@@ -581,7 +574,6 @@ export class PromotionComponent {
     );
 
     if (selectedSchema) {
-      console.log(selectedSchema, 'SELECTED SCHEMA');
 
       // Update the selected items with schema details
       this.selectedItems = this.selectedRowNew.map((item: any) => ({
@@ -592,18 +584,9 @@ export class PromotionComponent {
         isGet: selectedSchema.REMARKS === '4' ? 1 : this.isGet,
       }));
 
-      console.log(this.selectedItems, 'UPDATED SELECTED ITEMS');
     }
 
     this.popupForItemsToGet = false; // Close the popup after adding items
-  }
-
-  get isPriceLevel() {
-    return this.selectedTabIndex === 0;
-  }
-
-  get isSchemaLevel() {
-    return this.selectedTabIndex === 1;
   }
 
   clearFilter() {
@@ -625,7 +608,6 @@ export class PromotionComponent {
 
   onSelectionChanged(e: any) {
 
-    console.log(e, '-----------select grid ----------------')
     this.selectedRowKeys = e.selectedRowKeys || [];
     this.selectedRow = e.selectedRowsData || [];
 
@@ -635,7 +617,6 @@ export class PromotionComponent {
     this.selectedSalePrice = [];
     // ✅ Correct condition for unselect (EMPTY)
     if (!this.selectedRowKeys.length) {
-      console.log('No selection → All values reset to zero');
       return;
     }
 
@@ -651,15 +632,12 @@ export class PromotionComponent {
       this.selectedSalePrice.push(row.SALE_PRICE || 0);
     });
 
-    console.log('Selected IDs:', this.selectedId);
   }
   onSelectionChangedselectedDayas(e: any) { }
 
   onSelectionChangedforNewItem(e: any) {
     this.selectedRowForNewList = e.selectedRowKeys;
-    console.log(this.selectedRowForNewList, 'SELECTEDROWFORNEWLIST');
     this.selectedRowNew = e.selectedRowsData; // Gets the first selected row
-    console.log(this.selectedRowNew, 'SELECTEDROW=====');
     setTimeout(() => {
       this.isRowsSelected = this.selectedRowNew.length > 0;
     });
@@ -676,25 +654,18 @@ export class PromotionComponent {
       this.valueToUse = this.selectedCost; // Assign array of costs
       // Log each row's cost with its ID
       this.selectedRow.forEach((row: any, index: any) => {
-        console.log(`Row ID: ${row.ID}, Cost: ${this.selectedCost[index]}`);
       });
-      console.log(this.valueToUse, 'COSTS OF SELECTED ROWS');
     } else if (this.firstDropdownValue === 'salePrice') {
       this.valueToUse = this.selectedSalePrice; // Assign array of sale prices
       // Log each row's sale price with its ID
       this.selectedRow.forEach((row: any, index: any) => {
-        console.log(
-          `Row ID: ${row.ID}, Sale Price: ${this.selectedSalePrice[index]}`,
-        );
       });
-      console.log(this.valueToUse, 'SALE PRICES OF SELECTED ROWS');
     } else if (this.firstDropdownValue === 'defaultPrice') {
       if (!this.defaultTextValue) {
         console.error('Default value is required.');
         return;
       }
-      console.log('Default value entered:', this.defaultTextValue);
-      const fieldName = 'PROMOTION_PRICE'; // This could be dynamic too if needed
+       // This could be dynamic too if needed
       this.selectedRow.forEach((row: any) => {
         const matchingRow = this.itemStoresList.find(
           (gridRow: any) => gridRow.ID === row.ID,
@@ -705,10 +676,8 @@ export class PromotionComponent {
         }
       });
     } else {
-      console.log('Please select a valid option.');
       return;
     }
-    console.log('Using values for processing:', this.valueToUse);
   }
 
   onRoundingValueChanged() {
@@ -779,25 +748,17 @@ export class PromotionComponent {
       const roundedValue = this.roundValue(updatedValue);
 
       // Log the row ID and the updated value
-      console.log(
-        `Row ID: ${this.selectedRow[index].ID}, Updated Value: ${roundedValue}`,
-      );
 
       // Return the rounded value
       return roundedValue;
     });
 
     // Log the result for each row
-    console.log(
-      'Updated Values for Each Selected Row (After Operation and Rounding):',
-      this.operationResult,
-    );
   }
 
   roundValue(updatedValue: number) {
     // Check if we have a valid number to round
     if (isNaN(updatedValue)) {
-      console.log('Invalid value for rounding.');
       return updatedValue; // Return the value as is if it's invalid
     }
 
@@ -822,7 +783,6 @@ export class PromotionComponent {
     if (this.selectedRow && this.operationResult != null) {
       // Ensure that the number of operation results matches the number of selected rows
       if (this.selectedRow.length !== this.operationResult.length) {
-        console.log('Mismatch between selected rows and operation results.');
         return;
       }
 
@@ -839,18 +799,10 @@ export class PromotionComponent {
             this.operationResult[index];
           this.itemStoresList[selectedRowIndex].PROMOTION_NAME =
             this.promotionName;
-          console.log(
-            `Updated PROMOTION_PRICE for row ID ${row.ID}:`,
-            this.itemStoresList[selectedRowIndex],
-          );
         } else {
-          console.log(
-            `Selected row with ID ${row.ID} not found in itemStoresList.`,
-          );
         }
       });
     } else {
-      console.log('No selected rows or operation result is null.');
     }
   }
 
@@ -887,8 +839,6 @@ export class PromotionComponent {
       minute: '2-digit',
       hour12: false,
     }); // 24-hour format
-    console.log('Selected Date:', datePart);
-    console.log('Selected Time:', timePart);
 
     // Optionally store the extracted date and time separately
     this.fromTime = timePartLocal; // You can store it in a variable like this
@@ -912,10 +862,6 @@ export class PromotionComponent {
     //   this.selectedDays.length === this.daysOfWeek.length &&
     //   this.selectedDays.every((value, index) => value === this.daysOfWeek[index].value);
     // this.selectedDays = 'All Days'
-    console.log(
-      'Selected Days:',
-      this.isAllDaysSelected ? 'All Days' : this.selectedDays,
-    );
   }
 
   // handleDaySelection(event: any) {
@@ -930,17 +876,10 @@ export class PromotionComponent {
   // }
 
   savePromotion() {
-    const companyId = 1; // example company ID
-    const userId = this.userId; // example user ID
-    const narration = '';
+     // example company ID
+     // example user ID
     const data = this.dataGrid.instance.getDataSource().items();
-    console.log(
-      data,
-      '=================grid data==============================',
-    );
 
-    console.log();
-    let worksheetPromotionSchema = [];
     //  Check selected rows properly
     if (!this.selectedRowKeys || this.selectedRowKeys.length === 0) {
       notify(
@@ -1025,7 +964,6 @@ export class PromotionComponent {
         };
       });
 
-    console.log('FINAL PAYLOAD:', grid_Data);
     const payload = {
       WS_DATE: new Date(),
 
@@ -1043,8 +981,6 @@ export class PromotionComponent {
         STORE_ID: id
       }))
     };
-
-    console.log(payload, 'PAYLOAD IN SAVE');
 
     // Call the savePromotion API
     if (this.approveValue) {
@@ -1116,7 +1052,6 @@ export class PromotionComponent {
     }
     else {
       this.dataservice.savePromotion(payload).subscribe((response: any) => {
-        console.log(response, 'SAVE RESPONSE');
         try {
           if (response.flag === 1) {
             notify(
@@ -1139,7 +1074,6 @@ export class PromotionComponent {
 
             if (match && match[1]) {
               const ids = match[1].split(',').map((id: string) => Number(id.trim()));
-              console.log(this.itemStoresList)
               // 🔹 Map IDs to names from itemStoresList
               itemNames = this.itemStoresList
                 .filter((item: any) => ids.includes(item.ID)) // adjust key if needed
@@ -1232,11 +1166,6 @@ export class PromotionComponent {
   onSelectionChangedDAYS(e: any) {
 
   }
-  validateToDate = (e: any) => {
-    if (!this.fromDate || !e.value) return true;
-
-    return new Date(e.value) >= new Date(this.fromDate);
-  };
   onFromTimeChanged(e: any) {
 
     this.fromTime = this.formatDateTime(e.value);

@@ -1,36 +1,9 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import {
-  DxSelectBoxModule,
-  DxTextAreaModule,
-  DxDateBoxModule,
-  DxFormModule,
-  DxTextBoxModule,
-  DxCheckBoxModule,
-  DxRadioGroupModule,
-  DxFileUploaderModule,
-  DxDataGridModule,
-  DxButtonModule,
-  DxValidatorModule,
-  DxProgressBarModule,
-  DxPopupModule,
-  DxDropDownBoxModule,
-  DxToolbarModule,
-  DxTabPanelModule,
-  DxTabsModule,
-  DxNumberBoxModule } from 'devextreme-angular';
-import {
-  DxoItemModule,
-  DxoFormItemModule,
-  DxoLookupModule,
-  DxiItemModule,
-  DxiGroupModule } from 'devextreme-angular/ui/nested';
-import { TimesheetVerifyComponent } from '../timesheet-verify/timesheet-verify.component';
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges
+} from '@angular/core';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
 
@@ -38,7 +11,7 @@ import { DataService } from 'src/app/services';
   selector: 'app-timesheet-approve',
   templateUrl: './timesheet-approve.component.html',
   styleUrls: ['./timesheet-approve.component.scss'] })
-export class TimesheetApproveComponent {
+export class TimesheetApproveComponent implements OnChanges, OnInit {
   @Output() popupClosed = new EventEmitter<void>();
   @Input() timesheet: any;
   salaryHead: any[] = [];
@@ -71,7 +44,7 @@ export class TimesheetApproveComponent {
         AMOUNT: '' },
     ] };
   storeData: any;
-  salaryHeadList: { SALARY_HEAD_ID: any; AMOUNT: any }[];
+  salaryHeadList: { SALARY_HEAD_ID: any; AMOUNT: any }[] = [];
   selected_Company_id: any;
 
   constructor(private dataService: DataService) {}
@@ -83,14 +56,13 @@ export class TimesheetApproveComponent {
         ...this.timesheetFormData,
         ...changes['timesheet'].currentValue };
       this.salaryDataSource = this.timesheetFormData.TIMESHEET_SALARY;
-      // this.getSalaryHead();
       this.timesheetDetails = (
         this.timesheetFormData.TIMESHEET_DETAIL || []
-      ).map((detail) => ({
+      ).map((detail: any) => ({
         ...detail,
         STORE: String(detail.STORE_ID), // Ensure STORE_ID is treated as a string
       }));
-      this.stores = this.stores.map((store) => ({
+      this.stores = this.stores.map((store: any) => ({
         ...store,
         ID: String(store.ID), // Convert store ID to string for comparison
       }));
@@ -104,8 +76,8 @@ export class TimesheetApproveComponent {
         this.timesheetDetails = [
           ...this.timesheetDetails,
           ...this.storeData.filter(
-            (storeRow) =>
-              !this.timesheetDetails.some((ts) => ts.STORE === storeRow.STORE),
+            (storeRow: any) =>
+              !this.timesheetDetails.some((ts: any) => ts.STORE === storeRow.STORE),
           ),
         ];
       }
@@ -113,10 +85,8 @@ export class TimesheetApproveComponent {
   }
 
   ngOnInit() {
-    console.log('APPROVEEEE');
     this.sesstion_Details();
     this.loadStores();
-    // this.getSalaryHead();
     this.getPayTimeEntries();
     this.getEmployeeDropdown();
   }
@@ -133,7 +103,7 @@ export class TimesheetApproveComponent {
   setEmployeeName() {
     if (this.timesheetFormData.EMP_ID && this.employee?.length) {
       const matchedEmployee = this.employee.find(
-        (emp) => emp.ID == this.timesheetFormData.EMP_ID,
+        (emp: any) => emp.ID == this.timesheetFormData.EMP_ID,
       );
       if (matchedEmployee) {
         this.timesheetFormData.EMP_NAME = matchedEmployee.ID; // For value binding
@@ -144,7 +114,7 @@ export class TimesheetApproveComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
 
@@ -156,7 +126,7 @@ export class TimesheetApproveComponent {
       this.stores = response.filter(
         (store: any) => store.STORE_NAME !== 'CENTRAL STORE',
       );
-      this.storeData = this.stores.map((store) => ({
+      this.storeData = this.stores.map((store: any) => ({
         STORE: '', // Store ID to be shown in the grid
         STORE_NAME: '', // Store name for display
         DAYS: null, // Placeholder for user input
@@ -166,8 +136,8 @@ export class TimesheetApproveComponent {
       this.timesheetDetails = [
         ...this.timesheetDetails,
         ...this.storeData.filter(
-          (storeRow) =>
-            !this.timesheetDetails.some((ts) => ts.STORE === storeRow.STORE),
+          (storeRow: any) =>
+            !this.timesheetDetails.some((ts: any) => ts.STORE === storeRow.STORE),
         ),
       ];
     });
@@ -191,14 +161,9 @@ export class TimesheetApproveComponent {
     this.dataService.getDropdownData('SALARY_HEAD').subscribe((data) => {
       this.salaryHead = data;
       // Pre-fill the data grid's rows with SALARY_HEAD_ID
-      // this.salaryHeadList = this.salaryHead.map((item) => ({
       //   SALARY_HEAD_ID: '',
       //   AMOUNT: null, // Let user enter this
-      // }));
-      // this.salaryDataSource = [
-      //   ...(this.salaryDataSource || []),
       //   ...this.salaryHeadList,
-      // ];
     });
   }
 
@@ -228,18 +193,18 @@ export class TimesheetApproveComponent {
   calculateTotalWorkedDays() {
     if (this.timesheetFormData && this.timesheetFormData.TIMESHEET_DETAIL) {
       const totalDays = this.timesheetFormData.TIMESHEET_DETAIL.map(
-        (detail) => Number(detail.DAYS) || 0,
-      ).reduce((sum, val) => sum + val, 0);
+        (detail: any) => Number(detail.DAYS) || 0,
+      ).reduce((sum: any, val: any) => sum + val, 0);
       this.timesheetFormData.WORKED_DAYS = totalDays;
 
       const totalOTHours = this.timesheetFormData.TIMESHEET_DETAIL.map(
-        (detail) => Number(detail.NORMAL_OT) || 0,
-      ).reduce((sum, val) => sum + val, 0);
+        (detail: any) => Number(detail.NORMAL_OT) || 0,
+      ).reduce((sum: any, val: any) => sum + val, 0);
       this.timesheetFormData.NORMAL_OT = totalOTHours;
 
       const totalHolidayOT = this.timesheetFormData.TIMESHEET_DETAIL.map(
-        (detail) => Number(detail.HOLIDAY_OT) || 0,
-      ).reduce((sum, val) => sum + val, 0);
+        (detail: any) => Number(detail.HOLIDAY_OT) || 0,
+      ).reduce((sum: any, val: any) => sum + val, 0);
       this.timesheetFormData.HOLIDAY_OT = totalHolidayOT;
 
       // Manually trigger change detection to update the view
@@ -265,7 +230,7 @@ export class TimesheetApproveComponent {
     // Clean up empty entries
     this.timesheetFormData.TIMESHEET_SALARY =
       this.timesheetFormData.TIMESHEET_SALARY.filter(
-        (item) => item.SALARY_HEAD_ID !== '' && item.AMOUNT !== '',
+        (item: any) => item.SALARY_HEAD_ID !== '' && item.AMOUNT !== '',
       );
   }
 
@@ -287,17 +252,17 @@ export class TimesheetApproveComponent {
     //   }
     this.timesheetFormData.TIMESHEET_DETAIL =
       this.timesheetFormData.TIMESHEET_DETAIL.filter(
-        (row) => row.STORE_ID && (row.DAYS || row.NORMAL_OT || row.HOLIDAY_OT),
+        (row: any) => row.STORE_ID && (row.DAYS || row.NORMAL_OT || row.HOLIDAY_OT),
       );
 
     // Normalize STORE_IDs to strings and trim whitespace
-    const storeIds = this.timesheetFormData.TIMESHEET_DETAIL.map((row) =>
+    const storeIds = this.timesheetFormData.TIMESHEET_DETAIL.map((row: any) =>
       String(row.STORE_ID).trim(),
     );
 
     // Check for duplicates
     const seen = new Set();
-    const duplicates = storeIds.filter((id) => {
+    const duplicates = storeIds.filter((id: any) => {
       if (seen.has(id)) return true;
       seen.add(id);
       return false;
@@ -324,7 +289,7 @@ export class TimesheetApproveComponent {
     } else {
       // Force conversion to number (in case bound as strings in UI)
       this.timesheetFormData.TIMESHEET_SALARY =
-        this.timesheetFormData.TIMESHEET_SALARY.map((salary) => ({
+        this.timesheetFormData.TIMESHEET_SALARY.map((salary: any) => ({
           SALARY_HEAD_ID: Number(salary.SALARY_HEAD_ID) || 0,
           AMOUNT: Number(salary.AMOUNT) || 0 }));
     }

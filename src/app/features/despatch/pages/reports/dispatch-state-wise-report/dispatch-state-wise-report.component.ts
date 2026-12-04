@@ -1,14 +1,14 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  OnInit,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    OnInit,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
+import { exportDataGrid as exportDataGridToXLSX } from 'devextreme/excel_exporter';
 import notify from 'devextreme/ui/notify';
 import { Workbook } from 'exceljs';
 import { saveAs } from 'file-saver-es';
-import { exportDataGrid as exportDataGridToXLSX } from 'devextreme/excel_exporter';
 
 import { DataService } from 'src/app/services';
 
@@ -132,7 +132,6 @@ export class DispatchStateWiseReportComponent implements OnInit {
     private dataService: DataService,
     private cdr: ChangeDetectorRef,
   ) {
-    // Populate Years (Last 10 years)
     const currentYear = new Date().getFullYear();
     for (let year = currentYear; year >= 2015; year--) {
       this.years.push(year);
@@ -203,7 +202,6 @@ export class DispatchStateWiseReportComponent implements OnInit {
       });
   }
 
-  // 2. States for Country using { NAME: 'STATE_NAME', COUNTRY_ID: countryId }
   loadStatesDropdown(countryId: any): void {
     const payload = {
       NAME: 'STATE_NAME',
@@ -363,7 +361,6 @@ export class DispatchStateWiseReportComponent implements OnInit {
     }
 
     const payload = this.buildFilterPayload();
-    console.log('Dispatch State Wise Report Payload:', payload);
 
     this.dataService.getDispatchReportStateWise(payload).subscribe({
       next: (res: any) => {

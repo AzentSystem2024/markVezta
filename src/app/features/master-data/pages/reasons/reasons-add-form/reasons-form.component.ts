@@ -1,8 +1,5 @@
 import {
-  Component,
-  OnChanges,
-  Input,
-  SimpleChanges,
+    Component, Input, OnChanges, OnInit, SimpleChanges
 } from '@angular/core';
 import { DataService } from 'src/app/services';
 @Component({
@@ -10,7 +7,7 @@ import { DataService } from 'src/app/services';
   templateUrl: './reasons-form.component.html',
   styleUrls: ['./reasons-form.component.scss'],
 })
-export class ReasonsFormComponent implements OnChanges {
+export class ReasonsFormComponent implements OnChanges, OnInit {
   @Input() formData: any;
   stores: any;
   customer: boolean = false;
@@ -41,8 +38,8 @@ export class ReasonsFormComponent implements OnChanges {
   userID: any;
   companyID: any;
   selected_Company_id: any;
-  constructor(private service: DataService) { }
   newReasons = this.formReasonsData;
+  constructor(private service: DataService) { }
 
   getNewReasonsData = () => ({
     ...this.newReasons,
@@ -55,14 +52,22 @@ export class ReasonsFormComponent implements OnChanges {
       [],
 
   });
+  validateDiscountType = (e: any) => {
+    return e.value !== 0 && e.value !== null && e.value !== undefined;
+  };
+  validateAcHead = (e: any) => {
+    return e.value !== 0 && e.value !== null && e.value !== undefined;
+  };
+  validateDiscountpercentrage = (e: any) => {
+    const value = Number(e.value);
+
+    return !isNaN(value) && value > 0;
+  };
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['formData'] && this.formData) {
       this.newReasons = this.formData;
 
-      console.log(this.formData, 'formData received in child');
-
-      //  Convert reason_stores → selectedRows (for grid selection)
       if (this.formData.reason_stores && Array.isArray(this.formData.reason_stores)) {
         this.selectedRows = this.formData.reason_stores.map(
           (x: any) => Number(x.STORE_ID)
@@ -74,7 +79,7 @@ export class ReasonsFormComponent implements OnChanges {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
 
@@ -84,7 +89,6 @@ export class ReasonsFormComponent implements OnChanges {
     };
     this.service.getStoresData(payload).subscribe((response) => {
       this.stores = response;
-      console.log('Stores data:', this.stores);
     });
   }
 
@@ -140,7 +144,7 @@ export class ReasonsFormComponent implements OnChanges {
   onSelectionChanged(e: any) {
     const selected_valued = e.selectedRowsData;
 
-    const restored_Data = selected_valued.map((item) => ({
+    const restored_Data = selected_valued.map((item: any) => ({
       ID: item.ID,
       STORE_ID: item.STORE_NO ?? 0,
     }));
@@ -166,15 +170,5 @@ export class ReasonsFormComponent implements OnChanges {
   resetForm() {
     this.selectedRows = [];
   }
-  validateDiscountType = (e: any) => {
-    return e.value !== 0 && e.value !== null && e.value !== undefined;
-  };
-  validateAcHead = (e: any) => {
-    return e.value !== 0 && e.value !== null && e.value !== undefined;
-  };
-  validateDiscountpercentrage = (e: any) => {
-    const value = Number(e.value);
 
-    return !isNaN(value) && value > 0;
-  };
 }

@@ -1,11 +1,11 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  OnChanges,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input,
+    OnChanges,
+    Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DxValidationGroupComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
@@ -56,7 +56,6 @@ export class DepartmentMeEditFormComponent implements OnChanges {
 
     this.dataservice.get_Department_List(payload).subscribe((response:any) => {
       this.department = response.datas;
-      console.log(this.department,"this.department")
     });
   }
 
@@ -125,29 +124,17 @@ export class DepartmentMeEditFormComponent implements OnChanges {
       return;
     }
 
-    // if (isCodeDuplicate) {
-    //   notify(
-    //     {
     //       message: 'This Code already exists',
     //       position: { at: 'top right', my: 'top right' },
     //       displayTime: 1000,
     //     },
     //     'error',
-    //   );
-    //   return;
-    // }
 
-    // if (isDescriptionDuplicate) {
-    //   notify(
-    //     {
     //       message: 'This Description already exists',
     //       position: { at: 'top right', my: 'top right' },
     //       displayTime: 1000,
     //     },
     //     'error',
-    //   );
-    //   return;
-    // }
 
     // API Call with response check
     this.dataservice
@@ -209,7 +196,6 @@ export class DepartmentMeEditFormComponent implements OnChanges {
   keyPressCode(event: any) {
     const charCode = event.which ? event.which : event.keyCode;
 
-    // Allow alphanumeric characters (A-Z, a-z, 0-9)
     if (
       (charCode >= 65 && charCode <= 90) || // A-Z
       (charCode >= 97 && charCode <= 122) || // a-z

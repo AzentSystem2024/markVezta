@@ -1,9 +1,9 @@
 import {
-  Component,
-  Input,
-  OnChanges,
-  OnInit,
-  SimpleChanges,
+    Component,
+    Input,
+    OnChanges,
+    OnInit,
+    SimpleChanges
 } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { DataService } from 'src/app/services';
@@ -41,10 +41,26 @@ export class UserLevelEditFormComponent implements OnInit, OnChanges {
   showPageSizeSelector = true;
   showInfo = true;
 
+  selectAllAdd = false;
+  selectAllEdit = false;
+  selectAllVerify = false;
+  selectAllApprove = false;
+  selectAllDelete = false;
+  selectAllHideCost = false;
+  selectAllPrint = false;
   constructor(
     private fb: FormBuilder,
     private dataservice: DataService,
   ) { }
+
+  getNewUSerLevelEditedData = () => {
+    this.combineSelectedRows(); // Ensure this reflects latest grid changes
+    return { ...this.allSelectedRows[0] }; // Return the first object, not wrapped in array
+  };
+
+  resetUserChanges = () => {
+    this.editValue = '';
+  };
 
   ngOnInit(): void {
     this.get_All_MenuList();
@@ -57,7 +73,7 @@ export class UserLevelEditFormComponent implements OnInit, OnChanges {
       const userMenus = this.editValue.usermenulist || [];
 
       // Step 1: Reset and restore menu permissions
-      this.MenuDatasource.forEach((tab, tabIndex) => {
+      this.MenuDatasource.forEach((tab: any, tabIndex: any) => {
         this.selectedRows[tabIndex] = [];
 
         (tab.Menus || []).forEach((menu: any) => {
@@ -146,14 +162,6 @@ export class UserLevelEditFormComponent implements OnInit, OnChanges {
     }
   }
 
-  selectAllAdd = false;
-  selectAllEdit = false;
-  selectAllVerify = false;
-  selectAllApprove = false;
-  selectAllDelete = false;
-  selectAllHideCost = false;
-  selectAllPrint = false;
-
   toggleColumn(field: string, value: boolean) {
     this.selectedTabData.forEach((row: any) => {
       row[field] = value;
@@ -234,12 +242,4 @@ export class UserLevelEditFormComponent implements OnInit, OnChanges {
     });
   }
 
-  getNewUSerLevelEditedData = () => {
-    this.combineSelectedRows(); // Ensure this reflects latest grid changes
-    return { ...this.allSelectedRows[0] }; // Return the first object, not wrapped in array
-  };
-
-  resetUserChanges = () => {
-    this.editValue = '';
-  };
 }

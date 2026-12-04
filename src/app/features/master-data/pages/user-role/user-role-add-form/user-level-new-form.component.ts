@@ -1,11 +1,11 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  Input,
-  OnChanges,
-  OnInit,
-  SimpleChanges,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    Input,
+    OnChanges,
+    OnInit,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { DataService } from 'src/app/services';
 
@@ -46,17 +46,21 @@ export class UserLevelNewFormComponent implements OnInit, OnChanges {
   showPageSizeSelector = true;
   showInfo = true;
 
+  selectAllAdd = false;
+  selectAllEdit = false;
+  selectAllVerify = false;
+  selectAllApprove = false;
+  selectAllDelete = false;
+  selectAllHideCost = false;
+  selectAllPrint = false;
   constructor(
     private dataservice: DataService,
     private cdr: ChangeDetectorRef,
   ) { }
 
+  getNewUSerLevelData = () => ({ ...this.allSelectedRows });
+
   ngOnInit(): void {
-    // setTimeout(() => {
-    //   this.selectedTab = 0;
-    //   this.selectedTabData = this.MenuDatasource[0]?.Menus || [];
-    //   this.cdr.detectChanges();
-    // }, 100);
 
     this.UserLevelValue = '';
     this.isLoading = true;
@@ -73,7 +77,7 @@ export class UserLevelNewFormComponent implements OnInit, OnChanges {
       this.CopiedUserLevelValue = '';
 
       // Loop through each tab and reset selectedRows + permission fields
-      this.MenuDatasource.forEach((tab, index) => {
+      this.MenuDatasource.forEach((tab: any, index: any) => {
         this.selectedRows[index] = [];
 
         if (Array.isArray(tab.Menus)) {
@@ -96,14 +100,6 @@ export class UserLevelNewFormComponent implements OnInit, OnChanges {
       this.cdr.detectChanges();
     }
   }
-
-  selectAllAdd = false;
-  selectAllEdit = false;
-  selectAllVerify = false;
-  selectAllApprove = false;
-  selectAllDelete = false;
-  selectAllHideCost = false;
-  selectAllPrint = false;
 
   toggleColumn(field: string, value: boolean) {
     this.selectedTabData.forEach((row: any) => {
@@ -202,33 +198,9 @@ export class UserLevelNewFormComponent implements OnInit, OnChanges {
     this.combineSelectedRows();
   }
 
-  //   onSelectionChanged(event: any): void {
-  //   if (this.UserLevelValue == '') {
-  //     this.isErrorVisible = true;
-  //   }
-
-  //   const selectedKeys = new Set(event.selectedRowKeys);
-
-  //   this.selectedRows[this.selectedTab] = event.selectedRowKeys;
-
   //   // Loop through current tab menus
-  //   this.selectedTabData.forEach((menu: any) => {
-  //     if (selectedKeys.has(menu.MenuId)) {
   //       // Row selected → enable view
-  //       menu.CanView = true;
-  //     } else {
   //       // Row unselected → disable everything
-  //       menu.CanAdd = false;
-  //       menu.CanView = false;
-  //       menu.CanEdit = false;
-  //       menu.CanApprove = false;
-  //       menu.CanDelete = false;
-  //       menu.CanPrint = false;
-  //     }
-  //   });
-
-  //   this.combineSelectedRows();
-  // }
 
   //============== copy data from already exis user ==========
   onUserRoleCopySelectionChange(event: any) {
@@ -378,5 +350,4 @@ export class UserLevelNewFormComponent implements OnInit, OnChanges {
     });
   }
 
-  getNewUSerLevelData = () => ({ ...this.allSelectedRows });
 }

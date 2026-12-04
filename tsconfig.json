@@ -2,23 +2,25 @@
   "compileOnSave": false,
   "compilerOptions": {
     "typeRoots": ["node_modules/@types"],
-    "types": ["node", "xlsx"],
-    "baseUrl": "./",
+    "types": ["node"],
+    "rootDir": "./src",
     "outDir": "./dist/out-tsc",
-
-    
+    "paths": {
+      "src/*": ["./src/*"]
+    },
     "sourceMap": true,
     "declaration": false,
-    "downlevelIteration": true,
     "experimentalDecorators": true,
     "moduleResolution": "node",
+    "ignoreDeprecations": "6.0",
     "importHelpers": true,
     "target": "ES2022",
     "module": "es2020",
     "allowSyntheticDefaultImports": true,
-    "lib": ["es2018", "dom"],
+    "lib": ["ES2022", "dom"],
     "useDefineForClassFields": false
   },
+  "exclude": ["e2e", "dist"],
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,
     "strictTemplates": true

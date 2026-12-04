@@ -1,26 +1,14 @@
-import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 
-import { DespatchRoutingModule } from './despatch-routing.module';
 import { FormsModule } from '@angular/forms';
 import {
-  DxSelectBoxModule,
-  DxCheckBoxModule,
-  DxDateBoxModule,
-  DxDataGridModule,
-  DxTextAreaModule,
-  DxButtonModule,
-  DxPopupModule,
-  DxTextBoxModule,
-  DxLoadPanelModule,
-  DxTagBoxModule,
-  DxLoadIndicatorModule,
-  DxNumberBoxModule,
-  DxValidationGroupModule,
-  DxValidatorModule,
+    DxButtonModule, DxCheckBoxModule, DxDataGridModule, DxDateBoxModule, DxLoadIndicatorModule, DxLoadPanelModule, DxNumberBoxModule, DxPopupModule, DxSelectBoxModule, DxTagBoxModule, DxTextAreaModule, DxTextBoxModule, DxValidationGroupModule,
+    DxValidatorModule
 } from 'devextreme-angular';
 import { DxiValidationRuleModule } from 'devextreme-angular/ui/nested';
 import { CustomDatePopupModule } from 'src/app/components/utils/custom-date-popup/custom-date-popup.component';
+import { DespatchRoutingModule } from './despatch-routing.module';
 import { NewOrderComponent } from './pages/order/new-order/new-order.component';
 import { OrderViewComponent } from './pages/order/order-view/order-view.component';
 import { AgeWisePendingReportComponent } from './pages/reports/age-wise-pending-report/age-wise-pending-report.component';

@@ -1,7 +1,6 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  ViewChild,
+    ChangeDetectorRef,
+    Component, OnInit, ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
@@ -13,9 +12,9 @@ import { DataService } from 'src/app/services';
   templateUrl: './settings-list.component.html',
   styleUrls: ['./settings-list.component.scss'],
 })
-export class SettingsListComponent {
+export class SettingsListComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   isReadOnly: boolean = false;
   DOcList: any[] = [];
   displayMode;
@@ -44,41 +43,6 @@ export class SettingsListComponent {
   trans_id: any;
   subTypeList: any;
   subType: boolean = false;
-  constructor(
-    private service: DataService,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-  ) {
-    this.sessionData_tax();
-  }
-  //=================session data================
-  sessionData_tax() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
-    this.selectedCompany = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
-    this.finId = this.sessionData.FINANCIAL_YEARS[0].FIN_ID;
-    this.user_id = this.sessionData.USER_ID;
-    this.getlist();
-  }
-
-  ngOnInit() {
-    const userDataString = localStorage.getItem('userData');
-    const userData = JSON.parse(
-      sessionStorage.getItem('savedUserData') || '{}',
-    );
-
-    this.subType = userData.Configuration[0].SUB_TYPE_ID;
-
-    // if (packingRights) {
-    //   this.canAdd = packingRights.CanAdd;
-    //   this.canEdit = packingRights.CanEdit;
-    //   this.canDelete = packingRights.CanDelete;
-    //   this.canPrint = packingRights.CanPrint;
-    //   this.canView = packingRights.canView;
-    //   this.canApprove=packingRights.CanApprove;
-    // }
-
-    // this.getCreditNotes();
-  }
 
   searchButtonOptions = {
     icon: 'search',
@@ -86,6 +50,35 @@ export class SettingsListComponent {
     elementAttr: { class: 'toolbar-icon-btn' },
     onClick: () => this.toggleFilterRow(),
   };
+  constructor(
+    private service: DataService,
+    private cdr: ChangeDetectorRef,
+    private router: Router,
+  ) {
+    this.sessionData_tax();
+  }
+  // ====================================hide and shwo filter=====================
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+  //=================session data================
+  sessionData_tax() {
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
+    this.selectedCompany = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
+    this.finId = this.sessionData.FINANCIAL_YEARS[0].FIN_ID;
+    this.user_id = this.sessionData.USER_ID;
+    this.getlist();
+  }
+
+  ngOnInit() {
+    const userData = JSON.parse(
+      sessionStorage.getItem('savedUserData') || '{}',
+    );
+
+    this.subType = userData.Configuration[0].SUB_TYPE_ID;
+
+  }
 
   //================api for Serial number validation=================
 
@@ -105,14 +98,7 @@ export class SettingsListComponent {
 
     this.service.List_setting(payload).subscribe((res: any) => {
       this.DOcList = res.Data;
-      // let data = res.Data;
-      // if (this.subType) {
-      //   data = data.filter(
-      //     (item: any) => !(item.ID === 37 && item.SUB_TYPE_ID === 0),
-      //   );
-      // }
 
-      // this.DOcList = data;
     });
   }
   //=========================grid refresh with call list==========================
@@ -124,35 +110,18 @@ export class SettingsListComponent {
       this.getlist();
     }
   }
-  // ====================================hide and shwo filter=====================
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
 
   // /===============
 
   onEditorPreparing(e: any) {
-    // if (e.parentType === 'dataRow') {
-    //   const row = e.row?.data;
 
-    //   if (this.subType && row?.ID === 37 && row?.SUB_TYPE_ID === 0) {
     //     // disable editing
-    //     e.editorOptions.disabled = true;
-    //   }
-    // }
     if (e.parentType === 'dataRow' && e.dataField === 'START') {
       e.editorOptions.readOnly = false;
     }
-    // if (e.parentType === 'dataRow' && e.dataField === 'START') {
-    //   const row = e.row?.data;
 
-    //   if (row.LAST_NO == '0' || row.LAST_NO == null || row.LAST_NO == '') {
     //     e.editorOptions.readOnly = false; // Editable
-    //   } else {
     //     e.editorOptions.readOnly = true; // Not editable
-    //   }
-    // }
   }
 
   //=====================Save function======================================

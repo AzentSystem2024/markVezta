@@ -1,18 +1,18 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { DxValidatorComponent } from 'devextreme-angular';
 import { confirm } from 'devextreme/ui/dialog';
 
-import { DxTextBoxComponent } from 'devextreme-angular/ui/text-box';
-import { AuthService, DataService } from 'src/app/services/index';
 import CountryList from 'country-list-with-dial-code-and-flag';
-import { isValidPhoneNumber } from 'libphonenumber-js';
+import { DxTextBoxComponent } from 'devextreme-angular/ui/text-box';
 import notify from 'devextreme/ui/notify';
+import { isValidPhoneNumber } from 'libphonenumber-js';
+import { AuthService, DataService } from 'src/app/services/index';
 @Component({
   selector: 'app-customer-form',
   templateUrl: './customer-form.component.html',
   styleUrls: ['./customer-form.component.scss'],
 })
-export class CustomerFormComponent {
+export class CustomerFormComponent implements OnInit {
 
   @ViewChild('mobileBoxRef', { static: false }) mobileBoxRef: any;
   @ViewChild('mobileValidator', { static: false })
@@ -39,7 +39,6 @@ export class CustomerFormComponent {
   isCurrencyAccepted: boolean = true;
   selecte_countyId: any;
   selected_Company_id: any = null; // or ''
-  // dob=new Date();
   dob: string | number | Date = new Date();
   isSubDealerPopupVisible: boolean = false;
   dealerList: any;
@@ -125,7 +124,9 @@ export class CustomerFormComponent {
   countryCodeDeliveryaddress: string = '+91';
   isDeliveryCountryDropdownOpen = false;
   CountryDropdownDataList: any = [];
+  newCustomer = this.formCustomerData;
 
+  savedAddresses: any[] = [];
   constructor(
     private service: DataService,
     authservice: AuthService,
@@ -143,6 +144,109 @@ export class CustomerFormComponent {
     this.getStateDropDown();
     this.setDefaultDeliveryCountryCode();
   }
+
+  validateEmail = (e: any): boolean => {
+    const value = (e.value || '').trim();
+
+    // Empty → valid (not mandatory)
+    if (!value) return true;
+
+    // Validate only if user entered something
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    return emailRegex.test(value);
+  };
+
+  // getNewCustomerData = () => ({ ...this.newCustomer });
+  getNewCustomerData = () => {
+    // Create delivery address array from entered textboxes
+    const deliveryAddressArray = [];
+
+    if (this.deliveryAddress1?.trim()) {
+      deliveryAddressArray.push({ DELIVERY_ADDRESS: this.deliveryAddress1 });
+    }
+    if (this.deliveryAddress2?.trim()) {
+      deliveryAddressArray.push({ DELIVERY_ADDRESS: this.deliveryAddress2 });
+    }
+    if (this.deliveryAddress3?.trim()) {
+      deliveryAddressArray.push({ DELIVERY_ADDRESS: this.deliveryAddress3 });
+    }
+
+    // Return the full customer data with the delivery address array included
+    return {
+      ...this.newCustomer,
+      DeliveryAddresses: this.savedAddresses,
+      MOBILE_NO: this.countryCode + '-' + this.mobileNumber,
+      PHONE: this.PhonenumberCode + '-' + this.newCustomer.PHONE,
+
+      // DELIVERY_ADDRESS: deliveryAddressArray,
+    };
+  };
+
+  DeliveryMobileValidate = (e: any): boolean => {
+    return this.validateDeliveryMobile(e);
+  };
+
+  MobileValidate = (e: any): boolean => {
+    const dialCode = (this.countryCode || '').trim();
+    const mobileValue = e.value ? e.value.toString().trim() : '';
+    const mobileNum = mobileValue.replace(/\D/g, '');
+    if (!mobileNum) return true;
+
+    if (dialCode === '+971' || dialCode === '971') {
+      return mobileNum.length === 9;
+    }
+
+    try {
+      return isValidPhoneNumber(dialCode + mobileNum);
+    } catch {
+      return false;
+    }
+  };
+
+  PhoneValidate = (e: any): boolean => {
+    const dialCode = (
+      this.phoneCountryCode ||
+      this.PhonenumberCode ||
+      ''
+    ).trim();
+    const phoneValue = e.value ? e.value.toString().trim() : '';
+    const phoneNum = phoneValue.replace(/\D/g, '');
+    if (!phoneNum) return true;
+
+    if (dialCode === '+971' || dialCode === '971') {
+      return phoneNum.length === 9;
+    }
+
+    try {
+      return isValidPhoneNumber(dialCode + phoneNum);
+    } catch {
+      return false;
+    }
+  };
+  validateMobileLengthdeliveryaddress = (e: any): boolean => {
+    const value = (e.value || '').trim();
+    if (!value) return true;
+
+    if (!this.mobile_limit_Delivery_Address) return false;
+
+    return value.length === this.mobile_limit_Delivery_Address;
+  };
+
+  validateMobileLength = (e: any): boolean => {
+    const value = (e.value || '').trim();
+
+    if (!this.mobile_limit) return false;
+
+    return value.length === this.mobile_limit;
+  };
+  validatePhoneLength = (e: any): boolean => {
+    const value = (e.value || '').trim();
+
+    if (!this.Phone_limit) return false;
+
+    return value.length === this.Phone_limit;
+  };
 
   ngOnInit(): void {
 
@@ -190,18 +294,6 @@ export class CustomerFormComponent {
     });
   }
 
-  validateEmail = (e: any): boolean => {
-    const value = (e.value || '').trim();
-
-    // Empty → valid (not mandatory)
-    if (!value) return true;
-
-    // Validate only if user entered something
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    return emailRegex.test(value);
-  };
-
   onCountrycodeChangeDeliveryAddress(e: any) {
     const payload = {
       COUNTRY_CODE: e.value,
@@ -213,36 +305,8 @@ export class CustomerFormComponent {
       this.mobileBoxRef?.instance?.validate();
     });
   }
-  newCustomer = this.formCustomerData;
-
-  // getNewCustomerData = () => ({ ...this.newCustomer });
-  getNewCustomerData = () => {
-    // Create delivery address array from entered textboxes
-    const deliveryAddressArray = [];
-
-    if (this.deliveryAddress1?.trim()) {
-      deliveryAddressArray.push({ DELIVERY_ADDRESS: this.deliveryAddress1 });
-    }
-    if (this.deliveryAddress2?.trim()) {
-      deliveryAddressArray.push({ DELIVERY_ADDRESS: this.deliveryAddress2 });
-    }
-    if (this.deliveryAddress3?.trim()) {
-      deliveryAddressArray.push({ DELIVERY_ADDRESS: this.deliveryAddress3 });
-    }
-
-    // Return the full customer data with the delivery address array included
-    return {
-      ...this.newCustomer,
-      DeliveryAddresses: this.savedAddresses,
-      MOBILE_NO: this.countryCode + '-' + this.mobileNumber,
-      PHONE: this.PhonenumberCode + '-' + this.newCustomer.PHONE,
-
-      // DELIVERY_ADDRESS: deliveryAddressArray,
-    };
-  };
 
   showCountry() {
-    console.log('======================================;;;;;;;;;');
     this.service.getCountryDataAPi().subscribe((response) => {
       this.CountryDropdownDataList = response;
       console;
@@ -345,7 +409,6 @@ export class CustomerFormComponent {
     this.get_DeliveryAddress_Dropdown_List();
   }
   getStateDropDown() {
-    const id = this.selecte_countyId;
     const payload = {
       NAME: 'STATE_NAME',
       COMPANY_ID: this.selected_Company_id,
@@ -357,7 +420,6 @@ export class CustomerFormComponent {
   }
 
   getDistrictDropDown() {
-    const id = this.selected_stateId;
     const payload = {
       NAME: 'DISTRICT_NAME',
       STATE_ID: this.selected_stateId,
@@ -379,7 +441,6 @@ export class CustomerFormComponent {
 
   onCountrySelectionChanged(event: any) {
     this.selecte_countyId = event.value;
-    console.log(this.selecte_countyId, 'COUNTRYID');
     this.getStateDropDown();
 
     const selectedCountry = this.CountryDropdownDataList.find(
@@ -447,8 +508,6 @@ export class CustomerFormComponent {
       this.formCustomerData.DEALER_TYPE = 0;
     }
   }
-
-  savedAddresses: any[] = [];
   saveDeliveryAddress() {
     if (!this.locationValue || !this.locationValue.trim()) {
       notify(
@@ -586,10 +645,6 @@ export class CustomerFormComponent {
     }, 0);
   }
 
-  DeliveryMobileValidate = (e: any): boolean => {
-    return this.validateDeliveryMobile(e);
-  };
-
   validateDeliveryMobile(e: any): boolean {
     const dialCode = (this.countryCodeDeliveryaddress || '').trim();
     const mobileValue = e?.value ? e.value.toString().trim() : '';
@@ -692,44 +747,6 @@ export class CustomerFormComponent {
     }, 0);
   }
 
-  MobileValidate = (e: any): boolean => {
-    const dialCode = (this.countryCode || '').trim();
-    const mobileValue = e.value ? e.value.toString().trim() : '';
-    const mobileNum = mobileValue.replace(/\D/g, '');
-    if (!mobileNum) return true;
-
-    if (dialCode === '+971' || dialCode === '971') {
-      return mobileNum.length === 9;
-    }
-
-    try {
-      return isValidPhoneNumber(dialCode + mobileNum);
-    } catch {
-      return false;
-    }
-  };
-
-  PhoneValidate = (e: any): boolean => {
-    const dialCode = (
-      this.phoneCountryCode ||
-      this.PhonenumberCode ||
-      ''
-    ).trim();
-    const phoneValue = e.value ? e.value.toString().trim() : '';
-    const phoneNum = phoneValue.replace(/\D/g, '');
-    if (!phoneNum) return true;
-
-    if (dialCode === '+971' || dialCode === '971') {
-      return phoneNum.length === 9;
-    }
-
-    try {
-      return isValidPhoneNumber(dialCode + phoneNum);
-    } catch {
-      return false;
-    }
-  };
-
   onMobileInputChange(event: any) {
     const target = (event.target ||
       (event.event && event.event.target)) as HTMLInputElement;
@@ -770,33 +787,10 @@ export class CustomerFormComponent {
       this.Phone_limit = Number(res.Data[0].MOBILE_DIGITS);
     });
   }
-  validateMobileLengthdeliveryaddress = (e: any): boolean => {
-    const value = (e.value || '').trim();
-    if (!value) return true;
-
-    if (!this.mobile_limit_Delivery_Address) return false;
-
-    return value.length === this.mobile_limit_Delivery_Address;
-  };
 
   allowOnlyNumbers(e: any) {
     const value = e.event.target.value;
     e.event.target.value = value.replace(/\D/g, '');
   }
-
-  validateMobileLength = (e: any): boolean => {
-    const value = (e.value || '').trim();
-
-    if (!this.mobile_limit) return false;
-
-    return value.length === this.mobile_limit;
-  };
-  validatePhoneLength = (e: any): boolean => {
-    const value = (e.value || '').trim();
-
-    if (!this.Phone_limit) return false;
-
-    return value.length === this.Phone_limit;
-  };
 
 }

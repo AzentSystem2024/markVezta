@@ -1,8 +1,7 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
@@ -14,7 +13,7 @@ import { DataService } from 'src/app/services';
   templateUrl: './trial-balance-fin-dimension.component.html',
   styleUrls: ['./trial-balance-fin-dimension.component.scss'],
 })
-export class TrialBalanceFinDimensionComponent {
+export class TrialBalanceFinDimensionComponent implements OnInit {
   @ViewChild('dataGrid', { static: false })
   dataGrid!: DxDataGridComponent;
 
@@ -40,44 +39,6 @@ export class TrialBalanceFinDimensionComponent {
     { dataField: 'ClosingBalanceCredit', caption: 'Closing Balance - Credit' },
   ];
   appType: any;
-
-  openColumnChooser(): void {
-    this.tempColumns = this.chooserColumns.map((column) => ({
-      ...column,
-
-      visible:
-        this.dataGrid.instance.columnOption(
-          column.dataField,
-          'visible'
-        ) !== false,
-    }));
-
-    this.isColumnChooserVisible = true;
-  }
-
-  applyColumnChooser(): void {
-    this.tempColumns.forEach((column) => {
-      this.dataGrid.instance.columnOption(
-        column.dataField,
-        'visible',
-        column.visible
-      );
-    });
-
-    this.isColumnChooserVisible = false;
-  }
-
-  cancelColumnChooser(): void {
-    this.tempColumns = [];
-    this.isColumnChooserVisible = false;
-  }
-
-  resetColumnSelection(): void {
-    this.tempColumns = this.tempColumns.map((column) => ({
-      ...column,
-      visible: true,
-    }));
-  }
 
   isFilterRowVisible: boolean = false;
 
@@ -224,6 +185,45 @@ export class TrialBalanceFinDimensionComponent {
     },
   };
 
+  searchButtonOptions = {
+    icon: 'search',
+    hint: 'Show / Hide Filters',
+    elementAttr: { class: 'toolbar-icon-btn' }, // 🔑 global style
+    onClick: () => this.toggleFilters(),
+  };
+  columnFinderButtonOptions: any = {
+          items: [],
+          displayExpr: 'text',
+          keyExpr: 'value',
+          onItemClick: (e: any) => {
+            this.findColumnLocation(e);
+          },
+          hint: 'Column location finder',
+          icon: 'increaseindent',
+          showArrowIcon: true,
+          dropDownOptions: {
+            width: 'auto',
+            height: 300
+          }
+        }; 
+
+  refreshButtonOptions = {
+    icon: 'refresh',
+    hint: 'Refresh',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => {
+      this.zone.run(() => this.refreshGrid());
+    },
+    text: '',
+  };
+
+  columnChooserButtonOptions = {
+    icon: 'columnchooser',
+    hint: 'Choose Columns',
+    stylingMode: 'outlined',
+    onClick: () => this.openColumnChooser(),
+  };
+
   get summaryConfig() {
     if (this.isSummaryVisible) {
       return this.summaryColumnsData;
@@ -234,6 +234,14 @@ export class TrialBalanceFinDimensionComponent {
       groupItems: [],
     };
   }
+
+  summaryButtonOptions = {
+    icon: 'chevrondown',
+    hint: 'Hide Summary',
+    stylingMode: 'outlined',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.toggleSummary(),
+  };
 
   constructor(
     private dataservice: DataService,
@@ -251,6 +259,59 @@ export class TrialBalanceFinDimensionComponent {
     this.selectedYear = currentYear;
     //============Month field dataSource===============
     this.monthDataSource = this.dataservice.getMonths();
+  }
+
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+
+  formatSelectedDimensions = (selectedItems: any[]) => {
+    if (!selectedItems || !selectedItems.length) {
+      return '';
+    }
+
+    return selectedItems
+      .map((item) => `${item.DESCRIPTION}(${item.SHORT_NAME})`)
+      .join(' - ');
+  };
+
+  openColumnChooser(): void {
+    this.tempColumns = this.chooserColumns.map((column) => ({
+      ...column,
+
+      visible:
+        this.dataGrid.instance.columnOption(
+          column.dataField,
+          'visible'
+        ) !== false,
+    }));
+
+    this.isColumnChooserVisible = true;
+  }
+
+  applyColumnChooser(): void {
+    this.tempColumns.forEach((column) => {
+      this.dataGrid.instance.columnOption(
+        column.dataField,
+        'visible',
+        column.visible
+      );
+    });
+
+    this.isColumnChooserVisible = false;
+  }
+
+  cancelColumnChooser(): void {
+    this.tempColumns = [];
+    this.isColumnChooserVisible = false;
+  }
+
+  resetColumnSelection(): void {
+    this.tempColumns = this.tempColumns.map((column) => ({
+      ...column,
+      visible: true,
+    }));
   }
 
   ngOnInit() {
@@ -271,7 +332,6 @@ export class TrialBalanceFinDimensionComponent {
     this.formatted_To_date = this.formatDate(today);
     this.Diamension_dropdown();
     this.get_DataSource();
-    console.log(this.ColumnNames,'--column names--')
   }
 
   // Toggle filter panel
@@ -279,13 +339,6 @@ export class TrialBalanceFinDimensionComponent {
     this.showParameters = !this.showParameters;
     this.cdr.detectChanges();
   }
-
-  searchButtonOptions = {
-    icon: 'search',
-    hint: 'Show / Hide Filters',
-    elementAttr: { class: 'toolbar-icon-btn' }, // 🔑 global style
-    onClick: () => this.toggleFilters(),
-  };
 
   // toggleFilters() {
   //   this.isFilterOpened = !this.isFilterOpened;
@@ -302,21 +355,6 @@ export class TrialBalanceFinDimensionComponent {
       grid.option('headerPanel.visible', this.isFilterOpened);
     }
   }
-  columnFinderButtonOptions: any = {
-          items: [],
-          displayExpr: 'text',
-          keyExpr: 'value',
-          onItemClick: (e: any) => {
-            this.findColumnLocation(e);
-          },
-          hint: 'Column location finder',
-          icon: 'increaseindent',
-          showArrowIcon: true,
-          dropDownOptions: {
-            width: 'auto',
-            height: 300
-          }
-        }; 
                  findColumnLocation(e: any): void {
                    const columnName = e.itemData?.value;
                  
@@ -352,37 +390,12 @@ export class TrialBalanceFinDimensionComponent {
                    }
                  }
 
-  refreshButtonOptions = {
-    icon: 'refresh',
-    hint: 'Refresh',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => {
-      this.zone.run(() => this.refreshGrid());
-    },
-    text: '',
-  };
-
   refreshGrid() {
     if (this.dataGrid?.instance) {
       this.dataGrid.instance.refresh(); // Or reload data from API if needed
     }
     this.get_DataSource();
   }
-
-  columnChooserButtonOptions = {
-    icon: 'columnchooser',
-    hint: 'Choose Columns',
-    stylingMode: 'outlined',
-    onClick: () => this.openColumnChooser(),
-  };
-
-  summaryButtonOptions = {
-    icon: 'chevrondown',
-    hint: 'Hide Summary',
-    stylingMode: 'outlined',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleSummary(),
-  };
 
   toggleSummary(): void {
     this.isSummaryVisible = !this.isSummaryVisible;
@@ -441,11 +454,6 @@ export class TrialBalanceFinDimensionComponent {
     this.selected_fin_id = sessionData.FINANCIAL_YEARS[0].FIN_ID;
   }
 
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
-
   onExporting(event: any) {
     const fileName = 'TrialBalanceReport';
     this.dataservice.exportDataGridReport(event, fileName);
@@ -489,7 +497,6 @@ export class TrialBalanceFinDimensionComponent {
 
     sessionStorage.setItem('viewclickvalue', JSON.stringify(payload));
 
-    console.log(JSON.parse(sessionStorage.getItem('viewclickvalue') || '{}'));
 
     this.dataservice
       .Trial_Balance_Diamensions_Api(payload)
@@ -498,7 +505,6 @@ export class TrialBalanceFinDimensionComponent {
 
         // this.TrialBalanceReport = res.data;
         this.TrialBalanceReport = [...res.data];
-        console.log(this.TrialBalanceReport);
          // Populate Column Finder names
       if (this.TrialBalanceReport.length > 0) {
         this.ColumnNames = Object.keys(this.TrialBalanceReport[0]);
@@ -557,7 +563,6 @@ export class TrialBalanceFinDimensionComponent {
       )
       .filter(Boolean);
 
-    console.log(this.dimensionPopupData);
 
     this.dimensionPopupVisible = true;
   }
@@ -608,22 +613,10 @@ export class TrialBalanceFinDimensionComponent {
     return selectedItems[selectedItems.length - 1]?.ID === item.ID;
   }
 
-  formatSelectedDimensions = (selectedItems: any[]) => {
-    if (!selectedItems || !selectedItems.length) {
-      return '';
-    }
-
-    return selectedItems
-      .map((item) => `${item.DESCRIPTION}(${item.SHORT_NAME})`)
-      .join(' - ');
-  };
-
   onViewClick(e: any) {
     this.HeadId = e.row.data.HeadID;
-    console.log(this.HeadId);
 
     sessionStorage.setItem('HEADID', this.HeadId);
-    console.log(sessionStorage.getItem('HEADID'));
 
     // Navigate to ledger-statement route
     this.router.navigate(['/ledger-statement']);

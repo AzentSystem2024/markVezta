@@ -1,36 +1,33 @@
-import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Input,
-  NgZone,
-  Output,
-  ViewChild,
-} from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import { Router } from '@angular/router';
-import { AddInvoiceComponent } from 'src/app/features/operations/pages/invoice/add-invoice/add-invoice.component';
 import { HttpClient } from '@angular/common/http';
+import {
+    AfterViewInit, ChangeDetectorRef,
+    Component,
+    EventEmitter,
+    Input,
+    NgZone, OnInit, Output,
+    ViewChild
+} from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
-import { environment } from 'src/environments/environment';
+import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
-import ArrayStore from 'devextreme/data/array_store';
-import notify from 'devextreme/ui/notify';
-import { tap, of, throwError, catchError, shareReplay, Observable } from 'rxjs';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
 import autoTable from 'jspdf-autotable';
 import { toWords } from 'number-to-words';
+import { catchError, Observable, of, shareReplay, tap, throwError } from 'rxjs';
+import { AddInvoiceComponent } from 'src/app/features/operations/pages/invoice/add-invoice/add-invoice.component';
+import { DataService } from 'src/app/services';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-quotation-form',
   templateUrl: './quotation-form.component.html',
   styleUrls: ['./quotation-form.component.scss'],
 })
-export class QuotationFormComponent {
+export class QuotationFormComponent implements OnInit, AfterViewInit {
   @Input() isEditing: boolean = false;
   @Input() EditingResponseData: any;
   @Input() isReadOnlyMode: boolean = false;
@@ -40,7 +37,7 @@ export class QuotationFormComponent {
   @Input() isApproveMode: boolean = false;
   @ViewChild(AddInvoiceComponent) addInvoiceComp!: AddInvoiceComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   @ViewChild('popupGridRef', { static: false })
   popupGridRef!: DxDataGridComponent;
   @ViewChild('itemsGridRef', { static: false })
@@ -49,7 +46,7 @@ export class QuotationFormComponent {
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   showFilterRow = true;
   isFilterOpened = false;
   filterRowVisible: boolean = false;
@@ -82,7 +79,6 @@ export class QuotationFormComponent {
   canDelete: any;
   canPrint: any;
   canView: any;
-  // canApprove: any;
   matrix: any;
   storeFromSession: any;
   stores: any;
@@ -138,9 +134,9 @@ export class QuotationFormComponent {
   isRoundOff: any;
   termsAndConditions: any;
   matrixCode: any;
-  taxSummaryLabel: string;
+  taxSummaryLabel!: string;
   savedTerms: any;
-  manualAdd: boolean;
+  manualAdd!: boolean;
   selectedCustomerId: any;
   isSaving = false;
   itemDataCache: Map<string, any[]> = new Map();
@@ -163,6 +159,12 @@ export class QuotationFormComponent {
   emailSettingsData: any = null;
   isSendingEmail: boolean = false;
 
+  rowDraggingOptions = {
+    allowReordering: true,
+    showDragIcons: true,
+    onReorder: (e: any) => this.onRowReorder(e),
+  };
+
   constructor(
     private dataService: DataService,
     private router: Router,
@@ -172,9 +174,90 @@ export class QuotationFormComponent {
     private sanitizer: DomSanitizer,
   ) {}
 
+  calculateSerialNumber = (rowData: any) => {
+    return this.quotationFormData.Details.indexOf(rowData) + 1;
+  };
+
+  calculateItemCode = (rowData: any) => {
+    if (!rowData) return '';
+    const itemId = rowData.ITEM_ID || rowData.ITEM_CODE;
+    const item = this.itemMap.get(itemId);
+    if (item && item.ITEM_CODE) {
+      return item.ITEM_CODE;
+    }
+    if (
+      rowData.ITEM_CODE &&
+      typeof rowData.ITEM_CODE === 'string' &&
+      isNaN(Number(rowData.ITEM_CODE))
+    ) {
+      return rowData.ITEM_CODE;
+    }
+    return '';
+  };
+
+  calculateDescription = (rowData: any) => {
+    if (!rowData) return '';
+    const itemId = rowData.ITEM_ID || rowData.DESCRIPTION;
+    const item = this.itemMap.get(itemId);
+    if (item && item.DESCRIPTION) {
+      return item.DESCRIPTION;
+    }
+    if (
+      rowData.DESCRIPTION &&
+      typeof rowData.DESCRIPTION === 'string' &&
+      isNaN(Number(rowData.DESCRIPTION))
+    ) {
+      return rowData.DESCRIPTION;
+    }
+    return '';
+  };
+
+  onInfoClick = (e: any) => {
+    const rowData = e.row?.data;
+    const itemId = rowData.ITEM_ID;
+
+    this.dataService.getHistoryQuotation(itemId).subscribe((response: any) => {
+      this.quotationHistory = Array.isArray(response)
+        ? response
+        : response.Data || [];
+      this.popupVisible = true;
+
+      this.cdr.detectChanges(); // force Angular to update view immediately
+    });
+  };
+
+  calculateGrossAmount = (rowData: any) => {
+    const qty = Number(rowData.STOCK_QTY) || 0;
+    const price = Number(rowData.PRICE) || 0;
+    return qty * price;
+  };
+
+  // Calculate Amount after Discount
+  calculateAmount = (rowData: any) => {
+    const gross = this.calculateGrossAmount(rowData);
+    const discountPercent = Number(rowData.DISC_PERCENT) || 0;
+    if (discountPercent > 0) {
+      const discountValue = (gross * discountPercent) / 100;
+      return gross - discountValue;
+    }
+
+    return gross;
+  };
+
+  calculateVatAmount = (rowData: any) => {
+    const amount = this.calculateAmount(rowData);
+    const vatPercent = Number(rowData.TAX_PERCENT) || 0;
+
+    return (amount * vatPercent) / 100;
+  };
+
+  calculateTotal = (rowData: any) => {
+    const amount = this.calculateAmount(rowData);
+    const taxAmount = this.calculateVatAmount(rowData);
+    return amount + taxAmount;
+  };
+
   ngOnInit() {
-    const currentUrl = this.router.url;
-    console.log('Current URL:', currentUrl);
 
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -189,12 +272,6 @@ export class QuotationFormComponent {
     }
     this.finID = menuResponse?.FINANCIAL_YEARS?.[0]?.FIN_ID || userData?.FINANCIAL_YEARS?.[0]?.FIN_ID;
     this.companyID = menuResponse?.SELECTED_COMPANY?.COMPANY_ID || userData?.SELECTED_COMPANY?.COMPANY_ID;
-
-    console.log(
-      this.companyID,
-      menuResponse,
-      'COMPANYIDDDDDDDDDDDDDDDDDDDDDDDDDDD',
-    );
 
     const menuGroups = menuResponse?.MenuGroups || userData?.MenuGroups || [];
     this.storeFromSession = menuResponse?.Configuration?.[0]?.STORE_ID || userData?.Configuration?.[0]?.STORE_ID;
@@ -211,9 +288,6 @@ export class QuotationFormComponent {
       this.canView = packingRights.canView;
       this.canApprove = packingRights.CanApprove;
     }
-
-    console.log('packingRights', packingRights);
-    console.log(this.canAdd, this.canEdit, this.canDelete);
 
     // Session + dropdowns
     this.initItemsDataSource();
@@ -236,15 +310,7 @@ export class QuotationFormComponent {
     }
 
     // // SAFE CALL: getItems() may return undefined
-    // const items$ = this.getItems();
-    // if (items$) {
-    //   items$.subscribe(() => {
-    //     this.isEditDataAvailable();
-    //   });
-    // } else {
     //   // fallback when items are already cached or storeId missing
-    //   this.isEditDataAvailable();
-    // }
 
     this.getItems()?.subscribe(() => {
       this.isEditDataAvailable();
@@ -253,15 +319,10 @@ export class QuotationFormComponent {
     this.setTaxSummaryLabel();
   }
 
-  calculateSerialNumber = (rowData: any) => {
-    return this.quotationFormData.Details.indexOf(rowData) + 1;
-  };
-
   isEditDataAvailable() {
     if (!this.isEditing || !this.EditingResponseData) return;
 
     const data = this.EditingResponseData;
-    console.log(data, 'DATAINQUOTATION');
     this.combinedTerms = data.TERMS;
 
     // Map ITEM_NAME → DESCRIPTION for DevExtreme grid binding
@@ -331,16 +392,13 @@ export class QuotationFormComponent {
     };
     this.dataService.getDropdownData(payload).subscribe((response: any) => {
       this.stores = response;
-      // .filter(
       //   (store: any) => store.ID !== this.storeFromSession,
-      // );
     });
   }
 
   onStoreChanged(event: any) {
     this.storeId = event.value;
     this.quotationFormData.STORE_ID = event.value;
-    console.log(this.storeId, 'STORE_ID');
 
     // Clear old items when store changes
     this.items = [];
@@ -356,7 +414,6 @@ export class QuotationFormComponent {
     });
   }
   sessionData_tax() {
-    // [caption]="(selected_vat_id == sessionData.VAT_ID && sessionData.VAT_ID == 2) ? ' VAT Amount' : ' GST Amount'"
     this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     const userData = JSON.parse(localStorage.getItem('userData') || '{}');
     this.selected_vat_id = this.sessionData?.VAT_ID || userData?.VAT_ID;
@@ -407,12 +464,6 @@ export class QuotationFormComponent {
 
     this.manualAdd = false; // reset flag
   }
-
-  rowDraggingOptions = {
-    allowReordering: true,
-    showDragIcons: true,
-    onReorder: (e: any) => this.onRowReorder(e),
-  };
 
   onRowReorder(e: any) {
     const dataSource = this.combinedTerms; // ← the actual bound array
@@ -474,11 +525,9 @@ export class QuotationFormComponent {
       }
     });
 
-    console.log(this.combinedTerms, 'combinedTerms fixed');
   }
 
   getSalesmanDropdown() {
-    console.log('salesmannnnnnnnnnnnnnnnnnnnnnnnnnnnnn');
     const payload = {
       COMPANY_ID: this.companyID,
       NAME: 'SALESMAN',
@@ -688,40 +737,6 @@ export class QuotationFormComponent {
     }
   }
 
-  calculateItemCode = (rowData: any) => {
-    if (!rowData) return '';
-    const itemId = rowData.ITEM_ID || rowData.ITEM_CODE;
-    const item = this.itemMap.get(itemId);
-    if (item && item.ITEM_CODE) {
-      return item.ITEM_CODE;
-    }
-    if (
-      rowData.ITEM_CODE &&
-      typeof rowData.ITEM_CODE === 'string' &&
-      isNaN(Number(rowData.ITEM_CODE))
-    ) {
-      return rowData.ITEM_CODE;
-    }
-    return '';
-  };
-
-  calculateDescription = (rowData: any) => {
-    if (!rowData) return '';
-    const itemId = rowData.ITEM_ID || rowData.DESCRIPTION;
-    const item = this.itemMap.get(itemId);
-    if (item && item.DESCRIPTION) {
-      return item.DESCRIPTION;
-    }
-    if (
-      rowData.DESCRIPTION &&
-      typeof rowData.DESCRIPTION === 'string' &&
-      isNaN(Number(rowData.DESCRIPTION))
-    ) {
-      return rowData.DESCRIPTION;
-    }
-    return '';
-  };
-
   onEditorPreparing(e: any) {
     if (e.parentType !== 'dataRow') return;
 
@@ -808,7 +823,6 @@ export class QuotationFormComponent {
       e.dataField === 'DISC_PERCENT'
     ) {
       e.editorOptions.onValueChanged = (args: any) => {
-        const rowData = e.row.data;
 
         if (e.dataField === 'ITEM_CODE' || e.dataField === 'DESCRIPTION') {
           const selectedItem =
@@ -875,21 +889,6 @@ export class QuotationFormComponent {
     }
   }
 
-  onInfoClick = (e: any) => {
-    const rowData = e.row?.data;
-    const itemId = rowData.ITEM_ID;
-
-    this.dataService.getHistoryQuotation(itemId).subscribe((response: any) => {
-      this.quotationHistory = Array.isArray(response)
-        ? response
-        : response.Data || [];
-      console.log(this.quotationHistory, 'QUOTATIONHISTORY');
-      this.popupVisible = true;
-
-      this.cdr.detectChanges(); // force Angular to update view immediately
-    });
-  };
-
   getQuotationNo() {
     const payload = {
       TRANS_TYPE: 10,
@@ -897,40 +896,8 @@ export class QuotationFormComponent {
     };
     this.dataService.getDocNo(payload).subscribe((response: any) => {
       this.quotationFormData.QTN_NO = response.DOC_NO;
-      console.log(response.DOC_NO, 'DOCNOOOOOOOOO');
     });
   }
-
-  calculateGrossAmount = (rowData: any) => {
-    const qty = Number(rowData.STOCK_QTY) || 0;
-    const price = Number(rowData.PRICE) || 0;
-    return qty * price;
-  };
-
-  // Calculate Amount after Discount
-  calculateAmount = (rowData: any) => {
-    const gross = this.calculateGrossAmount(rowData);
-    const discountPercent = Number(rowData.DISC_PERCENT) || 0;
-    if (discountPercent > 0) {
-      const discountValue = (gross * discountPercent) / 100;
-      return gross - discountValue;
-    }
-
-    return gross;
-  };
-
-  calculateVatAmount = (rowData: any) => {
-    const amount = this.calculateAmount(rowData);
-    const vatPercent = Number(rowData.TAX_PERCENT) || 0;
-
-    return (amount * vatPercent) / 100;
-  };
-
-  calculateTotal = (rowData: any) => {
-    const amount = this.calculateAmount(rowData);
-    const taxAmount = this.calculateVatAmount(rowData);
-    return amount + taxAmount;
-  };
 
   // In your component.ts
   getVatOrGstText(): string {
@@ -1196,7 +1163,6 @@ export class QuotationFormComponent {
 
   //     <!-- FOOTER NOTE -->
   //     <div style="margin-top: 50px; text-align: center; font-style: italic;">
-  //       This quotation is valid for ${
   //         data.VALID_DAYS
   //       } days from the date of issue.
   //     </div>
@@ -1204,7 +1170,6 @@ export class QuotationFormComponent {
   // `;
 
   //   // Create grid HTML with styling
-  //   const gridWrapper = document.createElement('div');
   //   gridWrapper.innerHTML = `
   //   <table border="1" style="width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 20px;">
   //     <thead style="background-color: #f0f0f0;">
@@ -1238,31 +1203,23 @@ export class QuotationFormComponent {
   //           <td style="text-align: right">${item.TAX_PERCENT || ''}</td>
   //           <td style="text-align: right">${item.STOCK_QTY || ''}</td>
   //           <td style="text-align: right">${item.PRICE?.toFixed(2) || ''}</td>
-  //           <td style="text-align: right">${
   //             item.GROSS_AMOUNT?.toFixed(2) || ''
   //           }</td>
-  //           <td style="text-align: right">${
   //             item.DISC_PERCENT?.toFixed(2) || ''
   //           }</td>
   //           <td style="text-align: right">${item.AMOUNT?.toFixed(2) || ''}</td>
-  //           <td style="text-align: right">${
   //             item.TAX_AMOUNT?.toFixed(2) || ''
   //           }</td>
-  //           <td style="text-align: right">${
   //             item.TOTAL_AMOUNT?.toFixed(2) || ''
   //           }</td>
   //         </tr>
   //       `,
-  //       ).join('')}
   //     </tbody>
   //   </table>
   // `;
-  //   content.querySelector('#printGridWrapper')?.appendChild(gridWrapper);
 
   //   // -------------------------
   //   // ADD TERMS & CONDITIONS ARRAY BELOW
-  //   if (data.TERMS && data.TERMS.length > 0) {
-  //     const termsWrapper = document.createElement('div');
   //     termsWrapper.innerHTML = `
   //     <div style="margin-top: 30px;">
   //       <h3 style="border-top: 1px solid #000; padding-top: 5px;">Terms & Conditions</h3>
@@ -1271,59 +1228,27 @@ export class QuotationFormComponent {
   //           (term: any, index: number) => `
   //           <li>${term.TERMS}</li>
   //         `,
-  //         ).join('')}
   //       </ol>
   //     </div>
   //   `;
-  //     content.appendChild(termsWrapper);
-  //   }
   //   // -------------------------
 
   //   // Print window
-  //   const printWindow = window.open(
   //     '',
   //     '_blank',
   //     'width=1200,height=900,scrollbars=yes',
-  //   );
-  //   if (printWindow) {
   //     printWindow.document.write(`
   //     <html>
   //       <head>
   //         <title>Quotation Print</title>
   //         <link rel="stylesheet" href="https://cdn3.devexpress.com/jslib/23.1.3/css/dx.light.css">
   //         <style>
-  //           body { font-family: Arial, sans-serif; font-size: 13px; margin: 0; padding: 0; }
-  //           table { width: 100%; border-collapse: collapse; }
-  //           th, td { border: 1px solid #000; padding: 5px; }
-  //           th { background-color: #f0f0f0; text-align: center; }
-  //           td { padding: 4px; }
-  //           .footer { font-size: 12px; }
-  //           ol { padding-left: 20px; }
   //         </style>
   //       </head>
   //       <body>${content.innerHTML}</body>
   //     </html>
-  //   `);
-  //     printWindow.document.close();
-
-  //     setTimeout(() => {
-  //       printWindow.focus();
-  //       printWindow.print();
-  //     }, 500);
-  //   }
 
   //   // Save PDF
-  //   html2canvas(content).then((canvas) => {
-  //     const imgData = canvas.toDataURL('image/png');
-  //     const pdf = new jsPDF('p', 'mm', 'a4');
-  //     const imgProps = pdf.getImageProperties(imgData);
-  //     const pdfWidth = pdf.internal.pageSize.getWidth();
-  //     const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-
-  //     pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-  //     pdf.save(`Quotation_${data.QTN_NO}.pdf`);
-  //   });
-  // }
 
   printReport() {
     this.getTemplateList();
@@ -1458,9 +1383,7 @@ export class QuotationFormComponent {
   }
 
   printQuotation() {
-    console.log('Open PDF clicked');
     const returnId = this.EditingResponseData.ID;
-    console.log(returnId);
     // Example:
     this.dataService.selectSalesQuotation(returnId).subscribe((res: any) => {
       this.generatePDF(res);
@@ -1797,13 +1720,13 @@ export class QuotationFormComponent {
     const fils = Math.round((netAmount - dirhams) * 100);
 
     let amountInWords =
-      toWords(dirhams).replace(/\b\w/g, (char) => char.toUpperCase()) +
+      toWords(dirhams).replace(/\b\w/g, (char: any) => char.toUpperCase()) +
       ' Dirhams';
 
     if (fils > 0) {
       amountInWords +=
         ' And ' +
-        toWords(fils).replace(/\b\w/g, (char) => char.toUpperCase()) +
+        toWords(fils).replace(/\b\w/g, (char: any) => char.toUpperCase()) +
         ' Fils';
     }
 

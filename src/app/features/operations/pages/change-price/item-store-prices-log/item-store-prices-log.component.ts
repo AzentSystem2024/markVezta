@@ -1,8 +1,7 @@
 import {
-  Component,
-  NgZone,
-  ViewChild,
-  ViewEncapsulation,
+    Component,
+    NgZone, OnInit, ViewChild,
+    ViewEncapsulation
 } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
@@ -28,7 +27,7 @@ type ButtonConfig = CustomButton | NamedButton;
   styleUrls: ['./item-store-prices-log.component.scss'],
   encapsulation: ViewEncapsulation.None,
 })
-export class ItemStorePricesLogComponent {
+export class ItemStorePricesLogComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
   logList: any;
@@ -135,13 +134,6 @@ export class ItemStorePricesLogComponent {
     `;
     },
   };
-  private getRowState(row: any) {
-    const status = (row?.Status || '')
-    const isEditable = status == 'Open';
-    const isApproved = status === 'approved';
-    const isVerified = status === 'verified' || status === 'approved';
-    return { isVerified, isApproved, isEditable };
-  }
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
@@ -157,12 +149,33 @@ export class ItemStorePricesLogComponent {
   canPrint = false;
   isFilterOpened = false;
   canVerify = false;
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'Approved',
+    },
+    {
+      text: 'Open',
+      value: 'Open',
+    },
+    {
+      text: 'Verified',
+      value: 'Verified',
+    },
+  ];
   constructor(
     private dataservice: DataService,
     private router: Router,
     private zone: NgZone,
     private exportService: ExportService,
   ) { }
+  private getRowState(row: any) {
+    const status = (row?.Status || '')
+    const isEditable = status == 'Open';
+    const isApproved = status === 'approved';
+    const isVerified = status === 'verified' || status === 'approved';
+    return { isVerified, isApproved, isEditable };
+  }
 
   ngOnInit() {
 
@@ -171,7 +184,6 @@ export class ItemStorePricesLogComponent {
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
-    // this.sessionData_tax();
     const menuGroups = menuResponse.MenuGroups || [];
 
     const packingRights = menuGroups
@@ -186,7 +198,6 @@ export class ItemStorePricesLogComponent {
       this.canView = packingRights.CanView;
       this.canApprove = packingRights.CanApprove;
       this.canVerify = packingRights.CanVerify;
-      console.log(this.canVerify, 'VERIFY RIGHTS');
     }
 
     this.router.events
@@ -225,27 +236,11 @@ export class ItemStorePricesLogComponent {
   listItemsByMultipleStoreIds() {
     this.dataservice.getItemListByStoreId().subscribe(
       (response) => {
-        // this.itemStoresList = response.PriceWizardData;
       },
       (error) => {
-        // console.error('Error fetching item list:', error);
       },
     );
   }
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 'Approved',
-    },
-    {
-      text: 'Open',
-      value: 'Open',
-    },
-    {
-      text: 'Verified',
-      value: 'Verified',
-    },
-  ];
   getLoglist() {
     this.dataservice
       .getWorksheetItemStorePrices()
@@ -370,7 +365,6 @@ export class ItemStorePricesLogComponent {
     this.listItemsByMultipleStoreIds();
   }
   onApproveClick(e: any) {
-    console.log('Approve button clicked for row:', e.row.data);
     const rowData = e.row.data; // Access the row data
     const worksheetId = rowData?.ID;
     if (worksheetId) {
@@ -381,7 +375,6 @@ export class ItemStorePricesLogComponent {
 
   }
   onViewClick(e: any) {
-    console.log('View button clicked for row:', e.row.data);
     const rowData = e.row.data; // Access the row data
     const worksheetId = rowData?.ID;
     if (worksheetId) {
@@ -419,7 +412,6 @@ export class ItemStorePricesLogComponent {
   }
 
   approveItemStore(selectedWorksheetData: any) {
-    const worksheetItems = selectedWorksheetData.worksheet_item_price;
 
     const worksheetItemPrices = selectedWorksheetData.worksheet_item_price;
     const filteredPrices = worksheetItemPrices.filter(
@@ -489,7 +481,6 @@ export class ItemStorePricesLogComponent {
   }
 
   onVerifyClick(e: any) {
-    console.log('verify button clicked for row:', e.row.data);
     const rowData = e.row.data; // Access the row data
     e.row.data.isVerified = true;
     const worksheetId = rowData?.ID;
@@ -506,7 +497,6 @@ export class ItemStorePricesLogComponent {
       console.warn('Invalid worksheet ID');
       return;
     }
-    console.log(e, '=================E===============================')
     this.dataservice.selectWorksheetForPrice(worksheetId).subscribe(
       (response) => {
         const selectedWorksheetData = response;
@@ -537,7 +527,6 @@ export class ItemStorePricesLogComponent {
           });
         }
         this.verifyItemStore(selectedWorksheetData, e);
-        // this.dataGrid.instance.refresh();
       },
       (error) => {
         console.error('Error fetching worksheet for verification:', error);
@@ -576,42 +565,12 @@ export class ItemStorePricesLogComponent {
       console.error('Selected worksheet data is missing required properties.');
       return; // Exit the function if data is not valid
     }
-    const worksheetItems = selectedWorksheetData.worksheet_item_price;
 
     const worksheetItemPrices = selectedWorksheetData.worksheet_item_price;
-    const filteredPrices = worksheetItemPrices.filter(
-      (item: any) => item.ID !== 0,
-    );
-
-    const updatedPrices = filteredPrices.map((item: any) => {
-      return {
-        ...item, // Keep other properties unchanged
-        SALE_PRICE: item.SALE_PRICE || 0, // Keep existing SALE_PRICE or set to 0 if undefined
-        PRICE_NEW: item.PRICE_NEW || '', // Set PRICE_NEW as is
-        SALE_PRICE1: item.PRICE_LEVEL1_NEW || item.SALE_PRICE1 || 0,
-        SALE_PRICE2: item.PRICE_LEVEL2_NEW || item.SALE_PRICE2 || 0,
-        SALE_PRICE3: item.PRICE_LEVEL3_NEW || item.SALE_PRICE3 || 0,
-        SALE_PRICE4: item.PRICE_LEVEL4_NEW || item.SALE_PRICE4 || 0,
-        SALE_PRICE5: item.PRICE_LEVEL5_NEW || item.SALE_PRICE5 || 0,
-      };
-    });
 
     // Create a new payload without the worksheet_item_store
     const { worksheet_item_store, ...cleanedPayload } = selectedWorksheetData;
 
-    const storId = selectedWorksheetData.worksheet_item_store.map(
-      (storeID: any) => storeID.STORE_ID,
-    );
-
-    const payload = {
-      // ...cleanedPayload, // Use cleanedPayload without worksheet_item_store
-      ID: selectedWorksheetData.ID,
-      COMPANY_ID: 1,
-      USER_ID: 1,
-      STORE_ID: storId[0],
-      NARRATION: '',
-      worksheet_item_price: updatedPrices, // Update worksheet_item_price with updated data
-    };
   }
 
   onSelectionChanged(event: any) { }
@@ -620,7 +579,6 @@ export class ItemStorePricesLogComponent {
     const selectedId = event.data.ID; // Get the selected row ID
     if (selectedId) {
       this.selectWorksheetById(selectedId, 'edit');
-      // this.router.navigate(['/item-store-properties']);
     } else {
       console.warn('No valid row ID selected');
     }
@@ -639,7 +597,6 @@ export class ItemStorePricesLogComponent {
               },
               'success',
             );
-            // this.dataGrid.instance.refresh();
           } else {
             notify(
               {

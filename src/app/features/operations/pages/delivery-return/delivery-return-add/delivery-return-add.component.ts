@@ -1,20 +1,19 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  NgZone,
-  Output,
+    ChangeDetectorRef,
+    Component,
+    EventEmitter,
+    NgZone, OnInit, Output
 } from '@angular/core';
-import { DataService } from 'src/app/services';
 import { Router } from '@angular/router';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-delivery-return-add',
   templateUrl: './delivery-return-add.component.html',
   styleUrls: ['./delivery-return-add.component.scss']
 })
-export class DeliveryReturnAddComponent {
+export class DeliveryReturnAddComponent implements OnInit {
   @Output() formClosed = new EventEmitter<void>();
   DNDatasource: any[] = [];
   customer: any;
@@ -27,7 +26,7 @@ export class DeliveryReturnAddComponent {
   finID: any;
   savedUserData: any;
   user_id: any;
-  ENABLE_Matrix_Code: boolean
+  ENABLE_Matrix_Code!: boolean
   DeliveryReturnFormData: any = {
 
     COMPANY_ID: '',
@@ -77,26 +76,20 @@ export class DeliveryReturnAddComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'))
-    console.log(sessionData, '=================session data==========')
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}')
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID
-    console.log(this.selected_Company_id, '============selected_Company_id==============')
 
     this.store_id = sessionData.Configuration[0].STORE_ID
-    console.log(this.store_id)
     this.fin_id = sessionData.FINANCIAL_YEARS[0].FIN_ID
 
     this.user_id = sessionData.USER_ID
 
     const sessionYear = sessionData.FINANCIAL_YEARS
-    console.log(sessionYear, '==================session year==========')
     const financialYeaDate = sessionYear[0].DATE_FROM
-    console.log(financialYeaDate, '=========================date=[[[[[[[[[[[[[[[[[[[[[[[[[[')
     this.formatted_from_date = financialYeaDate
 
     this.ENABLE_Matrix_Code = sessionData.GeneralSettings.ENABLE_MATRIX_CODE
-    console.log(this.ENABLE_Matrix_Code)
 
   }
 
@@ -111,10 +104,7 @@ export class DeliveryReturnAddComponent {
   }
 
   onCustomerChange(e: any) {
-    // e.value gives you the selected value (customer ID)
-    console.log('Selected Customer ID:', e.value);
     this.customerID = e.value
-    console.log(this.customerID)
 
   }
 
@@ -133,15 +123,12 @@ export class DeliveryReturnAddComponent {
   }
 
   get_DN_Data() {
-    console.log(this.DeliveryReturnFormData, 'delivery return form data')
     const payload = {
       CUST_ID: this.customerID,
       COMPANY_ID: this.selected_Company_id
     }
-    console.log(payload, 'payload of DNList')
     this.dataService.get_DNList_Data(payload).subscribe((response: any) => {
       this.DNDatasource = response.Data;
-      console.log("DN List", this.DNDatasource);
     })
   }
 
@@ -193,26 +180,19 @@ export class DeliveryReturnAddComponent {
       return; // stop saving
     }
 
-    //  this.DeliveryReturnFormData.DETAILS = this.DNDatasource;
-    console.log(this.DeliveryReturnFormData)
     const totalQty = Number(this.DeliveryReturnFormData.TOTAL_QTY)
-    console.log(totalQty)
-    //   const payload = {
     //     ...this.DeliveryReturnFormData,
     //     COMPANY_ID : this.selected_Company_id,
     //     STORE_ID : this.store_id,
     //     FIN_ID : this.fin_id,
     //     USER_ID : this.user_id,
     //     TOTAL_QTY : totalQty,
-    //     DETAILS: this.DNDatasource.map((d: any) => ({
     //   SO_DETAIL_ID: d.SO_DETAIL_ID || '',
     //   DN_DETAIL_ID: d.DN_DETAIL_ID || '',
     //   ITEM_ID: d.ITEM_ID || 0,
     //   REMARKS: d.REMARKS || '',
     //   UOM: d.UOM || '',
     //   QUANTITY: d.QUANTITY || 0
-    // }))
-    //   }
     const payload = {
       COMPANY_ID: Number(this.selected_Company_id) || 0,
       STORE_ID: Number(this.store_id) || 0,
@@ -237,10 +217,7 @@ export class DeliveryReturnAddComponent {
         QUANTITY: Number(d.QUANTITY) || 0
       }))
     };
-    console.log(this.DNDatasource)
-    console.log(payload)
     this.dataService.Insert_DeliveryReturn_Data(payload).subscribe((res: any) => {
-      console.log(res, 'inserted data')
       notify(
         {
           message: 'Delivery Return added successfully .',
@@ -284,7 +261,6 @@ export class DeliveryReturnAddComponent {
 
     this.DNDatasource = [];         // ✅ Clear grid data
     this.customerID = null;         // ✅ Clear customer reference
-    console.log('Form reset successfully');
   }
 
 }

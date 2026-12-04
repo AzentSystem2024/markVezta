@@ -1,30 +1,28 @@
-// import { Component } from '@angular/core';
-import { Component } from '@angular/core';
-import { DataService } from 'src/app/services/index';
-import jsPDF from 'jspdf';
-// import autoTable from 'jspdf-autotable';
-import autoTable, {  } from 'jspdf-autotable';
+import { Component, OnInit } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import notify from 'devextreme/ui/notify';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-epf-register-report',
   templateUrl: './epf-register-report.component.html',
   styleUrls: ['./epf-register-report.component.scss'],
 })
-export class EPFRegisterReportComponent {
+export class EPFRegisterReportComponent implements OnInit {
   gridData: any;
   months: any[] = [];
-  selectedMonth: string;
+  selectedMonth!: string;
   employeeList: any;
   EmployeeID: any;
   selectedEmployee: number[] = [];
   allSelected = false;
-  payloadDate: string;
+  payloadDate!: string;
   pdfData: any;
 
-  formatted_To_date: string;
-  formatted_from_date: string;
+  formatted_To_date!: string;
+  formatted_from_date!: string;
   defaultDate: Date = new Date();
   selected_Company_id: any;
   selected_Company_name: any;
@@ -33,17 +31,16 @@ export class EPFRegisterReportComponent {
 
   pdfSrc: SafeResourceUrl | null = null;
 
-  ngOnInit() {
-    const currentYear = new Date().getFullYear();
-    this.generateMonths(currentYear);
-    // this.GetEmployeeList();
-  }
-
   constructor(
     private dataService: DataService,
     private sanitizer: DomSanitizer,
   ) {
     this.sesstion_Details();
+  }
+
+  ngOnInit() {
+    const currentYear = new Date().getFullYear();
+    this.generateMonths(currentYear);
   }
 
   onMonthChange(e: any) {
@@ -211,7 +208,7 @@ export class EPFRegisterReportComponent {
       autoTable(doc, {
         startY: 90,
         head,
-        body: body.map((b) => Object.values(b)),
+        body: body.map((b: any) => Object.values(b)),
         columns,
         theme: 'grid',
         styles: {
@@ -284,7 +281,7 @@ export class EPFRegisterReportComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
 

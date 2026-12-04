@@ -1,8 +1,7 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
+    Component,
+    EventEmitter,
+    Input, OnInit, Output
 } from '@angular/core';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
@@ -12,7 +11,7 @@ import { DataService } from 'src/app/services';
   templateUrl: './pdc-add-form.component.html',
   styleUrls: ['./pdc-add-form.component.scss'],
 })
-export class PdcAddFormComponent {
+export class PdcAddFormComponent implements OnInit {
   @Output() formClosed = new EventEmitter<void>();
   @Input() selectedPDC: any;
   @Output() pdcInserted = new EventEmitter<any>();
@@ -45,44 +44,6 @@ export class PdcAddFormComponent {
   selectedBeneficiaryType = this.BeneficiaryType.find((p) => p.id === 1);
   docNo: any;
 
-  ngOnInit(): void {
-    const sessionData = JSON.parse(
-      sessionStorage.getItem('savedUserData') || '{}',
-    );
-    const userData = JSON.parse(localStorage.getItem('userData') || '{}');
-    this.userId = sessionData?.USER_ID || userData?.USER_ID;
-
-    this.getDocNo();
-    this.get_Supplier_dropdown();
-    this.get_Bank_dropdown();
-    this.get_Customer_dropdown();
-    if (!this.selectedPDC) {
-      // Default to 'Issued' (id = 1)
-      this.selectedType = this.priorities.find((p) => p.id === 1);
-      this.PDCFormData.IS_PAYMENT = this.selectedType;
-      this.selectedBeneficiaryTypeID = this.selectedBeneficiaryType.id;
-
-      // Optionally set default BeneficiaryType for Issued
-      // this.selectedBeneficiaryType = this.BeneficiaryType.find(b => b.id === 1);
-
-      // Call priority logic manually to apply disabled items
-      // this.onPriorityChanged({ value: this.selectedType });
-    }
-  }
-
-  getDocNo() {
-    const payload = {
-      TRANS_TYPE: 40,
-      COMPANY_ID: this.selected_Company_id,
-      USER_ID: this.userId || null,
-    };
-    this.dataservice.getDocNo(payload).subscribe((response: any) => {
-      this.docNo = response.DOC_NO;
-      this.PDCFormData.ENTRY_NO = response.DOC_NO;
-      console.log(this.PDCFormData.ENTRY_NO)
-    });
-  }
-
   PDCFormData: any = {
     ID: '',
     BANK_HEAD_ID: '',
@@ -100,12 +61,51 @@ export class PdcAddFormComponent {
     ENTRY_STATUS: '',
     AC_TRANS_ID: '',
   };
+
+  constructor(private dataservice: DataService) {
+    this.sesstion_Details();
+  }
+
+  isBeneficiaryTypeDisabled = (data: any) => data.disabled;
+
+  ngOnInit(): void {
+    const sessionData = JSON.parse(
+      sessionStorage.getItem('savedUserData') || '{}',
+    );
+    const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+    this.userId = sessionData?.USER_ID || userData?.USER_ID;
+
+    this.getDocNo();
+    this.get_Supplier_dropdown();
+    this.get_Bank_dropdown();
+    this.get_Customer_dropdown();
+    if (!this.selectedPDC) {
+      this.selectedType = this.priorities.find((p) => p.id === 1);
+      this.PDCFormData.IS_PAYMENT = this.selectedType;
+      this.selectedBeneficiaryTypeID = this.selectedBeneficiaryType.id;
+
+      // Optionally set default BeneficiaryType for Issued
+
+      // Call priority logic manually to apply disabled items
+    }
+  }
+
+  getDocNo() {
+    const payload = {
+      TRANS_TYPE: 40,
+      COMPANY_ID: this.selected_Company_id,
+      USER_ID: this.userId || null,
+    };
+    this.dataservice.getDocNo(payload).subscribe((response: any) => {
+      this.docNo = response.DOC_NO;
+      this.PDCFormData.ENTRY_NO = response.DOC_NO;
+    });
+  }
   onBeneficiaryTypeChanged(e: any) {
     this.selectedBeneficiaryType = e.value;
 
     this.selectedBeneficiaryTypeID = this.selectedBeneficiaryType.id;
 
-    //  this.selectedBeneficiaryType = this.BeneficiaryType.find(b => b.id === data.BENEFICIARY_TYPE);
   }
 
   onPriorityChanged(e: any) {
@@ -139,15 +139,6 @@ export class PdcAddFormComponent {
     }
   }
 
-  isBeneficiaryTypeDisabled = (data: any) => data.disabled;
-
-  constructor(private dataservice: DataService) {
-    // this.get_Supplier_dropdown();
-    // this.get_Bank_dropdown();
-    // this.get_Customer_dropdown();
-    this.sesstion_Details();
-  }
-
   onSupplierChanged(event: any) {
     this.selectedSupplierId = event.value;
     this.PDCFormData.SUPP_ID = event.value;
@@ -175,7 +166,6 @@ export class PdcAddFormComponent {
   cancel() {
     this.resetForm();
     this.formClosed.emit();
-    // Reset to default priority: Issued (id: 1)
     const defaultType = this.priorities.find((p) => p.id === 1);
     this.selectedType = defaultType;
 

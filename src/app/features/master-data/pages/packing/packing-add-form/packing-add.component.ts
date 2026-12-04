@@ -1,35 +1,34 @@
 import {
-  Component,
-  EventEmitter,
-  Output,
-  ViewChild,
+    Component,
+    EventEmitter, OnInit, Output,
+    ViewChild
 } from '@angular/core';
 import { DxDataGridComponent, DxValidationGroupComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services/index';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services/index';
 @Component({
   selector: 'app-packing-add',
   templateUrl: './packing-add.component.html',
   styleUrls: ['./packing-add.component.scss'],
 })
-export class PackingAddComponent {
+export class PackingAddComponent implements OnInit {
   @ViewChild('formValidationGroup', { static: false })
-  formValidationGroup: DxValidationGroupComponent;
+  formValidationGroup!: DxValidationGroupComponent;
   @ViewChild('ArtnoValidationGroup')
-  ArtnoValidationGroup: DxValidationGroupComponent;
+  ArtnoValidationGroup!: DxValidationGroupComponent;
 
   @ViewChild('ColorValidationGroup')
-  ColorValidationGroup: DxValidationGroupComponent;
+  ColorValidationGroup!: DxValidationGroupComponent;
 
   @ViewChild('CategoryValidationGroup')
-  CategoryValidationGroup: DxValidationGroupComponent;
+  CategoryValidationGroup!: DxValidationGroupComponent;
 
   @ViewChild('UnitValidationGroup')
-  UnitValidationGroup: DxValidationGroupComponent;
+  UnitValidationGroup!: DxValidationGroupComponent;
 
   @Output() popupClosed = new EventEmitter<void>();
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   @ViewChild('itemsGridRef', { static: false }) itemsGridRef: any;
   @ViewChild('bomGridRef', { static: false }) bomGridRef: any;
   popupVisible = false;
@@ -85,13 +84,13 @@ export class PackingAddComponent {
       },
     ],
   };
-  Alias_no: number;
-  Part_no: number;
+  Alias_no!: number;
+  Part_no!: number;
   art_Serial_no: any;
   selectedRows: any;
   combination_value: any[] = [];
   packing_list: any;
-  combinationString: string;
+  combinationString!: string;
   selected_Company_id: any;
   selected_fin_id: any;
   selectedItemID: any;
@@ -100,14 +99,14 @@ export class PackingAddComponent {
   selectedItems: any[] = [];
   ItemListDataSource: any[] = [];
   Default_company_Type: any;
-  isHoStore: boolean;
+  isHoStore!: boolean;
+
+  totalQuantity: number = 0;
 
   //===================dummy datasource of =========================
   constructor(private dataService: DataService) {
     this.sesstion_Details();
-    // const payload = {
     //   COMPANY_ID: this.selected_Company_id,
-    // };
   }
 
   ngOnInit() {
@@ -263,8 +262,6 @@ export class PackingAddComponent {
     const CatgoryvalidationResult =
       this.CategoryValidationGroup?.instance?.validate();
 
-    // const UnitvalidationResult = this.UnitValidationGroup?.instance?.validate();
-
     if (
       !ArtvalidationResult.isValid ||
       !ColorvalidationResult.isValid ||
@@ -296,7 +293,7 @@ export class PackingAddComponent {
       .subscribe((response: any) => {
         const convertedData = response;
 
-        this.articleSizeData = convertedData.map((item) => ({
+        this.articleSizeData = convertedData.map((item: any) => ({
           ...item,
           Size: parseInt(item.Size, 10), // convert Size from string to number
         }));
@@ -312,7 +309,6 @@ export class PackingAddComponent {
     ) {
       e.editorOptions = e.editorOptions || {};
 
-      // Let the editor inherit row height naturally (no fixed height)
       e.editorOptions.elementAttr = {
         style: `
         height: 100%;
@@ -342,7 +338,7 @@ export class PackingAddComponent {
           const visibleRows = grid.getVisibleRows();
 
           const rowIndex = visibleRows.findIndex(
-            (r) => r?.data === e.row?.data,
+            (r: any) => r?.data === e.row?.data,
           );
           setTimeout(() => {
             grid.focus(grid.getCellElement(rowIndex, 'GST'));
@@ -350,9 +346,6 @@ export class PackingAddComponent {
         }
       };
     }
-    const grid = e.component;
-    const row = e.row?.data;
-    const rowIndex = e.row?.rowIndex;
     const field = e.dataField;
     if (e.dataField === 'ITEM' && e.editorName === 'dxSelectBox') {
       e.editorOptions.onValueChanged = (args: any) => {
@@ -530,8 +523,6 @@ export class PackingAddComponent {
     this.combinationString = validData.join(', ');
   }
 
-  totalQuantity: number = 0;
-
   onQuantityChanged() {
     // Recalculate total quantity when any quantity is changed
     this.totalQuantity = this.articleSizeData.reduce(
@@ -550,7 +541,7 @@ export class PackingAddComponent {
   //===========================Add Functiionality===================
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.Default_company_Type = sessionData.SELECTED_COMPANY.COMPANY_TYPE;
@@ -691,11 +682,11 @@ export class PackingAddComponent {
     //  DUPLICATE CHECK
     // =====================================================
     const unitName = this.produCtionUnits.find(
-      (u) => u.ID === payload.UNIT_ID,
+      (u: any) => u.ID === payload.UNIT_ID,
     )?.DESCRIPTION;
 
     const categoryName = this.categoryList.find(
-      (u) => u.ID === payload.CATEGORY_ID,
+      (u: any) => u.ID === payload.CATEGORY_ID,
     )?.DESCRIPTION;
 
     const duplicate = this.packing_list.find(
@@ -801,7 +792,6 @@ export class PackingAddComponent {
 
   clearForm() {
     const aliasNo = this.PackingData.ALIAS_NO;
-    console.log(aliasNo, '----------------item code ----------------------------')
 
     setTimeout(() => {
       this.formValidationGroup?.instance?.reset();
@@ -974,8 +964,8 @@ export class PackingAddComponent {
     }
 
     return this.produCtionUnits
-      .filter((u) => this.PackingData.UNIT_ID.includes(u.ID))
-      .map((u) => u.DESCRIPTION)
+      .filter((u: any) => this.PackingData.UNIT_ID.includes(u.ID))
+      .map((u: any) => u.DESCRIPTION)
       .join(', ');
   }
 
@@ -1011,11 +1001,6 @@ export class PackingAddComponent {
 
   addNewRow() {
     this.dataService.getItemsListForArticle().subscribe((res: any) => {
-      console.log(res);
-      console.log(
-        'PrePaymentListDataSource=============================:',
-        res.DataList,
-      );
       this.ItemListDataSource = res.DataList;
       this.ItempopupVisible = true; // Open popup
     });
@@ -1053,8 +1038,6 @@ export class PackingAddComponent {
 
   onItemSelect(e: any) {
     const selectedItem = e.data;
-
-    console.log('Selected Item:', selectedItem);
 
     // Example: store selected item
     this.selectedItem = selectedItem;

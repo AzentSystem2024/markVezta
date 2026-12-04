@@ -1,9 +1,8 @@
 import {
-  Component,
-  EventEmitter,
-  Output,
-  ViewChild,
-  ViewEncapsulation,
+    Component,
+    EventEmitter, OnInit, Output,
+    ViewChild,
+    ViewEncapsulation
 } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
@@ -16,9 +15,9 @@ import { DataService } from 'src/app/services';
   styleUrls: ['./item-store-prices.component.scss'],
   encapsulation: ViewEncapsulation.None,
 })
-export class ItemStorePricesComponent {
+export class ItemStorePricesComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   @Output() afterSave = new EventEmitter<void>();
   allItems: any;
   allItemsList: any;
@@ -63,14 +62,14 @@ export class ItemStorePricesComponent {
   newSalePrice5: number = 0.0;
   itemPrices: number = 0.0;
   updatedItems: { [key: number]: any } = {}; // Use a dictionary for keyed access
-  showHeaderFilter: true;
+  showHeaderFilter = true;
   isSaved: boolean = false;
   isVerified: boolean = false;
   AllowCommitWithSave: any;
   savedWorksheet: any;
   isPopupVisible: boolean = false;
   isButtonDisabled: boolean = true;
-  savedWorksheet1: {
+  savedWorksheet1!: {
     ID: any; // assuming response might not have ID
     COMPANY_ID: number; // from your payload
     USER_ID: number; // from your payload
@@ -94,7 +93,7 @@ export class ItemStorePricesComponent {
       PRICE_LEVEL5_NEW: any;
     }[];
   };
-  newValues: {
+  newValues!: {
     PRICE_NEW: any;
     PRICE_LEVEL1_NEW: any;
     PRICE_LEVEL2_NEW: any;
@@ -220,17 +219,15 @@ export class ItemStorePricesComponent {
   }
 
   ngOnInit() {
-    const currentUrl = this.router.url;
 
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
     );
-    // this.sessionData_tax();
     const menuGroups = menuResponse.MenuGroups || [];
 
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === '/credit-note');
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === '/credit-note');
 
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
@@ -243,7 +240,6 @@ export class ItemStorePricesComponent {
     this.AllowCommitWithSave = sessionStorage.getItem('AllowCommitWithSave');
     this.sesstion_Details();
     this.loadStores();
-    // this.getWorksheetData();
     const defaultStoreId = this.selectedStoreId;
     this.listItemsByMultipleStoreIds(defaultStoreId);
     this.itemStoresList = [];
@@ -274,13 +270,10 @@ export class ItemStorePricesComponent {
         this.roundingOption = 'none';
         this.isIncrease = true;
 
-        // Clear grid selection visually (if applicable)
         if (this.dataGrid && this.dataGrid.instance) {
           this.dataGrid.instance.clearSelection();
           this.dataGrid.instance.refresh();
         }
-
-        // Reload default store list data (optional)
 
         this.narrationText = '';
       });
@@ -291,7 +284,6 @@ export class ItemStorePricesComponent {
   }
 
   onPriceColumnChange() {
-    console.log(this.selectedPriceColumns, '=================selectedPriceColumns===========================')
   }
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
@@ -300,7 +292,6 @@ export class ItemStorePricesComponent {
 
     if (grid) {
       grid.option('filterRow.visible', this.isFilterOpened);
-      // grid.option('headerFilter.visible', this.isFilterOpened);
     }
   }
   onToolbarPreparing(e: any) {
@@ -314,7 +305,7 @@ export class ItemStorePricesComponent {
         this.worksheetData.worksheet_item_price.length > 0
       ) {
         this.worksheetItems = this.worksheetData.worksheet_item_price.map(
-          (item) => ({
+          (item: any) => ({
             ...item,
             SALE_PRICE: item.SALE_PRICE || 0, // Keep existing SALE_PRICE or set to 0 if undefined
             PRICE_NEW: item.PRICE_NEW || '', // Set PRICE_NEW as is
@@ -326,23 +317,21 @@ export class ItemStorePricesComponent {
           }),
         );
         this.selectedItems = this.worksheetItems.filter(
-          (item) => item.Selected === true,
+          (item: any) => item.Selected === true,
         );
         if (this.selectedItems.length > 0) {
-          this.selectedRowKeys = this.selectedItems.map((item) => item.ID);
+          this.selectedRowKeys = this.selectedItems.map((item: any) => item.ID);
           this.isButtonDisabled = false;
         } else {
           this.isButtonDisabled = true;
         }
       } else {
-        // console.warn('worksheet_item_price is empty or not present.');
       }
       if (this.worksheetData?.worksheet_item_store?.length > 0) {
         this.selectedStoreId = [
           this.worksheetData.worksheet_item_store[0].STORE_ID,
         ];
       } else {
-        // console.warn('worksheet_item_store is empty or not present.');
       }
     });
   }
@@ -377,20 +366,19 @@ export class ItemStorePricesComponent {
   }
 
   listAllItems() {
-    const payload = {};
     this.dataservice.getItemsData().subscribe(
       (items: any) => {
         this.allItems = items.data;
         this.allItemsList = this.allItems;
       },
-      (error) => {
+      (error: any) => {
         console.error('Error fetching items:', error);
       },
     );
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
@@ -406,7 +394,6 @@ export class ItemStorePricesComponent {
   }
 
   onRowUpdated(event: any) {
-    console.log('Row updated:', event);
     const updatedData = event.data;
     const rowId = updatedData.ID;
     this.updatedItems[rowId] = {
@@ -426,7 +413,6 @@ export class ItemStorePricesComponent {
       PRICE_LEVEL5_NEW: updatedData.PRICE_LEVEL5_NEW || null,
     };
 
-    console.log('Updated items dictionary:', this.updatedItems);
   }
 
   onCellValueChanged(event: any) {
@@ -455,9 +441,7 @@ export class ItemStorePricesComponent {
     }
     const companyId = 1;
     const userId = 1;
-    const narration = '';
     const defaultStoreId = 1;
-    console.log(this.updatedItems, '==============updatedItems===================')
     const worksheetItemPrice = Object.values(this.updatedItems).map((item) => ({
       ITEM_ID: item.ITEM_ID,
       ITEM_CODE: item.ITEM_CODE,
@@ -475,9 +459,6 @@ export class ItemStorePricesComponent {
       PRICE_LEVEL5_NEW: item.PRICE_LEVEL5_NEW ?? null,
     }));
 
-    console.log('Payload for saving:', worksheetItemPrice)
-    // const updatedList = worksheetItemPrice.map((item: any) => {
-    //   return {
     //     ...item,
     //     PRICE_NEW: item.PRICE_NEW ?? item.SALE_PRICE,
     //     PRICE_LEVEL1_NEW: item.PRICE_LEVEL1_NEW ?? item.SALE_PRICE1,
@@ -485,8 +466,6 @@ export class ItemStorePricesComponent {
     //     PRICE_LEVEL3_NEW: item.PRICE_LEVEL3_NEW ?? item.SALE_PRICE3,
     //     PRICE_LEVEL4_NEW: item.PRICE_LEVEL4_NEW ?? item.SALE_PRICE4,
     //     PRICE_LEVEL5_NEW: item.PRICE_LEVEL5_NEW ?? item.SALE_PRICE5,
-    //   };
-    // });
     const payload = {
       ID: 0,
       COMPANY_ID: companyId,
@@ -496,7 +475,6 @@ export class ItemStorePricesComponent {
       NARRATION: this.narrationText,
       worksheet_item_price: worksheetItemPrice,
     };
-    console.log('Final payload before validation:', payload);
     if (!payload.worksheet_item_price) {
       notify(
         {
@@ -525,8 +503,6 @@ export class ItemStorePricesComponent {
         return false;
       }
 
-      console.log(mrp, standardPrice, 'MRP, Standard Price');
-
       // MRP must be greater than Standard Price
       return mrp <= standardPrice;
     });
@@ -545,8 +521,6 @@ export class ItemStorePricesComponent {
       this.isSaving = false;
       return;
     }
-
-    console.log('========selectedPriceColumns==================', this.selectedPriceColumns)
 
     const invalidItems_required: string[] = [];
 
@@ -613,13 +587,11 @@ export class ItemStorePricesComponent {
       }
 
       if (missingFields.length > 0) {
-        console.log(missingFields, '==========missing fileds================')
         invalidItems_required.push(
           `${item.ITEM_CODE} (${missingFields.join(', ')})`
         );
       }
     });
-    console.log('============invalidItems_required=====', invalidItems_required)
 
     if (invalidItems_required.length > 0) {
       notify(
@@ -883,7 +855,7 @@ export class ItemStorePricesComponent {
     this.verifyItemStorePrices(verificationPayload);
   }
 
-  verifyItemStorePrices(payload) {
+  verifyItemStorePrices(payload: any) {
     if (this.AllowCommitWithSave) {
       this.dataservice
         .verifyItemStorePrices(payload)
@@ -989,7 +961,7 @@ export class ItemStorePricesComponent {
     this.approveItemStoreProperties(verificationPayload);
   }
 
-  approveItemStoreProperties(payload) {
+  approveItemStoreProperties(payload: any) {
     if (this.AllowCommitWithSave) {
       this.dataservice
         .approveworksheetItemPrices(payload)
@@ -1058,13 +1030,13 @@ export class ItemStorePricesComponent {
     this.router.navigate(['/change-price']);
   }
 
-  applyFormula(event) {
+  applyFormula(event: any) {
     if (this.selectedRowKeys.length > 0) {
       this.isPopupVisible = true;
       const selectedRowsData = [];
-      this.selectedRowKeys.forEach((selectedRowId) => {
+      this.selectedRowKeys.forEach((selectedRowId: any) => {
         const selectedRow = this.itemStoresList.find(
-          (row) => row.ID === selectedRowId,
+          (row: any) => row.ID === selectedRowId,
         );
         if (selectedRow) {
           selectedRowsData.push(selectedRow);
@@ -1094,7 +1066,7 @@ export class ItemStorePricesComponent {
     }
   }
 
-  handlePercentageChange(event) {
+  handlePercentageChange(event: any) {
     const percentageValue = parseFloat(this.percentageString);
 
     if (isNaN(percentageValue)) {
@@ -1102,12 +1074,12 @@ export class ItemStorePricesComponent {
       return;
     }
 
-    this.selectedRowKeys.forEach((rowId) => {
-      const selectedRow = this.itemStoresList.find((row) => row.ID === rowId); // Find the row in your data source
+    this.selectedRowKeys.forEach((rowId: any) => {
+      const selectedRow = this.itemStoresList.find((row: any) => row.ID === rowId); // Find the row in your data source
 
       if (selectedRow) {
         // Iterate through each selected sale price option
-        this.selectedSalePrice.forEach((selectedOption) => {
+        this.selectedSalePrice.forEach((selectedOption: any) => {
           const originalPrice = this.oldValues[rowId][selectedOption]; // Use the stored SALE_PRICE value
           let newPrice;
 
@@ -1124,17 +1096,17 @@ export class ItemStorePricesComponent {
     });
   }
 
-  handleSalePriceChange(event) {
+  handleSalePriceChange(event: any) {
     const selectedOptions = event.value; // This will now be an array of selected options
     if (this.selectedRowKeys.length > 0) {
-      this.selectedRowKeys.forEach((selectedRowId) => {
+      this.selectedRowKeys.forEach((selectedRowId: any) => {
         const selectedRow = this.itemStoresList.find(
-          (row) => row.ID === selectedRowId,
+          (row: any) => row.ID === selectedRowId,
         );
         if (selectedRow) {
           // Loop through each selected option
-          selectedOptions.forEach((option) => {
-            const salePriceValue = selectedRow[option]; // Accessing the property dynamically
+          selectedOptions.forEach((option: any) => {
+             // Accessing the property dynamically
           });
         } else {
           console.error(
@@ -1149,14 +1121,14 @@ export class ItemStorePricesComponent {
 
   applyRounding() {
     if (this.selectedRowKeys.length > 0) {
-      this.selectedRowKeys.forEach((selectedRowId) => {
+      this.selectedRowKeys.forEach((selectedRowId: any) => {
         const selectedRow = this.itemStoresList.find(
-          (row) => row.ID === selectedRowId,
+          (row: any) => row.ID === selectedRowId,
         );
 
         if (selectedRow) {
           const selectedOption = this.selectedSalePrice;
-          let salePrice = selectedRow[selectedOption]; // Get the sale price based on the selected option
+           // Get the sale price based on the selected option
 
           // Use the stored original value for rounding
           let originalPrice = this.oldValues[selectedRowId][selectedOption];
@@ -1178,11 +1150,11 @@ export class ItemStorePricesComponent {
 
   applyPriceChange() {
     if (this.selectedRowKeys.length > 0) {
-      this.selectedRowKeys.forEach((rowId) => {
-        const selectedRow = this.itemStoresList.find((row) => row.ID === rowId);
+      this.selectedRowKeys.forEach((rowId: any) => {
+        const selectedRow = this.itemStoresList.find((row: any) => row.ID === rowId);
         if (selectedRow) {
           // Iterate through all selected sale price options
-          this.selectedSalePrice.forEach((selectedOption) => {
+          this.selectedSalePrice.forEach((selectedOption: any) => {
             const originalSalePrice = this.oldValues[rowId][selectedOption]; // Use the original SALE_PRICE
 
             // Calculate the processed price based on increase or decrease
@@ -1226,7 +1198,7 @@ export class ItemStorePricesComponent {
     }
   }
 
-  handleRoundingChange(event) {
+  handleRoundingChange(event: any) {
     this.roundingOption = event.value;
     this.applyRounding(); // Recalculate when rounding option changes
   }

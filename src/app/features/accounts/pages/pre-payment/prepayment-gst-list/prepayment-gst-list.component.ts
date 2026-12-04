@@ -1,21 +1,20 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-prepayment-gst-list',
   templateUrl: './prepayment-gst-list.component.html',
   styleUrls: ['./prepayment-gst-list.component.scss'],
 })
-export class PrepaymentGstListComponent {
+export class PrepaymentGstListComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
 
   PrePaymentListDataSource: any[] = [];
   readonly allowedPageSizes: any = [10, 20, 'all'];
@@ -37,15 +36,6 @@ export class PrepaymentGstListComponent {
   canPrint = false;
   selected_Company_id: any;
 
-  constructor(
-    private dataservice: DataService,
-    private ngZone: NgZone,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-  ) {
-    this.get_PrePaymentList();
-  }
-
   addButtonOptions = {
     text: 'New',
     icon: 'bi bi-file-earmark-plus',
@@ -59,12 +49,6 @@ export class PrepaymentGstListComponent {
     elementAttr: { class: 'add-button' },
   };
 
-  //========================Export data ==========================
-  onExporting(event: any) {
-    const fileName = 'PrePaymentInvoice';
-    this.dataservice.exportDataGrid(event, fileName);
-  }
-
   //=================================refresh=============================
   refreshButtonOptions = {
     icon: 'refresh',
@@ -73,6 +57,34 @@ export class PrepaymentGstListComponent {
     text: '',
   };
 
+  gridButtons = [
+    'edit',
+    {
+      name: 'delete',
+      visible: (e: any) => e.row?.data?.TRANS_STATUS?.trim() === 'Open',
+    },
+  ];
+
+  constructor(
+    private dataservice: DataService,
+    private ngZone: NgZone,
+    private cdr: ChangeDetectorRef,
+    private router: Router,
+  ) {
+    this.get_PrePaymentList();
+  }
+
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+
+  //========================Export data ==========================
+  onExporting(event: any) {
+    const fileName = 'PrePaymentInvoice';
+    this.dataservice.exportDataGrid(event, fileName);
+  }
+
   refreshGrid() {
     if (this.dataGrid?.instance) {
       this.dataGrid.instance.refresh();
@@ -80,11 +92,6 @@ export class PrepaymentGstListComponent {
       this.get_PrePaymentList();
     }
   }
-
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
 
   addPrepayment() {
     this.addPrepaymentPopupOpened = true;
@@ -97,7 +104,6 @@ export class PrepaymentGstListComponent {
   }
 
   ngOnInit(): void {
-    const currentUrl = this.router.url;
 
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -106,8 +112,8 @@ export class PrepaymentGstListComponent {
     const menuGroups = menuResponse.MenuGroups || [];
 
     const packingRights = menuGroups
-      .flatMap((group) => group.Menus)
-      .find((menu) => menu.Path === '/pre-payment');
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === '/pre-payment');
 
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
@@ -123,7 +129,7 @@ export class PrepaymentGstListComponent {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
@@ -133,21 +139,9 @@ export class PrepaymentGstListComponent {
       COMPANY_ID: this.selected_Company_id,
     };
     this.dataservice.get_PrePayment_List(payload).subscribe((res: any) => {
-      console.log(
-        'PrePaymentListDataSource=============================:',
-        res.Data,
-      );
       this.PrePaymentListDataSource = res.Data;
     });
   }
-
-  gridButtons = [
-    'edit',
-    {
-      name: 'delete',
-      visible: (e: any) => e.row?.data?.TRANS_STATUS?.trim() === 'Open',
-    },
-  ];
 
   onEditingStart(event: any) {
     event.cancel = true;
@@ -157,15 +151,8 @@ export class PrepaymentGstListComponent {
     this.selectPrePayment(event);
   }
 
-  // selectPrePayment(event:any){
   //   ;
-  // const id = event.data.TRANS_ID;
-  //    this.dataservice.Select_PrePayment(id).subscribe((res: any) => {
   //
-  //     this.selectedPrePayment = res.Data
-
-  //    })
-  // }
 
   statusCellRender(cellElement: any, cellInfo: any) {
     const status = (cellInfo.data.TRANS_STATUS || '').trim();
@@ -204,7 +191,6 @@ export class PrepaymentGstListComponent {
   DeletePrePayment(event: any) {
     const id = event.data.TRANS_ID;
     this.dataservice.Delete_PrePayment(id).subscribe((res: any) => {
-      console.log('response from delete api:', res);
       if (res.Message === 'Success') {
         notify(
           {

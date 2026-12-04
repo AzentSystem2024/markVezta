@@ -1,21 +1,20 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
+import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
 import { AddInvoiceComponent } from '../add-invoice/add-invoice.component';
-import notify from 'devextreme/ui/notify';
-import { Router } from '@angular/router';
-import DataSource from 'devextreme/data/data_source';
 @Component({
   selector: 'app-invoice-list',
   templateUrl: './invoice-list.component.html',
   styleUrls: ['./invoice-list.component.scss'],
 })
-export class InvoiceListComponent {
+export class InvoiceListComponent implements OnInit {
   @ViewChild(AddInvoiceComponent) addInvoiceComp!: AddInvoiceComponent;
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
@@ -103,9 +102,9 @@ export class InvoiceListComponent {
   vatTitle: any;
   userID: any;
   canVerify: any;
-  isApproveInvoice: boolean;
-  isVerifyInvoice: boolean;
-  isReadOnlyInvoice: boolean;
+  isApproveInvoice!: boolean;
+  isVerifyInvoice!: boolean;
+  isReadOnlyInvoice!: boolean;
 
   getStatusFilterData = [
     {
@@ -128,7 +127,6 @@ export class InvoiceListComponent {
   }
 
   ngOnInit() {
-    const currentUrl = this.router.url;
     //
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -421,12 +419,6 @@ export class InvoiceListComponent {
     this.getInvoiceList('custom');
   }
 
-  private parseDateString(dateStr: string): Date {
-    const [day, month, year] = dateStr
-      .split('-')
-      .map((part) => parseInt(part, 10));
-    return new Date(year, month - 1, day);
-  }
 
   displayExpr = (item: any) => {
     if (!item) return '';

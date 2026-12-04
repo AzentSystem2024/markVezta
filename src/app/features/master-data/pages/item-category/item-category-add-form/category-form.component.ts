@@ -1,8 +1,8 @@
 import {
-  Component,
-  EventEmitter,
-  OnInit,
-  Output,
+    Component,
+    EventEmitter,
+    OnInit,
+    Output
 } from '@angular/core';
 import { DataService } from 'src/app/services/index';
 

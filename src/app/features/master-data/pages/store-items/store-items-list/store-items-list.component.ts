@@ -1,24 +1,22 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Output,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    EventEmitter, OnInit, Output,
+    ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { StoreItemsComponent } from '../store-items/store-items.component';
-import { AuthService, DataService } from 'src/app/services';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
+import { AuthService, DataService } from 'src/app/services';
+import { StoreItemsComponent } from '../store-items/store-items.component';
 @Component({
   selector: 'app-store-items-list',
   templateUrl: './store-items-list.component.html',
   styleUrls: ['./store-items-list.component.scss'],
 })
-export class StoreItemsListComponent {
-  @ViewChild(StoreItemsComponent) StoreItemsComponent: StoreItemsComponent;
-  // @ViewChild(DxDataGridComponent, { static: true })
+export class StoreItemsListComponent implements OnInit {
+  @ViewChild(StoreItemsComponent) StoreItemsComponent!: StoreItemsComponent;
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
 
   @Output()
   editingStart = new EventEmitter<any>();
@@ -45,7 +43,7 @@ export class StoreItemsListComponent {
   allItems: any;
   allItemsList: any;
   totalRowCount: any;
-  filteredStoreList: any[];
+  filteredStoreList: any[] = [];
   filteredStoreId: any;
   selected_Company_id: any;
 
@@ -66,7 +64,6 @@ export class StoreItemsListComponent {
     });
     dataservice.getDropdownData('BRAND').subscribe((data) => {
       this.brand = data;
-      console.log(this.brand, 'BRAND');
     });
     dataservice.getDropdownData('SUPPLIER').subscribe((data) => {
       this.supplier = data;
@@ -75,12 +72,9 @@ export class StoreItemsListComponent {
 
   ngOnInit() {
     this.loadStores();
-    console.log(this.selectedStoreId, 'NAME');
     this.getStoresById(this.selectedStoreId);
-    // if (this.selectedData && this.selectedData.ID) {
     this.getSelectedItemsData(this.selectedData);
 
-    // }
     this.sesstion_Details();
     this.getDepartment();
   }
@@ -103,18 +97,15 @@ export class StoreItemsListComponent {
   }
 
   listAllItems() {
-    // const payload = {
     //   COMPANY_ID: this.selected_Company_id,
-    // };
     this.dataservice.getItemsData().subscribe(
       (items: any) => {
         this.allItems = items.data;
         this.allItemsList = this.allItems;
 
-        console.log(this.itemsList, 'ITEMLIST');
         this.totalRowCount = this.allItems.length;
       },
-      (error) => {
+      (error: any) => {
         console.error('Error fetching items:', error);
       },
     );
@@ -132,7 +123,6 @@ export class StoreItemsListComponent {
   }
 
   openAddFormPopup() {
-    console.log('hi');
     this.addFormPopupVisible = true;
     this.cdr.detectChanges();
   }
@@ -149,7 +139,6 @@ export class StoreItemsListComponent {
 
   onDropdownValueChanged(event: any) {
     const storeId = event.value; // Get the selected store ID
-    console.log(storeId, 'SELECTED STORE ID');
 
     // Call the function to filter the stores by the same ID
     this.getStoresById(storeId);
@@ -161,19 +150,15 @@ export class StoreItemsListComponent {
       COMPANY_ID: this.selected_Company_id,
     };
     this.dataservice.getStoresData(payload).subscribe((response) => {
-      console.log(response, '=====================');
       this.filteredStores = response.filter(
         (store: any) => store.ID === storeId,
       ); // Filter stores by ID
-      console.log(this.filteredStores, 'FILTERED STORES WITH SAME ID');
       if (this.filteredStores && this.filteredStores.length > 0) {
         this.filteredStores.forEach((store: any) => {
-          console.log('Filtered Store ID:', store.ID);
         });
         this.filteredStoreId = this.filteredStores[0].ID;
         this.listItemsByStoreId(storeId);
       } else {
-        console.log('No stores found with this ID');
       }
     });
   }
@@ -184,25 +169,21 @@ export class StoreItemsListComponent {
     };
     this.dataservice.getStoresData(payload).subscribe((response) => {
       this.store = response;
-      console.log(this.store, '=========');
       // Filter out the default store (ID = 1) from the dropdown list
       this.filteredStoreList = this.store.filter((store) => store.ID !== 1);
 
-      console.log(this.filteredStoreList, 'FILTERED STORE LIST');
     });
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
 
   listItemsByStoreId(storeId: number) {
     if (storeId == 1) {
-      // const payload = {
       //   COMPANY_ID: this.selected_Company_id,
-      // };
       this.dataservice.getItemsData().subscribe((response: any) => {
         this.items = response;
         this.itemsList = response.data;
@@ -212,9 +193,7 @@ export class StoreItemsListComponent {
         (response: any) => {
           this.items = response;
           this.itemsList = response.data;
-          console.log(this.itemsList, 'ITEMLIST');
           this.dataGrid.instance.refresh();
-          // this.filterItems();
         },
         (error) => {
           console.error('Error fetching items:', error);

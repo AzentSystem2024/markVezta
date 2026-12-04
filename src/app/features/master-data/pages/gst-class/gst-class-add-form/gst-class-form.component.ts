@@ -1,7 +1,6 @@
 import {
-  Component,
-  NgZone,
-  ViewChild,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
 import { DxValidationGroupComponent } from 'devextreme-angular';
 import { DataService } from 'src/app/services';
@@ -11,7 +10,7 @@ import { DataService } from 'src/app/services';
   templateUrl: './gst-class-form.component.html',
   styleUrls: ['./gst-class-form.component.scss'],
 })
-export class GstClassFormComponent {
+export class GstClassFormComponent implements OnInit {
   @ViewChild('vatValidationGroup', { static: false })
   validationGroup!: DxValidationGroupComponent;
 
@@ -34,7 +33,6 @@ export class GstClassFormComponent {
   };
   ledgerList: any;
   newVatclass = this.formVatclassData;
-  getNewVatclassData = () => ({ ...this.newVatclass });
   router: any;
   canAdd: any;
   canEdit: any;
@@ -54,12 +52,10 @@ export class GstClassFormComponent {
     private dataService: DataService,
     private ngZone: NgZone,
   ) {}
+  getNewVatclassData = () => ({ ...this.newVatclass });
 
   ngOnInit() {
     const userDataString = localStorage.getItem('userData');
-    const userData = JSON.parse(
-      sessionStorage.getItem('savedUserData') || '{}',
-    );
 
     if (userDataString) {
       const userData = JSON.parse(userDataString);
@@ -102,7 +98,6 @@ export class GstClassFormComponent {
   keyPressCode(event: any) {
     const charCode = event.which ? event.which : event.keyCode;
 
-    // Allow alphanumeric characters (A-Z, a-z, 0-9)
     if (
       (charCode >= 65 && charCode <= 90) || // A-Z
       (charCode >= 97 && charCode <= 122) || // a-z

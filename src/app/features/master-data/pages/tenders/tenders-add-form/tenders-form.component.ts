@@ -1,10 +1,5 @@
 import {
-  Component,
-  OnInit,
-  ViewChild,
-  Input,
-  SimpleChanges,
-  OnChanges,
+    Component, Input, OnChanges, OnInit, SimpleChanges, ViewChild
 } from '@angular/core';
 import { DxValidationGroupComponent } from 'devextreme-angular';
 
@@ -18,7 +13,7 @@ import { DataService } from 'src/app/services';
 export class TendersFormComponent implements OnInit, OnChanges {
   @Input() formData: any;
   @ViewChild(DxValidationGroupComponent)
-  validationGroup: DxValidationGroupComponent;
+  validationGroup!: DxValidationGroupComponent;
   additionalInformationRequired: boolean = false;
   allowOpening: boolean = false;
   allowDeclaration: boolean = false;
@@ -42,17 +37,10 @@ export class TendersFormComponent implements OnInit, OnChanges {
     ADDITIONAL_INFO_REQUIRED: false,
     AC_HEAD_ID: null,
   };
+  newTender = this.formTenderData;
   constructor(private service: DataService) {
     this.get_Session_details()
     this.get_Ledger_drop()
-  }
-  newTender = this.formTenderData;
-
-  get_Session_details() {
-    const menuResponse = JSON.parse(
-      sessionStorage.getItem('savedUserData') || '{}',
-    );
-    this.IsHQApp = menuResponse.GeneralSettings.IS_HQ_APP
   }
 
   getNewTenderData = () => ({
@@ -65,9 +53,46 @@ export class TendersFormComponent implements OnInit, OnChanges {
       : this.newTender.CURRENCY_ID
   });
 
+  validateTenderCode = (e: any): boolean => {
+    const value = (e.value || '').trim().toLowerCase();
+
+    if (!value || !this.tenders?.length) return true;
+
+    const currentId = this.newTender?.ID || 0;
+
+    return !this.tenders.some((item: any) => {
+      const code = (item.CODE || '').trim().toLowerCase();
+
+      return code === value && item.ID !== currentId;
+    });
+  };
+  validateTenderDescription = (e: any): boolean => {
+    const value = (e.value || '').trim().toLowerCase();
+
+    if (!value || !this.tenders?.length) return true;
+
+    const currentId = this.newTender?.ID || 0;
+
+    return !this.tenders.some((item: any) => {
+      const code = (item.DESCRIPTION || '').trim().toLowerCase();
+
+      return code === value && item.ID !== currentId;
+    });
+  };
+  //===================== Ledger validaiton--------============================
+  validateLedger = (e: any) => {
+    return e.value !== 0 && e.value !== null && e.value !== undefined;
+  };
+
+  get_Session_details() {
+    const menuResponse = JSON.parse(
+      sessionStorage.getItem('savedUserData') || '{}',
+    );
+    this.IsHQApp = menuResponse.GeneralSettings.IS_HQ_APP
+  }
+
   get_Ledger_drop() {
     this.service.get_ac_ledger_drp().subscribe((res: any) => {
-      console.log(res)
       this.Ledger_list = res
 
     })
@@ -102,7 +127,6 @@ export class TendersFormComponent implements OnInit, OnChanges {
       this.allowDeclaration = this.formData.ALLOW_DECLARATION;
       this.additionalInformationRequired = this.formData.ADDITIONAL_INFO_REQUIRED;
 
-      console.log(this.formData, 'formData received in child');
     }
   }
 
@@ -121,47 +145,14 @@ export class TendersFormComponent implements OnInit, OnChanges {
       this.tenders = response;
     });
   }
-
-  validateTenderCode = (e: any): boolean => {
-    const value = (e.value || '').trim().toLowerCase();
-
-    if (!value || !this.tenders?.length) return true;
-
-    const currentId = this.newTender?.ID || 0;
-
-    return !this.tenders.some((item: any) => {
-      const code = (item.CODE || '').trim().toLowerCase();
-
-      return code === value && item.ID !== currentId;
-    });
-  };
-  validateTenderDescription = (e: any): boolean => {
-    const value = (e.value || '').trim().toLowerCase();
-
-    if (!value || !this.tenders?.length) return true;
-
-    const currentId = this.newTender?.ID || 0;
-
-    return !this.tenders.some((item: any) => {
-      const code = (item.DESCRIPTION || '').trim().toLowerCase();
-
-      return code === value && item.ID !== currentId;
-    });
-  };
   //======================reset function
 
   ResetFuction() {
-    console.log("=============close thus function==========================")
 
-    // this.newTender.DISPLAY_ORDER = 0;
     this.allowOpening = false;
     this.allowDeclaration = false;
     this.formTenderData.ADDITIONAL_INFO_REQUIRED = false;
     this.additionalInformationRequired = false
   }
-  //===================== Ledger validaiton--------============================
-  validateLedger = (e: any) => {
-    return e.value !== 0 && e.value !== null && e.value !== undefined;
-  };
 
 }

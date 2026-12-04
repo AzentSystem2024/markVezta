@@ -1,50 +1,24 @@
 import {
-  Component,
-  Input,
-  NgZone,
-  ViewChild,
+    Component, NgZone, OnInit, ViewChild
 } from '@angular/core';
-import {
-  DxDataGridComponent,
-} from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
-import { pack } from 'html2canvas/dist/types/css/types/color';
+import {
+    DxDataGridComponent
+} from 'devextreme-angular';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-pdc-list',
   templateUrl: './pdc-list.component.html',
   styleUrls: ['./pdc-list.component.scss'],
 })
-export class PdcListComponent {
+export class PdcListComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
   isEditReadOnly: boolean = false;
   popupMode: 'new' | 'edit' | 'verify' | 'approve' | 'view' = 'new';
   popupTitle = 'New PDC';
-
-  setPopupMode(mode: 'new' | 'edit' | 'verify' | 'approve' | 'view') {
-    this.popupMode = mode;
-
-    switch (mode) {
-      case 'new':
-        this.popupTitle = 'New PDC';
-        break;
-      case 'edit':
-        this.popupTitle = 'Edit PDC';
-        break;
-      case 'verify':
-        this.popupTitle = 'Verify PDC';
-        break;
-      case 'approve':
-        this.popupTitle = 'Approve PDC';
-        break;
-      case 'view':
-        this.popupTitle = 'View PDC';
-        break;
-    }
-  }
 
   PDCListDataSource: any[] = [];
   fullPDCList: any[] = [];
@@ -58,10 +32,10 @@ export class PdcListComponent {
   selectedEmployee: any;
   selectedDateRange: any = 'today';
   selectedEntryDateRange: any = 'today';
-  startDate: Date;
-  EndDate: Date;
-  entrystartDate: Date;
-  entryEndDate: Date;
+  startDate!: Date;
+  EndDate!: Date;
+  entrystartDate!: Date;
+  entryEndDate!: Date;
   customStartDate: any = null;
   customEndDate: any = null;
   entrycustomStartDate: any = null;
@@ -83,7 +57,6 @@ export class PdcListComponent {
   monthDataSource: { name: string; value: any }[];
   selectedmonth: any = '';
   dateRanges = [
-    //  {
     //   label: 'All',
     //   value: 'all',
     // },
@@ -101,7 +74,6 @@ export class PdcListComponent {
   ];
 
   entryDateRanges = [
-    //   {
     //   label: 'All',
     //   value: 'all',
     // },
@@ -126,8 +98,6 @@ export class PdcListComponent {
 
   selectedStatus = this.StatusfilterOptions[0].id;
   selectedType = this.priorities[0]; // default to 'Issued'
-
-  // selectedStatusFilterAction = this.StatusfilterOptions.find((p) => p.id === 1);
 
   searchButtonOptions = {
     icon: 'search',
@@ -168,6 +138,88 @@ export class PdcListComponent {
   selected_Company_id: any;
   userId: any;
   isFilterOpened: boolean = false;
+
+  gridButtons = [
+    'edit',
+    {
+      name: 'delete',
+      visible: (e: any) => e.row?.data?.ENTRY_STATUS?.trim() === 'Open',
+    },
+  ];
+
+  getStatusFilterData = [
+    {
+      text: 'Approved',
+      value: 'Approved',
+    },
+    {
+      text: 'Open',
+      value: 'Open',
+    },
+  ];
+
+  constructor(
+    private dataservice: DataService,
+    private ngZone: NgZone,
+    private router: Router,
+  ) {
+    const currentYear = new Date().getFullYear();
+    for (let year = currentYear; year >= 2015; year--) {
+      this.years.push(year);
+    }
+    this.selectedYear = currentYear;
+    //============Month field dataSource===============
+    this.monthDataSource = this.dataservice.getMonths();
+    this.get_PDC_list();
+  }
+
+  //====to show the selected custom date range in due==========
+  displayDueDateExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.startDate && this.EndDate) {
+      const from = this.formatAsDDMMYYYY(this.startDate);
+      const to = this.formatAsDDMMYYYY(this.EndDate);
+      return `${from} to ${to}`;
+    }
+
+    return item.label;
+  };
+
+  //====to show the selected custom date range in entry==========
+  displayEntryDateExpr = (item: any) => {
+    if (!item) return '';
+
+    if (item.value === 'custom' && this.entrystartDate && this.entryEndDate) {
+      const from = this.formatAsDDMMYYYY(this.entrystartDate);
+      const to = this.formatAsDDMMYYYY(this.entryEndDate);
+      return `${from} to ${to}`;
+    }
+
+    return item.label;
+  };
+
+  setPopupMode(mode: 'new' | 'edit' | 'verify' | 'approve' | 'view') {
+    this.popupMode = mode;
+
+    switch (mode) {
+      case 'new':
+        this.popupTitle = 'New PDC';
+        break;
+      case 'edit':
+        this.popupTitle = 'Edit PDC';
+        break;
+      case 'verify':
+        this.popupTitle = 'Verify PDC';
+        break;
+      case 'approve':
+        this.popupTitle = 'Approve PDC';
+        break;
+      case 'view':
+        this.popupTitle = 'View PDC';
+        break;
+    }
+  }
 
   //========================Export data ==========================
   onExporting(event: any) {
@@ -379,21 +431,6 @@ export class PdcListComponent {
     this.get_PDC_list();
   }
 
-  constructor(
-    private dataservice: DataService,
-    private ngZone: NgZone,
-    private router: Router,
-  ) {
-    const currentYear = new Date().getFullYear();
-    for (let year = currentYear; year >= 2015; year--) {
-      this.years.push(year);
-    }
-    this.selectedYear = currentYear;
-    //============Month field dataSource===============
-    this.monthDataSource = this.dataservice.getMonths();
-    this.get_PDC_list();
-  }
-
   addPDC() {
     this.setPopupMode('new');
     this.addPDCPopupOpened = true;
@@ -406,12 +443,6 @@ export class PdcListComponent {
     return `${day}/${month}/${year}`;
   }
 
-  private parseDateString(dateStr: string): Date {
-    const [day, month, year] = dateStr
-      .split('-')
-      .map((part) => parseInt(part, 10));
-    return new Date(year, month - 1, day);
-  }
   private formatAsDDMMYYYY(d: Date): string {
     const day = d.getDate().toString().padStart(2, '0');
     const month = (d.getMonth() + 1).toString().padStart(2, '0');
@@ -432,32 +463,6 @@ export class PdcListComponent {
       this.showEntryCustomDatePopup = true;
     }
   }
-
-  //====to show the selected custom date range in due==========
-  displayDueDateExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.startDate && this.EndDate) {
-      const from = this.formatAsDDMMYYYY(this.startDate);
-      const to = this.formatAsDDMMYYYY(this.EndDate);
-      return `${from} to ${to}`;
-    }
-
-    return item.label;
-  };
-
-  //====to show the selected custom date range in entry==========
-  displayEntryDateExpr = (item: any) => {
-    if (!item) return '';
-
-    if (item.value === 'custom' && this.entrystartDate && this.entryEndDate) {
-      const from = this.formatAsDDMMYYYY(this.entrystartDate);
-      const to = this.formatAsDDMMYYYY(this.entryEndDate);
-      return `${from} to ${to}`;
-    }
-
-    return item.label;
-  };
 
   // ========Due custom date===============
   applyCustomDateFilter() {
@@ -589,25 +594,6 @@ export class PdcListComponent {
       return typeMatch && statusMatch && chequeDateValid && entryDateValid;
     });
   }
-
-  gridButtons = [
-    'edit',
-    {
-      name: 'delete',
-      visible: (e: any) => e.row?.data?.ENTRY_STATUS?.trim() === 'Open',
-    },
-  ];
-
-  getStatusFilterData = [
-    {
-      text: 'Approved',
-      value: 'Approved',
-    },
-    {
-      text: 'Open',
-      value: 'Open',
-    },
-  ];
 
   onVerifyInvoice(e: any) {
     e.cancel = true;

@@ -1,16 +1,16 @@
-import { Component, NgZone, ViewChild } from '@angular/core';
+import { Component, NgZone, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
 import { ExportService } from 'src/app/services/export.service';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-eos',
   templateUrl: './eos.component.html',
   styleUrls: ['./eos.component.scss'] })
-export class EOSComponent {
+export class EOSComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
 
@@ -32,6 +32,52 @@ export class EOSComponent {
   canDelete = false;
   canApprove = false;
   canPrint = false;
+
+  selectedData: any;
+  currentFilter: string = 'auto';
+  AddEOSPopup = false;
+  UpdateEOSPopup = false;
+  editingRowData: any = {}; // To store the selected row's data
+  Status: boolean = false;
+  Eos: any;
+  isFilterOpened = false;
+
+  searchButtonOptions = {
+    icon: 'search',
+    hint: 'Show / Hide Filters',
+    stylingMode: 'contained',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.toggleFilters() };
+
+  refreshButtonOptions = {
+    icon: 'refresh',
+    hint: 'Refresh',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => {
+      this.ngZone.run(() => this.refreshGrid());
+    },
+    text: '' };
+
+  addButtonOptions = {
+    type: 'default',
+    stylingMode: 'contained',
+    hint: 'Add new entry',
+    onClick: () => {
+      this.ngZone.run(() => this.addEOS());
+    },
+    elementAttr: { class: 'add-button' },
+
+    template: () => {
+      return `
+      <div class="add-btn-content">
+        <span class="iconify"
+              data-icon="formkit:add"
+              data-width="20"
+              data-height="20"></span>
+        <span class="add-text">New</span>
+      </div>
+    `;
+    } };
   constructor(
     private fb: FormBuilder,
     private dataservice: DataService,
@@ -48,15 +94,6 @@ export class EOSComponent {
     this.get_EOS_List();
   }
 
-  selectedData: any;
-  currentFilter: string = 'auto';
-  AddEOSPopup = false;
-  UpdateEOSPopup = false;
-  editingRowData: any = {}; // To store the selected row's data
-  Status: boolean = false;
-  Eos: any;
-  isFilterOpened = false;
-
   isUpdateAllowed = (e: any): boolean => {
     if (!this.canEdit) return false;
     if (e.row?.data?.ID < 5) {
@@ -71,6 +108,32 @@ export class EOSComponent {
       return false;
     }
     return true;
+  };
+
+  refresh = () => {
+    this.dataGrid.instance.refresh();
+  };
+
+  getSerialNumber = (rowIndex: number) => {
+    return rowIndex + 1;
+  };
+
+  statusCellTemplate = (cellElement: any, cellInfo: any) => {
+    const status = cellInfo.value; // Get the value from `calculateCellValue`
+    const text = status; // Use the calculated value ("Inactive" or "Active")
+
+    // Apply the dynamic styles and content
+    cellElement.innerHTML = `
+<span style="
+  color: white;
+  padding: 2px 3px;
+  border-radius: 5px;
+  display: inline-block;
+  text-align: center;
+  min-width: 60px;"
+>
+  ${text}
+</span>`;
   };
 
   ngOnInit() {
@@ -101,13 +164,6 @@ export class EOSComponent {
     this.UpdateEOSPopup = true;
   }
 
-  searchButtonOptions = {
-    icon: 'search',
-    hint: 'Show / Hide Filters',
-    stylingMode: 'contained',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleFilters() };
-
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
 
@@ -119,42 +175,12 @@ export class EOSComponent {
     }
   }
 
-  refreshButtonOptions = {
-    icon: 'refresh',
-    hint: 'Refresh',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => {
-      this.ngZone.run(() => this.refreshGrid());
-    },
-    text: '' };
-
   refreshGrid() {
     if (this.dataGrid?.instance) {
       this.dataGrid.instance.refresh(); // Or reload data from API if needed
     }
     this.get_EOS_List();
   }
-
-  addButtonOptions = {
-    type: 'default',
-    stylingMode: 'contained',
-    hint: 'Add new entry',
-    onClick: () => {
-      this.ngZone.run(() => this.addEOS());
-    },
-    elementAttr: { class: 'add-button' },
-
-    template: () => {
-      return `
-      <div class="add-btn-content">
-        <span class="iconify"
-              data-icon="formkit:add"
-              data-width="20"
-              data-height="20"></span>
-        <span class="add-text">New</span>
-      </div>
-    `;
-    } };
 
   onEditingStart(event: any) {
     event.cancel = true;
@@ -166,35 +192,9 @@ export class EOSComponent {
     this.exportService.onExporting(event, 'eos');
   }
 
-  refresh = () => {
-    this.dataGrid.instance.refresh();
-  };
-
   formatStatus(data: any) {
     return data.IS_INACTIVE ? 'Inactive' : 'Active';
   }
-
-  getSerialNumber = (rowIndex: number) => {
-    return rowIndex + 1;
-  };
-
-  statusCellTemplate = (cellElement: any, cellInfo: any) => {
-    const status = cellInfo.value; // Get the value from `calculateCellValue`
-    const text = status; // Use the calculated value ("Inactive" or "Active")
-
-    // Apply the dynamic styles and content
-    cellElement.innerHTML = `
-<span style="
-  color: white;
-  padding: 2px 3px;
-  border-radius: 5px;
-  display: inline-block;
-  text-align: center;
-  min-width: 60px;"
->
-  ${text}
-</span>`;
-  };
 
   getStatusFlagClass(IS_INACTIVE: boolean): string {
     return IS_INACTIVE ? 'flag-red' : 'flag-green';

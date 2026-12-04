@@ -41,9 +41,9 @@ export class UserLevelsFormComponent implements OnInit {
 
   newUserLevel = this.formUserLevelData;
 
-  getNewUserLevelData = () => ({ ...this.newUserLevel });
-
   constructor(private service: DataService) {}
+
+  getNewUserLevelData = () => ({ ...this.newUserLevel });
 
   ngOnInit(): void {
     this.get_All_MenuList();
@@ -200,7 +200,7 @@ export class UserLevelsFormComponent implements OnInit {
     const combinedRights = [];
 
     Object.keys(this.selectedRows).forEach((tabKey) => {
-      this.selectedRows[tabKey].forEach((row) => {
+      this.selectedRows[tabKey].forEach((row: any) => {
         combinedRights.push({
           MODULE_ID: row.ID, // Assuming ID is the unique identifier for MODULE_ID
           IS_ADD: row.canAdd ? true : false,

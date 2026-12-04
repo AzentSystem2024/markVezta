@@ -1,24 +1,23 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DataService } from 'src/app/services/index';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services/index';
 
 @Component({
   selector: 'app-leavelist',
   templateUrl: './leavelist.component.html',
   styleUrls: ['./leavelist.component.scss']
 })
-export class LeavelistComponent {
+export class LeavelistComponent implements OnInit {
 
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
 
   isColumnChooserVisible = false;
 
@@ -45,6 +44,125 @@ export class LeavelistComponent {
 
   ];
   appType: any;
+
+  LeavelistReport: any;
+  company_list: any[] = [];
+  selectedCompanyId: any;
+  company_id: any;
+  fin_id: any[] = [];
+  savedUserData: any;
+  selected_from_date: any;
+  selected_To_date: any;
+  selected_fin_id: any;
+  formatted_from_date: any;
+  formatted_To_date: any;
+  selected_Company_id: any;
+  loadingInvoice = false;
+  popupReady = false;
+  ledgerRowCount = 0;
+  selectedYear: number | null = null;
+  years: number[] = [];
+  monthDataSource: { name: string; value: any }[];
+  selectedmonth: any = '';
+  transtypeId: any;
+  selectedPayroll: any;
+  Store: any;
+  selectedStoreid: any;
+  vat_title: any;
+  Department: any;
+  select_department_id!: number;
+  paymentType: any;
+  selected_payment_mode: any;
+  EmployeeDropdown: any;
+  selectedEmployeeId!: number;
+  isSummaryVisible = true;
+  isFilterOpened = false;
+  ColumnNames:any;
+
+  searchButtonOptions = {
+    icon: 'search',
+    hint: 'Show / Hide Filters',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.toggleFilters(),
+  };
+
+  refreshButtonOptions = {
+    icon: 'refresh',
+    hint: 'Refresh',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => {
+      this.ngZone.run(() => this.refreshGrid());
+    },
+    text: '',
+  };
+
+  columnChooserButtonOptions = {
+    icon: 'columnchooser',
+    hint: 'Choose Columns',
+    stylingMode: 'outlined',
+    onClick: () => this.openColumnChooser(),
+  };
+
+  summaryButtonOptions = {
+    icon: 'chevrondown',
+    hint: 'Hide Summary',
+    stylingMode: 'outlined',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.toggleSummary(),
+  };
+
+  summaryColumnsData = {
+
+    totalItems: [
+      {
+        column: 'LeaveBalance',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        showInColumn: 'LeaveBalance',
+        alignment: 'right',
+      },
+    ],
+    groupItems: [
+      {
+        column: 'LeaveBalance',
+        summaryType: 'sum',
+        displayFormat: '{0}',
+        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+        alignByColumn: true,
+      },
+    ],
+    calculateCustomSummary: (options: any) => {
+      if (options.name === 'summaryRow') {
+        // Custom logic if needed
+      }
+    },
+  };
+
+  constructor(
+    private dataService: DataService,
+    private router: Router,
+    private cdr: ChangeDetectorRef,
+    private ngZone: NgZone,
+  ) {
+
+    //============Year field dataSource===============
+    const currentYear = new Date().getFullYear();
+    for (let year = currentYear; year >= 2015; year--) {
+      this.years.push(year);
+    }
+    this.selectedYear = currentYear;
+    //============Month field dataSource===============
+    this.monthDataSource = this.dataService.getMonths();
+    const currentMonth = new Date().getMonth(); // 0 = Jan, 6 = Jul, 11 = Dec
+    this.selectedmonth = currentMonth;
+  }
+   findColumnLocation = (e: any) => {
+    const columnName = e.itemData;
+    if (columnName != '' && columnName != null) {
+      this.dataService.makeColumnVisible(this.dataGrid, columnName);
+    }
+  };
 
   openColumnChooser(): void {
     const grid = this.dataGrid?.instance;
@@ -91,61 +209,7 @@ export class LeavelistComponent {
     }));
   }
 
-  LeavelistReport: any;
-  company_list: any[] = [];
-  selectedCompanyId: any;
-  company_id: any;
-  fin_id: any[] = [];
-  savedUserData: any;
-  selected_from_date: any;
-  selected_To_date: any;
-  selected_fin_id: any;
-  formatted_from_date: any;
-  formatted_To_date: any;
-  selected_Company_id: any;
-  loadingInvoice = false;
-  popupReady = false;
-  ledgerRowCount = 0;
-  selectedYear: number | null = null;
-  years: number[] = [];
-  monthDataSource: { name: string; value: any }[];
-  selectedmonth: any = '';
-  transtypeId: any;
-  selectedPayroll: any;
-  Store: any;
-  selectedStoreid: any;
-  vat_title: any;
-  Department: any;
-  select_department_id: number;
-  paymentType: any;
-  selected_payment_mode: any;
-  EmployeeDropdown: any;
-  selectedEmployeeId: number;
-  isSummaryVisible = true;
-  isFilterOpened = false;
-  ColumnNames:any;
-
-  constructor(
-    private dataService: DataService,
-    private router: Router,
-    private cdr: ChangeDetectorRef,
-    private ngZone: NgZone,
-  ) {
-
-    //============Year field dataSource===============
-    const currentYear = new Date().getFullYear();
-    for (let year = currentYear; year >= 2015; year--) {
-      this.years.push(year);
-    }
-    this.selectedYear = currentYear;
-    //============Month field dataSource===============
-    this.monthDataSource = this.dataService.getMonths();
-    const currentMonth = new Date().getMonth(); // 0 = Jan, 6 = Jul, 11 = Dec
-    this.selectedmonth = currentMonth;
-  }
-
   ngOnInit() {
-    console.log('ledgerstatementttttttttttttttttttttt');
     const today = new Date();
     const SystemDate =
       today.getFullYear() +
@@ -180,13 +244,6 @@ export class LeavelistComponent {
     this.showParameters = !this.showParameters;
   }
 
-  searchButtonOptions = {
-    icon: 'search',
-    hint: 'Show / Hide Filters',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleFilters(),
-  };
-
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
     const grid = this.dataGrid?.instance;
@@ -196,37 +253,12 @@ export class LeavelistComponent {
     }
   }
 
-  refreshButtonOptions = {
-    icon: 'refresh',
-    hint: 'Refresh',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => {
-      this.ngZone.run(() => this.refreshGrid());
-    },
-    text: '',
-  };
-
   refreshGrid() {
     if (this.dataGrid?.instance) {
       this.dataGrid.instance.refresh();
     }
     this.Leavelist_Report();
   }
-
-  columnChooserButtonOptions = {
-    icon: 'columnchooser',
-    hint: 'Choose Columns',
-    stylingMode: 'outlined',
-    onClick: () => this.openColumnChooser(),
-  };
-
-  summaryButtonOptions = {
-    icon: 'chevrondown',
-    hint: 'Hide Summary',
-    stylingMode: 'outlined',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleSummary(),
-  };
 
   toggleSummary(): void {
     this.isSummaryVisible = !this.isSummaryVisible;
@@ -253,12 +285,6 @@ export class LeavelistComponent {
       hint: this.isSummaryVisible ? 'Hide Summary' : 'Show Summary',
     };
   }
-   findColumnLocation = (e: any) => {
-    const columnName = e.itemData;
-    if (columnName != '' && columnName != null) {
-      this.dataService.makeColumnVisible(this.dataGrid, columnName);
-    }
-  };
 
   updateVisibleColumnNames() {
   if (this.dataGrid?.instance) {
@@ -352,7 +378,7 @@ onGridOptionChanged(e: any) {
   }
 
   sesstion_Details() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
 
@@ -432,16 +458,12 @@ onGridOptionChanged(e: any) {
   }
 
   onViewClick(e: any) {
-    console.log(e);
-    const TRANS_TYPE_ID = e.row.data.TRANS_TYPE_ID;
 
-    const trans_id = e.row.data.TRANS_ID;
     this.loadingInvoice = true;
     this.popupReady = false;
   }
 
   isViewVisible(e: any): boolean {
-    console.log(e.row.data, 'event');
     this.transtypeId = e.row.data.TRANS_TYPE_ID;
     return this.transtypeId !== 0 && this.transtypeId !== 1;
   }
@@ -451,34 +473,6 @@ onGridOptionChanged(e: any) {
     this.popupReady = true;
     this.cdr.detectChanges();
   }
-
-  summaryColumnsData = {
-
-    totalItems: [
-      {
-        column: 'LeaveBalance',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        showInColumn: 'LeaveBalance',
-        alignment: 'right',
-      },
-    ],
-    groupItems: [
-      {
-        column: 'LeaveBalance',
-        summaryType: 'sum',
-        displayFormat: '{0}',
-        valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-        alignByColumn: true,
-      },
-    ],
-    calculateCustomSummary: (options) => {
-      if (options.name === 'summaryRow') {
-        // Custom logic if needed
-      }
-    },
-  };
 
   onExporting(event: any) {
     const fileName = 'LeaveList Report';

@@ -1,16 +1,16 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  NgZone,
-  OnInit,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    NgZone,
+    OnInit,
+    ViewChild
 } from '@angular/core';
-import { Router, NavigationEnd } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
+import { DxDataGridComponent, DxValidationGroupComponent } from 'devextreme-angular';
 import { filter } from 'rxjs/operators';
-import { DxValidationGroupComponent, DxDataGridComponent } from 'devextreme-angular';
 
-import { DataService } from 'src/app/services/index';
 import DataSource from 'devextreme/data/data_source';
+import { DataService } from 'src/app/services/index';
 
 // Modules
 @Component({
@@ -48,51 +48,6 @@ export class LedgerStatementComponent implements OnInit {
     { dataField: 'BALANCE', caption: 'Balance' },
   ];
   auto: any;
-
-  openColumnChooser(): void {
-    const grid = this.dataGrid?.instance;
-
-    if (!grid) {
-      return;
-    }
-
-    this.tempColumns = this.chooserColumns.map((column) => ({
-      ...column,
-      caption:
-        column.dataField === 'STORE_NAME' && this.appType === 'VEZTA'
-          ? 'Facility'
-          : column.caption,
-      visible: grid.columnOption(column.dataField, 'visible') !== false,
-    }));
-
-    this.isColumnChooserVisible = true;
-  }
-
-  applyColumnChooser(): void {
-    const grid = this.dataGrid?.instance;
-
-    if (!grid) {
-      return;
-    }
-
-    this.tempColumns.forEach((column) => {
-      grid.columnOption(column.dataField, 'visible', column.visible);
-    });
-
-    this.isColumnChooserVisible = false;
-  }
-
-  cancelColumnChooser(): void {
-    this.tempColumns = [];
-    this.isColumnChooserVisible = false;
-  }
-
-  resetColumnSelection(): void {
-    this.tempColumns = this.tempColumns.map((column) => ({
-      ...column,
-      visible: true,
-    }));
-  }
   // -------------------------------------------------------------
   // Data Sources & Core Lists
   // -------------------------------------------------------------
@@ -204,6 +159,128 @@ export class LedgerStatementComponent implements OnInit {
   isFilterOpened=false;
   ColumnNames:any;
 
+  refreshButtonOptions = {
+    icon: 'refresh',
+    hint: 'Refresh',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.refreshGrid(),
+    text: '',
+  };
+
+  searchButtonOptions = {
+    icon: 'search',
+    hint: 'Show / Hide Filters',
+    elementAttr: { class: 'toolbar-icon-btn' },
+    onClick: () => this.toggleFilters(),
+  };
+
+  columnChooserButtonOptions = {
+    icon: 'columnchooser',
+    hint: 'Choose Columns',
+    stylingMode: 'outlined',
+    onClick: () => this.openColumnChooser(),
+  };
+
+  summaryButtonOptions = {
+    icon: 'chevrondown',
+    hint: 'Hide Summary',
+    stylingMode: 'outlined',
+    onClick: () => this.toggleSummary(),
+  };
+ columnFinderButtonOptions: any = {
+  items: [],
+  displayExpr: 'text',
+  keyExpr: 'value',
+  onItemClick: (e: any) => {
+    this.findColumnLocation(e);
+  },
+  hint: 'Column location finder',
+  icon: 'increaseindent',
+  showArrowIcon: true,
+  dropDownOptions: {
+    width: 'auto',
+    height: 300
+  }
+}; 
+
+  // -------------------------------------------------------------
+  // DataGrid Summaries
+  // -------------------------------------------------------------
+  //   totalItems: [
+  //       column: 'PARTICULARS',
+  //       summaryType: '',
+  //       displayFormat: ' Total',
+  //       valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+  //       showInColumn: 'PARTICULARS',
+  //       alignment: 'right',
+  //     },
+  //       column: 'PARTICULARS',
+  //       summaryType: '',
+  //       displayFormat: ' Closing Balance',
+  //       valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+  //       showInColumn: 'PARTICULARS',
+  //       alignment: 'right',
+  //     },
+  //       column: 'PARTICULARS',
+  //       summaryType: '',
+  //       displayFormat: ' Grand Total',
+  //       valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+  //       showInColumn: 'PARTICULARS',
+  //       alignment: 'right',
+  //     },
+  //       name: 'totalDr',
+  //       column: 'DR_AMOUNT',
+  //       summaryType: 'sum',
+  //       displayFormat: ' {0}',
+  //       valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+  //       showInColumn: 'DR_AMOUNT',
+  //       alignment: 'right',
+  //     },
+  //       name: 'totalCr',
+  //       column: 'CR_AMOUNT',
+  //       summaryType: 'sum',
+  //       displayFormat: ' {0}',
+  //       valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+  //       showInColumn: 'CR_AMOUNT',
+  //       alignment: 'right',
+  //     },
+  //       name: 'closingBalanceDr',
+  //       summaryType: 'custom',
+  //       displayFormat: ' {0}',
+  //       valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+  //       showInColumn: 'DR_AMOUNT',
+  //       alignment: 'right',
+  //     },
+  //       name: 'closingBalanceCr',
+  //       summaryType: 'custom',
+  //       displayFormat: '{0}',
+  //       valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+  //       showInColumn: 'CR_AMOUNT',
+  //       alignment: 'right',
+  //     },
+  //       name: 'grandTotalDr',
+  //       summaryType: 'custom',
+  //       displayFormat: ' {0}',
+  //       valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+  //       showInColumn: 'DR_AMOUNT',
+  //       alignment: 'right',
+  //     },
+  //       name: 'grandTotalCr',
+  //       summaryType: 'custom',
+  //       displayFormat: ' {0}',
+  //       valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
+  //       showInColumn: 'CR_AMOUNT',
+  //       alignment: 'right',
+  //     },
+  //   ],
+
+  //   },
+
+  summaryColumnsData: any = {
+    totalItems: [],
+    groupItems: [],
+  };
+
   constructor(
     private dataService: DataService,
     private router: Router,
@@ -228,6 +305,56 @@ export class LedgerStatementComponent implements OnInit {
     // Initialize Month DataSource
     this.monthDataSource = this.dataService.getMonths();
     this.selectedmonth = new Date().getMonth();
+  }
+
+  toggleFilterRow = (): void => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+
+  openColumnChooser(): void {
+    const grid = this.dataGrid?.instance;
+
+    if (!grid) {
+      return;
+    }
+
+    this.tempColumns = this.chooserColumns.map((column) => ({
+      ...column,
+      caption:
+        column.dataField === 'STORE_NAME' && this.appType === 'VEZTA'
+          ? 'Facility'
+          : column.caption,
+      visible: grid.columnOption(column.dataField, 'visible') !== false,
+    }));
+
+    this.isColumnChooserVisible = true;
+  }
+
+  applyColumnChooser(): void {
+    const grid = this.dataGrid?.instance;
+
+    if (!grid) {
+      return;
+    }
+
+    this.tempColumns.forEach((column) => {
+      grid.columnOption(column.dataField, 'visible', column.visible);
+    });
+
+    this.isColumnChooserVisible = false;
+  }
+
+  cancelColumnChooser(): void {
+    this.tempColumns = [];
+    this.isColumnChooserVisible = false;
+  }
+
+  resetColumnSelection(): void {
+    this.tempColumns = this.tempColumns.map((column) => ({
+      ...column,
+      visible: true,
+    }));
   }
 
   ngOnInit() {
@@ -270,26 +397,6 @@ export class LedgerStatementComponent implements OnInit {
   toggleParameters(): void {
     this.showParameters = !this.showParameters;
   }
-
-  refreshButtonOptions = {
-    icon: 'refresh',
-    hint: 'Refresh',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.refreshGrid(),
-    text: '',
-  };
-
-  searchButtonOptions = {
-    icon: 'search',
-    hint: 'Show / Hide Filters',
-    elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleFilters(),
-  };
-
-  toggleFilterRow = (): void => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
   toggleFilters() {
     this.isFilterOpened = !this.isFilterOpened;
 
@@ -310,20 +417,6 @@ export class LedgerStatementComponent implements OnInit {
     }
   }
 
-  columnChooserButtonOptions = {
-    icon: 'columnchooser',
-    hint: 'Choose Columns',
-    stylingMode: 'outlined',
-    onClick: () => this.openColumnChooser(),
-  };
-
-  summaryButtonOptions = {
-    icon: 'chevrondown',
-    hint: 'Hide Summary',
-    stylingMode: 'outlined',
-    onClick: () => this.toggleSummary(),
-  };
-
   toggleSummary(): void {
     this.isSummaryVisible = !this.isSummaryVisible;
 
@@ -337,21 +430,6 @@ export class LedgerStatementComponent implements OnInit {
 
     this.cdr.detectChanges();
   }
- columnFinderButtonOptions: any = {
-  items: [],
-  displayExpr: 'text',
-  keyExpr: 'value',
-  onItemClick: (e: any) => {
-    this.findColumnLocation(e);
-  },
-  hint: 'Column location finder',
-  icon: 'increaseindent',
-  showArrowIcon: true,
-  dropDownOptions: {
-    width: 'auto',
-    height: 300
-  }
-}; 
          findColumnLocation(e: any): void {
            const columnName = e.itemData?.value;
          
@@ -386,31 +464,10 @@ export class LedgerStatementComponent implements OnInit {
              this.updateVisibleColumnNames();
            }
          }
-  //  findColumnLocation = (e: any) => {
-  //     const columnName = e.itemData;
-  //     if (columnName != '' && columnName != null) {
-  //       this.dataService.makeColumnVisible(this.dataGrid, columnName);
-  //     }
-  //   };
   
-  //   updateVisibleColumnNames() {
-  //   if (this.dataGrid?.instance) {
-  //     const columns = this.dataGrid.instance.getVisibleColumns();
   
-  //     this.ColumnNames = columns
-  //       .filter((col: any) => col.caption && col.dataField)
-  //       .map((col: any) => col.caption);
-  //   }
-  // }
   
-  // onGridOptionChanged(e: any) {
-  //   if (
   //     e.name === 'columns' ||
-  //     (e.fullName && e.fullName.includes('visible'))
-  //   ) {
-  //     this.updateVisibleColumnNames();
-  //   }
-  // }
 
   // -------------------------------------------------------------
   // Initialization & Session Handling
@@ -453,7 +510,6 @@ export class LedgerStatementComponent implements OnInit {
       .HeadId_Dropdown_api(this.selected_Company_id)
       .subscribe((res: any) => {
         this.HEAD_ID_LIST = res?.LEDGER_HEADS || [];
-        console.log("ledger head id fetched", this.HEAD_ID_LIST)
       });
   }
 
@@ -880,132 +936,6 @@ export class LedgerStatementComponent implements OnInit {
         break;
     }
   }
-
-  // -------------------------------------------------------------
-  // DataGrid Summaries
-  // -------------------------------------------------------------
-  // summaryColumnsData = {
-  //   totalItems: [
-  //     {
-  //       column: 'PARTICULARS',
-  //       summaryType: '',
-  //       displayFormat: ' Total',
-  //       valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-  //       showInColumn: 'PARTICULARS',
-  //       alignment: 'right',
-  //     },
-  //     {
-  //       column: 'PARTICULARS',
-  //       summaryType: '',
-  //       displayFormat: ' Closing Balance',
-  //       valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-  //       showInColumn: 'PARTICULARS',
-  //       alignment: 'right',
-  //     },
-  //     {
-  //       column: 'PARTICULARS',
-  //       summaryType: '',
-  //       displayFormat: ' Grand Total',
-  //       valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-  //       showInColumn: 'PARTICULARS',
-  //       alignment: 'right',
-  //     },
-  //     {
-  //       name: 'totalDr',
-  //       column: 'DR_AMOUNT',
-  //       summaryType: 'sum',
-  //       displayFormat: ' {0}',
-  //       valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-  //       showInColumn: 'DR_AMOUNT',
-  //       alignment: 'right',
-  //     },
-  //     {
-  //       name: 'totalCr',
-  //       column: 'CR_AMOUNT',
-  //       summaryType: 'sum',
-  //       displayFormat: ' {0}',
-  //       valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-  //       showInColumn: 'CR_AMOUNT',
-  //       alignment: 'right',
-  //     },
-  //     {
-  //       name: 'closingBalanceDr',
-  //       summaryType: 'custom',
-  //       displayFormat: ' {0}',
-  //       valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-  //       showInColumn: 'DR_AMOUNT',
-  //       alignment: 'right',
-  //     },
-  //     {
-  //       name: 'closingBalanceCr',
-  //       summaryType: 'custom',
-  //       displayFormat: '{0}',
-  //       valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-  //       showInColumn: 'CR_AMOUNT',
-  //       alignment: 'right',
-  //     },
-  //     {
-  //       name: 'grandTotalDr',
-  //       summaryType: 'custom',
-  //       displayFormat: ' {0}',
-  //       valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-  //       showInColumn: 'DR_AMOUNT',
-  //       alignment: 'right',
-  //     },
-  //     {
-  //       name: 'grandTotalCr',
-  //       summaryType: 'custom',
-  //       displayFormat: ' {0}',
-  //       valueFormat: { type: 'fixedPoint', precision: 2, useGrouping: true },
-  //       showInColumn: 'CR_AMOUNT',
-  //       alignment: 'right',
-  //     },
-  //   ],
-
-  //   calculateCustomSummary: (options: any) => {
-  //     if (options.summaryProcess === 'finalize') {
-  //       const items = this.ledgerSummaryData || [];
-
-  //       const totalDr = items.reduce((sum: number, item: any) => {
-  //         const val = parseFloat(
-  //           String(item?.DR_AMOUNT || '0')
-  //             .replace(/,/g, '')
-  //             .trim(),
-  //         );
-  //         return sum + (isNaN(val) ? 0 : val);
-  //       }, 0);
-
-  //       const totalCr = items.reduce((sum: number, item: any) => {
-  //         const val = parseFloat(
-  //           String(item?.CR_AMOUNT || '0')
-  //             .replace(/,/g, '')
-  //             .trim(),
-  //         );
-  //         return sum + (isNaN(val) ? 0 : val);
-  //       }, 0);
-
-  //       const closingBalance = totalDr - totalCr;
-
-  //       if (options.name === 'closingBalanceCr') {
-  //         options.totalValue = closingBalance > 0 ? closingBalance : 0;
-  //       }
-  //       if (options.name === 'closingBalanceDr') {
-  //         options.totalValue = closingBalance < 0 ? Math.abs(closingBalance) : 0;
-  //       }
-  //       if (options.name === 'grandTotalCr') {
-  //         options.totalValue = totalCr + (closingBalance > 0 ? closingBalance : 0);
-  //       }
-  //       if (options.name === 'grandTotalDr') {
-  //         options.totalValue = totalDr + (closingBalance < 0 ? Math.abs(closingBalance) : 0);
-  //       }
-  //     }
-  //   },
-  // };
-
-  summaryColumnsData: any = {
-    totalItems: [],
-    groupItems: [],
-  };
 
   updateSummaryColumnsData(): void {
     const moneyFormat = {

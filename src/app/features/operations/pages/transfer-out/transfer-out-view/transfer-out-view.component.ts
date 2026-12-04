@@ -10,39 +10,10 @@ import { DataService } from 'src/app/services';
 export class TransferOutViewComponent {
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  isFilterRowVisible: boolean;
+  isFilterRowVisible!: boolean;
   TransferOutList: any[] = [];
   auto: string = 'auto';
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-  };
   formsource: any;
-
-  constructor(
-    private fb: FormBuilder,
-    private dataservice: DataService,
-  ) {
-    this.formsource = this.fb.group({});
-    this.get_TransferOut_List();
-  }
-
-  get_TransferOut_List() {
-    //  const payload ={
-    //     USER_ID : 0
-    //    }
-    this.dataservice.get_TransferOut_Api().subscribe((res: any) => {
-      this.TransferOutList = res.Data;
-    });
-  }
-
-  formatDate = (date: Date) => {
-    if (!date) return '';
-    const d = new Date(date);
-    const day = String(d.getDate()).padStart(2, '0');
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const year = d.getFullYear();
-    return `${day}-${month}-${year}`;
-  };
 
   summaryColumnsData = {
     totalItems: [
@@ -94,10 +65,39 @@ export class TransferOutViewComponent {
         alignByColumn: true,
       },
     ],
-    calculateCustomSummary: (options) => {
+    calculateCustomSummary: (options: any) => {
       if (options.name === 'summaryRow') {
         // Custom logic if needed
       }
     },
   };
+  constructor(
+    private fb: FormBuilder,
+    private dataservice: DataService,
+  ) {
+    this.formsource = this.fb.group({});
+    this.get_TransferOut_List();
+  }
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+  };
+
+  formatDate = (date: Date) => {
+    if (!date) return '';
+    const d = new Date(date);
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const year = d.getFullYear();
+    return `${day}-${month}-${year}`;
+  };
+
+  get_TransferOut_List() {
+    //  const payload ={
+    //     USER_ID : 0
+    //    }
+    this.dataservice.get_TransferOut_Api().subscribe((res: any) => {
+      this.TransferOutList = res.Data;
+    });
+  }
+
 }

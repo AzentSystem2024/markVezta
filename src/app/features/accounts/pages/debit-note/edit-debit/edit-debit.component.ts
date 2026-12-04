@@ -1,50 +1,29 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    AfterViewInit, Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import {
-  DxSelectBoxComponent,
-  DxTextBoxComponent,
-  DxNumberBoxComponent,
-  DxDataGridComponent,
+    DxDataGridComponent, DxNumberBoxComponent, DxSelectBoxComponent,
+    DxTextBoxComponent
 } from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import notify from 'devextreme/ui/notify';
 import { confirm } from 'devextreme/ui/dialog';
+import notify from 'devextreme/ui/notify';
+import { DataService } from 'src/app/services';
 
 @Component({
   selector: 'app-edit-debit',
   templateUrl: './edit-debit.component.html',
   styleUrls: ['./edit-debit.component.scss'],
 })
-export class EditDebitComponent {
+export class EditDebitComponent implements OnInit, OnChanges, AfterViewInit {
   @Output() popupClosed = new EventEmitter<void>();
   @Input() debitFormData: any;
   @Input() canApprove: boolean = false;
   @Input() isVerifyDebitNote: boolean = false;
   @Input() isApproveMode: boolean = false;
-  popupVisible = false;
-  readonly allowedPageSizes: any = [5, 10, 'all'];
-  displayMode: any = 'full';
-  showPageSizeSelector = true;
-  showHeaderFilter: true;
-  showFilterRow = true;
-  isFilterOpened = false;
-  filterRowVisible: boolean = false;
-
-  isFilterRowVisible: boolean = false;
-  auto: string = 'auto';
-  creditNoteList: any;
-  ledgerList: any;
-  companyList: any;
-  transDate: Date;
-  noteDetails: any;
-  selectedCompanyId: any;
-  dropdownJustOpened: boolean = false;
   @ViewChild('companyRef', { static: false }) companyRef!: DxSelectBoxComponent;
   @ViewChild('invoiceBoxRef', { static: false })
   invoiceBoxRef!: DxTextBoxComponent;
@@ -58,6 +37,24 @@ export class EditDebitComponent {
   @ViewChild('itemsGridRef', { static: false })
   itemsGridRef!: DxDataGridComponent;
   @Input() mode: string = 'new';
+  popupVisible = false;
+  readonly allowedPageSizes: any = [5, 10, 'all'];
+  displayMode: any = 'full';
+  showPageSizeSelector = true;
+  showHeaderFilter = true;
+  showFilterRow = true;
+  isFilterOpened = false;
+  filterRowVisible: boolean = false;
+
+  isFilterRowVisible: boolean = false;
+  auto: string = 'auto';
+  creditNoteList: any;
+  ledgerList: any;
+  companyList: any;
+  transDate!: Date;
+  noteDetails: any;
+  selectedCompanyId: any;
+  dropdownJustOpened: boolean = false;
 
   get actionButtonText(): string {
     switch (this.mode) {
@@ -79,22 +76,22 @@ export class EditDebitComponent {
   }
 
   netAmountDisplay: any;
-  formattedTransDate: string;
+  formattedTransDate!: string;
   userId: any;
   finId: any;
-  invoicePopupVisible: boolean;
+  invoicePopupVisible!: boolean;
   selectedSupplierId: any;
   pendingInvoicelist: any;
   supplierList: any;
   docNo: any;
-  invoiceNo: string;
+  invoiceNo!: string;
   sessionData: any;
   selected_vat_id: any;
   selectedSupplier: any;
   selectedstoreId: any;
-  net: string;
+  net!: string;
   HSNCODE: any;
-  hsnLoaded: boolean;
+  hsnLoaded!: boolean;
   GST: any;
   showCGST: boolean = false;
   showSGST: boolean = false;
@@ -107,9 +104,8 @@ export class EditDebitComponent {
   subType: boolean = false;
   subTypeList: any;
   vatTitle: any;
-  showSubType: boolean;
+  showSubType!: boolean;
   VatClass: any;
-
   constructor(private dataService: DataService) {
     const userDataString = localStorage.getItem('userData');
     const userData = JSON.parse(
@@ -127,8 +123,32 @@ export class EditDebitComponent {
     this.sessionData_tax();
   }
 
+  calculateAmount = (rowData: any): number => {
+    const amt = parseFloat(rowData?.AMOUNT) || 0;
+    const gst = parseFloat(rowData?.GST_AMOUNT) || 0;
+    this.netAmountDisplay = amt + gst;
+    return amt + gst;
+  };
+
+  calculateTaxAmount = (rowData: any) => {
+    const amount = Number(rowData.Amount) || 0;
+    const gstPerc = Number(rowData.GST_PERC) || 0;
+    return +((amount * gstPerc) / 100).toFixed(2);
+  };
+
+  calculateTotal = (row: any) => {
+    const amount = Number(row.Amount) || 0;
+    const gst = this.calculateTaxAmount(row) || 0;
+    return amount + gst;
+  };
+
+  getGstDisplayValue = (row: any) => {
+    const percent = row.GST_PERC ?? 0;
+    return `${percent} %`;
+  };
+
   sessionData_tax() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selected_vat_id = this.sessionData.VAT_ID;
 
     this.selectedCompany = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
@@ -137,7 +157,7 @@ export class EditDebitComponent {
   }
 
   sessionDetails() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.selectedstoreId = sessionData.Configuration[0].STORE_ID;
   }
 
@@ -234,17 +254,13 @@ export class EditDebitComponent {
               // }
 
               const vatId = Number(item.GST_PERC);
-              console.log(vatId, 'vatId');
 
-              console.log(item, 'item');
 
               const selectedVat = this.VatClass?.find(
                 (v: any) => v.ID === vatId,
               );
 
-              console.log(this.VatClass, 'VatClass');
 
-              console.log(selectedVat, 'selectedVat');
 
               let gstPerc = 0;
 
@@ -878,26 +894,13 @@ export class EditDebitComponent {
     }
   }
 
-  calculateAmount = (rowData: any): number => {
-    const amt = parseFloat(rowData?.AMOUNT) || 0;
-    const gst = parseFloat(rowData?.GST_AMOUNT) || 0;
-    this.netAmountDisplay = amt + gst;
-    return amt + gst;
-  };
-
-  cancel() {
-    this.popupClosed.emit();
-  }
-
   onApprovedChanged(e: any) {
     this.debitFormData.IS_APPROVED = e.value;
   }
 
-  calculateTaxAmount = (rowData: any) => {
-    const amount = Number(rowData.Amount) || 0;
-    const gstPerc = Number(rowData.GST_PERC) || 0;
-    return +((amount * gstPerc) / 100).toFixed(2);
-  };
+  cancel() {
+    this.popupClosed.emit();
+  }
 
   get netAmountString(): string {
     const details = this.noteDetails || [];
@@ -909,7 +912,7 @@ export class EditDebitComponent {
       const gstPerc = Number(item.GST_PERC) || 0;
 
       totalAmount += amount;
-      totalGST += (amount * gstPerc) / 100; // Recalculate GST live
+      totalGST += (amount * gstPerc) / 100;
     });
     this.net = (totalAmount + totalGST).toFixed(2);
     return (totalAmount + totalGST).toFixed(2);
@@ -930,18 +933,6 @@ export class EditDebitComponent {
 
     this.isUpdating = true;
 
-    const details = this.noteDetails || [];
-    let totalAmount = 0;
-    let totalGST = 0;
-
-    details.forEach((item: any) => {
-      const amount = Number(item.Amount) || 0;
-      const gstPerc = Number(item.GST_PERC) || 0;
-      totalAmount += amount;
-      totalGST += (amount * gstPerc) / 100;
-    });
-
-    const netAmount = totalAmount + totalGST;
     const dueAmount = Number(this.debitFormData[0]?.DUE_AMOUNT) || 0;
 
     // ✅ Validation check
@@ -1245,16 +1236,6 @@ export class EditDebitComponent {
     };
   }
 
-  calculateTotal = (row: any) => {
-    const amount = Number(row.Amount) || 0;
-    const gst = this.calculateTaxAmount(row) || 0;
-    return amount + gst;
-  };
-
   onRoundOffChange() { }
 
-  getGstDisplayValue = (row: any) => {
-    const percent = row.GST_PERC ?? 0;
-    return `${percent} %`;
-  };
 }

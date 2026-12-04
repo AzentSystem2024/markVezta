@@ -1,32 +1,29 @@
 import {
-  Component,
-  ViewChild,
-  ChangeDetectorRef,
-  NgZone,
+    ChangeDetectorRef, Component, NgZone, OnInit, ViewChild
 } from '@angular/core';
-import { AuthService, DataService } from 'src/app/services/index';
-import DataSource from 'devextreme/data/data_source';
-import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import notify from 'devextreme/ui/notify';
-import { ExportService } from 'src/app/services/export.service';
-import { ItemProperty2FormComponent } from 'src/app/features/master-data/pages/item-property2/item-property2-add-form/item-property2-form.component';
 import { Router } from '@angular/router';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
+import DataSource from 'devextreme/data/data_source';
+import notify from 'devextreme/ui/notify';
+import { ItemProperty2FormComponent } from 'src/app/features/master-data/pages/item-property2/item-property2-add-form/item-property2-form.component';
+import { ExportService } from 'src/app/services/export.service';
+import { AuthService, DataService } from 'src/app/services/index';
 @Component({
   selector: 'app-item-property2-list',
   templateUrl: './item-property2-list.component.html',
   styleUrls: ['./item-property2-list.component.scss'],
 })
-export class ItemProperty2ListComponent {
+export class ItemProperty2ListComponent implements OnInit {
   @ViewChild(ItemProperty2FormComponent)
   itemProperty2Form!: ItemProperty2FormComponent;
 
   @ViewChild(DxDataGridComponent, { static: true })
-  dataGrid: DxDataGridComponent;
+  dataGrid!: DxDataGridComponent;
 
   readonly allowedPageSizes: any = [5, 10, 'all'];
   displayMode: any = 'full';
   showPageSizeSelector = true;
-  ItemProperty2DataSource: DataSource;
+  ItemProperty2DataSource!: DataSource;
   itemProperty2Array: any[] = [];
   itemProperty2Count = 0;
   isItemProperty2PopupOpened = false;
@@ -57,64 +54,12 @@ export class ItemProperty2ListComponent {
   canApprove = false;
   canPrint = false;
 
-  constructor(
-    private dataservice: DataService,
-    authservice: AuthService,
-    private exportService: ExportService,
-    private ngZone: NgZone,
-    private cdr: ChangeDetectorRef,
-    private router: Router
-  ) {
-    this.itemlabel = authservice.getsettingsData().ITEM_PROPERTY2;
-
-    this.sesstion_Details();
-  }
-  sesstion_Details() {
-    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
-
-    this.ITEM_PROPERTY1 = this.sessionData.GeneralSettings.ITEM_PROPERTY1;
-
-    this.ITEM_PROPERTY2 = this.sessionData.GeneralSettings.ITEM_PROPERTY2;
-
-    this.ITEM_PROPERTY3 = this.sessionData.GeneralSettings.ITEM_PROPERTY3;
-
-    this.ITEM_PROPERTY4 = this.sessionData.GeneralSettings.ITEM_PROPERTY4;
-
-    this.ITEM_PROPERTY5 = this.sessionData.GeneralSettings.ITEM_PROPERTY5;
-  }
-
-  onExporting(event: any) {
-    this.exportService.onExporting(event, `${this.itemlabel}-list`);
-  }
-
-  addItemProperty2() {
-    this.isItemProperty2PopupOpened = true;
-  }
-
-  toggleFilterRow = () => {
-    this.isFilterRowVisible = !this.isFilterRowVisible;
-    this.cdr.detectChanges();
-  };
-
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
     elementAttr: { class: 'toolbar-icon-btn' }, //  global style
     onClick: () => this.toggleFilters(),
   };
-
-  toggleFilters() {
-    this.isFilterOpened = !this.isFilterOpened;
-
-    const grid = this.dataGrid?.instance; // Assuming you have @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
-
-    if (grid) {
-      grid.option('filterRow.visible', this.isFilterOpened);
-      grid.option('headerFilter.visible', this.isFilterOpened);
-      grid.option('filterPanel.visible', this.isFilterOpened);
-
-    }
-  }
 
   refreshButtonOptions = {
     icon: 'refresh',
@@ -125,13 +70,6 @@ export class ItemProperty2ListComponent {
     },
     text: '',
   };
-
-  refreshGrid() {
-    if (this.dataGrid?.instance) {
-      this.dataGrid.instance.refresh(); // Or reload data from API if needed
-    }
-    this.showItemProperty2();
-  }
 
   addButtonOptions = {
     type: 'default',
@@ -154,8 +92,67 @@ export class ItemProperty2ListComponent {
     `;
     },
   };
+
+  constructor(
+    private dataservice: DataService,
+    authservice: AuthService,
+    private exportService: ExportService,
+    private ngZone: NgZone,
+    private cdr: ChangeDetectorRef,
+    private router: Router
+  ) {
+    this.itemlabel = authservice.getsettingsData().ITEM_PROPERTY2;
+
+    this.sesstion_Details();
+  }
+
+  toggleFilterRow = () => {
+    this.isFilterRowVisible = !this.isFilterRowVisible;
+    this.cdr.detectChanges();
+  };
+  sesstion_Details() {
+    this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
+
+    this.ITEM_PROPERTY1 = this.sessionData.GeneralSettings.ITEM_PROPERTY1;
+
+    this.ITEM_PROPERTY2 = this.sessionData.GeneralSettings.ITEM_PROPERTY2;
+
+    this.ITEM_PROPERTY3 = this.sessionData.GeneralSettings.ITEM_PROPERTY3;
+
+    this.ITEM_PROPERTY4 = this.sessionData.GeneralSettings.ITEM_PROPERTY4;
+
+    this.ITEM_PROPERTY5 = this.sessionData.GeneralSettings.ITEM_PROPERTY5;
+  }
+
+  onExporting(event: any) {
+    this.exportService.onExporting(event, `${this.itemlabel}-list`);
+  }
+
+  addItemProperty2() {
+    this.isItemProperty2PopupOpened = true;
+  }
+
+  toggleFilters() {
+    this.isFilterOpened = !this.isFilterOpened;
+
+    const grid = this.dataGrid?.instance; // Assuming you have @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
+
+    if (grid) {
+      grid.option('filterRow.visible', this.isFilterOpened);
+      grid.option('headerFilter.visible', this.isFilterOpened);
+      grid.option('filterPanel.visible', this.isFilterOpened);
+
+    }
+  }
+
+  refreshGrid() {
+    if (this.dataGrid?.instance) {
+      this.dataGrid.instance.refresh(); // Or reload data from API if needed
+    }
+    this.showItemProperty2();
+  }
   sessionDetails() {
-    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData'));
+    const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
     this.HSN_CODE = sessionData.GeneralSettings.HSN_CODE;
     this.companyID = sessionData.SELECTED_COMPANY.COMPANY_ID;
     this.companyStateID = sessionData.SELECTED_COMPANY.STATE_ID;
@@ -261,7 +258,7 @@ export class ItemProperty2ListComponent {
     this.dataGrid.instance.refresh();
     this.showItemProperty2();
   }
-  onRowRemoving(event) {
+  onRowRemoving(event: any) {
     const selectedRow = event.data;
     const { ID, CODE, DESCRIPTION, COMPANY_ID } = selectedRow;
 

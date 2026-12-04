@@ -1,24 +1,23 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
+import { confirm } from 'devextreme/ui/dialog';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
-import { confirm } from 'devextreme/ui/dialog';
 
 @Component({
   selector: 'app-edit-promotion',
   templateUrl: './edit-promotion.component.html',
   styleUrls: ['./edit-promotion.component.scss']
 })
-export class EditPromotionComponent {
+export class EditPromotionComponent implements OnInit, OnChanges {
 
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
@@ -103,13 +102,6 @@ export class EditPromotionComponent {
     // { label: 'Set Promotion Price To', value: 'defaultPrice' },
   ];
   promotionSchema: any;
-  tagTemplate = (data: any) => {
-    return `
-        <div style="margin-right: 2px; display: inline-block; white-space: nowrap;">
-          ${data.text}
-        </div>
-      `;
-  };
   documentNo: string = '12345';
   salePrice: any; // Store the final result after operation and rounding
   selectedRowIndex: any;
@@ -184,6 +176,19 @@ export class EditPromotionComponent {
   ) {
 
   }
+  tagTemplate = (data: any) => {
+    return `
+        <div style="margin-right: 2px; display: inline-block; white-space: nowrap;">
+          ${data.text}
+        </div>
+      `;
+  };
+  validateToDate = (e: any) => {
+    if (!this.fromDate || !e.value) return true;
+
+    return new Date(e.value) >= new Date(this.fromDate);
+
+  };
   ngOnInit() {
     this.sesstion_Details()
     this.listItemsByMultipleStoreIds()
@@ -203,7 +208,6 @@ export class EditPromotionComponent {
 
   ngOnChanges(changes: SimpleChanges) {
 
-    console.log('--------------Status-------------:', this.status);
     this.listItemsByMultipleStoreIds()
     if (this.itemStoresList) {
       setTimeout(() => {
@@ -211,14 +215,12 @@ export class EditPromotionComponent {
       if (changes['selectedData'] && changes['selectedData'].currentValue) {
         const data = changes['selectedData'].currentValue;
 
-        console.log('Changes in EditPromotionComponent:', data);
         this.selected_Data_id = data.ID;
         setTimeout(() => {
 
           this.selectedRowKeys = (data?.worksheet_promotion_schema || [])
             .map((item: any) => item.ITEM_ID);
 
-          console.log('selectedRowKeys', this.selectedRowKeys);
 
         }, 100);
 
@@ -284,9 +286,7 @@ export class EditPromotionComponent {
       }
     }
 
-    console.log('Selected Data in EditPromotionComponent:', this.selectedData);
 
-    console.log(this.fromDate, '=================fromDate==================')
   }
   //=================Date formatting button=================
   formatDateOnly(date: any): string {
@@ -352,7 +352,6 @@ export class EditPromotionComponent {
         this.itemStoresList = response.PriceWizardData || [];
         this.mergePromotionData();
 
-        console.log('Fetched Item Stores List:', this.itemStoresList);
 
         //    MATCH & SELECT
         if (this.selectedRowKeys && this.selectedRowKeys.length > 0) {
@@ -371,8 +370,6 @@ export class EditPromotionComponent {
 
         this.isLoading = false;
 
-        console.log('Grid Data:', this.itemStoresList);
-        console.log('Selected Keys:', this.selectedRowKeys);
       },
       (error) => {
         this.isLoading = false;
@@ -383,7 +380,6 @@ export class EditPromotionComponent {
 
   setPromotion(selectedRowKeys: any[]) {
     if (!this.selectedDays) {
-      console.log('Please select at least one day to set promotion.');
       notify(
         {
           message: 'Please select at least one day to set promotion.',
@@ -417,9 +413,9 @@ export class EditPromotionComponent {
   }
 
   savePromotion() {
-    const companyId = 1; // example company ID
-    const userId = this.userId; // example user ID
-    const narration = ''; // Provide a meaningful narration
+     // example company ID
+     // example user ID
+     // Provide a meaningful narration
 
     if (!this.itemStoresList || !this.itemStoresList.length) {
       notify(
@@ -466,7 +462,6 @@ export class EditPromotionComponent {
     }
 
     const data = this.dataGrid.instance.getDataSource().items()
-    console.log(data, 'DATAAAAAA');
     const grid_Data = this.dataGrid.instance.getDataSource().items()
       .filter((item: any) => this.selectedRowKeys.includes(item.ID))
       .map((item: any) => {
@@ -515,7 +510,6 @@ export class EditPromotionComponent {
         };
       });
 
-    console.log('FINAL PAYLOAD:', grid_Data);
     const payload = {
       ID: this.selected_Data_id || 0,
       WS_NO: this.wsNo || '',
@@ -659,7 +653,6 @@ export class EditPromotionComponent {
     else {
       this.dataservice.updatePromotion(payload).subscribe(
         (response: any) => {
-          console.log(response, 'SAVE RESPONSE');
 
           try {
             if (response.flag === 1) {
@@ -783,7 +776,6 @@ export class EditPromotionComponent {
       this.store = response.filter(
         (store: any) => store.STORE_NAME !== 'CENTRAL STORE',
       );
-      console.log(this.store, 'Filtered Stores');
     });
   }
 
@@ -832,7 +824,6 @@ export class EditPromotionComponent {
         }
       });
 
-      console.log('Schema applied   ');
 
       this.itemStoresList = [...this.itemStoresList]; // refresh UI
       this.closePopup();
@@ -877,7 +868,6 @@ export class EditPromotionComponent {
         }
       });
 
-      console.log('Price applied   ');
 
       this.itemStoresList = [...this.itemStoresList]; // refresh UI
       this.closePopup();
@@ -895,17 +885,14 @@ export class EditPromotionComponent {
     this.selectedRow = this.selectedRow || [];
 
     if (!this.selectedRow.length) {
-      console.log('No selected rows.');
       return;
     }
 
     if (!this.operationResult || !this.operationResult.length) {
-      console.log('Operation result is empty.');
       return;
     }
 
     if (this.selectedRow.length !== this.operationResult.length) {
-      console.log('Mismatch between selected rows and results.');
       return;
     }
 
@@ -942,22 +929,17 @@ export class EditPromotionComponent {
 
     });
 
-    console.log('Updated Grid:', this.itemStoresList);
-    console.log('Updated Schema:', this.worksheetpromotionSchema);
   }
   onSchemaChanged(event: any) {
     const selectedValue = event.value; // This is the ID of the selected schema
-    console.log('onchemachanged triggered');
     this.selectedSchema = this.promotionSchema.find(
       (schema: any) => schema.ID === selectedValue,
     );
-    console.log(this.selectedSchema.REMARKS, '--------------===');
     if (!this.selectedSchema) {
       console.error('Selected schema not found');
       return; // Exit the function if schema is not found
     }
     if (this.selectedSchema.REMARKS == '4') {
-      console.log('REMARKS IS 4');
       this.originalGridHeight = '300px'; // Set the height to 540px if REMARKS is not 4
     } else {
       // Optionally, you can set the height back to the default if REMARKS is '4'
@@ -967,23 +949,16 @@ export class EditPromotionComponent {
     const selectedSchema = this.promotionSchema.find(
       (schema: any) => schema.ID === event.value, // Use event.value to get the selected ID
     );
-    console.log(selectedSchema, 'SELECTEDSCHEMA');
     this.selectedSchemaType = this.promotionSchema.find(
       (schema: any) => schema.REMARKS,
     );
     if (selectedSchema) {
       this.selectedSchemaId = selectedSchema.ID;
       this.selectedSchemaName = selectedSchema.DESCRIPTION;
-      console.log(this.selectedSchemaName, 'ONSCHEMACHANGEDDD');
       // if(this.selectedSchemaType.REMARKS == '4'){
       //   this.isBuy = 1;
       //   this.isGet = 1
       // }
-      console.log(
-        'Selected Schema:',
-        this.selectedSchemaName,
-        this.selectedSchemaId,
-      );
     }
   }
   onApprovedChanged(e: any) {
@@ -996,14 +971,12 @@ export class EditPromotionComponent {
 
     // Check if the entered value is a valid number
     if (isNaN(value)) {
-      console.log('Please enter a valid number.');
       this.operationResult = []; // Reset result if input is invalid
       return;
     }
 
     // Check for valid operation selection
     if (!this.operationValue) {
-      console.log('Please select a valid operation.');
       this.operationResult = []; // Reset result if operation is not selected
       return;
     }
@@ -1028,7 +1001,6 @@ export class EditPromotionComponent {
           if (value !== 0) {
             updatedValue /= value;
           } else {
-            console.log(`Cannot divide by zero for row ${index + 1}.`);
             return NaN; // Return NaN instead of null for invalid result
           }
           break;
@@ -1040,7 +1012,6 @@ export class EditPromotionComponent {
           updatedValue -= (updatedValue * value) / 100;
           break;
         default:
-          console.log('Invalid operation.');
           return NaN; // Return NaN for invalid operations
       }
 
@@ -1048,25 +1019,17 @@ export class EditPromotionComponent {
       const roundedValue = this.roundValue(updatedValue);
 
       // Log the row ID and the updated value
-      console.log(
-        `Row ID: ${this.selectedRow[index].ID}, Updated Value: ${roundedValue}`,
-      );
 
       // Return the rounded value
       return roundedValue;
     });
 
     // Log the result for each row
-    console.log(
-      'Updated Values for Each Selected Row (After Operation and Rounding):',
-      this.operationResult,
-    );
   }
 
   roundValue(updatedValue: number) {
     // Check if we have a valid number to round
     if (isNaN(updatedValue)) {
-      console.log('Invalid value for rounding.');
       return updatedValue; // Return the value as is if it's invalid
     }
 
@@ -1081,7 +1044,6 @@ export class EditPromotionComponent {
       case 'up':
         return Math.ceil(updatedValue); // Round up (ceil)
       default:
-        console.log('Invalid rounding option.');
         return updatedValue; // Default to no rounding if invalid option
     }
   }
@@ -1101,16 +1063,12 @@ export class EditPromotionComponent {
       this.valueToUse = this.selectedCost; // Assign array of costs
       // Log each row's cost with its ID
       this.selectedRow.forEach((row: any, index: any) => {
-        console.log(`Row ID: ${row.ID}, Cost: ${this.selectedCost[index]}`);
       });
       // console.log(this.valueToUse, 'COSTS OF SELECTED ROWS');
     } else if (this.firstDropdownValue === 'salePrice') {
       this.valueToUse = this.selectedSalePrice; // Assign array of sale prices
       // Log each row's sale price with its ID
       this.selectedRow.forEach((row: any, index: any) => {
-        console.log(
-          `Row ID: ${row.ID}, Sale Price: ${this.selectedSalePrice[index]}`,
-        );
       });
       // console.log(this.valueToUse, 'SALE PRICES OF SELECTED ROWS');
     } else if (this.firstDropdownValue === 'defaultPrice') {
@@ -1119,7 +1077,7 @@ export class EditPromotionComponent {
         return;
       }
       // console.log('Default value entered:', this.defaultTextValue);
-      const fieldName = 'PROMOTION_PRICE'; // This could be dynamic too if needed
+       // This could be dynamic too if needed
       this.selectedRow.forEach((row: any) => {
         const matchingRow = this.itemStoresList.find(
           (gridRow: any) => gridRow.ID === row.ID,
@@ -1130,21 +1088,13 @@ export class EditPromotionComponent {
         }
       });
     } else {
-      console.log('Please select a valid option.');
       return;
     }
-    console.log('Using values for processing:', this.valueToUse);
   }
 
   onPriceLevel(e: any) {
 
   }
-  validateToDate = (e: any) => {
-    if (!this.fromDate || !e.value) return true;
-
-    return new Date(e.value) >= new Date(this.fromDate);
-
-  };
   onFromTimeChanged(e: any) {
     const iso = e.value; // example: "2026-04-22T19:30:00.000Z"
     const timeHHmm = new Date(iso).toLocaleTimeString('en-GB', {

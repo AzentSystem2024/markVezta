@@ -1,22 +1,33 @@
 import {
-  ChangeDetectorRef,
-  Component,
-  OnInit,
-  ViewChild,
+    ChangeDetectorRef,
+    Component,
+    OnInit,
+    ViewChild
 } from '@angular/core';
-import { TransferInNewFormComponent } from 'src/app/features/operations/pages/transfer-in/transfer-in-new-form/transfer-in-new-form.component';
-import { DataService } from 'src/app/services';
 import notify from 'devextreme/ui/notify';
-import { TransferInEditFormComponent } from 'src/app/features/operations/pages/transfer-in/transfer-in-edit-form/transfer-in-edit-form.component';
-import { TransferInVerifyFormComponent } from 'src/app/features/operations/pages/transfer-in/transfer-in-verify-form/transfer-in-verify-form.component';
 import { TransferInApproveFormComponent } from 'src/app/features/operations/pages/transfer-in/transfer-in-approve-form/transfer-in-approve-form.component';
+import { TransferInEditFormComponent } from 'src/app/features/operations/pages/transfer-in/transfer-in-edit-form/transfer-in-edit-form.component';
+import { TransferInNewFormComponent } from 'src/app/features/operations/pages/transfer-in/transfer-in-new-form/transfer-in-new-form.component';
+import { TransferInVerifyFormComponent } from 'src/app/features/operations/pages/transfer-in/transfer-in-verify-form/transfer-in-verify-form.component';
 import { TransferInViewFormComponent } from 'src/app/features/operations/pages/transfer-in/transfer-in-view-form/transfer-in-view-form.component';
+import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-transfer-in',
   templateUrl: './transfer-in.component.html',
   styleUrls: ['./transfer-in.component.scss'],
 })
 export class TransferInComponent implements OnInit {
+  @ViewChild(TransferInNewFormComponent, { static: false })
+  transferInNewForm!: TransferInNewFormComponent;
+  @ViewChild(TransferInEditFormComponent, { static: false })
+  transferInEditForm!: TransferInEditFormComponent;
+  @ViewChild(TransferInVerifyFormComponent, { static: false })
+  transferInVerifyForm!: TransferInVerifyFormComponent;
+  @ViewChild(TransferInApproveFormComponent, { static: false })
+  transferInApproveForm!: TransferInApproveFormComponent;
+  @ViewChild(TransferInViewFormComponent, { static: false })
+  transferInViewForm!: TransferInViewFormComponent;
+
   width: any = '100vw';
   height: any = '100vh';
   isTransferInNewFormVisible: boolean = false;
@@ -28,51 +39,40 @@ export class TransferInComponent implements OnInit {
   transferInLogDataGrid: any;
   selectedRowData: any;
 
-  @ViewChild(TransferInNewFormComponent, { static: false })
-  transferInNewForm: TransferInNewFormComponent;
-  @ViewChild(TransferInEditFormComponent, { static: false })
-  transferInEditForm: TransferInEditFormComponent;
-  @ViewChild(TransferInVerifyFormComponent, { static: false })
-  transferInVerifyForm: TransferInVerifyFormComponent;
-  @ViewChild(TransferInApproveFormComponent, { static: false })
-  transferInApproveForm: TransferInApproveFormComponent;
-  @ViewChild(TransferInViewFormComponent, { static: false })
-  transferInViewForm: TransferInViewFormComponent;
-
   customButtons = [
     {
       hint: 'Verify',
       icon: 'check',
       text: 'Verify',
-      onClick: (e) => this.onVerifyClick(e),
-      visible: (e) =>
+      onClick: (e: any) => this.onVerifyClick(e),
+      visible: (e: any) =>
         e.row.data.STATUS !== 'Verified' && e.row.data.STATUS !== 'Approved',
     },
     {
       hint: 'Approve',
       icon: 'check',
       text: 'Approve',
-      onClick: (e) => this.onApproveClick(e),
-      visible: (e) =>
+      onClick: (e: any) => this.onApproveClick(e),
+      visible: (e: any) =>
         e.row.data.STATUS == 'Verified' && e.row.data.STATUS !== 'Approved',
     },
     {
       hint: 'View',
       icon: 'detailslayout', // You can change this to an appropriate icon
       text: 'View',
-      onClick: (e) => this.onViewClick(e),
-      visible: (e) => e.row.data.STATUS === 'Approved',
+      onClick: (e: any) => this.onViewClick(e),
+      visible: (e: any) => e.row.data.STATUS === 'Approved',
     },
   ];
 
   allButtonsEditDelete = [
     {
       name: 'edit',
-      visible: (e) => e.row.data.STATUS !== 'Approved',
+      visible: (e: any) => e.row.data.STATUS !== 'Approved',
     },
     {
       name: 'delete',
-      visible: (e) =>
+      visible: (e: any) =>
         e.row.data.STATUS !== 'Approved' && e.row.data.STATUS !== 'Verified',
     },
   ];
@@ -81,6 +81,36 @@ export class TransferInComponent implements OnInit {
     private service: DataService,
     private change: ChangeDetectorRef,
   ) {}
+
+  onVerifyClick = (e: any) => {
+    e.cancel = true;
+    const id = e.row.data.ID;
+    this.isTransferInVerifyPopUpVisible = true;
+    this.change.detectChanges();
+    this.service.selectTransferInData(id, this.storeId).subscribe((res) => {
+      this.selectedRowData = res.data[0];
+    });
+  };
+
+  onApproveClick = (e: any) => {
+    e.cancel = true;
+    const id = e.row.data.ID;
+    this.isTransferInApprovePopUpVisible = true;
+    this.change.detectChanges();
+    this.service.selectTransferInData(id, this.storeId).subscribe((res) => {
+      this.selectedRowData = res.data[0];
+    });
+  };
+
+  onViewClick = (e: any) => {
+    e.cancel = true;
+    const id = e.row.data.ID;
+    this.isTransferInViewPopUpVisible = true;
+    this.change.detectChanges();
+    this.service.selectTransferInData(id, this.storeId).subscribe((res) => {
+      this.selectedRowData = res.data[0];
+    });
+  };
 
   openTranserInNewForm() {
     this.isTransferInNewFormVisible = true;
@@ -113,10 +143,8 @@ export class TransferInComponent implements OnInit {
 
   updateTransferInData() {
     const data = this.transferInEditForm.getNewTransferInData();
-    console.log(data, 'data updated');
 
     this.service.updateTransferInData(data).subscribe((res) => {
-      console.log('data updated', res);
       if ((res.Message = 'Success')) {
         notify(
           {
@@ -143,7 +171,6 @@ export class TransferInComponent implements OnInit {
     const data = this.transferInVerifyForm.getNewTransferInData();
 
     this.service.verifyTransferInData(data).subscribe((res) => {
-      console.log('data verified', res);
       if ((res.Message = 'Success')) {
         notify(
           {
@@ -170,7 +197,6 @@ export class TransferInComponent implements OnInit {
     const data = this.transferInApproveForm.getNewTransferInData();
 
     this.service.approveTransferInData(data).subscribe((res) => {
-      console.log('data appproved', res);
       if ((res.Message = 'Success')) {
         notify(
           {
@@ -199,50 +225,14 @@ export class TransferInComponent implements OnInit {
     });
   }
 
-  onEditingRow(event): void {
+  onEditingRow(event: any): void {
     event.cancel = true;
-    // this.grnId = event.data.ID;
     const Id = event.data.ID;
-    console.log(Id, 'id');
     this.isTransferInEditPopUpVisible = true;
     this.service.selectTransferInData(Id, this.storeId).subscribe((res) => {
       this.selectedRowData = res.data[0];
-      console.log(this.selectedRowData, 'select row data');
     });
   }
-
-  onVerifyClick = (e) => {
-    e.cancel = true;
-    const id = e.row.data.ID;
-    this.isTransferInVerifyPopUpVisible = true;
-    this.change.detectChanges();
-    this.service.selectTransferInData(id, this.storeId).subscribe((res) => {
-      this.selectedRowData = res.data[0];
-      console.log(this.selectedRowData, 'select row data');
-    });
-  };
-
-  onApproveClick = (e) => {
-    e.cancel = true;
-    const id = e.row.data.ID;
-    this.isTransferInApprovePopUpVisible = true;
-    this.change.detectChanges();
-    this.service.selectTransferInData(id, this.storeId).subscribe((res) => {
-      this.selectedRowData = res.data[0];
-      console.log(this.selectedRowData, 'select row data');
-    });
-  };
-
-  onViewClick = (e) => {
-    e.cancel = true;
-    const id = e.row.data.ID;
-    this.isTransferInViewPopUpVisible = true;
-    this.change.detectChanges();
-    this.service.selectTransferInData(id, this.storeId).subscribe((res) => {
-      this.selectedRowData = res.data[0];
-      console.log(this.selectedRowData, 'select row data');
-    });
-  };
 
   formatTrInDate(rowData: any): string {
     const celldate = rowData.TRIN_DATE;

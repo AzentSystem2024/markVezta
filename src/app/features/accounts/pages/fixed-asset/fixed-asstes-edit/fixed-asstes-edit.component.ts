@@ -1,42 +1,34 @@
-// import { Component } from '@angular/core';
 import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
+    Component,
+    EventEmitter,
+    Input, OnChanges, OnInit, Output,
+    SimpleChanges,
+    ViewChild
 } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  Validators,
-} from '@angular/forms';
 import notify from 'devextreme/ui/notify';
 
-import {
-  DxDataGridComponent,
-  DxValidationGroupComponent,
-} from 'devextreme-angular';
-import { DataService } from 'src/app/services';
-import { firstValueFrom } from 'rxjs';
-import { Router } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { Router } from '@angular/router';
+import {
+    DxValidationGroupComponent
+} from 'devextreme-angular';
 import jsPDF from 'jspdf';
+import { firstValueFrom } from 'rxjs';
+import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-fixed-asstes-edit',
   templateUrl: './fixed-asstes-edit.component.html',
   styleUrls: ['./fixed-asstes-edit.component.scss'],
 })
-export class FixedAsstesEditComponent {
+export class FixedAsstesEditComponent implements OnChanges, OnInit {
   @Output() popupClosed = new EventEmitter<void>();
   @Input() SelectFixedAssetData: any = {};
   @ViewChild('formValidationGroup', { static: false })
-  formValidationGroup: DxValidationGroupComponent;
+  formValidationGroup!: DxValidationGroupComponent;
   @ViewChild('newformValidationGroup', { static: false })
-  newformValidationGroup: DxValidationGroupComponent;
-  AddFixedAssetsPopupVisible: boolean = false;
+  newformValidationGroup!: DxValidationGroupComponent;
   @Input() fixedAssetId: any;
+  AddFixedAssetsPopupVisible: boolean = false;
   purchaseDate: any;
   asseted_Data: any;
   FixedAssetsData: any = {
@@ -57,7 +49,7 @@ export class FixedAsstesEditComponent {
   };
   asset_ledgerData: any;
   FixedAssets: any;
-  new_asset_type_popup: boolean;
+  new_asset_type_popup!: boolean;
   New_Asset_type: any;
   canAdd = false;
   canEdit = false;
@@ -66,14 +58,6 @@ export class FixedAsstesEditComponent {
   canApprove = false;
   canPrint = false;
 
-  // calculateDepreciation(e: any) {
-  //   const life = Number(e.value);
-  //   if (life && life > 0) {
-  //     this.FixedAssetsData.DEP_PERCENT = (100 / life).toFixed(2);
-  //   } else {
-  //     this.FixedAssetsData.DEP_PERCENT = null;
-  //   }
-  // }
   pdfSrc: SafeResourceUrl | null = null;
   isPdfPopupVisible: boolean = false;
   selected_Company_id: any;
@@ -87,7 +71,6 @@ export class FixedAsstesEditComponent {
     private sanitizer: DomSanitizer,
   ) {
     this.sesstion_Details();
-    const currentUrl = this.router.url;
 
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -190,7 +173,6 @@ export class FixedAsstesEditComponent {
       });
   }
 
-
   async UpdateData() {
     // Await the asset list before proceeding
     try {
@@ -229,7 +211,7 @@ export class FixedAsstesEditComponent {
       const duplicatedFields = [];
       if (
         duplicateItems.some(
-          (item) =>
+          (item: any) =>
             (item.CODE?.trim().toLowerCase() || '') ===
             (this.FixedAssetsData.CODE?.trim().toLowerCase() || ''),
         )
@@ -238,7 +220,7 @@ export class FixedAsstesEditComponent {
       }
       if (
         duplicateItems.some(
-          (item) =>
+          (item: any) =>
             (item.DESCRIPTION?.trim().toLowerCase() || '') ===
             (this.FixedAssetsData.DESCRIPTION?.trim().toLowerCase() || ''),
         )
@@ -340,9 +322,6 @@ export class FixedAsstesEditComponent {
 
   get_pdf(data: any): SafeResourceUrl {
     const doc = new jsPDF('p', 'mm', 'a4');
-    const pageWidth = doc.internal.pageSize.width;
-    const margin = 12;
-    let y = 12;
 
     // ===========================
     //  RETURN PDF
