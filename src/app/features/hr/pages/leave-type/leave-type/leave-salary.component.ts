@@ -46,6 +46,8 @@ export class LeaveSalaryComponent implements OnInit {
   // ==========================================
   LeaveType: any[] = [];
   selectedData: any = [];
+  companyList:any[] = [];
+  selected_Company_id:any
 
   // FORM VARIABLES
   // ==========================================
@@ -127,6 +129,24 @@ export class LeaveSalaryComponent implements OnInit {
       this.canView = packingRights.canView;
       this.canApprove = packingRights.CanApprove;
     }
+    this.GetCompanyList();
+  }
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',   // same value as the other screens
+    };
+    this.dataservice.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+    onCompanyChange(e: any): void {
+    // Ignore the programmatic change when the default session value is set
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
+ this.get_LeaveTypeList();
   }
 
   // GRID ACTIONS & FILTERS
@@ -201,7 +221,10 @@ export class LeaveSalaryComponent implements OnInit {
   // CRUD OPERATIONS
   // ==========================================
   get_LeaveTypeList() {
-    this.dataservice.get_LeaveType_Api().subscribe((res: any) => {
+    const payload={
+      COMPANY_ID : this.selected_Company_id
+    }
+    this.dataservice.get_LeaveType_Api(payload).subscribe((res: any) => {
       if (res) {
         this.LeaveType = res.data.map((item: any, index: any) => ({
           ...item,

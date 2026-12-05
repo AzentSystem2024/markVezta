@@ -92,6 +92,7 @@
         </dxi-item>
 
         <dxi-item location="after" template="dateFilterTemplate"></dxi-item>
+        <dxi-item location="after" template="companyFilterTemplate"></dxi-item>
         <dxi-item
           location="after"
           widget="dxButton"
@@ -141,6 +142,21 @@
           </div>
         </dx-select-box>
       </div>
+
+      <div *dxTemplate="let data of 'companyFilterTemplate'">
+        <dx-select-box
+          [dataSource]="companyList"
+          displayExpr="DESCRIPTION"
+          valueExpr="ID"
+          [value]="selectedCompanyId"
+          (onValueChanged)="onCompanyChange($event)"
+          [width]="250"
+          label="Company"
+          labelMode="floating"
+          [searchEnabled]="true"
+        ></dx-select-box>
+      </div>
+
       <dxi-column dataField="DOC_NO" caption="Voucher No"></dxi-column>
 
       <dxi-column

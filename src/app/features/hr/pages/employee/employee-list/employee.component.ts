@@ -1,13 +1,13 @@
 import {
-    ChangeDetectorRef,
-    Component,
-    NgZone,
-    OnInit,
-    ViewChild
+  ChangeDetectorRef,
+  Component,
+  NgZone,
+  OnInit,
+  ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
 import {
-    DxDataGridComponent
+  DxDataGridComponent
 } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
@@ -16,7 +16,8 @@ import { ExportService } from 'src/app/services/export.service';
 @Component({
   selector: 'app-employee',
   templateUrl: './employee.component.html',
-  styleUrls: ['./employee.component.scss'] })
+  styleUrls: ['./employee.component.scss']
+})
 export class EmployeeComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid: DxDataGridComponent | undefined;
@@ -43,6 +44,7 @@ export class EmployeeComponent implements OnInit {
   canApprove = false;
   canPrint = false;
   isReadOnly: boolean = false;
+  companyList: any[] = [];
 
   addButtonOptions = {
     type: 'default',
@@ -63,14 +65,16 @@ export class EmployeeComponent implements OnInit {
          <span class="add-text">New</span>
        </div>
      `;
-    } };
+    }
+  };
 
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
     stylingMode: 'contained',
     elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleFilters() };
+    onClick: () => this.toggleFilters()
+  };
 
   refreshButtonOptions = {
     icon: 'refresh',
@@ -79,7 +83,8 @@ export class EmployeeComponent implements OnInit {
     onClick: () => {
       this.ngZone.run(() => this.refreshGrid());
     },
-    text: '' };
+    text: ''
+  };
   appType: any;
 
   constructor(
@@ -93,6 +98,27 @@ export class EmployeeComponent implements OnInit {
 
   onExporting(event: any) {
     this.exportService.onExporting(event, 'eos');
+  }
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',   // same value as Late Comer List and Payroll Report
+    };
+    this.dataservice.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    // Ignore the programmatic change when the default session value is set
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
+
+    // Clear the old rows and selection, then reload for the new company
+    this.employeeList = [];
+    this.dataGrid?.instance?.clearSelection();
+    this.getEmployeeList();
   }
 
   formatDates(cellData: any): string {
@@ -136,6 +162,7 @@ export class EmployeeComponent implements OnInit {
 
     this.isLoading = false;
     this.sesstion_Details();
+    this.GetCompanyList();
     this.getEmployeeList();
   }
 
@@ -168,7 +195,8 @@ export class EmployeeComponent implements OnInit {
     this.isLoading = true;
     const payload = {
       CompanyId: this.selected_Company_id,
-      UserId: this.userId };
+      UserId: this.userId
+    };
 
     this.dataservice.employeeList(payload).subscribe({
       next: (response: any) => {
@@ -184,7 +212,8 @@ export class EmployeeComponent implements OnInit {
       },
       complete: () => {
         this.isLoading = false;
-      } });
+      }
+    });
   }
 
   applyFilter() {
@@ -233,7 +262,8 @@ export class EmployeeComponent implements OnInit {
           notify(
             {
               message: 'Employee deleted Successfully',
-              position: { at: 'top center', my: 'top center' } },
+              position: { at: 'top center', my: 'top center' }
+            },
             'success',
           );
           this.getEmployeeList();
@@ -242,7 +272,8 @@ export class EmployeeComponent implements OnInit {
           notify(
             {
               message: 'Your Data Not deleted',
-              position: { at: 'top right', my: 'top right' } },
+              position: { at: 'top right', my: 'top right' }
+            },
             'error',
           );
         }

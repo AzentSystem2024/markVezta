@@ -1,12 +1,12 @@
 import {
-    ChangeDetectorRef,
-    Component,
-    ElementRef,
-    NgZone, OnInit, ViewChild
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  NgZone, OnInit, ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
 import {
-    DxDataGridComponent
+  DxDataGridComponent
 } from 'devextreme-angular';
 import { confirm } from 'devextreme/ui/dialog';
 import notify from 'devextreme/ui/notify';
@@ -16,7 +16,8 @@ import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-payroll-list',
   templateUrl: './payroll-list.component.html',
-  styleUrls: ['./payroll-list.component.scss'] })
+  styleUrls: ['./payroll-list.component.scss']
+})
 export class PayrollListComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
@@ -108,7 +109,8 @@ export class PayrollListComponent implements OnInit {
         <span class="add-text">New</span>
       </div>
     `;
-    } };
+    }
+  };
 
   approveButtonOptions = {
     text: 'Approve',
@@ -118,7 +120,8 @@ export class PayrollListComponent implements OnInit {
     disabled: false,
     onClick: () => {
       this.approveSelectedPayroll();
-    } };
+    }
+  };
 
   VerifyButtonOptions: any = {
     text: 'Verify',
@@ -126,46 +129,53 @@ export class PayrollListComponent implements OnInit {
     stylingMode: 'contained',
     width: 100,
     disabled: false,
-    onClick: () => this.VerifyBulkRows() };
+    onClick: () => this.VerifyBulkRows()
+  };
 
   allActionButtons = [
     {
       name: 'edit',
       hint: 'Edit',
       icon: 'edit',
-      text: 'Edit' },
+      text: 'Edit'
+    },
     {
       name: 'delete',
       hint: 'Delete',
       icon: 'trash',
       text: 'Delete',
       visible: (e: any) =>
-        e.row.data.STATUS !== 'Approved' && e.row.data.STATUS !== 'Paid' },
+        e.row.data.STATUS !== 'Approved' && e.row.data.STATUS !== 'Paid'
+    },
   ];
 
   refreshButtonOptions = {
     icon: 'refresh',
     hint: 'Refresh',
     onClick: () => this.refreshGrid(),
-    text: '' };
+    text: ''
+  };
 
   previousYearButtonOptions = {
     text: '<',
     stylingMode: 'text',
     onClick: () => this.previousYear(),
-    elementAttr: { class: 'year-button' } };
+    elementAttr: { class: 'year-button' }
+  };
 
   nextYearButtonOptions = {
     text: '>',
     stylingMode: 'text',
     onClick: () => this.nextYear(),
-    elementAttr: { class: 'year-button' } };
+    elementAttr: { class: 'year-button' }
+  };
 
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
     elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleFilters() };
+    onClick: () => this.toggleFilters()
+  };
 
   getStatusFilterData = [
     { text: 'Approved', value: 'Approved' },
@@ -177,7 +187,7 @@ export class PayrollListComponent implements OnInit {
     private zone: NgZone,
     private router: Router,
     private cdr: ChangeDetectorRef,
-  ) {}
+  ) { }
 
   // ==========================================
   // Lifecycle Hooks
@@ -199,7 +209,8 @@ export class PayrollListComponent implements OnInit {
 
     this.selectedMonthForAdd = this.selectedMonth.toLocaleDateString('en-US', {
       month: 'long',
-      year: 'numeric' });
+      year: 'numeric'
+    });
     this.selectedYear = this.selectedMonth.getFullYear();
 
     const currentUrl = this.router.url;
@@ -220,17 +231,41 @@ export class PayrollListComponent implements OnInit {
       this.canApprove = packingRights.CanApprove;
       this.canVerify = packingRights.CanVerify;
     }
-
+    this.GetCompanyList();
     this.getPayrollList();
     this.generateYears();
   }
 
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',   // same value as the other screens
+    };
+    this.dataService.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    // Ignore the programmatic change when the default session value is set
+    if (!e.event || !e.value) return;
+
+    this.selectedCompanyId = e.value;
+
+    // Clear the old rows and selection, then reload for the new company
+    this.allPayrollList = [];
+    this.payrollList = [];
+    this.selectedRowKeys = [];
+    this.dataGrid?.instance?.clearSelection();
+    this.getPayrollList();
+  }
   // ==========================================
   // Data Loading & API Calls
   // ==========================================
   getPayrollList() {
     const payload = {
-      COMPANY_ID: this.selectedCompanyId };
+      COMPANY_ID: this.selectedCompanyId
+    };
 
     if (this.dataGrid && this.dataGrid.instance) {
       this.dataGrid.instance.beginCustomLoading('Loading...');
@@ -250,7 +285,8 @@ export class PayrollListComponent implements OnInit {
         if (this.dataGrid && this.dataGrid.instance) {
           this.dataGrid.instance.endCustomLoading();
         }
-      } });
+      }
+    });
   }
 
   filterPayrollByMonth() {
@@ -283,7 +319,8 @@ export class PayrollListComponent implements OnInit {
 
     const payload = {
       PAYDETAIL_ID: e.data.SALARY_BILL_NO,
-      COMPANY_ID: this.selectedCompanyId };
+      COMPANY_ID: this.selectedCompanyId
+    };
 
     this.dataService.viewSelectedPayroll(payload).subscribe((response: any) => {
       this.selectedPayroll = response;
@@ -335,7 +372,8 @@ export class PayrollListComponent implements OnInit {
   onVerifyOrApproveIconClick(e: any) {
     const payload = {
       PAYDETAIL_ID: e.data.SALARY_BILL_NO,
-      COMPANY_ID: this.selectedCompanyId };
+      COMPANY_ID: this.selectedCompanyId
+    };
 
     this.dataService.viewSelectedPayroll(payload).subscribe((response: any) => {
       this.selectedPayroll = response;
@@ -391,7 +429,8 @@ export class PayrollListComponent implements OnInit {
             notify(
               {
                 message: 'Payroll Deleted Successfully',
-                position: { at: 'top center', my: 'top center' } },
+                position: { at: 'top center', my: 'top center' }
+              },
               'success',
             );
             this.getPayrollList();
@@ -399,7 +438,8 @@ export class PayrollListComponent implements OnInit {
             notify(
               {
                 message: 'Your data was not deleted',
-                position: { at: 'top right', my: 'top right' } },
+                position: { at: 'top right', my: 'top right' }
+              },
               'error',
             );
           }
@@ -409,10 +449,12 @@ export class PayrollListComponent implements OnInit {
           notify(
             {
               message: 'Error deleting payroll',
-              position: { at: 'top right', my: 'top right' } },
+              position: { at: 'top right', my: 'top right' }
+            },
             'error',
           );
-        } });
+        }
+      });
     }
   }
 
@@ -437,7 +479,8 @@ export class PayrollListComponent implements OnInit {
           COMPANY_ID: this.selectedCompanyId,
           USER_ID: this.userId,
           FIN_ID: this.finId,
-          PAYDETAIL_ID: validRows.map((row: any) => row.SALARY_BILL_NO) };
+          PAYDETAIL_ID: validRows.map((row: any) => row.SALARY_BILL_NO)
+        };
 
         this.dataService.approvePayroll(payload).subscribe((response: any) => {
           if (response.flag === 1) {
@@ -465,7 +508,8 @@ export class PayrollListComponent implements OnInit {
     const payload = {
       COMPANY_ID: this.selectedCompanyId,
       USER_ID: this.userId,
-      PAYDETAIL_ID: validRows.map((row: any) => row.SALARY_BILL_NO) };
+      PAYDETAIL_ID: validRows.map((row: any) => row.SALARY_BILL_NO)
+    };
 
     this.dataService.VerifyPayroll(payload).subscribe((response: any) => {
       if (response.flag === 1) {
@@ -538,11 +582,13 @@ export class PayrollListComponent implements OnInit {
 
     this.approveButtonOptions = {
       ...this.approveButtonOptions,
-      disabled: selectedRows.length === 0 || hasApproved };
+      disabled: selectedRows.length === 0 || hasApproved
+    };
 
     this.VerifyButtonOptions = {
       ...this.VerifyButtonOptions,
-      disabled: selectedRows.length === 0 || hasVerified || hasApproved };
+      disabled: selectedRows.length === 0 || hasVerified || hasApproved
+    };
   }
 
   onCellPrepared(e: any) {
@@ -709,7 +755,8 @@ export class PayrollListComponent implements OnInit {
 
     this.selectedMonthForAdd = this.selectedMonth.toLocaleDateString('en-US', {
       month: 'long',
-      year: 'numeric' });
+      year: 'numeric'
+    });
 
     this.filterPayrollByMonth();
   }
@@ -720,7 +767,8 @@ export class PayrollListComponent implements OnInit {
     this.selectedMonth = currentDate;
     this.selectedMonthForAdd = this.selectedMonth.toLocaleDateString('en-US', {
       month: 'long',
-      year: 'numeric' });
+      year: 'numeric'
+    });
     this.filterPayrollByMonth();
   }
 
@@ -730,7 +778,8 @@ export class PayrollListComponent implements OnInit {
     this.selectedMonth = currentDate;
     this.selectedMonthForAdd = this.selectedMonth.toLocaleDateString('en-US', {
       month: 'long',
-      year: 'numeric' });
+      year: 'numeric'
+    });
     this.filterPayrollByMonth();
   }
 

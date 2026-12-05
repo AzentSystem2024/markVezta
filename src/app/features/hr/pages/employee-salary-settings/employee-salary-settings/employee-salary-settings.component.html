@@ -69,6 +69,8 @@
           </div>
         </dxi-item>
 
+        <dxi-item location="after" template="companyFilterTemplate"></dxi-item>
+
         <!-- FILTER SELECT BOX (STABLE) -->
         <dxi-item
           location="after"
@@ -113,6 +115,21 @@
         >
         </dxi-item>
       </dxo-toolbar>
+
+      <div *dxTemplate="let data of 'companyFilterTemplate'">
+        <dx-select-box
+          [dataSource]="companyList"
+          displayExpr="DESCRIPTION"
+          valueExpr="ID"
+          [value]="selected_Company_id"
+          (onValueChanged)="onCompanyChange($event)"
+          [width]="250"
+          label="Company"
+          labelMode="floating"
+          [searchEnabled]="true"
+        ></dx-select-box>
+      </div>
+
       <dxo-grouping
         [autoExpandAll]="false"
         [contextMenuEnabled]="true"

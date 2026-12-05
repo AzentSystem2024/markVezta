@@ -1,14 +1,14 @@
 import { formatDate } from '@angular/common';
 import {
-    Component,
-    NgZone,
-    OnInit,
-    ViewChild
+  Component,
+  NgZone,
+  OnInit,
+  ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
 
 import {
-    DxDataGridComponent
+  DxDataGridComponent
 } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 
@@ -19,7 +19,8 @@ import { EmployeeSalarySettingsAddComponent } from '../employee-salary-settings-
 @Component({
   selector: 'app-employee-salary-settings',
   templateUrl: './employee-salary-settings.component.html',
-  styleUrls: ['./employee-salary-settings.component.scss'] })
+  styleUrls: ['./employee-salary-settings.component.scss']
+})
 export class EmployeeSalarySettingsComponent implements OnInit {
   // ==================== ViewChildren ====================
   @ViewChild(DxDataGridComponent, { static: true })
@@ -51,6 +52,7 @@ export class EmployeeSalarySettingsComponent implements OnInit {
   canApprove: boolean = false;
   canPrint: boolean = false;
   ReadOnly: boolean = false;
+  companyList: any[] = [];
 
   // Filters & Settings
   selectedFilterAction: number = 4; // default is "Latest"
@@ -81,20 +83,23 @@ export class EmployeeSalarySettingsComponent implements OnInit {
           this.dataGrid.instance.repaint();
         }
       });
-    } };
+    }
+  };
 
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
     elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleFilterRow() };
+    onClick: () => this.toggleFilterRow()
+  };
 
   refreshButtonOptions = {
     icon: 'refresh',
     hint: 'Refresh',
     elementAttr: { class: 'toolbar-icon-btn' },
     onClick: () => this.refreshGrid(),
-    text: '' };
+    text: ''
+  };
 
   addButtonOptions = {
     type: 'default',
@@ -115,14 +120,36 @@ export class EmployeeSalarySettingsComponent implements OnInit {
         <span class="add-text">New</span>
       </div>
     `;
-    } };
+    }
+  };
   // ==================== Constructor ====================
   constructor(
     private dataservice: DataService,
     private ngZone: NgZone,
     private router: Router,
     private exportService: ExportService,
-  ) {}
+  ) { }
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',   // same value as the other screens
+    };
+    this.dataservice.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    // Ignore the programmatic change when the default session value is set
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
+
+    // Clear the old rows and selection, then reload for the new company
+    this.EmployeeSalarySettingsDatasource = [];
+    this.dataGrid?.instance?.clearSelection();
+    this.getEmployeeSalarySettingsList();
+  }
 
   // ==================== Event Handlers ====================
   isEditAllowed = (e: any) => {
@@ -145,13 +172,15 @@ export class EmployeeSalarySettingsComponent implements OnInit {
     const d = new Date(date);
     return d.toLocaleDateString('en-US', {
       month: 'long',
-      year: 'numeric' });
+      year: 'numeric'
+    });
   };
 
   // ==================== Lifecycle Hooks ====================
   ngOnInit() {
     this.checkPermissions();
     this.sesstion_Details();
+    this.GetCompanyList();
     this.getEmployeeSalarySettingsList();
   }
 
@@ -204,7 +233,8 @@ export class EmployeeSalarySettingsComponent implements OnInit {
     const payload = {
       CompanyId: this.selected_Company_id,
       FilterAction: Number(this.selectedFilterAction),
-      FIN_ID: this.fin_id };
+      FIN_ID: this.fin_id
+    };
 
     this.dataservice.getEmployeeSalarySettingsList(payload).subscribe({
       next: (response: any) => {
@@ -217,7 +247,8 @@ export class EmployeeSalarySettingsComponent implements OnInit {
         if (this.dataGrid?.instance) {
           this.dataGrid.instance.endCustomLoading();
         }
-      } });
+      }
+    });
   }
 
   get showAddButton(): boolean {
@@ -293,7 +324,8 @@ export class EmployeeSalarySettingsComponent implements OnInit {
     const payload = {
       EMP_ID: employeeId,
       EFFECT_FROM: formattedEffectFrom,
-      BATCH_ID: BatchId };
+      BATCH_ID: BatchId
+    };
 
     this.dataservice
       .Select_EmployeeSalarySettings_Api(payload)
@@ -321,7 +353,8 @@ export class EmployeeSalarySettingsComponent implements OnInit {
           {
             message: 'Data successfully deleted',
             position: { at: 'top right', my: 'top right' },
-            displayTime: 1000 },
+            displayTime: 1000
+          },
           'success',
         );
       });

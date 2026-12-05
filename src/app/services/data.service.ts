@@ -4513,9 +4513,9 @@ The result can be exported to HTML or Markdown.`;
 
   // ===============Leave Type======================
   //=================get Leave Type===================
-  get_LeaveType_Api() {
+  get_LeaveType_Api(payload:any) {
     const getEndpoint = this.apiUrl + 'LeaveType/list';
-    return this.http.post(getEndpoint, {});
+    return this.http.post(getEndpoint, payload);
   }
 
   //===============Add Api=========================
@@ -5132,8 +5132,9 @@ The result can be exported to HTML or Markdown.`;
   // ========================Staff End of Service =========================
 
   // ========================Staff End of Service List =========================
-  get_Staff_EOS_List() {
-    return this.http.post(`${this.apiUrl}EmployeeEOS/list`, {});
+  get_Staff_EOS_List(payload :any) {
+     const getEndpoint = `${this.apiUrl}EmployeeEOS/list`;
+    return this.http.post(getEndpoint, payload);
   }
   //========================staff end of service add========================
   add_Staff_EOS(

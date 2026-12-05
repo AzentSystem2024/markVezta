@@ -29,11 +29,11 @@
       [focusStateEnabled]="false"
       [showHeaderFilter]="true"
     >
-    <dxo-header-filter
-  [visible]="true"
-  [allowSearch]="true"
-  [searchTimeout]="500"
-></dxo-header-filter>
+      <dxo-header-filter
+        [visible]="true"
+        [allowSearch]="true"
+        [searchTimeout]="500"
+      ></dxo-header-filter>
       <dxo-paging [pageSize]="10"></dxo-paging>
       <dxo-pager
         [visible]="true"
@@ -56,6 +56,20 @@
       ></dxo-export>
 
       <dxo-toolbar>
+        <dxi-item location="after" locateInMenu="auto">
+          <dx-select-box
+            [dataSource]="companyList"
+            displayExpr="DESCRIPTION"
+            valueExpr="ID"
+            [value]="selected_Company_id"
+            (onValueChanged)="onCompanyChange($event)"
+            [width]="250"
+            label="Company"
+            labelMode="floating"
+            [searchEnabled]="true"
+          ></dx-select-box>
+        </dxi-item>
+
         <dxi-item location="after" locateInMenu="auto">
           <dx-button
             hint="Generate Payroll"

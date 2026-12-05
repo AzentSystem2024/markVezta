@@ -1,13 +1,13 @@
 import {
-    ChangeDetectorRef,
-    Component,
-    NgZone,
-    ViewChild
+  ChangeDetectorRef,
+  Component,
+  NgZone,
+  ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
 import {
-    DxDataGridComponent,
-    DxValidationGroupComponent
+  DxDataGridComponent,
+  DxValidationGroupComponent
 } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 import { SalaryHeadAddComponent } from 'src/app/features/hr/pages/salary-head/salary-head-add/salary-head-add.component';
@@ -16,7 +16,8 @@ import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-salary-head-list',
   templateUrl: './salary-head-list.component.html',
-  styleUrls: ['./salary-head-list.component.scss'] })
+  styleUrls: ['./salary-head-list.component.scss']
+})
 export class SalaryHeadListComponent {
   @ViewChild(SalaryHeadAddComponent)
   SalaryHeadAddComponent!: SalaryHeadAddComponent;
@@ -40,6 +41,7 @@ export class SalaryHeadListComponent {
   canApprove = false;
   canPrint = false;
   isReadOnly: boolean = false;
+  companyList: any[] = [];
 
   //=================================refresh=============================
   addButtonOptions = {
@@ -61,13 +63,15 @@ export class SalaryHeadListComponent {
          <span class="add-text">New</span>
        </div>
      `;
-    } };
+    }
+  };
 
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
     elementAttr: { class: 'toolbar-icon-btn' }, // 🔑 global style
-    onClick: () => this.toggleFilters() };
+    onClick: () => this.toggleFilters()
+  };
   isFilterOpened: boolean = false;
 
   refreshButtonOptions = {
@@ -75,7 +79,8 @@ export class SalaryHeadListComponent {
     hint: 'Refresh',
     elementAttr: { class: 'toolbar-icon-btn' },
     onClick: () => this.refreshGrid(),
-    text: '' };
+    text: ''
+  };
   selected_Company_id: any;
 
   constructor(
@@ -105,6 +110,28 @@ export class SalaryHeadListComponent {
     }
 
     this.sesstion_Details();
+    this.GetCompanyList();
+    this.getSalaryHeadList();
+  }
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',   // same value as the other screens
+    };
+    this.dataservice.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    // Ignore the programmatic change when the default session value is set
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
+
+    // Clear the old rows and selection, then reload for the new company
+    this.salaryHeadList = [];
+    this.dataGrid?.instance?.clearSelection();
     this.getSalaryHeadList();
   }
 
@@ -169,12 +196,14 @@ export class SalaryHeadListComponent {
 
   getSalaryHeadList() {
     const payload = {
-      COMPANY_ID: this.selected_Company_id };
+      COMPANY_ID: this.selected_Company_id
+    };
     this.dataservice.get_salary_head_list(payload).subscribe((res: any) => {
       this.salaryHeadList = res.Data.map((item: any, index: number) => {
         return {
           ...item,
-          serialNo: index + 1 };
+          serialNo: index + 1
+        };
       });
     });
   }
@@ -210,7 +239,8 @@ export class SalaryHeadListComponent {
       notify(
         {
           message: 'Salary Head Deleted successfully ',
-          position: { at: 'top center', my: 'top center' } },
+          position: { at: 'top center', my: 'top center' }
+        },
         'success',
       );
 

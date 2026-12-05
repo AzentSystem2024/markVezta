@@ -1,10 +1,10 @@
 import {
-    Component,
-    NgZone, OnInit, ViewChild
+  Component,
+  NgZone, OnInit, ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
 import {
-    DxDataGridComponent
+  DxDataGridComponent
 } from 'devextreme-angular';
 import { confirm } from 'devextreme/ui/dialog';
 import notify from 'devextreme/ui/notify';
@@ -15,7 +15,8 @@ import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-timesheet-list',
   templateUrl: './timesheet-list.component.html',
-  styleUrls: ['./timesheet-list.component.scss'] })
+  styleUrls: ['./timesheet-list.component.scss']
+})
 export class TimesheetListComponent implements OnInit {
   // VIEW CHILD & UI COMPONENTS
   // ==========================================
@@ -47,6 +48,7 @@ export class TimesheetListComponent implements OnInit {
   timesheetList: any[] = [];
   PopupTitle: string = '';
   approveReadOnlyMode = true;
+  companyList: any[] = [];
 
   // Month / Year Selection
   selectedMonth: Date = new Date();
@@ -90,13 +92,15 @@ export class TimesheetListComponent implements OnInit {
       hint: 'Edit',
       icon: 'edit',
       text: 'Edit',
-      visible: (e: any) => e.row.data.STATUS !== 'Approved' },
+      visible: (e: any) => e.row.data.STATUS !== 'Approved'
+    },
     {
       name: 'delete',
       hint: 'Delete',
       icon: 'trash',
       text: 'Delete',
-      visible: (e: any) => e.row.data.STATUS !== 'Approved' },
+      visible: (e: any) => e.row.data.STATUS !== 'Approved'
+    },
     {
       hint: 'Approve',
       icon: 'check',
@@ -104,7 +108,8 @@ export class TimesheetListComponent implements OnInit {
       onClick: (e: any) => {
         setTimeout(() => this.onApproveClick(e));
       },
-      visible: (e: any) => e.row.data.STATUS === 'Verified' },
+      visible: (e: any) => e.row.data.STATUS === 'Verified'
+    },
   ];
 
   approveButtonOptions: any = {
@@ -113,7 +118,8 @@ export class TimesheetListComponent implements OnInit {
     stylingMode: 'contained',
     width: 100,
     disabled: false,
-    onClick: () => this.ApproveBulkRows() };
+    onClick: () => this.ApproveBulkRows()
+  };
 
   VerifyButtonOptions: any = {
     text: 'Verify',
@@ -121,7 +127,8 @@ export class TimesheetListComponent implements OnInit {
     stylingMode: 'contained',
     width: 100,
     disabled: false,
-    onClick: () => this.VerifyBulkRows() };
+    onClick: () => this.VerifyBulkRows()
+  };
 
   addButtonOptions = {
     type: 'default',
@@ -137,21 +144,24 @@ export class TimesheetListComponent implements OnInit {
         <span class="iconify" data-icon="formkit:add" data-width="20" data-height="20"></span>
         <span class="add-text">New</span>
       </div>`;
-    } };
+    }
+  };
 
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
     stylingMode: 'contained',
     elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleFilters() };
+    onClick: () => this.toggleFilters()
+  };
 
   refreshButtonOptions = {
     icon: 'refresh',
     hint: 'Refresh',
     elementAttr: { class: 'toolbar-icon-btn' },
     onClick: () => this.refreshGrid(),
-    text: '' };
+    text: ''
+  };
 
   getStatusFilterData = [
     { text: 'Approved', value: 'Approved' },
@@ -165,7 +175,7 @@ export class TimesheetListComponent implements OnInit {
     private dataService: DataService,
     private zone: NgZone,
     private router: Router,
-  ) {}
+  ) { }
 
   // LIFECYCLE HOOKS
   // ==========================================
@@ -201,13 +211,39 @@ export class TimesheetListComponent implements OnInit {
     this.selectedMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1); // Previous month
     this.selectedMonthForAdd = this.selectedMonth.toLocaleDateString('en-US', {
       month: 'long',
-      year: 'numeric' });
+      year: 'numeric'
+    });
     this.selectedYear = this.selectedMonth.getFullYear();
 
     this.sesstion_Details();
     this.getTimesheet();
     this.getPayTimeEntries();
     this.generateYears();
+    this.GetCompanyList();
+    this.fetchTimesheetList();
+  }
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',   // same value as the other screens
+    };
+    this.dataService.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    // Ignore the programmatic change when the default session value is set
+    if (!e.event || !e.value) return;
+
+    this.CompanyID = e.value;
+
+    // Clear the old rows and selection, then reload for the new company
+    this.timesheetList = [];
+    this.selectedRowKeys = [];
+    this.canApprove = false;
+    this.canVerify = false;
+    this.dataGrid?.instance?.clearSelection();
     this.fetchTimesheetList();
   }
 
@@ -395,7 +431,8 @@ export class TimesheetListComponent implements OnInit {
     );
     this.selectedMonthForAdd = this.selectedMonth.toLocaleDateString('en-US', {
       month: 'long',
-      year: 'numeric' });
+      year: 'numeric'
+    });
     this.getTimesheet();
   }
 
@@ -415,7 +452,7 @@ export class TimesheetListComponent implements OnInit {
     this.fetchTimesheetList();
   }
 
-  updateMonthLabel() {}
+  updateMonthLabel() { }
 
   // DATA FETCHING
   // ==========================================
@@ -427,13 +464,14 @@ export class TimesheetListComponent implements OnInit {
     // Keep placeholder from original
     const selectedMonthStr = this.selectedMonth.toLocaleDateString('en-US', {
       month: 'long',
-      year: 'numeric' });
+      year: 'numeric'
+    });
   }
 
   getPayTimeEntries() {
     this.dataService
       .getDropdownData('PAYTIME_ENTRY')
-      .subscribe((res: any) => {});
+      .subscribe((res: any) => { });
   }
 
   fetchTimesheetList() {
@@ -442,7 +480,8 @@ export class TimesheetListComponent implements OnInit {
       USER_ID: this.UserID,
       MONTH: this.selectedMonth
         .toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
-        .replace(/\s/g, '') };
+        .replace(/\s/g, '')
+    };
 
     this.dataService.Timesheet_List_Api(payload).subscribe((response: any) => {
       this.timesheetList = response.data;
@@ -499,7 +538,8 @@ export class TimesheetListComponent implements OnInit {
   setApproveDisabled(state: boolean) {
     this.approveButtonOptions = {
       ...this.approveButtonOptions,
-      disabled: state };
+      disabled: state
+    };
   }
 
   ApproveBulkRows() {
@@ -507,7 +547,8 @@ export class TimesheetListComponent implements OnInit {
       notify(
         {
           message: 'Please select at least one row',
-          position: { at: 'top right', my: 'top right' } },
+          position: { at: 'top right', my: 'top right' }
+        },
         'warning',
         3000,
       );
@@ -519,7 +560,8 @@ export class TimesheetListComponent implements OnInit {
       notify(
         {
           message: `Approved Successfully`,
-          position: { at: 'top right', my: 'top right' } },
+          position: { at: 'top right', my: 'top right' }
+        },
         'success',
       );
       this.fetchTimesheetList();
@@ -531,7 +573,8 @@ export class TimesheetListComponent implements OnInit {
       notify(
         {
           message: 'Please select at least one row',
-          position: { at: 'top right', my: 'top right' } },
+          position: { at: 'top right', my: 'top right' }
+        },
         'warning',
         3000,
       );
@@ -543,7 +586,8 @@ export class TimesheetListComponent implements OnInit {
       notify(
         {
           message: `Verified Successfully`,
-          position: { at: 'top right', my: 'top right' } },
+          position: { at: 'top right', my: 'top right' }
+        },
         'success',
       );
       this.fetchTimesheetList();
@@ -609,7 +653,8 @@ export class TimesheetListComponent implements OnInit {
           this.editTimesheetPopupOpened = true;
         }
       },
-      error: (err) => console.error('Failed to fetch timesheet:', err) });
+      error: (err) => console.error('Failed to fetch timesheet:', err)
+    });
   }
 
   onVerifyClick(e: any): void {
@@ -622,7 +667,8 @@ export class TimesheetListComponent implements OnInit {
         this.selectedTimesheet = response;
         this.verifyTimesheetPopupOpened = true;
       },
-      error: (err) => console.error('Failed to fetch timesheet:', err) });
+      error: (err) => console.error('Failed to fetch timesheet:', err)
+    });
   }
 
   onApproveClick(e: any): void {
@@ -635,7 +681,8 @@ export class TimesheetListComponent implements OnInit {
         this.selectedTimesheet = response;
         this.approveTimesheetPopupOpened = true;
       },
-      error: (err) => console.error('Failed to fetch timesheet:', err) });
+      error: (err) => console.error('Failed to fetch timesheet:', err)
+    });
   }
 
   onVerifyAction(data: any) {
@@ -744,7 +791,8 @@ export class TimesheetListComponent implements OnInit {
                   {
                     message: 'Timesheet Deleted Successfully',
                     position: { at: 'top right', my: 'top right' },
-                    displayTime: 500 },
+                    displayTime: 500
+                  },
                   'success',
                 );
                 this.fetchTimesheetList();
@@ -754,7 +802,8 @@ export class TimesheetListComponent implements OnInit {
                   {
                     message: 'Your Data Not deleted',
                     position: { at: 'top right', my: 'top right' },
-                    displayTime: 2000 },
+                    displayTime: 2000
+                  },
                   'error',
                 );
                 reject();
@@ -765,12 +814,14 @@ export class TimesheetListComponent implements OnInit {
                 {
                   message: 'Error deleting timesheet',
                   position: { at: 'top right', my: 'top right' },
-                  displayTime: 2000 },
+                  displayTime: 2000
+                },
                 'error',
               );
               console.error('Error deleting timesheet:', error);
               reject();
-            } });
+            }
+          });
         } else {
           reject();
         }

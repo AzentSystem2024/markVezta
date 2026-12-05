@@ -1,10 +1,10 @@
 import { Component, NgZone, OnInit, ViewChild } from '@angular/core';
 import {
-    AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators
+  AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators
 } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
-    DxDataGridComponent
+  DxDataGridComponent
 } from 'devextreme-angular';
 import { confirm } from 'devextreme/ui/dialog';
 import notify from 'devextreme/ui/notify';
@@ -13,7 +13,8 @@ import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-employee-leave',
   templateUrl: './employee-leave.component.html',
-  styleUrls: ['./employee-leave.component.scss'] })
+  styleUrls: ['./employee-leave.component.scss']
+})
 export class EmployeeLeaveComponent implements OnInit {
   // VIEW CHILD & UI COMPONENTS
   // ==========================================
@@ -91,6 +92,8 @@ export class EmployeeLeaveComponent implements OnInit {
   ExisitngDeparture: any;
   ExistingReturn: any;
 
+  companyList: any[] = [];
+  selected_Company_id: any;
   // FORM VARIABLES
   // ==========================================
   formsource: FormGroup;
@@ -103,7 +106,8 @@ export class EmployeeLeaveComponent implements OnInit {
     hint: 'Show / Hide Filters',
     stylingMode: 'contained',
     elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleFilters() };
+    onClick: () => this.toggleFilters()
+  };
 
   refreshButtonOptions = {
     icon: 'refresh',
@@ -112,7 +116,8 @@ export class EmployeeLeaveComponent implements OnInit {
     onClick: () => {
       this.ngZone.run(() => this.refreshGrid());
     },
-    text: '' };
+    text: ''
+  };
 
   addButtonOptions = {
     type: 'default',
@@ -132,7 +137,8 @@ export class EmployeeLeaveComponent implements OnInit {
         <span class="add-text">New</span>
       </div>
     `;
-    } };
+    }
+  };
 
   allActionButtons = [
     {
@@ -140,7 +146,8 @@ export class EmployeeLeaveComponent implements OnInit {
       hint: 'Edit',
       icon: 'edit',
       text: 'Edit',
-      visible: (e: any) => e.row.data.STATUS !== 'Verified' },
+      visible: (e: any) => e.row.data.STATUS !== 'Verified'
+    },
     {
       name: 'delete',
       hint: 'Delete',
@@ -150,7 +157,8 @@ export class EmployeeLeaveComponent implements OnInit {
         e.row.data.STATUS !== 'Approved' &&
         e.row.data.STATUS !== 'Travelled' &&
         e.row.data.STATUS !== 'Rejoined' &&
-        e.row.data.STATUS !== 'Left Service' },
+        e.row.data.STATUS !== 'Left Service'
+    },
     {
       hint: 'Verify',
       icon: 'check',
@@ -164,7 +172,8 @@ export class EmployeeLeaveComponent implements OnInit {
         e.row.data.STATUS !== 'Verified' &&
         e.row.data.STATUS !== 'Travelled' &&
         e.row.data.STATUS !== 'Rejoined' &&
-        e.row.data.STATUS !== 'Left Service' },
+        e.row.data.STATUS !== 'Left Service'
+    },
     {
       hint: 'Approve',
       icon: 'check',
@@ -172,7 +181,8 @@ export class EmployeeLeaveComponent implements OnInit {
       onClick: (e: any) => {
         setTimeout(() => this.onApproveClick(e));
       },
-      visible: (e: any) => e.row.data.STATUS === 'Verified' },
+      visible: (e: any) => e.row.data.STATUS === 'Verified'
+    },
     {
       hint: 'Travel',
       icon: 'check',
@@ -180,7 +190,8 @@ export class EmployeeLeaveComponent implements OnInit {
       onClick: (e: any) => {
         setTimeout(() => this.onTravelClick(e));
       },
-      visible: (e: any) => e.row.data.STATUS === 'Approved' },
+      visible: (e: any) => e.row.data.STATUS === 'Approved'
+    },
     {
       hint: 'Rejoin',
       icon: 'check',
@@ -188,7 +199,8 @@ export class EmployeeLeaveComponent implements OnInit {
       onClick: (e: any) => {
         setTimeout(() => this.onRejoinClick(e));
       },
-      visible: (e: any) => e.row.data.STATUS === 'Travelled' },
+      visible: (e: any) => e.row.data.STATUS === 'Travelled'
+    },
   ];
 
   // CONSTRUCTOR
@@ -210,7 +222,8 @@ export class EmployeeLeaveComponent implements OnInit {
       Dept_date: ['', Validators.required],
       Expected_rejoin_date: ['', Validators.required],
       Remarks: ['', Validators.required],
-      Leave_salary_payable: ['', Validators.required] });
+      Leave_salary_payable: ['', Validators.required]
+    });
 
     this.sesstion_Details();
     this.get_EmployeeLeaveList();
@@ -250,7 +263,8 @@ export class EmployeeLeaveComponent implements OnInit {
     this.get_EmployeeLeaveList();
     this.get_Employee_Dropdown_List();
     this.get_EOS_Dropdown_List();
-    
+    this.GetCompanyList();
+
     const currentUrl = this.router.url;
     const menuResponse = JSON.parse(
       sessionStorage.getItem('savedUserData') || '{}',
@@ -279,7 +293,38 @@ export class EmployeeLeaveComponent implements OnInit {
       get: () => {
         return this._REJOIN_DATE;
       },
-      configurable: true });
+      configurable: true
+    });
+  }
+
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',   // same value as the other screens
+    };
+    this.dataservice.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    // Ignore the programmatic change when the default session value is set
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
+    this.COMPANY_ID = String(e.value);
+
+    // Clear everything that belongs to the previous company
+    this.EmployeeLeaveDatasource = [];
+    this.Employee = [];
+    this.Employee_no = null;
+    this.EmployeeDetails = {};
+    this.ExistingEmployee = [];
+    this.dataGrid?.instance?.clearSelection();
+
+    // Reload for the new company
+    this.get_EmployeeLeaveList();
+    this.get_Employee_Dropdown_List();
   }
 
   sesstion_Details() {
@@ -296,6 +341,7 @@ export class EmployeeLeaveComponent implements OnInit {
     this.COMPANY_ID = String(this.sessionData.SELECTED_COMPANY.COMPANY_ID);
     this.UserId = this.sessionData.USER_ID;
     this.StoreId = this.sessionData.Configuration[0].STORE_ID;
+    this.selected_Company_id = this.sessionData.SELECTED_COMPANY.COMPANY_ID;
   }
 
   // GRID ACTIONS & UTILS
@@ -572,7 +618,8 @@ export class EmployeeLeaveComponent implements OnInit {
         this.EmployeeLeaveDatasource = res.data.map(
           (item: any, index: any) => ({
             ...item,
-            SlNo: index + 1 }),
+            SlNo: index + 1
+          }),
         );
       }
     });
@@ -702,7 +749,8 @@ export class EmployeeLeaveComponent implements OnInit {
 
     return {
       DATE_FROM: fromDate ? this.formatDateForApi(fromDate) : null,
-      DATE_TO: toDate ? this.formatDateForApi(toDate) : null };
+      DATE_TO: toDate ? this.formatDateForApi(toDate) : null
+    };
   }
 
   get_LeaveType_Dropdown_List() {
@@ -786,7 +834,8 @@ export class EmployeeLeaveComponent implements OnInit {
       Dept_date: '',
       Expected_rejoin_date: '',
       Remarks: '',
-      Leave_salary_payable: '' });
+      Leave_salary_payable: ''
+    });
   }
 
   Update_EmployeeLeave() {
@@ -826,7 +875,8 @@ export class EmployeeLeaveComponent implements OnInit {
         {
           message: 'Leave days required cannot exceed leave days available',
           position: { at: 'top right', my: 'top right' },
-          displayTime: 1500 },
+          displayTime: 1500
+        },
         'error',
       );
       return;
@@ -858,7 +908,8 @@ export class EmployeeLeaveComponent implements OnInit {
             {
               message: 'Data successfully added',
               position: { at: 'top right', my: 'top right' },
-              displayTime: 500 },
+              displayTime: 500
+            },
             'success',
           );
           this.AddVacationPopup = false;
@@ -870,7 +921,8 @@ export class EmployeeLeaveComponent implements OnInit {
         {
           message: 'Please fill the fields',
           position: { at: 'top right', my: 'top right' },
-          displayTime: 500 },
+          displayTime: 500
+        },
         'error',
       );
     }
@@ -908,7 +960,8 @@ export class EmployeeLeaveComponent implements OnInit {
           {
             message: 'Data updated successfully',
             position: { at: 'top right', my: 'top right' },
-            displayTime: 500 },
+            displayTime: 500
+          },
           'success',
         );
         this.UpdateVacationPopup = false;
@@ -953,7 +1006,8 @@ export class EmployeeLeaveComponent implements OnInit {
               {
                 message: 'Data verified successfully',
                 position: { at: 'top right', my: 'top right' },
-                displayTime: 500 },
+                displayTime: 500
+              },
               'success',
             );
             this.UpdateVacationPopup = false;
@@ -1001,7 +1055,8 @@ export class EmployeeLeaveComponent implements OnInit {
               {
                 message: 'Data approved successfully',
                 position: { at: 'top right', my: 'top right' },
-                displayTime: 500 },
+                displayTime: 500
+              },
               'success',
             );
             this.ApprovePopup = false;
@@ -1018,7 +1073,8 @@ export class EmployeeLeaveComponent implements OnInit {
         {
           message: 'Please mark the employee as travelled.',
           position: { at: 'top right', my: 'top right' },
-          displayTime: 2000 },
+          displayTime: 2000
+        },
         'warning'
       );
       return;
@@ -1029,7 +1085,8 @@ export class EmployeeLeaveComponent implements OnInit {
         {
           message: 'Please select the travelled date.',
           position: { at: 'top right', my: 'top right' },
-          displayTime: 2000 },
+          displayTime: 2000
+        },
         'warning'
       );
       return;
@@ -1045,7 +1102,8 @@ export class EmployeeLeaveComponent implements OnInit {
         {
           message: 'Travelled date cannot be earlier than the departure date.',
           position: { at: 'top right', my: 'top right' },
-          displayTime: 2000 },
+          displayTime: 2000
+        },
         'warning'
       );
       return;
@@ -1057,7 +1115,8 @@ export class EmployeeLeaveComponent implements OnInit {
         {
           message: 'Travelled date cannot be later than the rejoin date.',
           position: { at: 'top right', my: 'top right' },
-          displayTime: 2000 },
+          displayTime: 2000
+        },
         'warning'
       );
       return;
@@ -1094,7 +1153,8 @@ export class EmployeeLeaveComponent implements OnInit {
           {
             message: 'Data updated successfully',
             position: { at: 'top right', my: 'top right' },
-            displayTime: 500 },
+            displayTime: 500
+          },
           'success',
         );
         this.TravelPopup = false;
@@ -1108,7 +1168,8 @@ export class EmployeeLeaveComponent implements OnInit {
         {
           message: 'Please select a status (Rejoined or Left Service).',
           position: { at: 'top right', my: 'top right' },
-          displayTime: 2000 },
+          displayTime: 2000
+        },
         'warning'
       );
       return;
@@ -1123,7 +1184,8 @@ export class EmployeeLeaveComponent implements OnInit {
         {
           message: 'Please select a reason',
           position: { at: 'top right', my: 'top right' },
-          displayTime: 500 },
+          displayTime: 500
+        },
         'error',
       );
       return;
@@ -1137,7 +1199,8 @@ export class EmployeeLeaveComponent implements OnInit {
         {
           message: 'Please select rejoin date',
           position: { at: 'top right', my: 'top right' },
-          displayTime: 500 },
+          displayTime: 500
+        },
         'error',
       );
       return;
@@ -1174,7 +1237,8 @@ export class EmployeeLeaveComponent implements OnInit {
           {
             message: 'Data updated successfully',
             position: { at: 'top right', my: 'top right' },
-            displayTime: 500 },
+            displayTime: 500
+          },
           'success',
         );
         this.selectedStatusType = '';
@@ -1215,7 +1279,8 @@ export class EmployeeLeaveComponent implements OnInit {
           {
             message: 'Data updated successfully',
             position: { at: 'top right', my: 'top right' },
-            displayTime: 500 },
+            displayTime: 500
+          },
           'success',
         );
         this.ViewPopup = false;
@@ -1237,7 +1302,8 @@ export class EmployeeLeaveComponent implements OnInit {
                 {
                   message: 'Data successfully deleted',
                   position: { at: 'top right', my: 'top right' },
-                  displayTime: 500 },
+                  displayTime: 500
+                },
                 'success',
               );
               this.get_EmployeeLeaveList();
@@ -1248,11 +1314,13 @@ export class EmployeeLeaveComponent implements OnInit {
                 {
                   message: 'Failed to delete record.',
                   position: { at: 'top right', my: 'top right' },
-                  displayTime: 2000 },
+                  displayTime: 2000
+                },
                 'error',
               );
               reject();
-            } });
+            }
+          });
         } else {
           reject();
         }

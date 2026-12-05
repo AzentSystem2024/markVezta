@@ -95,6 +95,7 @@ export class StaffEOSComponent implements OnInit {
   ded_Remarks: any;
   Add_Remarks: any;
   trans_id: any;
+  companyList: any[] = [];
 
   // GRID CONFIGURATION
   // ==========================================
@@ -222,6 +223,7 @@ export class StaffEOSComponent implements OnInit {
     this.sesstion_Details();
     this.getStaffEosData();
     this.dropdown_employee();
+    this.GetCompanyList();
   }
 
   // LIFECYCLE HOOKS
@@ -256,6 +258,24 @@ export class StaffEOSComponent implements OnInit {
     this.selected_Company_id = sessionData.SELECTED_COMPANY?.COMPANY_ID;
     this.selected_fin_id = sessionData.FINANCIAL_YEARS?.[0]?.FIN_ID;
   }
+
+   private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',   // same value as the other screens
+    };
+    this.dataService.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+    onCompanyChange(e: any): void {
+    // Ignore the programmatic change when the default session value is set
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
+ this.getStaffEosData();
+  }
+
 
   get_reson_dropdown() {
     this.isLoading = true;
@@ -308,7 +328,10 @@ export class StaffEOSComponent implements OnInit {
 
   getStaffEosData() {
     this.isLoading = true;
-    this.dataService.get_Staff_EOS_List().subscribe({
+    const payload = {
+      COMPANY_ID : this.selected_Company_id
+    }
+    this.dataService.get_Staff_EOS_List(payload).subscribe({
       next: (res: any) => {
         this.allStaffEosData = res.data || [];
         this.filterData(this.selectedRange);

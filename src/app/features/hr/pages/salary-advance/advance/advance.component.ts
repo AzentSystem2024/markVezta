@@ -1,14 +1,14 @@
 import {
-    ChangeDetectorRef,
-    Component,
-    NgZone,
-    OnInit,
-    ViewChild
+  ChangeDetectorRef,
+  Component,
+  NgZone,
+  OnInit,
+  ViewChild
 } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
-    DxDataGridComponent, DxValidationGroupComponent
+  DxDataGridComponent, DxValidationGroupComponent
 } from 'devextreme-angular';
 import { confirm } from 'devextreme/ui/dialog';
 import notify from 'devextreme/ui/notify';
@@ -18,7 +18,8 @@ import { ExportService } from 'src/app/services/export.service';
 @Component({
   selector: 'app-advance',
   templateUrl: './advance.component.html',
-  styleUrls: ['./advance.component.scss'] })
+  styleUrls: ['./advance.component.scss']
+})
 export class AdvanceComponent implements OnInit {
   // 1. VIEW CHILDS
   // ==========================================
@@ -141,14 +142,16 @@ export class AdvanceComponent implements OnInit {
     onClick: () => {
       this.ngZone.run(() => this.refreshGrid());
     },
-    text: '' };
+    text: ''
+  };
 
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
     stylingMode: 'contained',
     elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleFilters() };
+    onClick: () => this.toggleFilters()
+  };
 
   addButtonOptions = {
     type: 'default',
@@ -169,7 +172,8 @@ export class AdvanceComponent implements OnInit {
         <span class="add-text">New</span>
       </div>
     `;
-    } };
+    }
+  };
 
   allButtons = [
     {
@@ -177,7 +181,8 @@ export class AdvanceComponent implements OnInit {
       onClick: (e: any) => this.onEditStart(e),
       visible: (e: any) => {
         return this.canEdit && e.row.data.STATUS === 'Open';
-      } },
+      }
+    },
     {
       name: 'delete',
       visible: (e: any) => {
@@ -187,7 +192,8 @@ export class AdvanceComponent implements OnInit {
           (e.row.data.STATUS == 'Open' ||
             (status === 'Verified' && this.canApprove))
         );
-      } },
+      }
+    },
     {
       hint: 'Verify',
       icon: 'check',
@@ -195,7 +201,8 @@ export class AdvanceComponent implements OnInit {
       onClick: (e: any) => this.onVerifyClick(e),
       visible: (e: any) => {
         return this.canVerify && e.row.data.STATUS === 'Open';
-      } },
+      }
+    },
     {
       hint: 'Approve',
       icon: 'check',
@@ -207,7 +214,8 @@ export class AdvanceComponent implements OnInit {
           (e.row.data.STATUS === 'Verified' ||
             (this.canVerify ? false : e.row.data.STATUS === 'Open'))
         );
-      } },
+      }
+    },
     {
       hint: 'View',
       icon: 'check',
@@ -216,10 +224,12 @@ export class AdvanceComponent implements OnInit {
       visible: (e: any) =>
         this.canView &&
         (e.row.data.STATUS === 'Approved' ||
-          (e.row.data.STATUS === 'Verified' && !this.canApprove)) },
+          (e.row.data.STATUS === 'Verified' && !this.canApprove))
+    },
   ];
 
   Advance_types_ID: any;
+  companyList: any[] = [];
 
   // 8. CONSTRUCTOR & LIFECYCLE HOOKS
   // ==========================================
@@ -241,7 +251,8 @@ export class AdvanceComponent implements OnInit {
       Recovery_Date: [''],
       No_installments: [''],
       installmen_amt: [''],
-      Remarks: [''] });
+      Remarks: ['']
+    });
 
     this.sesstion_Details();
     this.setupInstallmentCalculation();
@@ -280,6 +291,36 @@ export class AdvanceComponent implements OnInit {
     this.get_Employee_dropdown();
     this.get_advance_list();
     this.getLedgerCodeDropdown();
+    this.GetCompanyList();
+  }
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',   // same value as the other screens
+    };
+    this.dataService.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    // Ignore the programmatic change when the default session value is set
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
+    this.companyId = e.value;
+
+    // Clear everything that belongs to the previous company
+    this.Advance_Options = [];
+    this.EMPLOYEE_VALUE = [];
+    this.employee_ID = null;
+    this.emp_id = null;
+
+    // Reload for the new company
+    this.get_advance_list();
+    this.get_Employee_dropdown();
+    this.getDocNo();
+    this.getLedgerCodeDropdown();
   }
 
   toggleFilters() {
@@ -313,7 +354,8 @@ export class AdvanceComponent implements OnInit {
   getDocNo() {
     const payload = {
       TRANS_TYPE: 28,
-      COMPANY_ID: this.selected_Company_id };
+      COMPANY_ID: this.selected_Company_id
+    };
     this.dataService.getDocNo(payload).subscribe((response: any) => {
       this.docNo = response.DOC_NO;
     });
@@ -346,7 +388,8 @@ export class AdvanceComponent implements OnInit {
           .reverse()
           .map((item: any, index: number) => ({
             ...item,
-            serialNo: index + 1 }));
+            serialNo: index + 1
+          }));
         this.initialLoad = false;
         this.isLoading = false;
         return;
@@ -386,7 +429,8 @@ export class AdvanceComponent implements OnInit {
             .reverse()
             .map((item: any, index: number) => ({
               ...item,
-              serialNo: index + 1 }));
+              serialNo: index + 1
+            }));
           this.isLoading = false;
           return;
       }
@@ -401,7 +445,8 @@ export class AdvanceComponent implements OnInit {
         .reverse()
         .map((item: any, index: number) => ({
           ...item,
-          serialNo: index + 1 }));
+          serialNo: index + 1
+        }));
 
       this.isLoading = false;
     });
@@ -413,7 +458,8 @@ export class AdvanceComponent implements OnInit {
         this.ledgerList = response?.Data || [];
         this.filterLedgerList();
       },
-      error: () => {} });
+      error: () => { }
+    });
   }
 
   filterLedgerList() {
@@ -652,7 +698,8 @@ export class AdvanceComponent implements OnInit {
       Recovery_Date: '',
       Date: new Date(),
       emp_id: 0,
-      adv_type_id: 0 });
+      adv_type_id: 0
+    });
     this.reco_Amount_value = 0;
     this.reco_stat_month = ' ';
     this.employee_ID = 0;
@@ -662,7 +709,8 @@ export class AdvanceComponent implements OnInit {
   closeButton() {
     this.formSource.reset({
       Date: new Date(),
-      Recovery_Date: '' });
+      Recovery_Date: ''
+    });
   }
 
   showEditAction(row: any): boolean {
@@ -833,7 +881,8 @@ export class AdvanceComponent implements OnInit {
           {
             message: 'Advance added successfully',
             position: { at: 'top right', my: 'top right' },
-            displayTime: 500 },
+            displayTime: 500
+          },
           'success',
         );
         this.get_advance_list();
@@ -881,7 +930,8 @@ export class AdvanceComponent implements OnInit {
         {
           message: 'Please fill all the required fields.',
           position: { at: 'top right', my: 'top right' },
-          displayTime: 500 },
+          displayTime: 500
+        },
         'error',
       );
       this.isEditPopUp = true;
@@ -912,7 +962,8 @@ export class AdvanceComponent implements OnInit {
             {
               message: 'Advance updated successfully',
               position: { at: 'top right', my: 'top right' },
-              displayTime: 500 },
+              displayTime: 500
+            },
             'success',
           );
           this.isEditPopUp = false;
@@ -942,7 +993,8 @@ export class AdvanceComponent implements OnInit {
             {
               message: 'Advance verified successfully',
               position: { at: 'top right', my: 'top right' },
-              displayTime: 500 },
+              displayTime: 500
+            },
             'success',
           );
           this.isEditPopUp = false;
@@ -977,7 +1029,8 @@ export class AdvanceComponent implements OnInit {
                 {
                   message: 'Advance approved successfully',
                   position: { at: 'top right', my: 'top right' },
-                  displayTime: 500 },
+                  displayTime: 500
+                },
                 'success',
               );
               this.isEditPopUp = false;
@@ -1000,7 +1053,8 @@ export class AdvanceComponent implements OnInit {
             {
               message: 'Advance Deleted successfully',
               position: { at: 'top right', my: 'top right' },
-              displayTime: 500 },
+              displayTime: 500
+            },
             'success',
           );
           this.get_advance_list();

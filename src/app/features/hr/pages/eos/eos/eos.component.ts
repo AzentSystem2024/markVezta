@@ -9,7 +9,8 @@ import { ExportService } from 'src/app/services/export.service';
 @Component({
   selector: 'app-eos',
   templateUrl: './eos.component.html',
-  styleUrls: ['./eos.component.scss'] })
+  styleUrls: ['./eos.component.scss']
+})
 export class EOSComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
@@ -41,13 +42,16 @@ export class EOSComponent implements OnInit {
   Status: boolean = false;
   Eos: any;
   isFilterOpened = false;
+  companyList: any[] = [];
+  selected_Company_id: any;
 
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
     stylingMode: 'contained',
     elementAttr: { class: 'toolbar-icon-btn' },
-    onClick: () => this.toggleFilters() };
+    onClick: () => this.toggleFilters()
+  };
 
   refreshButtonOptions = {
     icon: 'refresh',
@@ -56,7 +60,8 @@ export class EOSComponent implements OnInit {
     onClick: () => {
       this.ngZone.run(() => this.refreshGrid());
     },
-    text: '' };
+    text: ''
+  };
 
   addButtonOptions = {
     type: 'default',
@@ -77,7 +82,8 @@ export class EOSComponent implements OnInit {
         <span class="add-text">New</span>
       </div>
     `;
-    } };
+    }
+  };
   constructor(
     private fb: FormBuilder,
     private dataservice: DataService,
@@ -89,9 +95,29 @@ export class EOSComponent implements OnInit {
     this.formsource = this.fb.group({
       CODE: ['', Validators.required],
       DESCRIPTION: ['', Validators.required],
-      IS_INACTIVE: [false] });
+      IS_INACTIVE: [false]
+    });
     this.sesstion_Details();
     this.get_EOS_List();
+  }
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',   // same value as the other screens
+    };
+    this.dataservice.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    // Ignore the programmatic change when the default session value is set
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
+    this.COMPANY_ID = String(e.value);   // used by Add_EOS
+
+ this.get_EOS_List();
   }
 
   isUpdateAllowed = (e: any): boolean => {
@@ -154,6 +180,8 @@ export class EOSComponent implements OnInit {
       this.canView = packingRights.CanView ?? packingRights.canView;
       this.canApprove = packingRights.CanApprove;
     }
+    this.get_EOS_List();
+    this.GetCompanyList();
   }
 
   addEOS() {
@@ -204,6 +232,7 @@ export class EOSComponent implements OnInit {
     this.sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
 
     this.COMPANY_ID = String(this.sessionData?.SELECTED_COMPANY?.COMPANY_ID ?? '');
+    this.selected_Company_id = this.sessionData?.SELECTED_COMPANY?.COMPANY_ID;
   }
 
   //======= get data list ==========
@@ -240,7 +269,8 @@ export class EOSComponent implements OnInit {
         {
           message: 'Data already exists',
           position: { at: 'top right', my: 'top right' },
-          displayTime: 500 },
+          displayTime: 500
+        },
         'error',
       );
 
@@ -256,7 +286,8 @@ export class EOSComponent implements OnInit {
             {
               message: 'Data succesfully added',
               position: { at: 'top right', my: 'top right' },
-              displayTime: 500 },
+              displayTime: 500
+            },
             'success',
           );
           this.AddEOSPopup = false;
@@ -268,7 +299,8 @@ export class EOSComponent implements OnInit {
         {
           message: 'Please fill the fields',
           position: { at: 'top right', my: 'top right' },
-          displayTime: 500 },
+          displayTime: 500
+        },
         'error',
       );
     }
@@ -306,7 +338,8 @@ export class EOSComponent implements OnInit {
         {
           message: 'Data already exists',
           position: { at: 'top right', my: 'top right' },
-          displayTime: 500 },
+          displayTime: 500
+        },
         'error',
       );
       return;
@@ -320,7 +353,8 @@ export class EOSComponent implements OnInit {
             {
               message: 'Data succesfully added',
               position: { at: 'top right', my: 'top right' },
-              displayTime: 500 },
+              displayTime: 500
+            },
             'success',
           );
           this.get_EOS_List();
@@ -332,14 +366,15 @@ export class EOSComponent implements OnInit {
         {
           message: 'Please fill the fields',
           position: { at: 'top right', my: 'top right' },
-          displayTime: 500 },
+          displayTime: 500
+        },
         'error',
       );
       this.AddEOSPopup = false;
       this.get_EOS_List();
     }
   }
-  
+
   list_for_duplication(list_for_duplication: any, arg1: string) {
     throw new Error('Method not implemented.');
   }

@@ -157,6 +157,8 @@
 
         <!-- Action Buttons -->
 
+        <dxi-item location="after" template="companyFilterTemplate"></dxi-item>
+
         <dxi-item
           *ngIf="canVerify"
           location="after"
@@ -196,6 +198,20 @@
           [options]="addButtonOptions"
         ></dxi-item>
       </dxo-toolbar>
+
+      <div *dxTemplate="let data of 'companyFilterTemplate'">
+        <dx-select-box
+          [dataSource]="companyList"
+          displayExpr="DESCRIPTION"
+          valueExpr="ID"
+          [value]="CompanyID"
+          (onValueChanged)="onCompanyChange($event)"
+          [width]="250"
+          label="Company"
+          labelMode="floating"
+          [searchEnabled]="true"
+        ></dx-select-box>
+      </div>
 
       <dxi-column dataField="EMP_NO" caption="Employee No."></dxi-column>
       <dxi-column dataField="EMP_NAME" caption="Employee Name"></dxi-column>

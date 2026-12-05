@@ -1,10 +1,10 @@
 import {
-    Component, OnInit, ViewChild
+  Component, OnInit, ViewChild
 } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
-    DxDataGridComponent
+  DxDataGridComponent
 } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
@@ -12,7 +12,8 @@ import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-paytime-entry',
   templateUrl: './paytime-entry.component.html',
-  styleUrls: ['./paytime-entry.component.scss'] })
+  styleUrls: ['./paytime-entry.component.scss']
+})
 export class PaytimeEntryComponent implements OnInit {
   @ViewChild('dataGrid', { static: false }) dataGrid!: DxDataGridComponent;
 
@@ -64,7 +65,9 @@ export class PaytimeEntryComponent implements OnInit {
   // filledAmount: number = null; // this will appear in toolbar number box
   SalaryHead: any;
   selectedSalaryHeadType: any;
-  CompanyID = 1;
+
+  companyList: any[] = [];
+  selected_Company_id: any;
 
   constructor(
     private fb: FormBuilder,
@@ -97,11 +100,43 @@ export class PaytimeEntryComponent implements OnInit {
 
     this.amountForm = this.fb.group({
       amount: [0],
-      mode: [''] });
+      mode: ['']
+    });
 
     this.selectedYear = this.selectedMonth.getFullYear();
     this.get_SalaryHead_Dropdown();
+    this.GetCompanyList();
+    this.sesstion_Details();
   }
+
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',   // same value as the other screens
+    };
+    this.dataservice.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+
+  onCompanyChange(e: any): void {
+    // Ignore the programmatic change when the default session value is set
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
+    this.dataGrid?.instance?.clearSelection();
+    this.ApplyBulkRows();
+  }
+
+
+  sesstion_Details() {
+    const sessionData = JSON.parse(
+      sessionStorage.getItem('savedUserData') || '{}',
+    );
+    this.selected_Company_id = sessionData.SELECTED_COMPANY?.COMPANY_ID;
+  }
+
 
   goToPreviousMonth() {
     const currentDate = new Date(this.selectedMonth); // Ensure it's a Date object
@@ -177,7 +212,8 @@ export class PaytimeEntryComponent implements OnInit {
 
     this.selectedMonthForAdd = this.selectedMonth.toLocaleDateString('en-US', {
       month: 'long',
-      year: 'numeric' });
+      year: 'numeric'
+    });
   }
 
   previousYear() {
@@ -192,7 +228,7 @@ export class PaytimeEntryComponent implements OnInit {
     this.selectedRows = e.selectedRowKeys;
   }
 
-  onAddPopupClose() {}
+  onAddPopupClose() { }
   CityClosePopup() {
     this.newPopupAmount = false;
   }
@@ -281,13 +317,14 @@ export class PaytimeEntryComponent implements OnInit {
 
   ApplyBulkRows() {
     const payload = {
-      COMPANY_ID: this.CompanyID,
+      COMPANY_ID: this.selected_Company_id,
       SAL_MONTH: `${this.selectedMonth.getFullYear()}-${(
         this.selectedMonth.getMonth() + 1
       )
         .toString()
         .padStart(2, '0')}-01`,
-      HEAD_ID: this.selectedSalaryHeadType };
+      HEAD_ID: this.selectedSalaryHeadType
+    };
     this.dataservice
       .get_PaytimeEntry_list(payload)
       .subscribe((response: any) => {
@@ -306,7 +343,8 @@ export class PaytimeEntryComponent implements OnInit {
         {
           message: 'Please select a salary head',
           position: { at: 'top right', my: 'top right' },
-          displayTime: 2000 },
+          displayTime: 2000
+        },
         'warning',
       );
       return; // stop save
@@ -317,7 +355,8 @@ export class PaytimeEntryComponent implements OnInit {
         {
           message: 'Please select at least one employee to save.',
           position: { at: 'top right', my: 'top right' },
-          displayTime: 2000 },
+          displayTime: 2000
+        },
         'warning',
       );
       return;
@@ -339,14 +378,15 @@ export class PaytimeEntryComponent implements OnInit {
           message:
             'Amount and Working Days are required for all selected employees.',
           position: { at: 'top right', my: 'top right' },
-          displayTime: 2000 },
+          displayTime: 2000
+        },
         'error',
       );
       return; // Stop save
     }
 
     const payload = {
-      COMPANY_ID: this.CompanyID,
+      COMPANY_ID: this.selected_Company_id,
       //  COMPANY_ID: Number(sessionStorage.getItem('COMPANY_ID')),
       SAL_MONTH: `${this.selectedMonth.getFullYear()}-${(
         this.selectedMonth.getMonth() + 1
@@ -357,7 +397,9 @@ export class PaytimeEntryComponent implements OnInit {
       PAY_ENTRIES: this.selectedRows.map((row) => ({
         EMP_ID: row.EMP_ID,
         AMOUNT: Number(row.AMOUNT),
-        DAYS: Number(row.DAYS) })) };
+        DAYS: Number(row.DAYS)
+      }))
+    };
 
     this.dataservice.Insert_PaytimeEntry(payload).subscribe((res: any) => {
       if (res.message === 'Success') {
@@ -365,7 +407,8 @@ export class PaytimeEntryComponent implements OnInit {
           {
             message: 'Pay time entry saved successfully',
             position: { at: 'top right', my: 'top right' },
-            displayTime: 500 },
+            displayTime: 500
+          },
           'success',
         );
 
@@ -382,7 +425,8 @@ export class PaytimeEntryComponent implements OnInit {
           {
             message: 'Failed to save Employee Salary Settings',
             position: { at: 'top right', my: 'top right' },
-            displayTime: 500 },
+            displayTime: 500
+          },
           'error',
         );
       }

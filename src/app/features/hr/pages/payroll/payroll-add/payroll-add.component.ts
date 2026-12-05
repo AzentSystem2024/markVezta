@@ -1,11 +1,11 @@
 import {
-    Component,
-    EventEmitter,
-    Input, OnChanges, OnInit,
-    Output, SimpleChanges, ViewChild
+  Component,
+  EventEmitter,
+  Input, OnChanges, OnInit,
+  Output, SimpleChanges, ViewChild
 } from '@angular/core';
 import {
-    DxDataGridComponent
+  DxDataGridComponent
 } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
@@ -13,7 +13,8 @@ import { DataService } from 'src/app/services';
 @Component({
   selector: 'app-payroll-add',
   templateUrl: './payroll-add.component.html',
-  styleUrls: ['./payroll-add.component.scss'] })
+  styleUrls: ['./payroll-add.component.scss']
+})
 export class PayrollAddComponent implements OnInit, OnChanges {
   // ================= Input & Output =================
   @Input() selectedMonth!: string;
@@ -27,6 +28,7 @@ export class PayrollAddComponent implements OnInit, OnChanges {
   companyID: any;
   userID: any;
   timesheetList: any[] = [];
+  companyList: any[] = [];
 
   // ================= DataGrid Options =================
   allowedPageSizes: any = [5, 10, 'all'];
@@ -34,6 +36,7 @@ export class PayrollAddComponent implements OnInit, OnChanges {
   showPageSizeSelector: boolean = true;
   filterRowVisible: boolean = false;
   fin_id: any;
+  selected_Company_id: any;
 
   constructor(private dataService: DataService) { }
 
@@ -41,7 +44,27 @@ export class PayrollAddComponent implements OnInit, OnChanges {
 
   ngOnInit() {
     this.setSessionData();
+    this.GetCompanyList();
   }
+
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',   // same value as the other screens
+    };
+    this.dataService.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    // Ignore the programmatic change when the default session value is set
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
+    this.getTimesheetList();
+  }
+
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['selectedMonth'] && this.selectedMonth) {
@@ -56,12 +79,14 @@ export class PayrollAddComponent implements OnInit, OnChanges {
     if (!this.selectedMonth || !this.companyID) return;
 
     const payload = {
-      CompanyId: this.companyID,
+      CompanyId: this.selected_Company_id,
       Month: new Date(this.selectedMonth)
         .toLocaleDateString('en-US', {
           month: 'long',
-          year: 'numeric' })
-        .replace(/\s/g, '') };
+          year: 'numeric'
+        })
+        .replace(/\s/g, '')
+    };
 
     this.dataService
       .getTimesheetListForPayroll(payload)
@@ -77,7 +102,8 @@ export class PayrollAddComponent implements OnInit, OnChanges {
       notify(
         {
           message: 'Please select at least one row to generate payroll.',
-          position: { at: 'top center', my: 'top center' } },
+          position: { at: 'top center', my: 'top center' }
+        },
         'error',
       );
       return;
@@ -98,7 +124,8 @@ export class PayrollAddComponent implements OnInit, OnChanges {
               {
                 message:
                   'Payroll generated successfully for selected employees.',
-                position: { at: 'top center', my: 'top center' } },
+                position: { at: 'top center', my: 'top center' }
+              },
               'success',
             );
             this.popupClosed.emit();
@@ -106,7 +133,8 @@ export class PayrollAddComponent implements OnInit, OnChanges {
         },
         error: () => {
           // Silent catch for individual errors
-        } });
+        }
+      });
     });
   }
 

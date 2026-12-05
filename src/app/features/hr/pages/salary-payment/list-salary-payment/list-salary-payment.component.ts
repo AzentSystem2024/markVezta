@@ -1,11 +1,11 @@
 import {
-    Component,
-    NgZone, OnInit,
-    ViewChild
+  Component,
+  NgZone, OnInit,
+  ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
 import {
-    DxDataGridComponent
+  DxDataGridComponent
 } from 'devextreme-angular';
 import { confirm } from 'devextreme/ui/dialog';
 import notify from 'devextreme/ui/notify';
@@ -15,7 +15,8 @@ import { ExportService } from 'src/app/services/export.service';
 @Component({
   selector: 'app-list-salary-payment',
   templateUrl: './list-salary-payment.component.html',
-  styleUrls: ['./list-salary-payment.component.scss'] })
+  styleUrls: ['./list-salary-payment.component.scss']
+})
 export class ListSalaryPaymentComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: true })
   dataGrid!: DxDataGridComponent;
@@ -43,14 +44,16 @@ export class ListSalaryPaymentComponent implements OnInit {
     icon: 'refresh',
     hint: 'Refresh',
     onClick: () => this.refreshGrid(),
-    text: '' };
+    text: ''
+  };
   searchButtonOptions = {
     icon: 'search',
     hint: 'Show / Hide Filters',
     elementAttr: { class: 'toolbar-icon-btn' },
     onClick: () => {
       this.toggleFilters();
-    } };
+    }
+  };
 
   addButtonOptions = {
     // icon: 'add',
@@ -73,15 +76,18 @@ export class ListSalaryPaymentComponent implements OnInit {
         <span class="add-text">New</span>
       </div>
     `;
-    } };
+    }
+  };
 
   getStatusFilterData = [
     {
       text: 'Approved',
-      value: 'Approved' },
+      value: 'Approved'
+    },
     {
       text: 'Open',
-      value: 'Open' },
+      value: 'Open'
+    },
   ];
 
   addMiscPaymentPopup: boolean = false;
@@ -117,13 +123,14 @@ export class ListSalaryPaymentComponent implements OnInit {
   selectedCompanyId: any;
   StatusType!: string;
   canVerify: any;
+  companyList: any[] = [];
 
   constructor(
     private dataService: DataService,
     private ngZone: NgZone,
     private router: Router,
     private exportService: ExportService,
-  ) {}
+  ) { }
 
   ngOnInit() {
     const currentUrl = this.router.url;
@@ -133,8 +140,8 @@ export class ListSalaryPaymentComponent implements OnInit {
 
     const menuGroups = menuResponse.MenuGroups || [];
     const packingRights = menuGroups
-      .flatMap((group:any) => group.Menus)
-      .find((menu:any) => menu.Path === currentUrl);
+      .flatMap((group: any) => group.Menus)
+      .find((menu: any) => menu.Path === currentUrl);
 
     if (packingRights) {
       this.canAdd = packingRights.CanAdd;
@@ -147,6 +154,29 @@ export class ListSalaryPaymentComponent implements OnInit {
     }
     this.sessionData_tax();
     this.selectedDateRange = 'today';
+    this.GetCompanyList();
+    this.getSalaryPaymentList();
+  }
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',   // same value as the other screens
+    };
+    this.dataService.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    // Ignore the programmatic change when the default session value is set
+    if (!e.event || !e.value) return;
+
+    this.selectedCompanyId = e.value;
+
+    // Clear the old rows and selection, then reload for the new company
+    this.salaryPaymentList = [];
+    this.filteredInvoiceList = [];
+    this.dataGrid?.instance?.clearSelection();
     this.getSalaryPaymentList();
   }
 
@@ -161,7 +191,8 @@ export class ListSalaryPaymentComponent implements OnInit {
     const payload = {
       COMPANY_ID: this.selectedCompanyId,
       DATE_FROM: datePayload.DATE_FROM,
-      DATE_TO: datePayload.DATE_TO };
+      DATE_TO: datePayload.DATE_TO
+    };
     this.dataService
       .getSalaryPaymentList(payload)
       .subscribe((response: any) => {
@@ -225,7 +256,8 @@ export class ListSalaryPaymentComponent implements OnInit {
 
     return {
       DATE_FROM: fromDate ? this.formatDate(fromDate) : null,
-      DATE_TO: toDate ? this.formatDate(toDate) : null };
+      DATE_TO: toDate ? this.formatDate(toDate) : null
+    };
   }
 
   private formatDate(date: Date): string {
@@ -266,7 +298,8 @@ export class ListSalaryPaymentComponent implements OnInit {
 
       error: (err) => {
         console.error('Failed to fetch salary payment:', err);
-      } });
+      }
+    });
   }
 
   isVerifyApproveDisabled(row: any): boolean {
@@ -311,7 +344,8 @@ export class ListSalaryPaymentComponent implements OnInit {
             notify(
               {
                 message: 'Data Deleted Successfully',
-                position: { at: 'top center', my: 'top center' } },
+                position: { at: 'top center', my: 'top center' }
+              },
               'success',
             );
             this.getSalaryPaymentList();
@@ -320,7 +354,8 @@ export class ListSalaryPaymentComponent implements OnInit {
             notify(
               {
                 message: 'Your Data Not deleted',
-                position: { at: 'top right', my: 'top right' } },
+                position: { at: 'top right', my: 'top right' }
+              },
               'error',
             );
           }
@@ -364,14 +399,16 @@ export class ListSalaryPaymentComponent implements OnInit {
       const insertIndex =
         refreshIndex >= 0 ? refreshIndex : toolbarItems.length;
 
-      toolbarItems.splice(insertIndex, 0, {
-        widget: 'dxButton',
-        name: 'toggleFilterButton',
-        location: 'after',
-        options: {
-          icon: 'search',
-          hint: 'Search Column',
-          onClick: () => this.toggleFilters() } });
+      // toolbarItems.splice(insertIndex, 0, {
+      //   widget: 'dxButton',
+      //   name: 'toggleFilterButton',
+      //   location: 'after',
+      //   options: {
+      //     icon: 'search',
+      //     hint: 'Search Column',
+      //     onClick: () => this.toggleFilters()
+      //   }
+      // });
     }
   }
 
@@ -600,7 +637,8 @@ export class ListSalaryPaymentComponent implements OnInit {
           'error',
           3000,
         );
-      } });
+      }
+    });
   }
 
   onExporting(event: any) {
