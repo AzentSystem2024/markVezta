@@ -76,6 +76,7 @@ export class EditedAttendanceComponent implements OnInit {
   selectedmonth: any = '';
   isSummaryVisible = true;
   auto: string = 'auto';
+  companyList: any[] = [];
 
   searchButtonOptions = {
     icon: 'search',
@@ -282,7 +283,24 @@ export class EditedAttendanceComponent implements OnInit {
 
     this.selected_from_date = SystemDate;
     this.selected_To_date = SystemDate;
+    this.GetCompanyList();
     this.load_GST_data();
+  }
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',
+    };
+    this.dataService.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
+    this.GST_datasource = [];
   }
   sesstion_Details() {
     const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');

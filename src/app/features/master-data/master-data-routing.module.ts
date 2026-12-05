@@ -48,6 +48,8 @@ import { TendersListComponent } from './pages/tenders/tenders-list/tenders-list.
 import { UomListComponent } from './pages/uom/uom-list/uom-list.component';
 import { UserRoleComponent } from './pages/user-role/user-role-list/user-role.component';
 import { UserComponent } from './pages/user/user-list/user.component';
+import { UploadPackingImageComponent } from './pages/upload-packing-image/upload-packing-image.component';
+import { ZoneComponent } from './pages/zone/zone/zone.component';
 import { VatClassFinanceComponent } from './pages/vat-class-finance/vat-class-finance-list/vat-class-finance.component';
 
 const routes: Routes = [
@@ -289,6 +291,16 @@ const routes: Routes = [
   {
     path: 'district',
     component: DistrictComponent,
+    canActivate: [AuthGuardService],
+  },
+  {
+    path: 'zone',
+    component: ZoneComponent,
+    canActivate: [AuthGuardService],
+  },
+  {
+    path: 'view/upload-image',
+    component: UploadPackingImageComponent,
     canActivate: [AuthGuardService],
   },
 ];

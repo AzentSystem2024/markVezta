@@ -11,7 +11,6 @@ import { confirm } from 'devextreme/ui/dialog';
 import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { environment } from 'src/environments/environment';
 import { DataService } from '../../../../../services';
 
 @Component({
@@ -1375,7 +1374,7 @@ export class SaleReturnFormComponent implements OnChanges, OnInit {
       this.salesReturnFormData?.ID ||
       0;
 
-    const url = `${environment.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?retId=${retId}&retNo=${encodeURIComponent(retNo)}`;
+    const url = `${this.dataService.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?retId=${retId}&retNo=${encodeURIComponent(retNo)}`;
 
     this.http.get(url, { responseType: 'blob' }).subscribe({
       next: (blob: Blob) => {

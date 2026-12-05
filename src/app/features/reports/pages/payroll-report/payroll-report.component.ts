@@ -75,7 +75,8 @@ export class PayrollReportComponent implements OnInit {
   selected_payment_mode: any;
   isSummaryVisible = true;
   isFilterOpened = false;
-  ColumnNames:any;
+  ColumnNames: any;
+  companyList: any[] = [];
 
   searchButtonOptions = {
     icon: 'search',
@@ -313,6 +314,7 @@ export class PayrollReportComponent implements OnInit {
     this.sesstion_Details();
     this.Department_dropdown();
     this.paymentMode_Dropdown();
+    this.GetCompanyList();
     const userDataString = localStorage.getItem('userData');
 
     if (userDataString) {
@@ -326,6 +328,25 @@ export class PayrollReportComponent implements OnInit {
       this.popupReady = false;
       this.cdr.detectChanges();
     });
+  }
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',
+    };
+    this.dataService.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
+    this.select_department_id = null;
+    this.Department = [];
+    this.PayrollReport = [];
+    this.Department_dropdown();
   }
 
   toggleParameters(): void {
@@ -511,6 +532,7 @@ onGridOptionChanged(e: any) {
       ToDate: this.selected_To_date,
       PaymentMode: this.selected_payment_mode || 0,
       DepartmentId: this.select_department_id || 0,
+      COMPANY_ID: this.selected_Company_id,
     };
 
     this.PayrollReport = new DataSource({

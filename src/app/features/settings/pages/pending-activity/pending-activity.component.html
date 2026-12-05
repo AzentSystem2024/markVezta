@@ -1,10 +1,10 @@
 <!-- Click-away backdrop -->
-<div class="pending-backdrop" *ngIf="isPanelVisible" (click)="closeWithAnimation()"></div>
+<div class="pending-backdrop" *ngIf="isPanelVisible && taskBarData?.length > 0 && totalPending > 0" (click)="closeWithAnimation()"></div>
 
 <!-- Floating Popup Card -->
 <div
   class="pending-panel"
-  *ngIf="isPanelVisible"
+  *ngIf="isPanelVisible && taskBarData?.length > 0 && totalPending > 0"
   [class.panel-closing]="isClosing"
   [class.expanded]="showAll"
   (click)="$event.stopPropagation()">

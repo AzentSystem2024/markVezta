@@ -15,7 +15,6 @@ import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { DataService } from 'src/app/services';
-import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-purchase-order-view-form',
@@ -1238,7 +1237,7 @@ export class PurchaseOrderViewFormComponent implements OnChanges, OnInit {
     });
   }
   fetchTemplates() {
-    fetch(environment.apiUrl + 'Reports')
+    fetch(this.service.apiUrl + 'Reports')
       .then(res => res.json())
       .then(data => {
         // Category 17 is for Purchase Order
@@ -1272,7 +1271,7 @@ export class PurchaseOrderViewFormComponent implements OnChanges, OnInit {
       return;
     }
 
-    const url = `${environment.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?poId=${this.poId}&poNo=${encodeURIComponent(poNo)}`;
+    const url = `${this.service.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?poId=${this.poId}&poNo=${encodeURIComponent(poNo)}`;
 
     this.http.get(url, { responseType: 'blob' }).subscribe({
       next: (blob: Blob) => {

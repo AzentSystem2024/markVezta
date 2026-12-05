@@ -14,7 +14,6 @@ import notify from 'devextreme/ui/notify';
 import dxSelectBox from 'devextreme/ui/select_box';
 import { catchError, Observable, of, shareReplay, tap, throwError } from 'rxjs';
 import { DataService } from 'src/app/services';
-import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-add-invoice-retail',
@@ -1812,7 +1811,7 @@ export class AddInvoiceRetailComponent implements OnChanges, OnInit {
   }
 
   fetchTemplates() {
-    fetch(environment.apiUrl + 'Reports')
+    fetch(this.dataService.apiUrl + 'Reports')
       .then((res) => res.json())
       .then((data) => {
         // Category 12 is for Sales Invoice (or 3 as we set before)
@@ -1839,7 +1838,7 @@ export class AddInvoiceRetailComponent implements OnChanges, OnInit {
     this.isLoadingPdf = true;
     this.pdfPreviewUrl = null;
 
-    const url = `${environment.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?invoiceId=${id}`;
+    const url = `${this.dataService.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?invoiceId=${id}`;
 
     this.http.get(url, { responseType: 'blob' }).subscribe({
       next: (blob) => {
@@ -1916,7 +1915,7 @@ export class AddInvoiceRetailComponent implements OnChanges, OnInit {
     formData.append('Attachment', this.currentPdfBlob, fileName);
 
     this.http
-      .post(`${environment.apiUrl}EmailSettings/send-with-attachment`, formData)
+      .post(`${this.dataService.apiUrl}EmailSettings/send-with-attachment`, formData)
       .subscribe({
         next: (res: any) => {
           notify('Email sent successfully!', 'success', 3000);

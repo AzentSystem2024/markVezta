@@ -28,6 +28,10 @@ import { ClinicianNewFormComponent } from './pages/clinician-master/clinician-ma
 import { ClinicianEditFormComponent } from './pages/clinician-master/clinician-master-edit-form/clinician-edit-form.component';
 import { ClinicianMasterComponent } from './pages/clinician-master/clinician-master-list/clinician-master.component';
 import { CompanyMasterComponent } from './pages/company-master/company-master-list/company-master.component';
+import { UploadPackingImageComponent } from './pages/upload-packing-image/upload-packing-image.component';
+import { ZoneAddComponent } from './pages/zone/zone-add/zone-add.component';
+import { ZoneEditComponent } from './pages/zone/zone-edit/zone-edit.component';
+import { ZoneComponent } from './pages/zone/zone/zone.component';
 import { CountryFormComponent } from './pages/country/country-add-form/country-form.component';
 import { CountryListComponent } from './pages/country/country-list/country-list.component';
 import { CptMasterNewFormComponent } from './pages/cpt-master/cpt-master-add-form/cpt-master-new-form.component';
@@ -292,6 +296,10 @@ import { VatClassFinanceComponent } from './pages/vat-class-finance/vat-class-fi
     VatCalssFinanceFormComponent,
     VatCalssFinanceEditComponent,
     VatClassFinanceComponent,
+    UploadPackingImageComponent,
+    ZoneComponent,
+    ZoneAddComponent,
+    ZoneEditComponent,
   ],
   exports: [
     AdvanceTypesComponent,
@@ -431,6 +439,10 @@ import { VatClassFinanceComponent } from './pages/vat-class-finance/vat-class-fi
     VatCalssFinanceFormComponent,
     VatCalssFinanceEditComponent,
     VatClassFinanceComponent,
+    UploadPackingImageComponent,
+    ZoneComponent,
+    ZoneAddComponent,
+    ZoneEditComponent,
   ],
   imports: [
     CommonModule,

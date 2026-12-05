@@ -97,7 +97,8 @@ export class SalaryWPSComponent implements OnInit {
   selectedEmployees: any[] = [];
   isSummaryVisible = true;
   isFilterOpened = false;
-  ColumnNames:any;
+  ColumnNames: any;
+  companyList: any[] = [];
 
   summaryColumnsData = {
 
@@ -293,7 +294,31 @@ export class SalaryWPSComponent implements OnInit {
     this.get_PaySettingsList();
     this.WpsList();
     this.generateYears();
+    this.GetCompanyList();
 
+  }
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',
+    };
+    this.dataService.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
+    this.select_department_id = null;
+    this.Department = [];
+    this.employeeslist = [];
+    this.employees = [];
+    this.selectedEmployeeIds = [];
+    this.selectedEmployees = [];
+    this.dataGrid?.instance?.clearSelection();
+    this.Department_dropdown();
   }
 
   get_PaySettingsList() {

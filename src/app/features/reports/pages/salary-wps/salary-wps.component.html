@@ -133,19 +133,19 @@
           </div>
         </dxi-item>
 
-        <!-- <dxi-item>
+        <dxi-item>
           <dx-select-box
-            [width]="200"
-            label="Department"
-            labelMode="floating"
-            [items]="Department"
+            [dataSource]="companyList"
             displayExpr="DESCRIPTION"
             valueExpr="ID"
-            [(value)]="select_department_id"
+            [value]="selected_Company_id"
+            (onValueChanged)="onCompanyChange($event)"
+            [width]="250"
+            label="Select Company"
+            labelMode="floating"
             [searchEnabled]="true"
-          >
-          </dx-select-box>
-        </dxi-item> -->
+          ></dx-select-box>
+        </dxi-item>
 
         <dxi-item>
           <dx-button

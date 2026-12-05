@@ -15,7 +15,6 @@ import notify from 'devextreme/ui/notify';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { DataService } from 'src/app/services';
-import { environment } from 'src/environments/environment';
 import { AddInvoiceComponent } from '../../invoice/add-invoice/add-invoice.component';
 
 @Component({
@@ -1489,7 +1488,7 @@ export class PurchaseReturnDebitFormComponent implements OnInit {
   }
 
   getTemplateList() {
-    this.http.get<any[]>(environment.apiUrl + 'Reports').subscribe({
+    this.http.get<any[]>(this.dataService.apiUrl + 'Reports').subscribe({
       next: (data) => {
         // Assume Category 20 is for Purchase Return
         this.templateList = data.filter(
@@ -1530,7 +1529,7 @@ export class PurchaseReturnDebitFormComponent implements OnInit {
       return;
     }
 
-    const url = `${environment.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?invoiceId=${invId}`;
+    const url = `${this.dataService.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?invoiceId=${invId}`;
 
     this.http.get(url, { responseType: 'blob' }).subscribe({
       next: (blob: Blob) => {

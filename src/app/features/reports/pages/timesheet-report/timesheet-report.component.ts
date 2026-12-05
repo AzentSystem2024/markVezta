@@ -81,6 +81,7 @@ export class TimesheetReportComponent implements OnInit {
   isFilterOpened = false;
   isSummaryVisible = true;
   ColumnNames: any;
+  companyList: any[] = [];
 
   summaryColumnsData = {
     totalItems: [
@@ -292,6 +293,26 @@ export class TimesheetReportComponent implements OnInit {
     this.sesstion_Details();
     this.Department_dropdown();
     this.generateYears();
+    this.GetCompanyList();
+  }
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',
+    };
+    this.dataservice.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
+    this.select_department_id = null;
+    this.Department = [];
+    this.TimesheetReport = [];
+    this.Department_dropdown();
   }
 
   toggleFilters() {
@@ -452,10 +473,6 @@ export class TimesheetReportComponent implements OnInit {
     if (this.fin_id.length) {
       this.finID = this.fin_id[0].FIN_ID;
     }
-  }
-
-  onCompanyChange(event: any) {
-    this.company_id = event.value;
   }
 
   formatUsefulLife(cellInfo: any) {

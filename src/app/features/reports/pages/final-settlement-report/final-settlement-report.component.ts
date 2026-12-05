@@ -28,6 +28,27 @@ export class FinalSettlementReportComponent implements OnInit {
   EmployeeDropdown: any;
   selectedEmployeeId!: number;
   headerCaption = 'Value';
+  companyList: any[] = [];
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',
+    };
+    this.dataService.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
+    this.selectedEmployeeId = null;
+    this.EmployeeDropdown = [];
+    this.reportData = [];
+    this.headerCaption = 'Value';
+    this.EmployeeListDropDown();
+  }
 
   reportData: any[] = [];
 
@@ -43,6 +64,7 @@ export class FinalSettlementReportComponent implements OnInit {
     this.get_fin_id();
     this.sesstion_Details();
     this.EmployeeListDropDown();
+    this.GetCompanyList();
     const userDataString = localStorage.getItem('userData');
 
     if (userDataString) {
@@ -103,6 +125,7 @@ export class FinalSettlementReportComponent implements OnInit {
     }
     const payload = {
       EmployeeId: this.selectedEmployeeId || 0,
+      COMPANY_ID: this.selected_Company_id,
     };
 
     this.dataService.FinalSettlementReport(payload).subscribe((res: any) => {

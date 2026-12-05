@@ -298,7 +298,7 @@
       <dxi-column dataField="SUB_DEALER" caption="Sub Dealer" [width]="180"></dxi-column>
 
       <dxi-column
-        dataField="DESCRIPTION"
+        dataField="STATUS"
         caption="Status"
         alignment="center"
         cellTemplate="statusCellTemplate"
@@ -361,11 +361,11 @@
       <!-- Status Cell Template -->
       <div *dxTemplate="let cell of 'statusCellTemplate'">
         <span
-          *ngIf="cell.data.DESCRIPTION"
+          *ngIf="cell.data.STATUS"
           class="status-badge"
-          [ngClass]="getStatusBadgeClass(cell.data.DESCRIPTION)"
+          [ngClass]="getStatusBadgeClass(cell.data.STATUS)"
         >
-          {{ cell.data.DESCRIPTION }}
+          {{ cell.data.STATUS }}
         </span>
       </div>
     </dx-data-grid>

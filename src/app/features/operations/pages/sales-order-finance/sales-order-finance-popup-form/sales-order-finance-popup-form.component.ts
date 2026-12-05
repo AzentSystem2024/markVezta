@@ -13,7 +13,6 @@ import { DxDataGridComponent } from 'devextreme-angular';
 import { confirm } from 'devextreme/ui/dialog';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
-import { environment } from 'src/environments/environment';
 @Component({
   selector: 'app-sales-order-finance-popup-form',
   templateUrl: './sales-order-finance-popup-form.component.html',
@@ -1033,7 +1032,7 @@ export class SalesOrderFinancePopupFormComponent implements OnInit {
   }
 
   getTemplateList() {
-    this.http.get<any[]>(environment.apiUrl + 'Reports').subscribe({
+    this.http.get<any[]>(this.dataService.apiUrl + 'Reports').subscribe({
       next: (data) => {
         this.templateList = data.filter((t: any) => t.categoryId === 11);
         if (this.templateList.length > 0) {
@@ -1061,7 +1060,7 @@ export class SalesOrderFinancePopupFormComponent implements OnInit {
       return;
     }
     
-    const url = `${environment.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?salesOrderId=${soId}`;
+    const url = `${this.dataService.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?salesOrderId=${soId}`;
 
     this.http.get(url, { responseType: 'blob' }).subscribe({
       next: (blob: Blob) => {

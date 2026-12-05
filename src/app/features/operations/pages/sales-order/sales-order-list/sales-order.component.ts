@@ -10,7 +10,6 @@ import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
-import { environment } from 'src/environments/environment';
 @Component({
   selector: 'app-sales-order',
   templateUrl: './sales-order.component.html',
@@ -601,7 +600,7 @@ export class SalesOrderComponent implements OnInit {
 
     const soId = this.selectedRowData?.ID || 0;
 
-    const url = `${environment.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?salesOrderId=${soId}`;
+    const url = `${this.dataService.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?salesOrderId=${soId}`;
 
     this.http.get(url, { responseType: 'blob' }).subscribe({
       next: (blob: Blob) => {

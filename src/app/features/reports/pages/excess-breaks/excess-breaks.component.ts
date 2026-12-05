@@ -77,6 +77,7 @@ export class ExcessBreaksComponent implements OnInit {
   isSummaryVisible = true;
   auto: string = 'auto';
   selected_Excess_Minutes: any;
+  companyList: any[] = [];
 
   searchButtonOptions = {
     icon: 'search',
@@ -264,7 +265,23 @@ export class ExcessBreaksComponent implements OnInit {
 
     this.selected_from_date = SystemDate;
     this.selected_To_date = SystemDate;
+    this.GetCompanyList();
     this.load_GST_data();
+  }
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',
+    };
+    this.dataService.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
   }
   sesstion_Details() {
     const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');

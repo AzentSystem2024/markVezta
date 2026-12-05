@@ -79,6 +79,7 @@ export class ExcessBreakDetailsComponent implements OnInit {
   employeeDropdownData: any[] = [];
   selected_employee: any;
   selected_Excess_Minutes: any;
+  companyList: any[] = [];
 
   searchButtonOptions = {
     icon: 'search',
@@ -271,7 +272,26 @@ export class ExcessBreakDetailsComponent implements OnInit {
     this.selected_from_date = SystemDate;
     this.selected_To_date = SystemDate;
     this.EmployeeDropdown();
+    this.GetCompanyList();
     this.load_GST_data();
+  }
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',
+    };
+    this.dataService.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
+    this.selected_employee = null;
+    this.employeeDropdownData = [];
+    this.GST_datasource = [];
   }
   sesstion_Details() {
     const sessionData = JSON.parse(sessionStorage.getItem('savedUserData') || '{}');
@@ -385,6 +405,7 @@ export class ExcessBreakDetailsComponent implements OnInit {
   load_GST_data() {
     this.showParameters = false;
     const payload = {
+      COMPANY_ID: this.selected_Company_id,
       EMP_ID: this.selected_employee || null,
       EXCESS_MINUTES: this.selected_Excess_Minutes,
       DATE_FROM: this.formatted_from_date ?? this.selected_from_date,

@@ -28,6 +28,7 @@ export class EPFRegisterReportComponent implements OnInit {
   selected_Company_name: any;
   financialYeaDate: any;
   selected_fin_id: any;
+  companyList: any[] = [];
 
   pdfSrc: SafeResourceUrl | null = null;
 
@@ -41,6 +42,27 @@ export class EPFRegisterReportComponent implements OnInit {
   ngOnInit() {
     const currentYear = new Date().getFullYear();
     this.generateMonths(currentYear);
+    this.GetCompanyList();
+  }
+
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',
+    };
+    this.dataService.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
+    const company = this.companyList.find((c: any) => c.ID === e.value);
+    this.selected_Company_name = company?.DESCRIPTION || this.selected_Company_name;
+    this.selectedEmployee = [];
+    this.allSelected = false;
+    this.pdfSrc = null;
   }
 
   onMonthChange(e: any) {

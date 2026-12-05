@@ -20,7 +20,6 @@ import { toWords } from 'number-to-words';
 import { catchError, Observable, of, shareReplay, tap, throwError } from 'rxjs';
 import { AddInvoiceComponent } from 'src/app/features/operations/pages/invoice/add-invoice/add-invoice.component';
 import { DataService } from 'src/app/services';
-import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-quotation-form',
@@ -1256,7 +1255,7 @@ export class QuotationFormComponent implements OnInit, AfterViewInit {
   }
 
   getTemplateList() {
-    this.http.get<any[]>(environment.apiUrl + 'Reports').subscribe({
+    this.http.get<any[]>(this.dataService.apiUrl + 'Reports').subscribe({
       next: (data) => {
         // Category for Quotation — filter by categoryId 4 or name match
         const filtered = data.filter((t: any) => t.categoryId === 4 || t.name?.toLowerCase().includes('quotation'));
@@ -1282,7 +1281,7 @@ export class QuotationFormComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    const url = `${environment.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?quotationId=${invId}`;
+    const url = `${this.dataService.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?quotationId=${invId}`;
     this.http.get(url, { responseType: 'blob' }).subscribe({
       next: (blob: Blob) => {
         this.currentPdfBlob = blob;

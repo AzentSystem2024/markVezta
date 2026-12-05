@@ -15,7 +15,6 @@ import {
 import { confirm } from 'devextreme/ui/dialog';
 import notify from 'devextreme/ui/notify';
 import { DataService } from 'src/app/services';
-import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-miscellaneous-purchase-edit',
@@ -1198,7 +1197,7 @@ export class MiscellaneousPurchaseEditComponent implements OnInit, OnChanges, Af
   }
 
   fetchTemplates() {
-    fetch(environment.apiUrl + 'Reports')
+    fetch(this.dataService.apiUrl + 'Reports')
       .then(res => res.json())
       .then(data => {
         // Category 27 is for MiscPurchaseInvoice
@@ -1233,7 +1232,7 @@ export class MiscellaneousPurchaseEditComponent implements OnInit, OnChanges, Af
       return;
     }
 
-    const url = `${environment.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?miscPurchId=${transId}&miscPurchNo=${encodeURIComponent(docNo)}`;
+    const url = `${this.dataService.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?miscPurchId=${transId}&miscPurchNo=${encodeURIComponent(docNo)}`;
 
     this.http.get(url, { responseType: 'blob' }).subscribe({
       next: (blob: Blob) => {

@@ -14,6 +14,7 @@ import { OrderViewComponent } from './pages/order/order-view/order-view.componen
 import { AgeWisePendingReportComponent } from './pages/reports/age-wise-pending-report/age-wise-pending-report.component';
 import { AgeWiseReportComponent } from './pages/reports/age-wise-report/age-wise-report.component';
 import { ArticleStockReportComponent } from './pages/reports/article-stock-report/article-stock-report.component';
+import { BreakBoxViewReportComponent } from './pages/reports/break-box-view-report/break-box-view-report.component';
 import { DealerwiseMonthwiseArticlewiseComponent } from './pages/reports/dealerwise-monthwise-articlewise/dealerwise-monthwise-articlewise.component';
 import { DispatchDetailsReportComponent } from './pages/reports/dispatch-details-report/dispatch-details-report.component';
 import { DispatchSalesThroughReportComponent } from './pages/reports/dispatch-sales-through-report/dispatch-sales-through-report.component';
@@ -35,6 +36,7 @@ import { TransferOutReportComponent } from './pages/reports/transfer-out-report/
     AgeWisePendingReportComponent,
     AgeWiseReportComponent,
     ArticleStockReportComponent,
+    BreakBoxViewReportComponent,
     DealerwiseMonthwiseArticlewiseComponent,
     DispatchDetailsReportComponent,
     DispatchSalesThroughReportComponent,
@@ -55,6 +57,7 @@ import { TransferOutReportComponent } from './pages/reports/transfer-out-report/
     AgeWisePendingReportComponent,
     AgeWiseReportComponent,
     ArticleStockReportComponent,
+    BreakBoxViewReportComponent,
     DealerwiseMonthwiseArticlewiseComponent,
     DispatchDetailsReportComponent,
     DispatchSalesThroughReportComponent,

@@ -48,6 +48,7 @@ export class LeavelistComponent implements OnInit {
   LeavelistReport: any;
   company_list: any[] = [];
   selectedCompanyId: any;
+  companyList: any[] = [];
   company_id: any;
   fin_id: any[] = [];
   savedUserData: any;
@@ -225,6 +226,7 @@ export class LeavelistComponent implements OnInit {
     this.sesstion_Details();
     this.Department_dropdown();
     this.EmployeeListDropDown();
+    this.GetCompanyList();
     const userDataString = localStorage.getItem('userData');
 
     if (userDataString) {
@@ -407,6 +409,28 @@ onGridOptionChanged(e: any) {
     });
   }
 
+  private GetCompanyList(): void {
+    const payload = {
+      Name: 'PAYROLL_COMPANY',
+    };
+    this.dataService.getDropdownData(payload).subscribe((res: any) => {
+      this.companyList = res || [];
+    });
+  }
+
+  onCompanyChange(e: any): void {
+    if (!e.event || !e.value) return;
+
+    this.selected_Company_id = e.value;
+    this.select_department_id = null;
+    this.selectedEmployeeId = null;
+    this.Department = [];
+    this.EmployeeDropdown = [];
+    this.LeavelistReport = [];
+    this.Department_dropdown();
+    this.EmployeeListDropDown();
+  }
+
   EmployeeListDropDown() {
     const payload = {
       COMPANY_ID: this.selected_Company_id,
@@ -424,6 +448,7 @@ onGridOptionChanged(e: any) {
       ToDate: this.selected_To_date,
       EmployeeId: this.selectedEmployeeId || 0,
       DepartmentId: this.select_department_id || 0,
+      COMPANY_ID: this.selected_Company_id,
     };
 
     this.LeavelistReport = new DataSource({

@@ -124,6 +124,7 @@ export class CustomerListComponent implements OnInit {
     DISCOUNT_PERCENT: '',
     CUST_VAT_RULE_ID: '',
     VAT_REGNO: '',
+    ZONE_ID: '',
   };
 
   Selected_Customer_Data: any;
@@ -241,6 +242,7 @@ export class CustomerListComponent implements OnInit {
       DISCOUNT_PERCENT: '',
       CUST_VAT_RULE_ID: '',
       VAT_REGNO: '',
+      ZONE_ID: '',
     };
   }
 
@@ -384,6 +386,7 @@ export class CustomerListComponent implements OnInit {
       CUST_VAT_RULE_ID,
       VAT_REGNO,
       CUST_TYPE,
+      ZONE_ID,
     } = this.customerComponent.getNewCustomerData();
 
     const newCustomerData = this.customerComponent.getNewCustomerData();

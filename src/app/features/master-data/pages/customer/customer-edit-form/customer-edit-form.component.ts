@@ -89,6 +89,7 @@ export class CustomerEditFormComponent implements OnInit, OnChanges {
     DEALER_ID: 0,
     DISTRICT_ID: 0,
     SALESMAN_ID: 0,
+    ZONE_ID: '',
     DeliveryAddresses: [],
   };
 
@@ -131,6 +132,7 @@ export class CustomerEditFormComponent implements OnInit, OnChanges {
   isCountryDropdownOpen = false;
   isPhoneDropdownOpen = false;
   isDeliveryCountryDropdownOpen = false;
+  ZoneDropdownData: any[] = [];
 
   constructor(private service: DataService) {
     this.getStateDropDown();
@@ -276,7 +278,7 @@ export class CustomerEditFormComponent implements OnInit, OnChanges {
       this.getDealerDropDown(); // fetch dealers dynamically
     } else {
       this.isDealerVisible = false; // hide dropdown
-      this.formCustomerData.DEALER_ID = null; // reset selection
+      this.formCustomerData.DEALER_ID = 0; // reset selection
     }
   }
 
@@ -358,6 +360,21 @@ export class CustomerEditFormComponent implements OnInit, OnChanges {
     this.selectedWarehouseId = event.value;
     this.WarehouseId = event.value;
     this.get_Warehouse_Dropdown_List();
+  }
+
+  getZoneDropdown() {
+    const payload = {
+      NAME: 'ZONE',
+    };
+    this.service.Common_Dropdown(payload).subscribe({
+      next: (response: any) => {
+        this.ZoneDropdownData = response || [];
+      },
+      error: (err: any) => {
+        console.error('Zone Dropdown Error:', err);
+        this.ZoneDropdownData = [];
+      },
+    });
   }
 
   get_DeliveryAddress_Dropdown_List() {
@@ -455,6 +472,7 @@ export class CustomerEditFormComponent implements OnInit, OnChanges {
     this.getPriceLevelDropDown();
     this.get_Warehouse_Dropdown_List();
     this.get_DeliveryAddress_Dropdown_List();
+    this.getZoneDropdown();
 
   }
   keyPressNumbers(event: any) {
@@ -526,7 +544,9 @@ export class CustomerEditFormComponent implements OnInit, OnChanges {
       }
 
       //  Optionally link with formCustomerData for payload
-      this.formCustomerData.DeliveryAddresses = [...this.savedAddresses];
+      if (this.formCustomerData) {
+        this.formCustomerData.DeliveryAddresses = [...this.savedAddresses];
+      }
 
       //  Clear the input fields
       this.Address1Value = '';

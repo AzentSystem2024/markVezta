@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { APP_INITIALIZER, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { HashLocationStrategy, LocationStrategy } from '@angular/common';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
@@ -15,6 +15,7 @@ import {
   ToastContainerModule,
 } from './components';
 import {
+  AppConfigService,
   AuthService,
   ScreenService,
   AppInfoService,
@@ -22,6 +23,10 @@ import {
   ToastService,
   ThemeService,
 } from './services';
+
+export function initializeAppConfig(appConfigService: AppConfigService) {
+  return () => appConfigService.loadConfig();
+}
 import { AuthInterceptor } from './services/auth.interceptor';
 import { CustomReuseStrategy } from './custome-reuse-strategy';
 import { AppRoutingModule } from './app-routing.module';
@@ -42,6 +47,13 @@ import { AppRoutingModule } from './app-routing.module';
     ToastContainerModule,
   ],
   providers: [
+    AppConfigService,
+    {
+      provide: APP_INITIALIZER,
+      useFactory: initializeAppConfig,
+      deps: [AppConfigService],
+      multi: true,
+    },
     AuthService,
     ScreenService,
     AppInfoService,

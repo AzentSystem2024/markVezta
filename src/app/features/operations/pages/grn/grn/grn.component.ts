@@ -18,7 +18,6 @@ import { GrnEditFormComponent } from 'src/app/features/operations/pages/grn/grn-
 import { GrnNewFormComponent } from 'src/app/features/operations/pages/grn/grn-new-form/grn-new-form.component';
 import { GrnVerifyFormComponent } from 'src/app/features/operations/pages/grn/grn-verify-form/grn-verify-form.component';
 import { DataService } from 'src/app/services';
-import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-grn',
@@ -802,7 +801,7 @@ export class GrnComponent implements OnInit {
   }
 
   getTemplateList() {
-    this.http.get<any[]>(environment.apiUrl + 'Reports').subscribe({
+    this.http.get<any[]>(this.service.apiUrl + 'Reports').subscribe({
       next: (data) => {
         this.templateList = data.filter((t: any) => t.categoryId === 18);
         if (this.templateList.length > 0) {
@@ -824,7 +823,7 @@ export class GrnComponent implements OnInit {
     const grnNo = this.selectedRowData?.DOC_NO || this.selectedRowData?.GRN_NO || '';
     const grnId = this.selectedRowData?.ID || this.selectedGrnId || this.grnId || 0;
 
-    const url = `${environment.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?grnId=${grnId}&poNo=${encodeURIComponent(grnNo)}`;
+    const url = `${this.service.apiUrl}Reports/${encodeURIComponent(this.selectedTemplate)}/export?grnId=${grnId}&poNo=${encodeURIComponent(grnNo)}`;
 
     this.http.get(url, { responseType: 'blob' }).subscribe({
       next: (blob: Blob) => {

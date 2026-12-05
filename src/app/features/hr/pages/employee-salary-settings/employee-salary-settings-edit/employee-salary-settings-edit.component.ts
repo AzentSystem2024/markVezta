@@ -98,7 +98,7 @@ export class EmployeeSalarySettingsEditComponent implements OnInit, OnChanges {
       sessionStorage.getItem('savedUserData') || '{}',
     );
     this.selected_Company_id = sessionData.SELECTED_COMPANY.COMPANY_ID;
-    this.FinID = sessionData.SELECTED_FIN_YEAR.FIN_ID;
+    this.FinID = sessionData.FINANCIAL_YEARS?.[0]?.FIN_ID || 0;
   }
 
   async EmployeeListDropDown() {

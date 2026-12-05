@@ -243,7 +243,7 @@ export class DispatchDetailsReportComponent implements OnInit {
       });
 
     this.dataService
-      .getDropdownData({ name: 'ORDER_STATUS', NAME: 'ORDER_STATUS' })
+      .getDropdownData({ name: 'DISPATCH_STATUS', NAME: 'DISPATCH_STATUS' })
       .subscribe({
         next: (res: any) => {
           const raw = Array.isArray(res) ? res : res?.Data || [];
@@ -555,7 +555,7 @@ export class DispatchDetailsReportComponent implements OnInit {
         this.selectedBrand != null && this.selectedBrand !== ''
           ? String(this.selectedBrand)
           : '',
-      ORDER_NO: orderNo,
+      ORDER_NO: String(orderNo ?? ''),
       STATUS: statusVal,
       STATE_ID: formatValue(this.selectedStates),
       UNIT_ID: formatValue(this.selectedUnits),

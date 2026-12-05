@@ -52,6 +52,8 @@
 
         <dxi-item location="after" template="monthboxTemplate"></dxi-item>
 
+        <dxi-item location="after" template="companyboxTemplate"></dxi-item>
+
         <dxi-item
           location="after"
           widget="dxButton"
@@ -113,6 +115,20 @@
           [(value)]="selectedmonth"
           (onValueChanged)="onMonthValueChanged($event)"
           [dropDownOptions]="{ width: 'auto' }"
+        ></dx-select-box>
+      </div>
+
+      <div *dxTemplate="let data of 'companyboxTemplate'">
+        <dx-select-box
+          [dataSource]="companyList"
+          displayExpr="DESCRIPTION"
+          valueExpr="ID"
+          [value]="selected_Company_id"
+          (onValueChanged)="onCompanyChange($event)"
+          [width]="250"
+          label="Select Company"
+          labelMode="floating"
+          [searchEnabled]="true"
         ></dx-select-box>
       </div>
 

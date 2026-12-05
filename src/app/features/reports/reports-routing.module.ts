@@ -8,6 +8,8 @@ import { AgedReceivableDetailsComponent } from './pages/aged-receivable-details/
 import { AgedReceivablesComponent } from './pages/aged-receivables/aged-receivables.component';
 import { ARReportPageComponent } from './pages/ar-report-page/ar-report-page.component';
 import { AttendanceSheetComponent } from './pages/attendance-sheet/attendance-sheet.component';
+import { AttendanceMonitorReportComponent } from './pages/attendance-monitor-report/attendance-monitor-report.component';
+import { ExitReportComponent } from './pages/exit-report/exit-report.component';
 import { BalanceSheetDimensionComponent } from './pages/balance-sheet-dimension/balance-sheet-dimension.component';
 import { BalanceSheetComponent } from './pages/balance-sheet/balance-sheet.component';
 import { CashBookComponent } from './pages/cash-book/cash-book.component';
@@ -413,6 +415,16 @@ const routes: Routes = [
   {
     path: 'excess-break-details',
     component: ExcessBreakDetailsComponent,
+    canActivate: [AuthGuardService],
+  },
+  {
+    path: 'exit-report',
+    component: ExitReportComponent,
+    canActivate: [AuthGuardService],
+  },
+  {
+    path: 'attendance-monitor',
+    component: AttendanceMonitorReportComponent,
     canActivate: [AuthGuardService],
   },
 ];

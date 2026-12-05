@@ -156,6 +156,8 @@
           template="departmentFilterTemplate"
         ></dxi-item>
 
+        <dxi-item location="after" template="companyFilterTemplate"></dxi-item>
+
         <dxi-item
           location="after"
           locateInMenu="auto"
@@ -225,6 +227,20 @@
           [showClearButton]="true"
         >
         </dx-select-box>
+      </div>
+
+      <div *dxTemplate="let data of 'companyFilterTemplate'">
+        <dx-select-box
+          [dataSource]="companyList"
+          displayExpr="DESCRIPTION"
+          valueExpr="ID"
+          [value]="selected_Company_id"
+          (onValueChanged)="onCompanyChange($event)"
+          [width]="250"
+          label="Select Company"
+          labelMode="floating"
+          [searchEnabled]="true"
+        ></dx-select-box>
       </div>
 
       <dxo-grouping

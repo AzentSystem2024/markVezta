@@ -3,7 +3,7 @@ import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { Component, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import { DxReportDesignerComponent, DxReportDesignerModule } from 'devexpress-reporting-angular';
 import { DxButtonModule, DxDataGridModule, DxDropDownButtonModule, DxPopupModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
-import { environment } from 'src/environments/environment';
+import { AppConfigService } from 'src/app/services';
 
 export enum ReportType {
     SalesInvoice = 12,
@@ -234,7 +234,9 @@ export enum ReportType {
 export class ReportDesignerComponent implements OnInit {
   @ViewChild('reportDesigner', { static: false }) designer!: DxReportDesignerComponent;
   
-  apiHost = environment.apiUrl.replace(/\/api\/?$/i, '');
+  get apiHost(): string {
+    return this.appConfigService.apiUrl.replace(/\/api\/?$/i, '');
+  }
   reportTemplates: any[] = [];
   
   isNewPopupVisible = false;
@@ -267,7 +269,7 @@ export class ReportDesignerComponent implements OnInit {
     { name: 'Salary Payment', value: ReportType.SalaryPayment }
   ];
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private appConfigService: AppConfigService) { }
 
   ngOnInit() {
     this.loadTemplates();

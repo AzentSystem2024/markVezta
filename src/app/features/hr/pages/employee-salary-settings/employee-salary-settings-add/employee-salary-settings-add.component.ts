@@ -34,7 +34,7 @@ export class EmployeeSalarySettingsAddComponent implements OnInit {
 
   PreviousRevision: any = null;
   selected_Company_id: any;
-  FinID = 1;
+  FinID: any;
 
   employeeFormData: any = {
     EMP_CODE: '',
@@ -56,6 +56,7 @@ export class EmployeeSalarySettingsAddComponent implements OnInit {
       sessionStorage.getItem('savedUserData') || '{}',
     );
     this.selected_Company_id = sessionData.SELECTED_COMPANY?.COMPANY_ID;
+    this.FinID = sessionData.FINANCIAL_YEARS?.[0]?.FIN_ID || 0;
   }
 
   getLocalDateString(date: Date): string {

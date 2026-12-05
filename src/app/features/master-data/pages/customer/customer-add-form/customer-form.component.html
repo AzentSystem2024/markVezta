@@ -692,6 +692,25 @@
           </dxi-item>
         </dxi-item>
 
+        <dxi-item itemType="group" [colCount]="1">
+          <dxi-item>
+            <div *dxTemplate>
+              <dx-select-box
+                label="Zone"
+                labelMode="floating"
+                [items]="ZoneDropdownData"
+                displayExpr="DESCRIPTION"
+                valueExpr="ID"
+                [(value)]="newCustomer.ZONE_ID"
+                placeholder="Select Zone"
+                [searchEnabled]="true"
+                [showClearButton]="true"
+              >
+              </dx-select-box>
+            </div>
+          </dxi-item>
+        </dxi-item>
+
         <dxi-item itemType="group" [colCount]="2"> </dxi-item>
       </dxi-item>
 
