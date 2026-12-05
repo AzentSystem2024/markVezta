@@ -1,6 +1,4 @@
-import {
-    Component, NgZone, ViewChild
-} from '@angular/core';
+import { Component, NgZone, ViewChild } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import notify from 'devextreme/ui/notify';
@@ -78,8 +76,10 @@ export class DenialListComponent {
   GridSource: any;
   currentPathName: string = '';
   initialized: boolean = false;
-
-  constructor(private dataService: DataService, private ngZone: NgZone,) {
+  constructor(
+    private dataService: DataService,
+    private ngZone: NgZone,
+  ) {
     this.getDenial_DropDown();
   }
 
@@ -105,7 +105,6 @@ export class DenialListComponent {
     });
   };
   //============ADD NEW DENIALS======================
-
   onClickSaveNewDenial = () => {
     const { DenialCode, Description, DenialTypeID, DenialCategoryID } =
       this.denialComponent.getNewDenialData();
@@ -225,7 +224,6 @@ export class DenialListComponent {
           },
           'success',
         );
-
       } catch (error) {
         notify(
           {
